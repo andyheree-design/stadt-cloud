@@ -17,13 +17,13 @@ type Shot = { loc: string; cam: keyof typeof LOCATIONS["avenue"]["cams"] | LocCa
   props?: (t: number) => React.ReactNode; words: string };
 const SHOTS: Shot[] = [
   { loc: "avenue", cam: "wide", d: 150, l2: [0, 3, -34], words: "In dieser Stadt passiert jeden Tag etwas Verrücktes" },
-  { loc: "avenue", cam: "close", d: 90, acts: [{ c: "schueler", x: -0.75, r: 0.25, face: "shock", pose: { armsUp: 1 } }, { c: "babcia", x: 0, face: "happy", pose: { wave: 1 } }, { c: "polizist", x: 0.75, r: -0.25, face: "angry", pose: { point: 1 } }],
+  { loc: "avenue", cam: { p: [0.3, 2.35, -3.4], l: [0, 1.4, -10], fov: 52 }, d: 90, acts: [{ c: "schueler", x: -0.75, r: 0.25, face: "shock", pose: { armsUp: 1 } }, { c: "babcia", x: 0, face: "happy", pose: { wave: 1 } }, { c: "polizist", x: 0.75, r: -0.25, face: "angry", pose: { point: 1 } }],
     props: (t) => <Giant p={[0.3, 0, -24]} t={t} s={1.5} ry={-0.1} />, words: "Heute kam ein RIESE in die Stadt" },
   { loc: "classroom", cam: { p: [0.35, 2.0, 0.7], l: [0.05, 0.85, -2.4], fov: 50 }, d: 90, acts: [{ c: "schueler", x: -0.45, r: 0.5, face: "sad", pose: { headScratch: 1 } }, { c: "lehrer", x: 0.5, z: -2.6, r: -0.5, face: "angry", pose: { point: 1, talk: 1 } }],
     words: "Der Lehrer sagt NEIN" },
   { loc: "bathroom", cam: "close", d: 80, acts: [{ c: "kumpel", x: 0, face: "grin", pose: { dance: 1, talk: 1 } }],
     words: "Kevin singt im BAD" },
-  { loc: "kitchen", cam: { p: [-1.0, 1.3, 1.7], l: [-1.9, 0.9, -0.3], fov: 42 }, d: 90, acts: [{ c: "babcia", x: -1.9, z: -0.25, r: 0.5, face: "happy", pose: { phone: 1 } }],
+  { loc: "kitchen", cam: { p: [-1.1, 1.7, 3.3], l: [-1.45, 0.85, -0.3], fov: 52 }, d: 90, acts: [{ c: "babcia", x: -1.9, z: -0.25, r: 0.5, face: "happy", pose: { phone: 1 } }],
     words: "Beim Frühstück nur am HANDY" },
   { loc: "omaRoom", cam: "wide", d: 80, acts: [{ c: "babcia", x: 0, face: "smug", pose: { dance: 1 } }, { c: "schueler", x: -1.0, r: 0.5, face: "grin", pose: { dance: 1 } }, { c: "kumpel", x: 1.0, r: -0.5, face: "shock", pose: { armsUp: 1 } }],
     words: "Oma tanzt einfach weiter" },
@@ -31,7 +31,7 @@ const SHOTS: Shot[] = [
     words: "Die POLIZEI ist auch da" },
   { loc: "neonHall", cam: { p: [0, 2.6, 5.5], l: [0, 0.8, 0], fov: 50 }, d: 80, acts: [{ c: "schueler", x: -1, face: "shock", pose: { jump: 1 } }, { c: "lehrer", x: 1, face: "cry", pose: { armsUp: 1 } }],
     props: (t) => <LavaFloor t={t} />, words: "Plötzlich ist der Boden LAVA" },
-  { loc: "bedroom", cam: "side", d: 80, acts: [{ c: "schueler", x: 0, r: -0.4, face: "angry", pose: { pushup: 1 } }],
+  { loc: "bedroom", cam: { p: [1.3, 2.5, 3.2], l: [-0.15, 0.15, 0.55], fov: 30, mv: [-0.1, 0, -0.15] }, d: 80, acts: [{ c: "schueler", x: 0, r: -0.4, face: "angry", pose: { pushup: 1 } }],
     words: "Nachts noch LIEGESTÜTZE" },
   { loc: "showroom", cam: { p: [-0.2, 1.8, 3.4], l: [0.5, 1.35, -1.8], fov: 54 }, d: 90, acts: [{ c: "babcia", x: -0.3, z: -0.2, r: 0.4, face: "grin", pose: { point: 1 } }],
     props: (t) => <Mammoth p={[1.6, 0.5, -3]} t={t} s={0.8} ry={-0.5} />, words: "Und Oma kauft ein MAMMUT" },
@@ -54,9 +54,11 @@ const CROWD = Array.from({ length: 24 }, (_, k) => {
 const Crowd: React.FC<{ t: number; hussFrom?: number }> = ({ t, hussFrom = 1e9 }) => <>{CROWD.map((c, k) => {
   const huss = t >= hussFrom, tt = huss ? hussFrom : t;
   let z = c.z0 + c.dir * c.sp * tt; z = -11 - ((((-11 - z) % 36) + 36) % 36);
+  let x = c.x;
+  if (huss) { const row = Math.floor(k / 6), col = k % 6; x = (col - 2.5) * 1.15 + (row % 2) * 0.55; z = -12 - row * 1.6; }
   const jy = huss ? Math.abs(Math.sin((t - hussFrom) * Math.PI * 2.4 + k * 0.15)) * 0.45 : 0;
   return <R6 key={k} look={c.look} t={t + c.ph} pose={huss ? { armsUp: 1 } : { walk: 1, walkSpeed: c.sp * 1.3 }}
-    position={[c.x, jy, z]} rotY={huss ? (c.x > 0 ? -0.6 : 0.6) : c.dir > 0 ? Math.PI : 0} />;
+    position={[x, jy, z]} rotY={huss ? -x * 0.08 : c.dir > 0 ? Math.PI : 0} />;
 })}</>;
 const STARTS = SHOTS.reduce<number[]>((a, s, i) => [...a, i ? a[i - 1] + SHOTS[i - 1].d : 0], []);
 export const STADT_WZOR_LOOK_FRAMES = STARTS[STARTS.length - 1] + SHOTS[SHOTS.length - 1].d;
@@ -93,7 +95,7 @@ export const StadtWzorLook: React.FC = () => {
         <L.C t={t} />
         {(S.acts ?? []).map((a, k) => <R6 key={k} look={{ ...BLOCK_CAST[a.c], ...(a.face ? { face: a.face } : {}) }} t={t + k * 0.37} pose={a.pose ?? {}}
           position={[L.spot[0] + a.x, L.spot[1], a.z ?? L.spot[2]]} rotY={a.r ?? 0} />)}
-        {S.loc === "avenue" && <Crowd t={t} hussFrom={STARTS[1] / fps + 0.5} />}
+        {S.loc === "avenue" && <Crowd t={t} hussFrom={STARTS[1] / fps} />}
         {S.props?.(t)}
         <Fx focus={null} bokeh={0} {...FX_WZOR} />
       </ThreeCanvas>}
