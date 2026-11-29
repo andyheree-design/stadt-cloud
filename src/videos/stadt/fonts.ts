@@ -10,7 +10,7 @@ const load = (family: string, file: string, weight: string): string => {
   loaded.set(key, family);
   if (typeof window === "undefined" || typeof FontFace === "undefined") return family;
   const h = delayRender("font " + family + " " + weight);
-  const f = new FontFace(family, `url(${staticFile("fonts/" + file)}) format("woff2")`, { weight, style: "normal", display: "block" });
+  const f = new FontFace(family, `url(${staticFile("fonts/" + file)}) format("${file.endsWith(".ttf") ? "truetype" : "woff2"}")`, { weight, style: "normal", display: "block" });
   pending.push(f.load().then(() => { document.fonts.add(f); continueRender(h); }).catch((e) => cancelRender(e)));
   return family;
 };
@@ -23,3 +23,6 @@ load("Nunito", "Nunito-900.woff2", "700 900");
 export const fredoka = load("Fredoka Local", "Fredoka-var.woff2", "300 700");
 /** Rozwiązuje się, gdy WSZYSTKIE lokalne fonty są w document.fonts (canvas-tekstury rysować dopiero po tym). */
 export const fontsReady = (): Promise<void> => Promise.all(pending).then(() => undefined);
+// kroje „miniaturowe” z github.com/google/fonts (OFL/Apache) — branding profilu
+export const luckiest = load("Luckiest Guy Local", "pro/LuckiestGuy-Regular.ttf", "400");
+export const lilita = load("Lilita One Local", "pro/LilitaOne-Regular.ttf", "400");
