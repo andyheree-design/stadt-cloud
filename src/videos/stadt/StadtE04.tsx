@@ -23,14 +23,14 @@ const cl = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
 // ---------- aktorzy ----------
 type Act = { c: string; x: number; z?: number; y?: number; r?: number; pose?: R6Pose; face?: any; look?: Partial<R6Look>;
-  stars?: { n: number; pops?: number[]; blink?: boolean }; shades?: boolean; hand?: React.ReactNode; s?: number };
+  stars?: { n: number; pops?: number[]; blink?: boolean; size?: number }; shades?: boolean; hand?: React.ReactNode; s?: number };
 const HEAD_TOP = 1.3; // nad fryzurą (głowa: środek 0.92, góra 1.05)
 const Actor: React.FC<{ a: Act; L: typeof LOCATIONS[string]; f: number; k: number }> = ({ a, L, f, k }) => {
   const t = f / FPS, s = a.s ?? 1, p: V3 = [L.spot[0] + a.x, L.spot[1] + (a.y ?? 0), a.z ?? L.spot[2]];
   return <group position={p} rotation={[0, a.r ?? 0, 0]} scale={s}>
     <R6 look={{ ...BLOCK_CAST[a.c], ...(a.look ?? {}), ...(a.face ? { face: a.face } : {}) }} t={t + k * 0.37} pose={a.pose ?? {}}>{a.hand}</R6>
     {a.shades && <Shades p={[0, 0.955, 0.13]} />}
-    {a.stars && <Stars n={a.stars.n} f={f} p={[0, HEAD_TOP, 0]} pops={a.stars.pops} blink={a.stars.blink} />}
+    {a.stars && <Stars n={a.stars.n} f={f} p={[0, HEAD_TOP, 0]} pops={a.stars.pops} blink={a.stars.blink} size={a.stars.size ?? (a.stars.n >= 5 ? 0.1 : 0.13)} />}
   </group>;
 };
 
@@ -106,9 +106,9 @@ const SHOTS: Record<string, Shot> = {
   heliSchool: { loc: "academy", cam: { p: [0.5, 1.2, -4.5], l: [0, 2.6, -9], fov: 52 }, props: ({ f, u }) => <Heli p={[-3 + u * 3, 7, -10]} f={f} ry={0.6} beam={7} />,
     acts: () => [{ c: "lehrer", x: 0, face: "shock", pose: { armsUp: 1 }, stars: { n: 4, blink: true } }] },
   // 8. TWIST: „Und ich? Ich hab null Sterne.” — Ich przed lustrem, nad głową pusto
-  mirror: { loc: "bedroom", cam: { p: [1.6, 1.5, 2.6], l: [-0.1, 1.1, -1.0], fov: 46 },
+  mirror: { loc: "bedroom", cam: { p: [2.2, 1.5, 2.2], l: [-0.3, 1.1, -1.4], fov: 46 },
     props: () => <MirrorFrame p={[-0.2, 1.15, -1.55]} />,
-    acts: () => [{ c: ICH, x: 0.55, z: -0.5, r: Math.PI * 0.9, face: "sad", pose: { headScratch: 1 } }, { c: ICH, x: -0.25, z: -1.95, r: 0.1, face: "sad", pose: { headScratch: 1 } }] },
+    acts: () => [{ c: ICH, x: 0.9, z: -0.6, r: Math.PI * 0.85, face: "sad", pose: { headScratch: 1 } }, { c: ICH, x: -0.25, z: -1.95, r: 0.1, face: "sad", pose: { headScratch: 1 } }] },
   // 9. jedyny bez gwiazdek w całym mieście — kamera wznosi się
   onlyMeWide: { loc: "avenue", cam: { p: [0, 2.0, -3.5], l: [0, 1.0, -9], fov: 50, mv: [0, 6.5, 2.5] }, crowd: () => ({ f: 0, mode: "stare", zOff: 0 }),
     acts: () => [{ c: ICH, x: 0, z: -8.6, face: "sad", pose: {} }] },
@@ -135,7 +135,7 @@ const SHOTS: Record<string, Shot> = {
   marketBreath: { loc: "avenue", cam: { p: [0.2, 1.35, -5.6], l: [0, 1.25, -8.6], fov: 44, mv: [0, 0, 1.0] }, crowd: () => ({ f: 0, mode: "stare" }),
     acts: () => [{ c: ICH, x: 0, z: -8.6, r: 0, face: "evil", pose: { cross: 1 } }] },
   // 15. PUENTA: Ich krzyczy „Huss” → 5 gwiazdek
-  ichScream: { loc: "avenue", cam: { p: [0.15, 1.6, -5.4], l: [0, 1.45, -8.6], fov: 46 }, crowd: () => ({ f: 0, mode: "stare" }),
+  ichScream: { loc: "avenue", cam: { p: [0.15, 1.65, -4.9], l: [0, 1.4, -8.6], fov: 46 }, crowd: () => ({ f: 0, mode: "stare" }),
     acts: () => [{ c: ICH, x: 0, z: -8.6, face: "happy", pose: { armsUp: 1, talk: 1 }, stars: { n: 5, pops: [2463, 2470, 2477, 2484, 2491] } }] },
   streetJump: { loc: "avenue", cam: { p: [0.6, 1.2, -4.2], l: [0, 1.5, -12], fov: 56 }, crowd: () => ({ f: 0, mode: "huss", hussFrom: 2548 / FPS, allFive: true }),
     props: ({ t }) => <Confetti p={[0, 0, -11]} t={t} t0={2607 / FPS} />,
