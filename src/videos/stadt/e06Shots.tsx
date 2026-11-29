@@ -91,7 +91,7 @@ export const SHOTS_E06: Record<string, SpecE03> = {
   rathausWide: { ...B.rathausWide, ui: snowy(st("24.12. 🎄", RED, 10)) },
   copsStorm: { ...B.copDemo, cam: { ...B.copDemo.cam, shake: 0.008 }, ui: st("RAZZIA 🚨", RED, 4) },
   // 12 — Und wer sitzt da? Der Bürgermeister mit Adventskalender. Alle Türchen offen.
-  freeze6: { ...B.crowdFreeze },
+  freeze6: { ...B.crowdFreeze, ui: snowy() },
   mayorAdvent: { ...B.mayorSmile, ui: (s) => <Advent at={s} from={20} to={24} dur={30} /> },
   adventOpen: { ...B.mayor68, ui: both((s) => <Advent at={s} from={24} to={24} />, st("24/24 OFFEN 🍫", RED, 6, 1000)) },
   // 13 — Jetzt feiert die ganze Stadt Weihnachten. Sogar im Gefängnis.
@@ -105,4 +105,4 @@ export const SHOTS_E06: Record<string, SpecE03> = {
 
 // Huss/narrator po świątecznemu: czapka Mikołaja zamiast samego 67, śnieg w kadrze (refren ilustruje odcinek)
 const xmasIch = (sp: SpecE03): SpecE03 => ({ ...sp, acts: sp.acts?.map((a) => a.c === "ich" ? { ...a, look: { ...(a.look ?? {}), hat: "santa" as const, hatColor: "#d01f2a", hatAccent: "#ffffff" }, pose: a.pose?.six7 ? { ...a.pose, six7: 0, dance: 1, jump: 0.4 } : a.pose } : a), ui: snowy(sp.ui) });
-for (const k of ["hussLow", "hussGrind", "hussSix", "hussFast", "hussOutro", "ichSmug", "ichPoint"]) if (SHOTS_E06[k]) SHOTS_E06[k] = xmasIch(SHOTS_E06[k]);
+for (const k of ["kevinQ", "hussLow", "hussGrind", "hussSix", "hussFast", "hussOutro", "ichSmug", "ichPoint"]) if (SHOTS_E06[k]) SHOTS_E06[k] = xmasIch(SHOTS_E06[k]);
