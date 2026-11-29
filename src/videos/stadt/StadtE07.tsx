@@ -77,7 +77,7 @@ const WordCounter: React.FC<{ f: number }> = ({ f }) => {
   if (!k || k.n < 0) return null;
   const age = f - k.f, pop = age < 10 ? 1 + 0.25 * (1 - age / 10) : 1, low = k.n <= 7;
   const col = low ? "#ff2b2b" : k.who === "lena" ? "#b98cff" : "#3dff6a";
-  return <div style={{ position: "absolute", top: 250, right: 56, transform: `scale(${pop})`, transformOrigin: "right top", background: "rgba(10,10,20,.78)", border: `6px solid ${col}`, borderRadius: 26, padding: "12px 26px", fontFamily, fontWeight: 800, color: "#fff", textAlign: "center", boxShadow: "0 10px 30px rgba(0,0,0,.5)" }}>
+  return <div style={{ position: "absolute", top: 540, right: 40, transform: `scale(${pop})`, transformOrigin: "right top", background: "rgba(10,10,20,.78)", border: `6px solid ${col}`, borderRadius: 26, padding: "12px 26px", fontFamily, fontWeight: 800, color: "#fff", textAlign: "center", boxShadow: "0 10px 30px rgba(0,0,0,.5)" }}>
     <div style={{ fontSize: 34, color: col, letterSpacing: 2 }}>{k.who === "lena" ? "LENA" : "KEVIN"}</div>
     <div style={{ fontSize: 92, lineHeight: 1, color: low ? "#ff4b4b" : "#fff" }}>{k.n}</div>
     <div style={{ fontSize: 28, opacity: 0.85 }}>WÖRTER</div>

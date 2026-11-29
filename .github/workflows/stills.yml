@@ -33,8 +33,8 @@ jobs:
         with: { pattern: "stills_*", path: stills, merge-multiple: true }
       - run: |
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
-          ls stills | sort > l.txt; n=$(wc -l < l.txt); echo "$n klatek"
-          ffmpeg -hide_banner -loglevel error -pattern_type glob -i 'stills/*.png' -vf "scale=180:320,drawtext=text='%{n}':x=4:y=4:fontsize=22:fontcolor=yellow:box=1:boxcolor=black,tile=10x4" -frames:v 1 sheet.jpg
+          ls stills | sort > l.txt; n=$(wc -l < l.txt); echo "$n klatek"; [ "$n" -le 90 ] || { echo "B-38: >90 klatek, arkusz nie pokaże wszystkich"; exit 1; }
+          ffmpeg -hide_banner -loglevel error -pattern_type glob -i 'stills/*.png' -vf "scale=180:320,drawtext=text='%{n}':x=4:y=4:fontsize=22:fontcolor=yellow:box=1:boxcolor=black,tile=10x9" -frames:v 1 sheet.jpg
           ffmpeg -hide_banner -loglevel error -pattern_type glob -i 'stills/*.png' -vf "signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=yavg.txt" -f null -
           grep -o 'YAVG=[0-9.]*' yavg.txt | tr '\n' ' '
       - uses: actions/upload-artifact@v4

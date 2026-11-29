@@ -131,9 +131,9 @@ export const SHOTS_E07: Record<string, SpecE03> = {
   lenaMystery: { ...B.pupilsShock, cam: SCHOOLCAM, acts: B.pupilsShock.acts!.map((a, i) => i === 0 ? { ...a, c: "lena", face: "smile" as const, pose: {} } : { ...a, face: "shock" as const, pose: { headScratch: 1 } }), props: board(["Für was???"]), ui: st("FÜR WAS? 🤔", VIO, 4) },
   // 12 — Bis eines Nachmittags ein Zettel von Lena auf meinem Tisch lag.
   classAfternoon: { ...B.pupilsShock, cam: SCHOOLCAM, acts: B.pupilsShock.acts!.map((a, i) => i === 0 ? { ...a, c: "kevin", face: "happy" as const, pose: { talk: 1 } } : { ...a, face: "smile" as const, pose: {} }), props: board(["14:30", "Mathe"]), ui: st("NACHMITTAGS ☀️", GOLD, 4) },
-  noteDesk: { ...D0, ...close("kevin", SCH.x - 0.4, SCH.z + 0.5, { r: -PI / 2, face: "shock", pose: { lean: 0.25 }, zoom: 0.85 }), props: () => <Paper position={[SCH.x - 0.95, 0.75, SCH.z + 0.45]} rot={[-PI / 2, 0, 0.3]} />, ui: note(1) },
+  noteDesk: { ...D0, ...close("kevin", SCH.x - 0.4, SCH.z + 0.5, { r: -PI / 2, face: "shock", pose: { lean: 0.25 }, zoom: 0.85 }), ui: note(1) },
   // 13 — „Brunnen, siebzehn Uhr. Heute läuft meine Zeit ab.“
-  noteRead: { ...D0, ...close("kevin", SCH.x - 0.4, SCH.z + 0.5, { r: -PI / 2 + 0.2, face: "happy", pose: { lean: 0.15 }, zoom: 0.9 }), props: () => <Paper position={[SCH.x - 0.95, 0.75, SCH.z + 0.45]} rot={[-PI / 2, 0, 0.3]} />, ui: note(4) },
+  noteRead: { ...D0, ...close("kevin", SCH.x - 0.4, SCH.z + 0.5, { r: -PI / 2 + 0.2, face: "happy", pose: { lean: 0.15 }, zoom: 0.9 }), ui: note(4) },
   noteClose: { ...D0, ...close("kevin", SCH.x - 0.4, SCH.z + 0.5, { r: -PI / 2, face: "shock", pose: { armsUp: 0.4 }, zoom: 0.68, fast: true, shake: 0.008 }), ui: st("HEUTE?! 😳", PINK, 0) },
   // 14 — Ich hatte noch einundvierzig Wörter.
   kevin41: { ...kc({ face: "smug", pose: { headScratch: 1 }, zoom: 0.85 }), ui: st("41 ÜBRIG ✅", GREEN, 4) },
