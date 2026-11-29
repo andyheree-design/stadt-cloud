@@ -8,6 +8,7 @@ import { StadtE01v3, STADT_E01V3_FRAMES } from "../src/videos/stadt/StadtE01v3";
 import { StadtE02, STADT_E02_FRAMES } from "../src/videos/stadt/StadtE02";
 import { StadtE03, STADT_E03_FRAMES } from "../src/videos/stadt/StadtE03";
 import { StadtE04, STADT_E04_FRAMES } from "../src/videos/stadt/StadtE04";
+import { StadtE05, STADT_E05_FRAMES } from "../src/videos/stadt/StadtE05";
 import { StadtAvatar } from "../src/videos/stadt/Avatar";
 import { StadtBanner } from "../src/videos/stadt/Banner";
 
@@ -20,6 +21,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="StadtE02" component={StadtE02} durationInFrames={STADT_E02_FRAMES} fps={60} width={1080} height={1920} />
     <Composition id="StadtE03" component={StadtE03} durationInFrames={STADT_E03_FRAMES} fps={60} width={1080} height={1920} />
     <Composition id="StadtE04" component={StadtE04} durationInFrames={STADT_E04_FRAMES} fps={60} width={1080} height={1920} />
+    <Composition id="StadtE05" component={StadtE05} durationInFrames={STADT_E05_FRAMES} fps={60} width={1080} height={1920} />
     <Composition id="StadtAvatar" component={StadtAvatar} durationInFrames={1} fps={60} width={1080} height={1080} />
     <Composition id="StadtBanner" component={StadtBanner} durationInFrames={1} fps={60} width={2560} height={1440} />
   </>
