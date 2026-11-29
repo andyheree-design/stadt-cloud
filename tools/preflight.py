@@ -116,6 +116,22 @@ if shots_src.exists() and int(m.group(1)) >= 6:
     puste = [k for k, body in re.findall(r"^\s{2}(\w+):\s*\{(.*?)\},?\s*$", src, re.M) if "acts" in body and "props" not in body and "ui" not in body]
     if puste: uwagi.append(f"[B-20] ujęcia bez props/ui (dodać dosłowny szczegół): {puste[:12]}")
 
+# B-24: emoji w komentarzach (CommentJail) renderuje się jako krzaczek
+if shots_src.exists():
+    em = re.findall(r'text="([^"]*[🀀-🿿][^"]*)"', shots_src.read_text(encoding="utf-8"))
+    if em: zle("B-24", f"emoji w text= (krzaczek w CommentJail): {em[:4]}")
+
+# B-25: arkusz klatek ujęć z chmury musi przejść dla bieżącego commita src/ (zasłonięcia)
+try:
+    head = subprocess.run(["git", "log", "-1", "--format=%H", "--", "src", "public"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    rq = urllib.request.Request(f"https://api.github.com/repos/{REPO}/actions/workflows/stills.yml/runs?per_page=10",
+                                headers={"Authorization": f"Bearer {tok.group(1)}"} if tok else {})
+    sr_ = json.load(urllib.request.urlopen(rq, timeout=20))["workflow_runs"]
+    ok = [r for r in sr_ if r["conclusion"] == "success" and subprocess.run(["git", "merge-base", "--is-ancestor", head, r["head_sha"]], cwd=ROOT).returncode == 0]
+    if not ok: zle("B-25", "brak udanego arkusza klatek (stills.json) dla bieżącego src — najpierw arkusz, obejrzeć, potem render")
+except Exception as e:
+    uwagi.append(f"[B-25] nie sprawdziłem arkusza ({e.__class__.__name__})")
+
 # B-06: TypeScript czysty
 if not szybko:
     r = subprocess.run("npx tsc --noEmit -p .", shell=True, cwd=ROOT, capture_output=True, text=True)
