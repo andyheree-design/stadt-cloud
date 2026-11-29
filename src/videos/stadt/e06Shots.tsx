@@ -72,8 +72,8 @@ export const SHOTS_E06: Record<string, SpecE03> = {
   omaBake: { ...B.omaCake, props: (u, t) => <Cake position={[OMA.x + 0.75, 0.35, OMA.z + 0.55]} t={t} rotY={0.9} text="XMAS" />, ui: st("🍪 TROTZDEM", "#ff8a00", 10) },
   omaSecret: { ...B.omaSmug, fxo: { ...(B.omaSmug.fxo ?? {}), bright: -0.12, sat: 0.1 }, ui: st("PSST… KELLER 🤫", "#7a3cff", 6) },
   // 5 — Der Dönermann verkauft jetzt Glühwein unter der Theke.
-  doenerGluh: { ...B.doenerMurat, cam: { p: [1.75, 1.5, -4.75], l: [2.95, 1.3, -6.0], fov: 40, zoom: 0.9, fast: true, shake: 0.005, focus: [2.95, 1.3, -6.0] }, props: () => null, acts: [MURAT("smug", { talk: 1 })], ui: st("🍷 GLÜHWEIN", "#b0122a", 12) },
-  doenerSecret: { ...B.doenerMurat, cam: { p: [1.75, 1.5, -4.75], l: [2.95, 1.3, -6.0], fov: 40, zoom: 0.9, fast: true, shake: 0.005, focus: [2.95, 1.3, -6.0] }, props: () => null, acts: [MURAT("wink", { point: 1 })], ui: st("UNTER DER THEKE 🤫", "#555", 4) },
+  doenerGluh: { ...B.doenerMurat, cam: { p: [1.7, 1.3, -4.8], l: [2.95, 1.18, -6.0], fov: 40, zoom: 0.92, fast: true, shake: 0.005, focus: [2.95, 1.3, -6.0] }, props: () => null, acts: [MURAT("smug", { talk: 1 })], ui: st("🍷 GLÜHWEIN", "#b0122a", 12) },
+  doenerSecret: { ...B.doenerMurat, cam: { p: [1.7, 1.3, -4.8], l: [2.95, 1.18, -6.0], fov: 40, zoom: 0.92, fast: true, shake: 0.005, focus: [2.95, 1.3, -6.0] }, props: () => null, acts: [MURAT("wink", { point: 1 })], ui: st("UNTER DER THEKE 🤫", "#555", 4) },
   // 6 — In der Schule singen die Kinder Stille Nacht, aber wirklich still.
   // B-19: śpiewające dzieci W KADRZE (było: tablica, dzieci na krawędzi)
   schoolSing: { ...B.pupilsShock, cam: SCHOOLCAM, acts: B.pupilsShock.acts!.map((a, i) => ({ ...a, face: "happy", pose: { talk: 1, dance: i % 2 ? 0.4 : 0 } })), props: boardXmas, ui: st("🎶 STILLE NACHT", GREEN, 20) },
