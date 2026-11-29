@@ -72,12 +72,12 @@ export const SHOTS_E06: Record<string, SpecE03> = {
   omaBake: { ...B.omaCake, props: (u, t) => <Cake position={[OMA.x + 0.75, 0.35, OMA.z + 0.55]} t={t} rotY={0.9} text="XMAS" />, ui: st("🍪 TROTZDEM", "#ff8a00", 10) },
   omaSecret: { ...B.omaSmug, fxo: { ...(B.omaSmug.fxo ?? {}), bright: -0.12, sat: 0.1 }, ui: st("PSST… KELLER 🤫", "#7a3cff", 6) },
   // 5 — Der Dönermann verkauft jetzt Glühwein unter der Theke.
-  doenerGluh: { ...B.doenerMurat, acts: [MURAT("smug", { talk: 1 })], ui: st("🍷 GLÜHWEIN", "#b0122a", 12) },
-  doenerSecret: { ...B.doenerMurat, acts: [MURAT("wink", { point: 1 })], ui: st("UNTER DER THEKE 🤫", "#555", 4) },
+  doenerGluh: { ...B.doenerMurat, cam: { p: [1.75, 1.5, -4.75], l: [2.95, 1.3, -6.0], fov: 40, zoom: 0.9, fast: true, shake: 0.005, focus: [2.95, 1.3, -6.0] }, props: () => null, acts: [MURAT("smug", { talk: 1 })], ui: st("🍷 GLÜHWEIN", "#b0122a", 12) },
+  doenerSecret: { ...B.doenerMurat, cam: { p: [1.75, 1.5, -4.75], l: [2.95, 1.3, -6.0], fov: 40, zoom: 0.9, fast: true, shake: 0.005, focus: [2.95, 1.3, -6.0] }, props: () => null, acts: [MURAT("wink", { point: 1 })], ui: st("UNTER DER THEKE 🤫", "#555", 4) },
   // 6 — In der Schule singen die Kinder Stille Nacht, aber wirklich still.
   // B-19: śpiewające dzieci W KADRZE (było: tablica, dzieci na krawędzi)
   schoolSing: { ...B.pupilsShock, cam: SCHOOLCAM, acts: B.pupilsShock.acts!.map((a, i) => ({ ...a, face: "happy", pose: { talk: 1, dance: i % 2 ? 0.4 : 0 } })), props: boardXmas, ui: st("🎶 STILLE NACHT", GREEN, 20) },
-  pupilsSilent: { ...B.pupilsShock, cam: { ...SCHOOLCAM, mv: [0.15, 0, -0.25], zoom: 0.9 }, acts: B.pupilsShock.acts!.map((a) => ({ ...a, face: "smug", pose: { cross: 1 } })), props: boardXmas, ui: st("🔇 0 dB", "#555", 6) },
+  pupilsSilent: { ...B.pupilsShock, cam: { ...SCHOOLCAM, mv: [0, 0, 0], zoom: 0.85 }, acts: B.pupilsShock.acts!.map((a) => ({ ...a, face: "smug", pose: { cross: 1 } })), props: boardXmas, ui: st("🔇 0 dB", "#555", 6) },
   // 7 — Der Postbote bringt keine Geschenke mehr, nur noch Rechnungen.
   postNo: { ...B.postDoor, ui: st("KEINE GESCHENKE ❌", RED, 8) },
   postBills: { ...B.postEmpty, acts: [], ui: (s) => <Counter from={0} to={24} at={s} dur={30} icon="🧾" suffix=" Rechnungen" /> },
@@ -107,4 +107,8 @@ export const SHOTS_E06: Record<string, SpecE03> = {
 
 // Huss/narrator po świątecznemu: czapka Mikołaja zamiast samego 67, śnieg w kadrze (refren ilustruje odcinek)
 const xmasIch = (sp: SpecE03): SpecE03 => ({ ...sp, acts: sp.acts?.map((a) => a.c === "ich" ? { ...a, look: { ...(a.look ?? {}), hat: "santa" as const, hatColor: "#d01f2a", hatAccent: "#ffffff" }, pose: a.pose?.six7 ? { ...a.pose, six7: 0, dance: 1, jump: 0.4 } : a.pose } : a), ui: snowy(sp.ui) });
+// B-19: w odjeździe (hussOutro) cel kamery uciekał szybciej niż kamera -> twarz na krawędzi. Cel trzymany na Ich do ~85%.
+{ const sp: any = SHOTS_E06.hussOutro; if (sp?.cam?.fn) { const fn0 = sp.cam.fn, f0 = fn0(0);
+  const fn = (u: number) => { const o = fn0(u), w = u < 0.4 ? 1 : Math.max(0, 1 - (u - 0.4) / 0.45) ** 0.7; return { ...o, l: o.l.map((v: number, i: number) => v * (1 - w) + f0.l[i] * w) }; };
+  SHOTS_E06.hussOutro = { ...sp, cam: { ...sp.cam, fn, focus: (u: number) => fn(u).l } }; } }
 for (const k of ["kevinQ", "hussLow", "hussGrind", "hussSix", "hussFast", "hussOutro", "ichSmug", "ichPoint"]) if (SHOTS_E06[k]) SHOTS_E06[k] = xmasIch(SHOTS_E06[k]);
