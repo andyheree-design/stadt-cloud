@@ -137,16 +137,16 @@ export const StadtBannerNeon: React.FC = () => {
     <NeonBg w={2560} h={1440} horizon={930} />
     {ready && <>
       <Fig st="neon" x={0} y={0} w={2560} h={1440} faceY={690} scale={0.0016} f={NEONF} who={[
-        { c: "schueler", px: 790, z: 0.1, r: 0.35, face: "grin", pose: { wave: 1 }, shades: true },
-        { c: "lehrer", px: 560, z: -0.6, r: 0.4, face: "smug", pose: { headScratch: 1 } },
-        { c: "babcia", px: 1760, z: 0, r: -0.3, face: "happy", pose: { point: 1 } },
-        { c: "polizist", px: 1990, z: -0.4, r: -0.4, face: "shock", pose: { armsUp: 1 } },
+        { c: "schueler", px: 720, z: 0.1, r: -0.2, face: "grin", pose: { point: 1 }, shades: true },
+        { c: "lehrer", px: 330, z: -0.6, r: 0.5, face: "smug", pose: { headScratch: 1 } },
+        { c: "babcia", px: 1870, z: 0, r: -0.3, face: "happy", pose: { headScratch: 1 } },
+        { c: "polizist", px: 2150, z: -0.5, r: -0.4, face: "shock", pose: { armsUp: 1 } },
       ]} />
-      <div style={{ position: "absolute", left: 980, top: 535, width: 600, height: 370, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-        border: "6px solid #bff8ff", borderRadius: 28, boxShadow: `0 0 10px #fff, 0 0 30px #2fe6ff, 0 0 70px #2fe6ff, inset 0 0 30px rgba(47,230,255,.5)`, background: "rgba(10,4,30,.55)" }}>
-        <div style={{ fontFamily: lilita, fontSize: 84, letterSpacing: 10, color: "#eaffff", textShadow: neon("#2fe6ff", 84) }}>IN DIESER</div>
-        <div style={{ fontFamily: luckiest, fontSize: 176, lineHeight: 1, marginTop: -6, color: "#fff0fb", textShadow: neon("#ff3fc8", 176) }}>STADT</div>
-        <div style={{ fontFamily: lilita, fontSize: 36, color: "#ffe8a8", textShadow: neon("#ff9a2f", 36), marginTop: 4 }}>Jeden Tag eine neue Geschichte</div>
+      <div style={{ position: "absolute", left: 870, top: 515, width: 820, height: 410, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+        border: "6px solid #bff8ff", borderRadius: 28, boxShadow: `0 0 10px #fff, 0 0 30px #2fe6ff, 0 0 70px #2fe6ff, inset 0 0 30px rgba(47,230,255,.5)`, background: "rgba(10,4,30,.9)" }}>
+        <div style={{ fontFamily: lilita, fontSize: 100, letterSpacing: 12, color: "#eaffff", textShadow: neon("#2fe6ff", 100) }}>IN DIESER</div>
+        <div style={{ fontFamily: luckiest, fontSize: 220, lineHeight: 1, marginTop: -8, color: "#fff0fb", textShadow: neon("#ff3fc8", 220) }}>STADT</div>
+        <div style={{ fontFamily: lilita, fontSize: 50, letterSpacing: 1, color: "#fff3cc", textShadow: neon("#ff9a2f", 50), marginTop: 6 }}>Jeden Tag eine neue Geschichte</div>
       </div>
     </>}
   </AbsoluteFill>;
