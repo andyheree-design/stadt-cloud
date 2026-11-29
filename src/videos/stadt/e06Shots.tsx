@@ -28,11 +28,11 @@ export const XmasTree: React.FC<{ position: [number, number, number]; t: number;
 };
 
 /** kalendarz adwentowy 2D (u góry, poza strefą napisów): otwierają się okienka od `from` do `to` */
-export const Advent: React.FC<{ at: number; from?: number; to?: number; dur?: number; top?: number }> = ({ at, from = 0, to = 1, dur = 30, top = 200 }) => {
+export const Advent: React.FC<{ at: number; from?: number; to?: number; dur?: number; top?: number; sc?: number }> = ({ at, from = 0, to = 1, dur = 30, top = 200, sc = 1 }) => {
   const f = useCurrentFrame() - at, { fps } = useVideoConfig();
   if (f < 0) return null;
   const k = spring({ frame: f, fps, config: { damping: 12, stiffness: 160 } }), open = Math.round(from + (to - from) * Math.min(1, f / dur));
-  return <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", justifyContent: "center", transform: `scale(${0.6 + 0.4 * k})`, opacity: k }}>
+  return <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", justifyContent: "center", transform: `scale(${(0.6 + 0.4 * k) * sc})`, opacity: k }}>
     <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 104px)", gap: 10, padding: 18, background: "#8e1018", borderRadius: 24, border: "8px solid #ffd23a", boxShadow: "0 14px 40px rgba(0,0,0,.55)" }}>
       {Array.from({ length: 24 }, (_, i) => { const o = i < open;
         return <div key={i} style={{ height: 96, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: fredoka, fontWeight: 700, fontSize: o ? 54 : 44,
@@ -57,6 +57,7 @@ const OMA = { x: SPOT.oma.x, z: SPOT.oma.z }, KX = SPOT.kevin.x - 0.4, KZ = SPOT
 const SCH = { x: SPOT.schule.x, z: SPOT.schule.z };
 const boardXmas = () => <group position={[SCH.x + 0.6, 0.35, SCH.z + 0.2]} scale={0.62}><SchoolBoard position={[0, 1.15, 0]} rotY={-PI / 2} rows={["Stille Nacht", "aber STILL!"]} /></group>;
 const cellTree = (t: number, cuffs = false) => <XmasTree position={[0.55, 0.1, CZ - 1.4]} t={t} scale={0.8} cuffs={cuffs} />;
+const SCHOOLCAM = { p: [SCH.x - 0.5, 1.2, SCH.z + 0.25], l: [SCH.x - 2.2, 0.72, SCH.z], fov: 52, mv: [-0.25, 0, 0], zoom: 0.92, fast: true, shake: 0.004, focus: [SCH.x - 2.1, 0.75, SCH.z] } as any;
 const PARTY = [{ dance: 1 }, { armsUp: 1, jump: 0.4 }, { dance: 0.7, talk: 1 }, { wave: 1, jump: 0.3 }, { armsUp: 0.8, dance: 0.5 }];
 
 export const SHOTS_E06: Record<string, SpecE03> = {
@@ -71,12 +72,12 @@ export const SHOTS_E06: Record<string, SpecE03> = {
   omaBake: { ...B.omaCake, props: (u, t) => <Cake position={[OMA.x + 0.75, 0.35, OMA.z + 0.55]} t={t} rotY={0.9} text="XMAS" />, ui: st("🍪 TROTZDEM", "#ff8a00", 10) },
   omaSecret: { ...B.omaSmug, fxo: { ...(B.omaSmug.fxo ?? {}), bright: -0.12, sat: 0.1 }, ui: st("PSST… KELLER 🤫", "#7a3cff", 6) },
   // 5 — Der Dönermann verkauft jetzt Glühwein unter der Theke.
-  doenerGluh: { ...B.doenerMurat, acts: [MURAT("smug", { talk: 1 })], props: () => <Kasse position={[2.15, 1.05, -5.4]} rotY={-0.6} text="GLÜHWEIN" />, ui: st("🍷 GLÜHWEIN", "#b0122a", 12) },
-  doenerSecret: { ...B.doenerMurat, acts: [MURAT("wink", { point: 1 })], props: () => <Kasse position={[2.15, 1.05, -5.4]} rotY={-0.6} text="PSST" />, ui: st("UNTER DER THEKE 🤫", "#555", 4) },
+  doenerGluh: { ...B.doenerMurat, acts: [MURAT("smug", { talk: 1 })], ui: st("🍷 GLÜHWEIN", "#b0122a", 12) },
+  doenerSecret: { ...B.doenerMurat, acts: [MURAT("wink", { point: 1 })], ui: st("UNTER DER THEKE 🤫", "#555", 4) },
   // 6 — In der Schule singen die Kinder Stille Nacht, aber wirklich still.
   // B-19: śpiewające dzieci W KADRZE (było: tablica, dzieci na krawędzi)
-  schoolSing: { ...B.pupilsShock, acts: B.pupilsShock.acts!.map((a, i) => ({ ...a, face: "happy", pose: { talk: 1, dance: i % 2 ? 0.4 : 0 } })), props: boardXmas, ui: st("🎶 STILLE NACHT", GREEN, 20) },
-  pupilsSilent: { ...B.pupilsShock, acts: B.pupilsShock.acts!.map((a) => ({ ...a, face: "smug", pose: { cross: 1 } })), props: boardXmas, ui: st("🔇 0 dB", "#555", 6) },
+  schoolSing: { ...B.pupilsShock, cam: SCHOOLCAM, acts: B.pupilsShock.acts!.map((a, i) => ({ ...a, face: "happy", pose: { talk: 1, dance: i % 2 ? 0.4 : 0 } })), props: boardXmas, ui: st("🎶 STILLE NACHT", GREEN, 20) },
+  pupilsSilent: { ...B.pupilsShock, cam: { ...SCHOOLCAM, mv: [0.15, 0, -0.25], zoom: 0.9 }, acts: B.pupilsShock.acts!.map((a) => ({ ...a, face: "smug", pose: { cross: 1 } })), props: boardXmas, ui: st("🔇 0 dB", "#555", 6) },
   // 7 — Der Postbote bringt keine Geschenke mehr, nur noch Rechnungen.
   postNo: { ...B.postDoor, ui: st("KEINE GESCHENKE ❌", RED, 8) },
   postBills: { ...B.postEmpty, acts: [], ui: (s) => <Counter from={0} to={24} at={s} dur={30} icon="🧾" suffix=" Rechnungen" /> },
@@ -85,7 +86,7 @@ export const SHOTS_E06: Record<string, SpecE03> = {
   kevinSanta: { light: "day", fx: "close", fxo: { sat: 0.3, bright: 0.05, bokeh: 3 }, ...close("kevin", KX, KZ, { r: -PI / 2 + 0.25, face: "happy", pose: { wave: 1, jump: 0.3 }, look: SANTA, zoom: 0.72, fast: true, shake: 0.005 }), ui: snowy(st("🎅 VERKLEIDET", RED, 4)) },
   // 9 — Drei Sekunden später saß er drin. Mit Bart.
   flashArrest: { ...B.copArrest, acts: B.copArrest.acts!.map((a, i) => i === 0 ? { ...a, c: "kevin", face: "shock" as const, look: SANTA } : a), ui: (s) => <Counter from={3} to={0} at={s} dur={36} icon="⏱️" suffix=" s" /> },
-  cellBeard: { ...B.cellWide, acts: santa(B.cellWide.acts, "sad", { cross: 1 }), ui: st("MIT BART 🧔", "#555", 8) },
+  cellBeard: { ...B.cellWide, cam: { ...B.cellWide.cam, p: [0.5, 1.35, CZ + 1.7], l: [-0.4, 1.12, CZ - 1.3], fov: 40, mv: [-0.15, 0, -0.3], focus: [-0.4, 1.0, CZ - 1.3] }, acts: santa(B.cellWide.acts, "sad", { cross: 1 }), ui: st("MIT BART 🧔", "#555", 8) },
   // 10 — Ho, ho, ho, hinter Gittern.
   santaCell: { ...B.kevinWave, acts: santa(B.kevinWave.acts, "sad", { wave: 0.5 }), props: withProps(B.kevinWave, (u, t) => cellTree(t)), ui: snowy() },
   // 11 — Dann, an Heiligabend, stürmt die Polizei das Rathaus.
@@ -93,15 +94,15 @@ export const SHOTS_E06: Record<string, SpecE03> = {
   copsStorm: { ...B.copDemo, cam: { ...B.copDemo.cam, shake: 0.008 }, ui: st("RAZZIA 🚨", RED, 4) },
   // 12 — Und wer sitzt da? Der Bürgermeister mit Adventskalender. Alle Türchen offen.
   freeze6: { ...B.crowdFreeze, ui: snowy() },
-  mayorAdvent: { ...B.mayorSmile, ui: (s) => <Advent at={s} from={20} to={24} dur={30} /> },
-  adventOpen: { ...B.mayor68, ui: both((s) => <Advent at={s} from={24} to={24} />, st("24/24 OFFEN 🍫", RED, 6, 1000)) },
+  mayorAdvent: { ...B.mayorSmile, ui: (s) => <Advent at={s} from={20} to={24} dur={30} top={1230} sc={0.78} /> },
+  adventOpen: { ...B.mayor68, ui: both((s) => <Advent at={s} from={24} to={24} top={1230} sc={0.78} />, st("24/24 OFFEN 🍫", RED, 6)) },
   // 13 — Jetzt feiert die ganze Stadt Weihnachten. Sogar im Gefängnis.
   crowdXmas: { ...B.crowd67, acts: B.crowd67.acts!.map((a, i) => ({ ...a, face: "happy", pose: PARTY[i % PARTY.length] })),
     ui: snowy((s) => <Comments texts={["FROHE WEIHNACHTEN 🎄", "HO HO HO 🎅", "Kevin 💀"]} at={s} every={9} />) },
   cellParty: { ...B.cellBoth, acts: santa(B.cellBoth.acts, "happy", { dance: 1 })?.map((a, i) => a.c === "kevin" ? a : { ...a, face: "happy", pose: PARTY[i % PARTY.length] }),
     props: withProps(B.cellBoth, (u, t) => cellTree(t)), ui: snowy() },
   // 14 — Und wenn du heute schon ein Türchen aufgemacht hast, kommst du auch rein.
-  commentBox6: { ...B.commentBox, ui: (s) => <CommentJail at={s} text="Türchen offen 🍫" stampAt={45} /> },
+  commentBox6: { ...B.commentBox, ui: (s) => <CommentJail at={s} text="Türchen offen!!" stampAt={45} /> },
 };
 
 // Huss/narrator po świątecznemu: czapka Mikołaja zamiast samego 67, śnieg w kadrze (refren ilustruje odcinek)

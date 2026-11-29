@@ -25,7 +25,7 @@ const ease = (u: number) => u * u * (3 - 2 * u);
 
 const CamRig: React.FC<{ c: Cam; u: number; t: number; acts: ActE03[] }> = ({ c, u, t, acts }) => {
   const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera, gl = useThree((s) => s.gl);
-  gl.toneMappingExposure = 1.1;
+  gl.toneMappingExposure = 1.25;
   // B-18: auto-headroom (kadrAuto) — ta sama matematyka co strażnik tools/kadr.ts; potem drgania
   const p = placeCam(cam, c as any, u, acts as any), sh = c.shake ?? 0;
   if (sh) { cam.position.set(p[0] + Math.sin(t * 37) * sh, p[1] + Math.sin(t * 29 + 1) * sh, p[2]); const l = c.fn ? c.fn(u).l : c.l; cam.lookAt(l[0], l[1], l[2]); cam.updateMatrixWorld(); }
@@ -53,7 +53,7 @@ export const StadtE06: React.FC = () => {
   const capY = React.useMemo(() => { const c = new THREE.PerspectiveCamera(50, 1080 / 1920, 0.05, 320); placeCam(c, S.cam as any, 0.5, (S.acts ?? []) as any); return captionY(c, (S.acts ?? []) as any, 0.5); }, [sh.id]);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
-      {kit && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false /* SMAA w post */, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.1 }} camera={{ fov: 50, near: 0.05, far: 320 }}>
+      {kit && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false /* SMAA w post */, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.25 }} camera={{ fov: 50, near: 0.05, far: 320 }}>
         <CamRig c={S.cam} u={u} t={t} acts={S.acts ?? []} />
         {S.room ? <>{<Room night open={S.open} />}{S.open && <PartyOutside t={t} />}</> : <><Town kit={kit} light={S.light ?? "day"} center={S.town?.center ?? [S.cam.l[0], S.cam.l[2]]} fog={S.town?.fog?.(u)} wide={S.town?.wide} /></>}
         <Fx focus={focus} bokeh={focus ? fx.bokeh ?? 2 : 0} aoRadius={S.room ? 0.5 : 1.0} ao={(fx as any).ao ?? (S.room ? 1.1 : 2.2)} bright={fx.bright ?? 0.03} contrast={fx.contrast ?? 0.04} sat={fx.sat ?? 0.22} />

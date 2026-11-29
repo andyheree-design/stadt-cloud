@@ -15,7 +15,7 @@ export const Stamp: React.FC<{ at: number; text: string; color?: string; top?: n
   if (f < 0) return null;
   const k = spring({ frame: f, fps, config: { damping: 9, stiffness: 180 } }), s = 1 + Math.sin(f / 7) * 0.025;
   return <div style={{ position: "absolute", top, left: 0, right: 0, display: "flex", justifyContent: "center", transform: `scale(${(2.2 - 1.2 * k) * s}) rotate(${rot}deg)`, opacity: Math.min(1, k * 1.5) }}>
-    <div style={{ fontFamily: fredoka, fontWeight: 700, fontSize: size, color: "#fff", background: color, padding: "6px 34px", borderRadius: 22, border: "8px solid #fff", boxShadow: "0 12px 40px rgba(0,0,0,.55)", whiteSpace: "nowrap" }}>{text}</div></div>;
+    <div style={{ fontFamily: fredoka, fontWeight: 700, fontSize: Math.min(size, Math.floor(860 / (0.62 * [...text].length))), color: "#fff", background: color, padding: "6px 34px", borderRadius: 22, border: "8px solid #fff", boxShadow: "0 12px 40px rgba(0,0,0,.55)", whiteSpace: "nowrap" }}>{text}</div></div>;
 };
 const st = (text: string, color?: string, d = 0, top?: number) => (s: number) => <Stamp at={s + d} text={text} color={color} top={top} />;
 const both = (...fs: ((s: number, e: number) => React.ReactNode)[]) => (s: number, e: number) => <>{fs.map((g, i) => <React.Fragment key={i}>{g(s, e)}</React.Fragment>)}</>;
