@@ -2,6 +2,9 @@
 # JEDNO zadanie w tle: czeka aż kawałki renderu RUNID się skończą -> pushuje render.json dla NEXT (bez dublowania w GHA)
 # -> czeka na Release RUNID i pobiera oddanie. Użycie: bash tools/kolejka.sh <RUNID> <out_oddanie.mp4> <NEXT_COMPOSITION|->
 RUNID=$1; OUT=$2; NEXT=$3; R=andyheree-design/stadt-cloud; cd ~/stadt-cloud || exit 9
+# B-02: lock — nigdy dwa obserwatory tego samego runu
+L=out/.kolejka.$RUNID.lock; if [ -f "$L" ] && kill -0 "$(cat "$L")" 2>/dev/null; then echo "JUŻ DZIAŁA kolejka $RUNID (PID $(cat "$L"))"; exit 4; fi
+echo $$ > "$L"; trap 'rm -f "$L"' EXIT
 T=$(printf 'protocol=https\nhost=github.com\n\n' | git credential fill 2>/dev/null | grep ^password= | cut -d= -f2)
 api() { curl -s -H "Authorization: Bearer $T" "https://api.github.com/repos/$R/$1"; }
 # 1) kawałki
@@ -19,6 +22,9 @@ done
 # 2) następny render (dopiero teraz, żeby nie zabierał maszyn oddaniu/bramce)
 if [ "$NEXT" != "-" ]; then
   git pull -q --rebase origin main 2>&1 | tail -2
+  if ! python -X utf8 tools/preflight.py "$NEXT"; then echo "PREFLIGHT BLOKADA $NEXT — nie pushuję (BLEDY.md)"; NEXT=-; fi
+fi
+if [ "$NEXT" != "-" ]; then
   printf '{"composition":"%s","chunks":20,"limit":0,"start":0,"try":1}\n' "$NEXT" > render.json
   git add render.json && git commit -q -m "render $NEXT" && git push -q origin HEAD:main 2>&1 | tail -2
   echo "PUSH render $NEXT $(git rev-parse --short HEAD) $(date +%H:%M)"
