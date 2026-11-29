@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { RoundedBox } from "@react-three/drei";
 
 export type Face = "smile" | "grin" | "sad" | "evil" | "shock" | "angry" | "smug" | "wink" | "happy" | "cry";
-export type Hat = "none" | "cap" | "capBack" | "tophat" | "hair" | "bun" | "beanie" | "postcap" | "party" | "chef" | "longhair" | "spiky" | "sidepart" | "curly" | "ponytail" | "bob" | "fade" | "police";
+export type Hat = "none" | "cap" | "capBack" | "tophat" | "hair" | "bun" | "beanie" | "postcap" | "party" | "chef" | "longhair" | "spiky" | "sidepart" | "curly" | "ponytail" | "bob" | "fade" | "police" | "santa";
 export type Cloth = "tee" | "hoodie" | "suit" | "apron" | "uniform" | "stripes" | "cardigan" | "blouse" | "tank";
 export type Acc = "glasses" | "bag" | "headphones" | "chain" | "medal" | "pearls" | "watch";
 export type R6Look = {
@@ -310,6 +310,13 @@ const Hat: React.FC<{ hat: Hat; color: string; accent: string }> = ({ hat, color
       <mesh castShadow><cylinderGeometry args={[r * 1.12, r * 1.12, S * 0.28, 40]} /><Mat color={shade(color, 0.9)} rough={0.9} /></mesh>
       {Array.from({ length: 20 }, (_, i) => <mesh key={i} rotation={[0, (i / 20) * Math.PI * 2, 0]}><boxGeometry args={[S * 0.02, S * 0.27, r * 2.25]} /><Mat color={shade(color, 0.78)} rough={0.9} /></mesh>)}
       <mesh position={[0, S * 0.0, r * 1.125]}><planeGeometry args={[S * 0.3, S * 0.3]} /><meshStandardMaterial map={starTex(accent)} transparent /></mesh></group>;
+    case "santa": { const W = "#f6f6f2"; return <group position={[0, top - S * 0.28, 0]}>
+      <mesh castShadow scale={[1, 1.02, 1]}><sphereGeometry args={[r * 1.09, 32, 20, 0, Math.PI * 2, 0, Math.PI / 2]} /><Mat color={color} rough={0.85} /></mesh>
+      <mesh castShadow position={[0, S * 0.46, 0]}><cylinderGeometry args={[r * 0.45, r * 0.95, S * 0.55, 32]} /><Mat color={color} rough={0.85} /></mesh>
+      <mesh castShadow position={[0, S * 0.72, 0]}><sphereGeometry args={[r * 0.45, 20, 14]} /><Mat color={color} rough={0.85} /></mesh>
+      <mesh castShadow position={[S * 0.25, S * 0.88, 0]} rotation={[0, 0, -1.0]}><coneGeometry args={[r * 0.45, S * 0.6, 24]} /><Mat color={color} rough={0.85} /></mesh>
+      <mesh castShadow position={[S * 0.5, S * 1.04, 0]}><sphereGeometry args={[S * 0.14, 16, 12]} /><Mat color={W} rough={1} /></mesh>
+      <mesh castShadow><cylinderGeometry args={[r * 1.15, r * 1.15, S * 0.3, 40]} /><Mat color={W} rough={1} /></mesh></group>; }
     case "party": return <group position={[0, top + S * 0.25, 0]} rotation={[0, 0, 0.15]}>
       <mesh castShadow><coneGeometry args={[S * 0.38, S * 0.95, 32, 1, true]} /><meshStandardMaterial map={stripeTex(color, accent)} side={THREE.DoubleSide} roughness={0.5} /></mesh>
       <mesh position={[0, S * 0.5, 0]}><sphereGeometry args={[S * 0.1, 12, 10]} /><Mat color="#fff" rough={0.9} /></mesh></group>;

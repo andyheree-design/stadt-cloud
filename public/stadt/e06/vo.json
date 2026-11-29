@@ -1,0 +1,793 @@
+[
+ {
+  "line": 1,
+  "text": "In dieser Stadt ist Weihnachten verboten. Sogar der Weihnachtsbaum wurde verhaftet.",
+  "file": "stadt/e06/vo/l01.wav",
+  "take": 3,
+  "dur": 3.6,
+  "gap": 0.28,
+  "wer": 0.0,
+  "hyp": "In dieser Stadt ist Weihnachten verboten. Sogar der Weihnachtsbaum wurde verhaftet.",
+  "words": [
+   {
+    "w": "In",
+    "s": 0.0,
+    "e": 0.08
+   },
+   {
+    "w": "dieser",
+    "s": 0.08,
+    "e": 0.28
+   },
+   {
+    "w": "Stadt",
+    "s": 0.28,
+    "e": 0.54
+   },
+   {
+    "w": "ist",
+    "s": 0.54,
+    "e": 0.66
+   },
+   {
+    "w": "Weihnachten",
+    "s": 0.66,
+    "e": 1.06
+   },
+   {
+    "w": "verboten.",
+    "s": 1.06,
+    "e": 1.5
+   },
+   {
+    "w": "Sogar",
+    "s": 1.82,
+    "e": 2.06
+   },
+   {
+    "w": "der",
+    "s": 2.06,
+    "e": 2.18
+   },
+   {
+    "w": "Weihnachtsbaum",
+    "s": 2.18,
+    "e": 2.76
+   },
+   {
+    "w": "wurde",
+    "s": 2.76,
+    "e": 2.98
+   },
+   {
+    "w": "verhaftet.",
+    "s": 2.98,
+    "e": 3.44
+   }
+  ]
+ },
+ {
+  "line": 2,
+  "text": "Huss! Huss! Huss! Huss! Huss! Huss!",
+  "file": "stadt/e06/vo/huss_l02r.wav",
+  "dur": 1.754,
+  "wer": 0.0,
+  "f0": 400,
+  "words": [
+   {
+    "w": "Huss!",
+    "s": 0.0,
+    "e": 0.11
+   },
+   {
+    "w": "Huss!",
+    "s": 0.22,
+    "e": 0.3
+   },
+   {
+    "w": "Huss!",
+    "s": 0.41,
+    "e": 0.49
+   },
+   {
+    "w": "Huss!",
+    "s": 0.97,
+    "e": 1.14
+   },
+   {
+    "w": "Huss!",
+    "s": 1.19,
+    "e": 1.27
+   },
+   {
+    "w": "Huss!",
+    "s": 1.38,
+    "e": 1.692
+   }
+  ]
+ },
+ {
+  "line": 3,
+  "text": "Wer ein Türchen vom Adventskalender öffnet, kommt sofort ins Gefängnis.",
+  "file": "stadt/e06/vo/l03.wav",
+  "take": 3,
+  "dur": 3.41,
+  "gap": 0.3,
+  "wer": 0.0,
+  "hyp": "Wer ein Türchen vom Adventskalender öffnet, kommt sofort ins Gefängnis.",
+  "words": [
+   {
+    "w": "Wer",
+    "s": 0.12,
+    "e": 0.2
+   },
+   {
+    "w": "ein",
+    "s": 0.2,
+    "e": 0.38
+   },
+   {
+    "w": "Türchen",
+    "s": 0.38,
+    "e": 0.72
+   },
+   {
+    "w": "vom",
+    "s": 0.72,
+    "e": 0.86
+   },
+   {
+    "w": "Adventskalender",
+    "s": 0.86,
+    "e": 1.48
+   },
+   {
+    "w": "öffnet,",
+    "s": 1.48,
+    "e": 1.82
+   },
+   {
+    "w": "kommt",
+    "s": 2.12,
+    "e": 2.22
+   },
+   {
+    "w": "sofort",
+    "s": 2.22,
+    "e": 2.56
+   },
+   {
+    "w": "ins",
+    "s": 2.56,
+    "e": 2.74
+   },
+   {
+    "w": "Gefängnis.",
+    "s": 2.74,
+    "e": 3.2
+   }
+  ]
+ },
+ {
+  "line": 4,
+  "text": "Meine Oma backt trotzdem Plätzchen. Heimlich. Im Keller.",
+  "file": "stadt/e06/vo/l04.wav",
+  "take": 3,
+  "dur": 2.94,
+  "gap": 0.34,
+  "wer": 0.0,
+  "hyp": "Meine Oma backt trotzdem Plätzchen. Heimlich, im Keller.",
+  "words": [
+   {
+    "w": "Meine",
+    "s": 0.09,
+    "e": 0.27
+   },
+   {
+    "w": "Oma",
+    "s": 0.27,
+    "e": 0.53
+   },
+   {
+    "w": "backt",
+    "s": 0.53,
+    "e": 0.77
+   },
+   {
+    "w": "trotzdem",
+    "s": 0.77,
+    "e": 1.01
+   },
+   {
+    "w": "Plätzchen.",
+    "s": 1.01,
+    "e": 1.53
+   },
+   {
+    "w": "Heimlich,",
+    "s": 1.77,
+    "e": 2.17
+   },
+   {
+    "w": "im",
+    "s": 2.43,
+    "e": 2.53
+   },
+   {
+    "w": "Keller.",
+    "s": 2.53,
+    "e": 2.73
+   }
+  ]
+ },
+ {
+  "line": 5,
+  "text": "Der Dönermann verkauft jetzt Glühwein. Unter der Theke.",
+  "file": "stadt/e06/vo/l05.wav",
+  "take": 3,
+  "dur": 2.675,
+  "gap": 0.26,
+  "wer": 0.0,
+  "hyp": "Der Dönermann verkauft jetzt Glühwein unter der Theke.",
+  "words": [
+   {
+    "w": "Der",
+    "s": 0.13,
+    "e": 0.19
+   },
+   {
+    "w": "Dönermann",
+    "s": 0.19,
+    "e": 0.57
+   },
+   {
+    "w": "verkauft",
+    "s": 0.57,
+    "e": 0.93
+   },
+   {
+    "w": "jetzt",
+    "s": 0.93,
+    "e": 1.11
+   },
+   {
+    "w": "Glühwein",
+    "s": 1.11,
+    "e": 1.71
+   },
+   {
+    "w": "unter",
+    "s": 1.71,
+    "e": 2.03
+   },
+   {
+    "w": "der",
+    "s": 2.03,
+    "e": 2.17
+   },
+   {
+    "w": "Theke.",
+    "s": 2.17,
+    "e": 2.45
+   }
+  ]
+ },
+ {
+  "line": 6,
+  "text": "In der Schule singen die Kinder Stille Nacht. Aber wirklich still.",
+  "file": "stadt/e06/vo/l06.wav",
+  "take": 3,
+  "dur": 2.745,
+  "gap": 0.28,
+  "wer": 0.0,
+  "hyp": "In der Schule singen die Kinder stille Nacht, aber wirklich still.",
+  "words": [
+   {
+    "w": "In",
+    "s": 0.035,
+    "e": 0.095
+   },
+   {
+    "w": "der",
+    "s": 0.095,
+    "e": 0.175
+   },
+   {
+    "w": "Schule",
+    "s": 0.175,
+    "e": 0.355
+   },
+   {
+    "w": "singen",
+    "s": 0.355,
+    "e": 0.655
+   },
+   {
+    "w": "die",
+    "s": 0.655,
+    "e": 0.775
+   },
+   {
+    "w": "Kinder",
+    "s": 0.775,
+    "e": 0.955
+   },
+   {
+    "w": "stille",
+    "s": 0.955,
+    "e": 1.355
+   },
+   {
+    "w": "Nacht,",
+    "s": 1.355,
+    "e": 1.555
+   },
+   {
+    "w": "aber",
+    "s": 1.855,
+    "e": 1.995
+   },
+   {
+    "w": "wirklich",
+    "s": 1.995,
+    "e": 2.295
+   },
+   {
+    "w": "still.",
+    "s": 2.295,
+    "e": 2.555
+   }
+  ]
+ },
+ {
+  "line": 7,
+  "text": "Der Postbote bringt keine Geschenke mehr. Nur noch Rechnungen.",
+  "file": "stadt/e06/vo/l07.wav",
+  "take": 3,
+  "dur": 2.74,
+  "gap": 0.3,
+  "wer": 0.0,
+  "hyp": "Der Postbote bringt keine Geschenke mehr, nur noch Rechnungen.",
+  "words": [
+   {
+    "w": "Der",
+    "s": 0.09,
+    "e": 0.21
+   },
+   {
+    "w": "Postbote",
+    "s": 0.21,
+    "e": 0.69
+   },
+   {
+    "w": "bringt",
+    "s": 0.69,
+    "e": 0.91
+   },
+   {
+    "w": "keine",
+    "s": 0.91,
+    "e": 1.13
+   },
+   {
+    "w": "Geschenke",
+    "s": 1.13,
+    "e": 1.51
+   },
+   {
+    "w": "mehr,",
+    "s": 1.51,
+    "e": 1.69
+   },
+   {
+    "w": "nur",
+    "s": 1.93,
+    "e": 2.05
+   },
+   {
+    "w": "noch",
+    "s": 2.05,
+    "e": 2.17
+   },
+   {
+    "w": "Rechnungen.",
+    "s": 2.17,
+    "e": 2.53
+   }
+  ]
+ },
+ {
+  "line": 8,
+  "text": "Und Kevin? Kevin hat sich als Weihnachtsmann verkleidet.",
+  "file": "stadt/e06/vo/l08.wav",
+  "take": 3,
+  "dur": 2.52,
+  "gap": 0.3,
+  "wer": 0.0,
+  "hyp": "Und Kevin? Kevin hat sich als Weihnachtsmann verkleidet.",
+  "words": [
+   {
+    "w": "Und",
+    "s": 0.09,
+    "e": 0.21
+   },
+   {
+    "w": "Kevin?",
+    "s": 0.21,
+    "e": 0.41
+   },
+   {
+    "w": "Kevin",
+    "s": 0.73,
+    "e": 0.95
+   },
+   {
+    "w": "hat",
+    "s": 0.95,
+    "e": 1.13
+   },
+   {
+    "w": "sich",
+    "s": 1.13,
+    "e": 1.27
+   },
+   {
+    "w": "als",
+    "s": 1.27,
+    "e": 1.39
+   },
+   {
+    "w": "Weihnachtsmann",
+    "s": 1.39,
+    "e": 1.89
+   },
+   {
+    "w": "verkleidet.",
+    "s": 1.89,
+    "e": 2.31
+   }
+  ]
+ },
+ {
+  "line": 9,
+  "text": "Drei Sekunden später saß er drin. Mit Bart.",
+  "file": "stadt/e06/vo/l09.wav",
+  "take": 3,
+  "dur": 2.4,
+  "gap": 0.38,
+  "wer": 0.0,
+  "hyp": "3 Sekunden später saß er drin, mit Bart.",
+  "words": [
+   {
+    "w": "3",
+    "s": 0.09,
+    "e": 0.27
+   },
+   {
+    "w": "Sekunden",
+    "s": 0.27,
+    "e": 0.63
+   },
+   {
+    "w": "später",
+    "s": 0.63,
+    "e": 0.85
+   },
+   {
+    "w": "saß",
+    "s": 0.85,
+    "e": 1.15
+   },
+   {
+    "w": "er",
+    "s": 1.15,
+    "e": 1.25
+   },
+   {
+    "w": "drin,",
+    "s": 1.25,
+    "e": 1.43
+   },
+   {
+    "w": "mit",
+    "s": 1.81,
+    "e": 1.93
+   },
+   {
+    "w": "Bart.",
+    "s": 1.93,
+    "e": 2.15
+   }
+  ]
+ },
+ {
+  "line": 10,
+  "text": "Ho ho ho. Hinter Gittern.",
+  "file": "stadt/e06/vo/l10.wav",
+  "take": 3,
+  "dur": 1.81,
+  "gap": 0.2,
+  "wer": 0.0,
+  "hyp": "Ho, ho, ho, hinter Gittern.",
+  "words": [
+   {
+    "w": "Ho,",
+    "s": 0.13,
+    "e": 0.27
+   },
+   {
+    "w": "ho,",
+    "s": 0.37,
+    "e": 0.47
+   },
+   {
+    "w": "ho,",
+    "s": 0.57,
+    "e": 0.71
+   },
+   {
+    "w": "hinter",
+    "s": 0.99,
+    "e": 1.21
+   },
+   {
+    "w": "Gittern.",
+    "s": 1.21,
+    "e": 1.71
+   }
+  ]
+ },
+ {
+  "line": 11,
+  "text": "Dann, an Heiligabend, stürmt die Polizei das Rathaus.",
+  "file": "stadt/e06/vo/l11.wav",
+  "take": 3,
+  "dur": 2.94,
+  "gap": 0.34,
+  "wer": 0.0,
+  "hyp": "Dann, an Heiligabend, stürmt die Polizei das Rathaus.",
+  "words": [
+   {
+    "w": "Dann,",
+    "s": 0.1,
+    "e": 0.32
+   },
+   {
+    "w": "an",
+    "s": 0.46,
+    "e": 0.56
+   },
+   {
+    "w": "Heiligabend,",
+    "s": 0.56,
+    "e": 1.14
+   },
+   {
+    "w": "stürmt",
+    "s": 1.52,
+    "e": 1.72
+   },
+   {
+    "w": "die",
+    "s": 1.72,
+    "e": 1.82
+   },
+   {
+    "w": "Polizei",
+    "s": 1.82,
+    "e": 2.14
+   },
+   {
+    "w": "das",
+    "s": 2.14,
+    "e": 2.32
+   },
+   {
+    "w": "Rathaus.",
+    "s": 2.32,
+    "e": 2.7
+   }
+  ]
+ },
+ {
+  "line": 12,
+  "text": "Und wer sitzt da? Der Bürgermeister. Mit Adventskalender. [shouts] Alle Türchen offen!",
+  "file": "stadt/e06/vo/l12.wav",
+  "take": 3,
+  "dur": 4.3,
+  "gap": 0.36,
+  "wer": 0.0,
+  "hyp": "Und wer sitzt da? Der Bürgermeister mit Adventskalender. Alle Türchen offen.",
+  "words": [
+   {
+    "w": "Und",
+    "s": 0.1,
+    "e": 0.24
+   },
+   {
+    "w": "wer",
+    "s": 0.24,
+    "e": 0.42
+   },
+   {
+    "w": "sitzt",
+    "s": 0.42,
+    "e": 0.62
+   },
+   {
+    "w": "da?",
+    "s": 0.62,
+    "e": 0.88
+   },
+   {
+    "w": "Der",
+    "s": 0.88,
+    "e": 1.24
+   },
+   {
+    "w": "Bürgermeister",
+    "s": 1.24,
+    "e": 1.96
+   },
+   {
+    "w": "mit",
+    "s": 1.96,
+    "e": 2.28
+   },
+   {
+    "w": "Adventskalender.",
+    "s": 2.28,
+    "e": 3.04
+   },
+   {
+    "w": "Alle",
+    "s": 3.24,
+    "e": 3.48
+   },
+   {
+    "w": "Türchen",
+    "s": 3.48,
+    "e": 3.84
+   },
+   {
+    "w": "offen.",
+    "s": 3.84,
+    "e": 4.06
+   }
+  ]
+ },
+ {
+  "line": 13,
+  "text": "Jetzt feiert die ganze Stadt Weihnachten. Sogar im Gefängnis.",
+  "file": "stadt/e06/vo/l13.wav",
+  "take": 3,
+  "dur": 2.99,
+  "gap": 0.22,
+  "wer": 0.0,
+  "hyp": "Jetzt feiert die ganze Stadt Weihnachten. Sogar im Gefängnis.",
+  "words": [
+   {
+    "w": "Jetzt",
+    "s": 0.12,
+    "e": 0.3
+   },
+   {
+    "w": "feiert",
+    "s": 0.3,
+    "e": 0.66
+   },
+   {
+    "w": "die",
+    "s": 0.66,
+    "e": 0.76
+   },
+   {
+    "w": "ganze",
+    "s": 0.76,
+    "e": 0.92
+   },
+   {
+    "w": "Stadt",
+    "s": 0.92,
+    "e": 1.14
+   },
+   {
+    "w": "Weihnachten.",
+    "s": 1.14,
+    "e": 1.7
+   },
+   {
+    "w": "Sogar",
+    "s": 1.96,
+    "e": 2.24
+   },
+   {
+    "w": "im",
+    "s": 2.24,
+    "e": 2.34
+   },
+   {
+    "w": "Gefängnis.",
+    "s": 2.34,
+    "e": 2.8
+   }
+  ]
+ },
+ {
+  "line": 14,
+  "text": "Und wenn du heute schon ein Türchen aufgemacht hast... kommst du auch rein.",
+  "file": "stadt/e06/vo/l14.wav",
+  "take": 3,
+  "dur": 2.81,
+  "gap": 0.0,
+  "wer": 0.0,
+  "hyp": "Und wenn du heute schon ein Türchen aufgemacht hast, kommst du auch rein.",
+  "words": [
+   {
+    "w": "Und",
+    "s": 0.03,
+    "e": 0.19
+   },
+   {
+    "w": "wenn",
+    "s": 0.19,
+    "e": 0.29
+   },
+   {
+    "w": "du",
+    "s": 0.29,
+    "e": 0.39
+   },
+   {
+    "w": "heute",
+    "s": 0.39,
+    "e": 0.59
+   },
+   {
+    "w": "schon",
+    "s": 0.59,
+    "e": 0.75
+   },
+   {
+    "w": "ein",
+    "s": 0.75,
+    "e": 0.87
+   },
+   {
+    "w": "Türchen",
+    "s": 0.87,
+    "e": 1.19
+   },
+   {
+    "w": "aufgemacht",
+    "s": 1.19,
+    "e": 1.59
+   },
+   {
+    "w": "hast,",
+    "s": 1.59,
+    "e": 1.81
+   },
+   {
+    "w": "kommst",
+    "s": 2.03,
+    "e": 2.29
+   },
+   {
+    "w": "du",
+    "s": 2.29,
+    "e": 2.37
+   },
+   {
+    "w": "auch",
+    "s": 2.37,
+    "e": 2.51
+   },
+   {
+    "w": "rein.",
+    "s": 2.51,
+    "e": 2.73
+   }
+  ]
+ }
+]
