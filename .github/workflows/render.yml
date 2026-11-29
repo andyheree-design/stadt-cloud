@@ -144,6 +144,12 @@ jobs:
           if [ -f "$wav" ]; then
             STADT_PRESET=medium python3 repo/tools/deliver.py full.mp4 "$wav" oddanie.mp4 30 || true
             ls -la oddanie.mp4 || true
+            if [ -f oddanie.mp4 ]; then
+              pip install -q faster-whisper numpy || true
+              python3 -c "from faster_whisper import WhisperModel as W; W('small'); W('medium')" || true
+              STADT_WHISPER=medium python3 repo/tools/stadt_gate.py --sidecar oddanie.mp4 | tee oddanie.gate.txt || true
+              [ -f oddanie.mp4.gate.json ] && cp oddanie.mp4.gate.json oddanie.gate.json
+            fi
           else echo "brak $wav - pomijam oddanie"; fi
       - uses: actions/upload-artifact@v4
         with:
@@ -153,4 +159,4 @@ jobs:
           compression-level: 0
       - name: Publiczne wydanie (pobieranie bez logowania)
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "render-${{ github.run_id }}" full.mp4 $(ls oddanie.mp4 2>/dev/null) -R "${{ github.repository }}" -t "render ${{ needs.plan.outputs.comp }} ${{ github.run_id }}" -n "auto" --latest=false
+        run: gh release create "render-${{ github.run_id }}" full.mp4 $(ls oddanie.mp4 oddanie.gate.json oddanie.gate.txt 2>/dev/null) -R "${{ github.repository }}" -t "render ${{ needs.plan.outputs.comp }} ${{ github.run_id }}" -n "auto" --latest=false

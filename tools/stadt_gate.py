@@ -1,0 +1,163 @@
+# Bramka jakości „In dieser Stadt” — blokuje wysłanie filmu użytkownikowi, jeśli dźwięk/obraz ma twarde wady.
+# Użycie: python stadt_gate.py plik.mp4   (albo jako hook PreToolUse na SendUserFile — JSON na stdin)
+# Sprawdza: ścieżka audio, LUFS, brak ciszy >0,8 s, brak czarnych klatek, „Huss” słyszalny na początku
+# (i na końcu, gdy film >30 s) — Whisper w oknach 2,5 s bez VAD. Kod wyjścia 2 = blokada.
+import json, os, re, subprocess, sys
+
+HUSS = re.compile(r"\bh[aouü]+[sß]+h?\b", re.I)
+
+def run(cmd):
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+def probe(p):
+    r = run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", p])
+    return json.loads(r.stdout or "{}")
+
+def pcm(p, ss, t):
+    import numpy as np
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(max(0, ss)), "-t", str(t), "-i", p, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                         capture_output=True).stdout
+    return np.frombuffer(raw, np.float32).copy()
+
+_models = {}
+def _best_model_id():
+    # Najlepszy LOKALNIE dostepny model (nigdy nie pobiera po cichu — ochrona pakietu na hotspocie).
+    env = os.environ.get("STADT_WHISPER")
+    if env:
+        return env
+    hub = os.path.expanduser("~/.cache/huggingface/hub")
+    have = set(os.listdir(hub)) if os.path.isdir(hub) else set()
+    order = [
+        ("cstr/whisper-large-v3-turbo-german-int8_float32", "cstr/whisper-large-v3-turbo-german-int8_float32"),
+        ("Systran/faster-whisper-large-v3", "large-v3"),
+        ("Systran/faster-whisper-medium", "medium"),
+        ("Systran/faster-whisper-small", "small"),
+    ]
+    for repo, mid in order:
+        if ("models--" + repo.replace("/", "--")) in have:
+            return mid
+    return "small"
+
+def _model(mid):
+    if mid not in _models:
+        from faster_whisper import WhisperModel
+        print(f"[bramka] model Whisper: {mid}", file=sys.stderr)
+        _models[mid] = WhisperModel(mid, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
+    return _models[mid]
+
+def _scan(m, audio, a, b, step):
+    # okna 2,5 s z krokiem `step`; audio = PCM 16 kHz calego zakresu [a, b+2.5]
+    t = a
+    while t < b:
+        i = int((t - a) * 16000); seg = audio[i:i + 40000]
+        if len(seg) < 8000: break
+        segs, _ = m.transcribe(seg, language="de", vad_filter=False, beam_size=1, without_timestamps=True,
+                               condition_on_previous_text=False)
+        txt = " ".join(s.text for s in segs)
+        if HUSS.search(txt): return round(t, 2), txt.strip()
+        t += step
+    return None
+
+def huss_in(p, a, b):
+    # Szybko i bez luzowania: kaskada small -> najlepszy model; dekodowanie audio RAZ na zakres.
+    audio = pcm(p, a, (b - a) + 2.5)
+    best = _best_model_id()
+    plan = [("small", 1.25), ("small", 0.75)] + ([(best, 1.25), (best, 0.75)] if best != "small" else [])
+    for mid, step in plan:
+        h = _scan(_model(mid), audio, a, b, step)
+        if h: return h
+    return None
+
+def check(p):
+    errs, info = [], []
+    d = probe(p); st = d.get("streams", []); dur = float(d.get("format", {}).get("duration", 0))
+    v = next((s for s in st if s["codec_type"] == "video"), None); a = next((s for s in st if s["codec_type"] == "audio"), None)
+    if not a: return ["BRAK ścieżki audio"], info
+    if v:
+        n, m = map(int, v.get("avg_frame_rate", "0/1").split("/")); fps = n / m if m else 0
+        info.append(f"{v['width']}x{v['height']} {fps:.0f} fps {dur:.1f} s")
+        if fps < 59: errs.append(f"fps {fps:.1f} < 60")
+        if v["height"] < 1280: errs.append(f"rozdzielczość {v['width']}x{v['height']} za niska")
+    from concurrent.futures import ThreadPoolExecutor
+    ex = ThreadPoolExecutor(2)
+    fa = ex.submit(run, ["ffmpeg", "-hide_banner", "-nostats", "-i", p, "-af", "ebur128,silencedetect=n=-45dB:d=0.8", "-vn", "-f", "null", "-"])
+    fv = ex.submit(run, ["ffmpeg", "-hide_banner", "-nostats", "-threads", "0", "-i", p, "-vf",
+                         "scale=270:-2,split[a][b];[a]blackdetect=d=0.3:pix_th=0.08,nullsink;[b]fps=2,signalstats,metadata=print:key=lavfi.signalstats.YAVG",
+                         "-an", "-f", "null", "-"]) if v else None
+    r = fa.result().stderr
+    lufs = re.findall(r"I:\s+(-?[\d.]+) LUFS", r); lufs = float(lufs[-1]) if lufs else -99
+    info.append(f"{lufs} LUFS")
+    if not -17 <= lufs <= -11: errs.append(f"głośność {lufs} LUFS poza -17…-11")
+    sil = re.findall(r"silence_start: ([\d.]+)", r)
+    if sil: errs.append(f"cisza >0,8 s od {', '.join(sil[:5])} s")
+    if v:
+        b = sg = fv.result().stderr
+        bl = re.findall(r"black_start:([\d.]+)", b)
+        if bl: errs.append(f"czarne klatki od {', '.join(bl[:5])} s")
+        ys = [float(x) for x in re.findall(r"YAVG=([\d.]+)", sg)]
+        if ys:
+            info.append(f"YAVG min/śr/max {min(ys):.0f}/{sum(ys)/len(ys):.0f}/{max(ys):.0f}")
+            white = sum(1 for y in ys if y > 245)
+            if white >= max(2, len(ys) // 10):
+                errs.append(f"biała/wyprana scena: {white}/{len(ys)} klatek YAVG>245 (możliwy render bez tekstur)")
+            if sum(ys) / len(ys) < 40:
+                errs.append(f"obraz za ciemny: średni YAVG {sum(ys)/len(ys):.0f} < 40")
+    h = huss_in(p, 0.5, min(8.0, dur - 1))
+    if not h: errs.append("„Huss” NIESŁYSZALNY w pierwszych 8 s (Whisper)")
+    else: info.append(f"Huss start @{h[0]} s: {h[1][:40]}")
+    if dur > 30:
+        h2 = huss_in(p, dur - 10, dur - 1)
+        if not h2: errs.append("„Huss” niesłyszalny w ostatnich 10 s (puenta)")
+        else: info.append(f"Huss puenta @{h2[0]} s")
+    return errs, info
+
+CACHE = os.path.expanduser("~/.cache/stadt_gate_cache.json")
+def fp(f):
+    # odcisk pliku: rozmiar + sha256 z pierwszego i ostatniego MB (wiaze wynik bramki z chmury z TYM plikiem)
+    import hashlib
+    h = hashlib.sha256(); n = os.path.getsize(f)
+    with open(f, "rb") as fh:
+        h.update(fh.read(1 << 20)); fh.seek(max(0, n - (1 << 20))); h.update(fh.read(1 << 20))
+    return f"{n}:{h.hexdigest()}"
+
+def cached_check(f):
+    # Wynik bramki policzony w GHA (plik obok: <film>.gate.json z tym samym odciskiem) — laptop nic nie liczy.
+    side = f + ".gate.json"
+    if os.path.exists(side):
+        try:
+            d = json.load(open(side, encoding="utf-8"))
+            if d.get("fp") == fp(f): return d["errs"], d["info"] + ["(bramka policzona w chmurze GHA)"]
+        except Exception: pass
+    # Ten sam plik (sciezka+rozmiar+mtime) nie jest mierzony drugi raz (deliver -> hook SendUserFile).
+    st = os.stat(f); key = f"{os.path.abspath(f)}|{st.st_size}|{int(st.st_mtime)}"
+    try: c = json.load(open(CACHE, encoding="utf-8"))
+    except Exception: c = {}
+    if key in c: return c[key]["errs"], c[key]["info"] + ["(z pamięci podręcznej)"]
+    errs, info = check(f)
+    c[key] = {"errs": errs, "info": info}
+    try:
+        os.makedirs(os.path.dirname(CACHE), exist_ok=True); json.dump(c, open(CACHE, "w", encoding="utf-8"), ensure_ascii=False)
+    except Exception: pass
+    return errs, info
+
+def media(files):
+    return [f for f in files if f.lower().endswith((".mp4", ".mov", ".m4v")) and "stadt" in f.lower().replace("\\", "/")]
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
+    hook = len(sys.argv) < 2
+    if hook:
+        try: files = json.load(sys.stdin).get("tool_input", {}).get("files", [])
+        except Exception: sys.exit(0)
+    else: files = sys.argv[1:]
+    sidecar = "--sidecar" in files; files = [f for f in files if f != "--sidecar"]
+    bad = False
+    for f in media(files) if hook else files:
+        if not os.path.exists(f): continue
+        errs, info = check(f) if sidecar else cached_check(f)
+        if sidecar: json.dump({"fp": fp(f), "errs": errs, "info": info}, open(f + ".gate.json", "w", encoding="utf-8"), ensure_ascii=False)
+        print(f"[bramka] {os.path.basename(f)}: {'; '.join(info)}", file=sys.stderr if hook else sys.stdout)
+        for e in errs: print(f"  ✗ {e}", file=sys.stderr if hook else sys.stdout)
+        bad |= bool(errs)
+    if bad and hook: print("ZABLOKOWANO wysyłkę — napraw wady i zmierz ponownie (memory: audio-przed-oddaniem).", file=sys.stderr)
+    sys.exit(2 if bad else 0)

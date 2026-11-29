@@ -7,6 +7,7 @@ for i in $(seq 1 180); do
   if [ "$st" != "null" ] && [ -n "$st" ] && [ "$st" != "success" ]; then echo "RUN $st"; exit 1; fi
   if curl -sfI "$B/full.mp4" >/dev/null; then
     if curl -sfL --retry 5 -o "$OUT" "$B/oddanie.mp4"; then echo "ODDANIE: $(ls -la "$OUT")"; fi
+    curl -sfL --retry 5 -o "$OUT.gate.json" "$B/oddanie.gate.json" && echo "BRAMKA (chmura): $(curl -sfL "$B/oddanie.gate.txt" | head -5)"
     [ -n "$FULL" ] && curl -sfL --retry 5 -o "$FULL" "$B/full.mp4" && echo "FULL: $(ls -la "$FULL")"
     [ -s "$OUT" ] || { curl -sfL --retry 5 -o "$OUT.niemy.mp4" "$B/full.mp4"; echo "BRAK oddania - nieme w $OUT.niemy.mp4 (uzyj tools/deliver.py)"; }
     exit 0
