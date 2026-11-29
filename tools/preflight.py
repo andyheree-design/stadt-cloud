@@ -19,7 +19,7 @@ def zle(bid, msg): bledy.append(f"[{bid}] {msg}")
 
 if not m:
     print(f"PREFLIGHT: nieznana kompozycja '{comp}'"); sys.exit(1)
-ep = f"e{m.group(1)}"; E = f"E{m.group(1)}"
+ep = f"e{m.group(1)}"; E = f"E{m.group(1)}"; EPN = int(m.group(1))  # B-35: numer odcinka raz — `m` bywa nadpisane niżej
 
 # B-07: kompozycja musi być w Root.tsx
 if f'id="{comp}"' not in (ROOT / "src/Root.tsx").read_text(encoding="utf-8"):
@@ -34,10 +34,10 @@ else:
     tl = json.loads(tl_p.read_text(encoding="utf-8"))
     fps, N = tl.get("fps"), tl.get("frames", 0)
     if fps != 60: zle("B-05", f"fps={fps}, wymagane 60")
-    lo, hi = (60, 95) if int(m.group(1)) >= 7 else (30, 75)  # PLAN-100 v2: hity DE/EN 68–204 s
+    lo, hi = (60, 95) if EPN >= 7 else (30, 75)  # PLAN-100 v2: hity DE/EN 68–204 s
     if not (lo * 60 <= N <= hi * 60): zle("B-04", f"długość {N/60:.1f} s poza {lo}–{hi} s")
     # B-26 (E07+): hook = zdanie-zasada „In dieser Stadt …” od pierwszej chwili (≤0,5 s)
-    if int(m.group(1)) >= 7:
+    if EPN >= 7:
         l0 = sorted(tl["lines"], key=lambda l: l["s"])[0]
         t0 = " ".join(w["t"] for w in l0.get("words", [])).lower()
         if l0["s"] > 30 or not t0.startswith("in dieser stadt"): zle("B-26", f"hook: pierwsza kwestia ma zaczynać się „In dieser Stadt” ≤0,5 s (jest {l0['s']/60:.2f} s: {t0[:40]!r})")
@@ -110,7 +110,7 @@ else:
     pkt = len(re.findall(r"^\s*(?:[-*]|\d+\.)\s+\S", sek.group(1), re.M)) if sek else 0
     if pkt < 3: zle("B-11", f"{docs[0].name}: sekcja „Ulepszenia vs poprzedni” ma {pkt} punktów (min. 3)")
     # B-27 (E07+): szablon historii z PLAN-100 (analiza hitów 29.11) — bez tego nie renderujemy
-    if int(m.group(1)) >= 7:
+    if EPN >= 7:
         brak = [k for k in ("Zasada:", "Licznik:", "Bohater:", "Eskalacje:", "Kryzys:", "Twist:") if k not in t]
         if brak: zle("B-27", f"{docs[0].name}: brak pól szablonu historii {brak} (PLAN-100 SZABLON E07+)")
         # B-28: przesłanka udowodniona (≥3 outliery z liczbami w sekcji „## Dowody”) + scenariusz przechodzi story_check.py
@@ -132,7 +132,7 @@ for f in [ROOT / "src/videos/stadt/Caption.tsx", ROOT / "src/videos/stadt/kadrAu
     bad = [y for y in ys if y > 0.656 or y < 0.125]
     if bad: zle("B-30", f"{f.name}: napis w strefie UI TikToka y={bad} (dozwolone 0,125–0,656)")
 # B-34: od E07 tylko własna muzyka — zakaz music_orig / muzyki wyciętej z cudzych TikToków (prawa autorskie)
-if int(ep[1:]) >= 7:
+if EPN >= 7:
     b = Path.home() / f"remotion-shorts/tools/stadt_{ep}_build.py"
     if not b.exists(): zle("B-34", f"brak {b.name} (builder odcinka)")
     elif re.search(r"music_orig|demucs|tiktok_music", b.read_text(encoding="utf-8"), re.I):
@@ -144,7 +144,7 @@ if r.returncode:
 
 # B-20: dosłowne szczegóły — ujęcia bez props/ui (heurystyka po źródle)
 shots_src = ROOT / f"src/videos/stadt/{ep}Shots.tsx"
-if shots_src.exists() and int(m.group(1)) >= 6:
+if shots_src.exists() and EPN >= 6:
     src = shots_src.read_text(encoding="utf-8")
     puste = [k for k, body in re.findall(r"^\s{2}(\w+):\s*\{(.*?)\},?\s*$", src, re.M) if "acts" in body and "props" not in body and "ui" not in body]
     if puste: uwagi.append(f"[B-20] ujęcia bez props/ui (dodać dosłowny szczegół): {puste[:12]}")

@@ -14,6 +14,7 @@ import { StadtE03, STADT_E03_FRAMES } from "./videos/stadt/StadtE03";
 import { StadtE04, STADT_E04_FRAMES } from "./videos/stadt/StadtE04";
 import { StadtE05, STADT_E05_FRAMES } from "./videos/stadt/StadtE05";
 import { StadtE06, STADT_E06_FRAMES } from "./videos/stadt/StadtE06";
+import { StadtE07, STADT_E07_FRAMES } from "./videos/stadt/StadtE07";
 import { StadtAvatar } from "./videos/stadt/Avatar";
 import { StadtBanner } from "./videos/stadt/Banner";
 import { KosLook, KOS_LOOK_FRAMES } from "./videos/kos/KosLook";
@@ -38,6 +39,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="StadtE04" component={StadtE04} durationInFrames={STADT_E04_FRAMES} fps={60} width={1080} height={1920} />
     <Composition id="StadtE05" component={StadtE05} durationInFrames={STADT_E05_FRAMES} fps={60} width={1080} height={1920} />
       <Composition id="StadtE06" component={StadtE06} durationInFrames={STADT_E06_FRAMES} fps={60} width={1080} height={1920} />
+      <Composition id="StadtE07" component={StadtE07} durationInFrames={STADT_E07_FRAMES} fps={60} width={1080} height={1920} />
     <Composition id="StadtAvatar" component={StadtAvatar} durationInFrames={1} fps={60} width={1080} height={1080} />
     <Composition id="StadtBanner" component={StadtBanner} durationInFrames={1} fps={60} width={2560} height={1440} />
     <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />

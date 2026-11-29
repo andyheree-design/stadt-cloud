@@ -8,7 +8,7 @@ import { RoundedBox } from "@react-three/drei";
 export type Face = "smile" | "grin" | "sad" | "evil" | "shock" | "angry" | "smug" | "wink" | "happy" | "cry";
 export type Hat = "none" | "cap" | "capBack" | "tophat" | "hair" | "bun" | "beanie" | "postcap" | "party" | "chef" | "longhair" | "spiky" | "sidepart" | "curly" | "ponytail" | "bob" | "fade" | "police" | "santa";
 export type Cloth = "tee" | "hoodie" | "suit" | "apron" | "uniform" | "stripes" | "cardigan" | "blouse" | "tank";
-export type Acc = "glasses" | "bag" | "headphones" | "chain" | "medal" | "pearls" | "watch";
+export type Acc = "glasses" | "bag" | "headphones" | "chain" | "medal" | "pearls" | "watch" | "tape";
 export type R6Look = {
   skin?: string; hair?: string; shirt: string; pants: string; shoes?: string; face?: Face; hat?: Hat; hatColor?: string; hatAccent?: string;
   cloth?: Cloth; accent?: string; print?: string; acc?: Acc[]; bareArms?: boolean;
@@ -402,6 +402,8 @@ const Accessory: React.FC<{ a: Acc; color: string }> = ({ a, color }) => {
     case "headphones": return <group>
       <mesh position={[0, HEAD_H / 2 - S * 0.02, 0]} rotation={[0, 0, 0]}><torusGeometry args={[r * 1.12, S * 0.05, 8, 32, Math.PI]} /><Mat color="#222" /></mesh>
       {[-1, 1].map((s) => <mesh key={s} position={[s * r * 1.1, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[S * 0.22, S * 0.22, S * 0.14, 24]} /><Mat color={color} /></mesh>)}</group>;
+    case "tape": return <group position={[0, -S * 0.2, r * 1.03]}>  {/* E07: taśma na ustach (X), szara jak duct tape */}
+      {[-1, 1].map((s) => <mesh key={s} rotation={[0, 0, s * 0.32]}><boxGeometry args={[S * 0.62, S * 0.16, S * 0.03]} /><Mat color="#c9c9c4" rough={0.7} /></mesh>)}</group>;
     default: return null;
   }
 };
@@ -503,7 +505,7 @@ export const R6: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: [
           {block && BLOCK_HAIR.includes(look.hat ?? "none") ? <BlockHair hat={look.hat!} color={look.hatColor ?? "#3a2416"} /> : null}
           {look.hair && ["cap", "capBack", "beanie", "postcap", "party", "chef", "tophat"].includes(look.hat ?? "none") && <HairUnder color={look.hair} />}
           {!(block && BLOCK_HAIR.includes(look.hat ?? "none")) && <Hat hat={look.hat ?? "none"} color={look.hatColor ?? "#333"} accent={look.hatAccent ?? accent} />}
-          {acc.filter((a) => a === "glasses" || a === "headphones").map((a) => <Accessory key={a} a={a} color={accent} />)}
+          {acc.filter((a) => a === "glasses" || a === "headphones" || a === "tape").map((a) => <Accessory key={a} a={a} color={accent} />)}
           </group>
         </group>
       </group>
@@ -533,4 +535,6 @@ BLOCK_CAST.schueler = { block: true, skin: "#f3cba4", shirt: "#2f6fe0", pants: "
 BLOCK_CAST.lehrer = { block: true, skin: "#e9b98f", shirt: "#43c2a8", pants: "#2c3550", shoes: "#3a2a1a", face: "smug", hat: "fade", hatColor: "#3a2416", cloth: "tee", accent: "#fff", belt: "#2a1f18" };
 BLOCK_CAST.kumpel = { block: true, skin: "#e3a77c", shirt: "#3cae4a", pants: "#2b3346", shoes: "#f4f4f4", sole: "#d8d8d8", face: "grin", hat: "hair", hatColor: "#24170f", cloth: "hoodie", accent: "#fff" };
 BLOCK_CAST.polizist = { block: true, skin: "#f0c9a0", shirt: "#1f2f5c", pants: "#1a2240", shoes: "#141414", face: "angry", hat: "police", hatColor: "#1f2f5c", cloth: "uniform", accent: "#f2c230", print: "POLIZEI", belt: "#111" };
+CAST.lena = { skin: "#f6d3b4", shirt: "#8b5cf6", pants: "#2d3150", shoes: "#f2f2f2", sole: "#8b5cf6", face: "smile", hat: "ponytail", hatColor: "#b5562a", cloth: "hoodie", accent: "#ffd23f" };  // E07: Lena (cicha, fioletowa bluza)
+CAST.tourist = { skin: "#f2c8a8", hair: "#d9c27a", shirt: "#ff7a3d", pants: "#c9b48a", shoes: "#7a5a3a", face: "smile", hat: "cap", hatColor: "#ffffff", hatAccent: "#2f7bff", cloth: "tee", accent: "#2f7bff", acc: ["bag"], print: "I ♥ STADT" };
 BLOCK_CAST.babcia = { block: true, skin: "#f5dcc0", shirt: "#e05aa8", pants: "#b04a8c", shoes: "#6a3b5b", face: "happy", hat: "bun", hatColor: "#f2f2f6", cloth: "cardigan", accent: "#ffe7f3", acc: ["glasses", "pearls"] };
