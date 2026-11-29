@@ -104,6 +104,18 @@ else:
     pkt = len(re.findall(r"^\s*(?:[-*]|\d+\.)\s+\S", sek.group(1), re.M)) if sek else 0
     if pkt < 3: zle("B-11", f"{docs[0].name}: sekcja „Ulepszenia vs poprzedni” ma {pkt} punktów (min. 3)")
 
+# B-18/B-19/B-21: kadr — głowy z zapasem, postać w kadrze, napisy poza twarzami (tools/kadr.sh)
+r = subprocess.run(f"bash tools/kadr.sh {ep}", shell=True, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+if r.returncode:
+    zle("B-18/19/21", "kadr: " + " | ".join((r.stdout + r.stderr).strip().splitlines()[-6:])[:600])
+
+# B-20: dosłowne szczegóły — ujęcia bez props/ui (heurystyka po źródle)
+shots_src = ROOT / f"src/videos/stadt/{ep}Shots.tsx"
+if shots_src.exists() and int(m.group(1)) >= 6:
+    src = shots_src.read_text(encoding="utf-8")
+    puste = [k for k, body in re.findall(r"^\s{2}(\w+):\s*\{(.*?)\},?\s*$", src, re.M) if "acts" in body and "props" not in body and "ui" not in body]
+    if puste: uwagi.append(f"[B-20] ujęcia bez props/ui (dodać dosłowny szczegół): {puste[:12]}")
+
 # B-06: TypeScript czysty
 if not szybko:
     r = subprocess.run("npx tsc --noEmit -p .", shell=True, cwd=ROOT, capture_output=True, text=True)

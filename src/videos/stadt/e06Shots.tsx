@@ -74,11 +74,12 @@ export const SHOTS_E06: Record<string, SpecE03> = {
   doenerGluh: { ...B.doenerMurat, acts: [MURAT("smug", { talk: 1 })], props: () => <Kasse position={[2.15, 1.05, -5.4]} rotY={-0.6} text="GLÜHWEIN" />, ui: st("🍷 GLÜHWEIN", "#b0122a", 12) },
   doenerSecret: { ...B.doenerMurat, acts: [MURAT("wink", { point: 1 })], props: () => <Kasse position={[2.15, 1.05, -5.4]} rotY={-0.6} text="PSST" />, ui: st("UNTER DER THEKE 🤫", "#555", 4) },
   // 6 — In der Schule singen die Kinder Stille Nacht, aber wirklich still.
-  schoolSing: { ...B.schoolBoard, props: boardXmas, ui: st("🎶 STILLE NACHT", GREEN, 20) },
+  // B-19: śpiewające dzieci W KADRZE (było: tablica, dzieci na krawędzi)
+  schoolSing: { ...B.pupilsShock, acts: B.pupilsShock.acts!.map((a, i) => ({ ...a, face: "happy", pose: { talk: 1, dance: i % 2 ? 0.4 : 0 } })), props: boardXmas, ui: st("🎶 STILLE NACHT", GREEN, 20) },
   pupilsSilent: { ...B.pupilsShock, acts: B.pupilsShock.acts!.map((a) => ({ ...a, face: "smug", pose: { cross: 1 } })), props: boardXmas, ui: st("🔇 0 dB", "#555", 6) },
   // 7 — Der Postbote bringt keine Geschenke mehr, nur noch Rechnungen.
   postNo: { ...B.postDoor, ui: st("KEINE GESCHENKE ❌", RED, 8) },
-  postBills: { ...B.postEmpty, ui: (s) => <Counter from={0} to={24} at={s} dur={30} icon="🧾" suffix=" Rechnungen" /> },
+  postBills: { ...B.postEmpty, acts: [], ui: (s) => <Counter from={0} to={24} at={s} dur={30} icon="🧾" suffix=" Rechnungen" /> },
   // 8 — Und Kevin? Kevin hat sich als Weihnachtsmann verkleidet.
   kevinQ: { light: "day", fx: "close", fxo: { sat: 0.28, bright: 0.04, bokeh: 2.5 }, ...close("kevin", KX, KZ, { r: -PI / 2, face: "smug", pose: { headScratch: 1 }, zoom: 0.85 }) },
   kevinSanta: { light: "day", fx: "close", fxo: { sat: 0.3, bright: 0.05, bokeh: 3 }, ...close("kevin", KX, KZ, { r: -PI / 2 + 0.25, face: "happy", pose: { wave: 1, jump: 0.3 }, look: SANTA, zoom: 0.72, fast: true, shake: 0.005 }), ui: snowy(st("🎅 VERKLEIDET", RED, 4)) },

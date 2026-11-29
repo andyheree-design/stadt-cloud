@@ -1,13 +1,13 @@
-// node tools/stills.mjs <Comp> <plik z "id klatka"> <outDir> [scale] [entry]
-import { bundle } from "@remotion/bundler";
+// Arkusz kontrolny (B-19 zasłonięcia, B-22 test ustawień): środek każdego ujęcia → PNG. node tools/stills.mjs build Comp ep part parts
 import { renderStill, selectComposition } from "@remotion/renderer";
-import fs from "fs"; import path from "path";
-const [comp, list, out, scale = "0.3", entry = "src/index.ts"] = process.argv.slice(2);
-fs.mkdirSync(out, { recursive: true });
-const serveUrl = await bundle({ entryPoint: path.resolve(entry) });
-const composition = await selectComposition({ serveUrl, id: comp, chromiumOptions: { gl: "swangle" } });
-for (const ln of fs.readFileSync(list, "utf8").trim().split(/\r?\n/)) {
-  const [id, f] = ln.split(" "); const t0 = Date.now();
-  await renderStill({ serveUrl, composition, frame: +f, output: path.join(out, `${f.padStart(5, "0")}_${id}.jpg`), imageFormat: "jpeg", scale: +scale, chromiumOptions: { gl: "swangle" }, timeoutInMilliseconds: 120000 });
-  console.log(id, f, ((Date.now() - t0) / 1000).toFixed(1) + "s");
+import fs from "node:fs";
+const [serveUrl, id, ep, part, parts] = process.argv.slice(2);
+const tl = JSON.parse(fs.readFileSync(`public/stadt/${ep}/timeline.json`, "utf8"));
+const fr = tl.shots.map((s) => Math.round((s.s + s.e) / 2)).filter((_, i) => i % Number(parts) === Number(part));
+const composition = await selectComposition({ serveUrl, id, chromiumOptions: { gl: "swangle" } });
+fs.mkdirSync("stills", { recursive: true });
+for (const f of fr) {
+  const t = Date.now();
+  await renderStill({ serveUrl, composition, frame: f, output: `stills/f_${String(f).padStart(5, "0")}.png`, scale: 0.5, chromiumOptions: { gl: "swangle" }, timeoutInMilliseconds: 120000 });
+  console.log(`klatka ${f}: ${((Date.now() - t) / 1000).toFixed(1)} s`);
 }

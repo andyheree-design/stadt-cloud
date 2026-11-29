@@ -1,0 +1,41 @@
+name: stills
+on:
+  push:
+    branches: [main]
+    paths: [stills.json]
+env:
+  REMOTION_ENTRY: cloud/index.ts
+jobs:
+  still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { part: [0, 1, 2, 3, 4, 5] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libdbus-1-3 libatk1.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libatk-bridge2.0-0 libpango-1.0-0 libcairo2 libcups2
+      - run: npm ci --no-audit --no-fund
+      - run: npx remotion browser ensure
+      - run: npx remotion bundle $REMOTION_ENTRY --out-dir=build
+      - run: node tools/stills.mjs build "$(jq -r .composition stills.json)" "$(jq -r .ep stills.json)" ${{ matrix.part }} 6
+      - uses: actions/upload-artifact@v4
+        with: { name: "stills_${{ matrix.part }}", path: stills, retention-days: 3 }
+  sheet:
+    needs: still
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "stills_*", path: stills, merge-multiple: true }
+      - run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          ls stills | sort > l.txt; n=$(wc -l < l.txt); echo "$n klatek"
+          ffmpeg -hide_banner -loglevel error -pattern_type glob -i 'stills/*.png' -vf "scale=180:320,drawtext=text='%{n}':x=4:y=4:fontsize=22:fontcolor=yellow:box=1:boxcolor=black,tile=10x4" -frames:v 1 sheet.jpg
+          ffmpeg -hide_banner -loglevel error -pattern_type glob -i 'stills/*.png' -vf "signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=yavg.txt" -f null -
+          grep -o 'YAVG=[0-9.]*' yavg.txt | tr '\n' ' '
+      - uses: actions/upload-artifact@v4
+        with: { name: sheet, path: "sheet.jpg\nyavg.txt" }

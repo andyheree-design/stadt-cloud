@@ -14,12 +14,12 @@ export const Fx: React.FC<{ focus?: [number, number, number] | null; bokeh?: num
   // Dorenderowujemy klatkę po zamontowaniu efektów (2× rAF), dopiero potem Remotion robi zrzut.
   const frame = useCurrentFrame(); const advance = useThree((st) => st.advance);
   useEffect(() => {
-    const h = delayRender("fx frame"); let id = requestAnimationFrame(() => { advance(performance.now()); id = requestAnimationFrame(() => { advance(performance.now()); continueRender(h); }); });
+    const h = delayRender("fx frame"); const id = requestAnimationFrame(() => { advance(performance.now()); continueRender(h); }); // B-22: 1 dorender zamiast 2 (−1/3 kosztu klatki)
     return () => { cancelAnimationFrame(id); continueRender(h); };
   }, [frame, advance]);
   return (
     <EffectComposer multisampling={0}>
-      {ao > 0 ? <N8AO aoRadius={aoRadius} intensity={ao} distanceFalloff={1} quality="high" halfRes={false} /> : <></>}
+      {ao > 0 ? <N8AO aoRadius={aoRadius} intensity={ao} distanceFalloff={1} quality="high" halfRes /* B-22: AO w pół rozdzielczości, upsampling z głębią */ /> : <></>}
       <Bloom intensity={bloom} luminanceThreshold={bloomThr} luminanceSmoothing={0.25} mipmapBlur />
       {target ? <DepthOfField target={target} focalLength={0.04} bokehScale={bokeh} height={960} /> : <></>}
       {bright || contrast ? <BrightnessContrast brightness={bright} contrast={contrast} /> : <></>}
