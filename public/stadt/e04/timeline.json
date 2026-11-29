@@ -1,0 +1,1991 @@
+{
+ "fps": 60,
+ "frames": 3203,
+ "audio": "stadt/e04/mix.wav",
+ "lines": [
+  {
+   "line": 1,
+   "file": "stadt/e04/huss_x2.wav",
+   "src0": 0.0,
+   "at": 0.0,
+   "s": 0,
+   "e": 218,
+   "refrain": true,
+   "text": "Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss!",
+   "words": [
+    {
+     "t": "Huss!",
+     "s": 0,
+     "e": 7,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 13,
+     "e": 18,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 25,
+     "e": 29,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 58,
+     "e": 68,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 71,
+     "e": 76,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 83,
+     "e": 102,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 116,
+     "e": 123,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 130,
+     "e": 134,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 141,
+     "e": 146,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 175,
+     "e": 185,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 188,
+     "e": 193,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 199,
+     "e": 218,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "line": 2,
+   "file": "stadt/e04/vo/l02.wav",
+   "src0": 0.0,
+   "at": 3.792,
+   "s": 231,
+   "e": 350,
+   "refrain": false,
+   "text": "In dieser Stadt kriegst du für alles Sterne.",
+   "words": [
+    {
+     "t": "In",
+     "s": 231,
+     "e": 238,
+     "hl": false
+    },
+    {
+     "t": "dieser",
+     "s": 238,
+     "e": 252,
+     "hl": false
+    },
+    {
+     "t": "Stadt",
+     "s": 252,
+     "e": 271,
+     "hl": false
+    },
+    {
+     "t": "kriegst",
+     "s": 271,
+     "e": 291,
+     "hl": false
+    },
+    {
+     "t": "du",
+     "s": 291,
+     "e": 296,
+     "hl": false
+    },
+    {
+     "t": "für",
+     "s": 296,
+     "e": 303,
+     "hl": false
+    },
+    {
+     "t": "alles",
+     "s": 303,
+     "e": 320,
+     "hl": false
+    },
+    {
+     "t": "Sterne.",
+     "s": 320,
+     "e": 350,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "line": 3,
+   "file": "stadt/e04/vo/l03.wav",
+   "src0": 0.04,
+   "at": 6.082,
+   "s": 364,
+   "e": 465,
+   "refrain": false,
+   "text": "Bei Rot über die Ampel? Ein Stern.",
+   "words": [
+    {
+     "t": "Bei",
+     "s": 364,
+     "e": 376,
+     "hl": false
+    },
+    {
+     "t": "Rot",
+     "s": 376,
+     "e": 390,
+     "hl": false
+    },
+    {
+     "t": "über",
+     "s": 390,
+     "e": 400,
+     "hl": false
+    },
+    {
+     "t": "die",
+     "s": 400,
+     "e": 408,
+     "hl": false
+    },
+    {
+     "t": "Ampel?",
+     "s": 408,
+     "e": 424,
+     "hl": false
+    },
+    {
+     "t": "Ein",
+     "s": 441,
+     "e": 450,
+     "hl": true
+    },
+    {
+     "t": "Stern.",
+     "s": 450,
+     "e": 465,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "line": 4,
+   "file": "stadt/e04/vo/l04.wav",
+   "src0": 0.06,
+   "at": 8.172,
+   "s": 494,
+   "e": 609,
+   "refrain": false,
+   "text": "Zu laut Döner gegessen? Zwei Sterne.",
+   "words": [
+    {
+     "t": "Zu",
+     "s": 494,
+     "e": 501,
+     "hl": false
+    },
+    {
+     "t": "laut",
+     "s": 501,
+     "e": 510,
+     "hl": false
+    },
+    {
+     "t": "Döner",
+     "s": 510,
+     "e": 529,
+     "hl": false
+    },
+    {
+     "t": "gegessen?",
+     "s": 529,
+     "e": 550,
+     "hl": false
+    },
+    {
+     "t": "Zwei",
+     "s": 571,
+     "e": 583,
+     "hl": true
+    },
+    {
+     "t": "Sterne.",
+     "s": 583,
+     "e": 609,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "line": 5,
+   "file": "stadt/e04/vo/l05.wav",
+   "src0": 0.05,
+   "at": 10.582,
+   "s": 637,
+   "e": 799,
+   "refrain": false,
+   "text": "Meine Oma hat ihre Rente zu spät abgeholt. Drei Sterne.",
+   "words": [
+    {
+     "t": "Meine",
+     "s": 637,
+     "e": 646,
+     "hl": false
+    },
+    {
+     "t": "Oma",
+     "s": 646,
+     "e": 660,
+     "hl": false
+    },
+    {
+     "t": "hat",
+     "s": 660,
+     "e": 668,
+     "hl": false
+    },
+    {
+     "t": "ihre",
+     "s": 668,
+     "e": 676,
+     "hl": false
+    },
+    {
+     "t": "Rente",
+     "s": 676,
+     "e": 691,
+     "hl": false
+    },
+    {
+     "t": "zu",
+     "s": 691,
+     "e": 700,
+     "hl": false
+    },
+    {
+     "t": "spät",
+     "s": 700,
+     "e": 712,
+     "hl": false
+    },
+    {
+     "t": "abgeholt.",
+     "s": 712,
+     "e": 739,
+     "hl": false
+    },
+    {
+     "t": "Drei",
+     "s": 757,
+     "e": 771,
+     "hl": true
+    },
+    {
+     "t": "Sterne.",
+     "s": 771,
+     "e": 799,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "line": 6,
+   "file": "stadt/e04/vo/l06.wav",
+   "src0": 0.05,
+   "at": 13.707,
+   "s": 828,
+   "e": 902,
+   "refrain": false,
+   "text": "Seitdem trägt sie nur noch Sonnenbrille.",
+   "words": [
+    {
+     "t": "Seitdem",
+     "s": 828,
+     "e": 842,
+     "hl": false
+    },
+    {
+     "t": "trägt",
+     "s": 842,
+     "e": 853,
+     "hl": false
+    },
+    {
+     "t": "sie",
+     "s": 853,
+     "e": 860,
+     "hl": false
+    },
+    {
+     "t": "nur",
+     "s": 860,
+     "e": 867,
+     "hl": false
+    },
+    {
+     "t": "noch",
+     "s": 867,
+     "e": 873,
+     "hl": false
+    },
+    {
+     "t": "Sonnenbrille.",
+     "s": 873,
+     "e": 902,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "line": 7,
+   "file": "stadt/e04/vo/l07.wav",
+   "src0": 0.05,
+   "at": 15.272,
+   "s": 919,
+   "e": 1068,
+   "refrain": false,
+   "text": "Mein Lehrer hat die Hausaufgaben vergessen. Vier Sterne.",
+   "words": [
+    {
+     "t": "Mein",
+     "s": 919,
+     "e": 927,
+     "hl": false
+    },
+    {
+     "t": "Lehrer",
+     "s": 927,
+     "e": 938,
+     "hl": false
+    },
+    {
+     "t": "hat",
+     "s": 938,
+     "e": 949,
+     "hl": false
+    },
+    {
+     "t": "die",
+     "s": 949,
+     "e": 954,
+     "hl": false
+    },
+    {
+     "t": "Hausaufgaben",
+     "s": 954,
+     "e": 981,
+     "hl": false
+    },
+    {
+     "t": "vergessen.",
+     "s": 981,
+     "e": 1000,
+     "hl": false
+    },
+    {
+     "t": "Vier",
+     "s": 1026,
+     "e": 1038,
+     "hl": true
+    },
+    {
+     "t": "Sterne.",
+     "s": 1038,
+     "e": 1068,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "line": 8,
+   "file": "stadt/e04/vo/l08.wav",
+   "src0": 0.05,
+   "at": 18.602,
+   "s": 1120,
+   "e": 1206,
+   "refrain": false,
+   "text": "Und ich? Ich hab null Sterne.",
+   "words": [
+    {
+     "t": "Und",
+     "s": 1120,
+     "e": 1126,
+     "hl": false
+    },
+    {
+     "t": "ich?",
+     "s": 1126,
+     "e": 1141,
+     "hl": false
+    },
+    {
+     "t": "Ich",
+     "s": 1155,
+     "e": 1162,
+     "hl": false
+    },
+    {
+     "t": "hab",
+     "s": 1162,
+     "e": 1168,
+     "hl": false
+    },
+    {
+     "t": "null",
+     "s": 1168,
+     "e": 1180,
+     "hl": true
+    },
+    {
+     "t": "Sterne.",
+     "s": 1180,
+     "e": 1206,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "line": 9,
+   "file": "stadt/e04/vo/l09.wav",
+   "src0": 0.05,
+   "at": 20.792,
+   "s": 1250,
+   "e": 1333,
+   "refrain": false,
+   "text": "Ich bin der Einzige in der ganzen Stadt.",
+   "words": [
+    {
+     "t": "Ich",
+     "s": 1250,
+     "e": 1256,
+     "hl": false
+    },
+    {
+     "t": "bin",
+     "s": 1256,
+     "e": 1261,
+     "hl": false
+    },
+    {
+     "t": "der",
+     "s": 1261,
+     "e": 1268,
+     "hl": false
+    },
+    {
+     "t": "Einzige",
+     "s": 1268,
+     "e": 1290,
+     "hl": true
+    },
+    {
+     "t": "in",
+     "s": 1290,
+     "e": 1298,
+     "hl": false
+    },
+    {
+     "t": "der",
+     "s": 1298,
+     "e": 1303,
+     "hl": false
+    },
+    {
+     "t": "ganzen",
+     "s": 1303,
+     "e": 1315,
+     "hl": false
+    },
+    {
+     "t": "Stadt.",
+     "s": 1315,
+     "e": 1333,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "line": 10,
+   "file": "stadt/e04/vo/l10.wav",
+   "src0": 0.05,
+   "at": 22.422,
+   "s": 1350,
+   "e": 1461,
+   "refrain": false,
+   "text": "Und genau deshalb verfolgt mich jetzt die Polizei.",
+   "words": [
+    {
+     "t": "Und",
+     "s": 1350,
+     "e": 1353,
+     "hl": false
+    },
+    {
+     "t": "genau",
+     "s": 1353,
+     "e": 1368,
+     "hl": false
+    },
+    {
+     "t": "deshalb",
+     "s": 1368,
+     "e": 1386,
+     "hl": false
+    },
+    {
+     "t": "verfolgt",
+     "s": 1386,
+     "e": 1414,
+     "hl": false
+    },
+    {
+     "t": "mich",
+     "s": 1414,
+     "e": 1420,
+     "hl": false
+    },
+    {
+     "t": "jetzt",
+     "s": 1420,
+     "e": 1431,
+     "hl": false
+    },
+    {
+     "t": "die",
+     "s": 1431,
+     "e": 1440,
+     "hl": false
+    },
+    {
+     "t": "Polizei.",
+     "s": 1440,
+     "e": 1461,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "line": 11,
+   "file": "stadt/e04/vo/l11.wav",
+   "src0": 0.05,
+   "at": 25.112,
+   "s": 1508,
+   "e": 1633,
+   "refrain": false,
+   "text": "Gestern habe ich im Rathaus einen geheimen Ordner gefunden.",
+   "words": [
+    {
+     "t": "Gestern",
+     "s": 1508,
+     "e": 1525,
+     "hl": false
+    },
+    {
+     "t": "habe",
+     "s": 1525,
+     "e": 1532,
+     "hl": false
+    },
+    {
+     "t": "ich",
+     "s": 1532,
+     "e": 1538,
+     "hl": false
+    },
+    {
+     "t": "im",
+     "s": 1538,
+     "e": 1544,
+     "hl": false
+    },
+    {
+     "t": "Rathaus",
+     "s": 1544,
+     "e": 1564,
+     "hl": false
+    },
+    {
+     "t": "einen",
+     "s": 1564,
+     "e": 1576,
+     "hl": true
+    },
+    {
+     "t": "geheimen",
+     "s": 1576,
+     "e": 1600,
+     "hl": true
+    },
+    {
+     "t": "Ordner",
+     "s": 1600,
+     "e": 1617,
+     "hl": false
+    },
+    {
+     "t": "gefunden.",
+     "s": 1617,
+     "e": 1633,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "line": 12,
+   "file": "stadt/e04/vo/l12.wav",
+   "src0": 0.05,
+   "at": 27.422,
+   "s": 1650,
+   "e": 1952,
+   "refrain": false,
+   "text": "Teststadt für GTA sechs. Release: wenn alle fünf Sterne haben. Überfällig seit zweitausenddreizehn.",
+   "words": [
+    {
+     "t": "Teststadt",
+     "s": 1650,
+     "e": 1662,
+     "hl": true
+    },
+    {
+     "t": "für",
+     "s": 1674,
+     "e": 1684,
+     "hl": false
+    },
+    {
+     "t": "GTA",
+     "s": 1684,
+     "e": 1699,
+     "hl": true
+    },
+    {
+     "t": "sechs.",
+     "s": 1699,
+     "e": 1730,
+     "hl": true
+    },
+    {
+     "t": "Release:",
+     "s": 1749,
+     "e": 1766,
+     "hl": false
+    },
+    {
+     "t": "wenn",
+     "s": 1792,
+     "e": 1800,
+     "hl": false
+    },
+    {
+     "t": "alle",
+     "s": 1800,
+     "e": 1813,
+     "hl": false
+    },
+    {
+     "t": "fünf",
+     "s": 1813,
+     "e": 1824,
+     "hl": true
+    },
+    {
+     "t": "Sterne",
+     "s": 1824,
+     "e": 1846,
+     "hl": true
+    },
+    {
+     "t": "haben.",
+     "s": 1846,
+     "e": 1860,
+     "hl": false
+    },
+    {
+     "t": "Überfällig",
+     "s": 1878,
+     "e": 1906,
+     "hl": true
+    },
+    {
+     "t": "seit",
+     "s": 1906,
+     "e": 1914,
+     "hl": false
+    },
+    {
+     "t": "zweitausenddreizehn.",
+     "s": 1914,
+     "e": 1952,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "line": 13,
+   "file": "stadt/e04/vo/l13.wav",
+   "src0": 0.04,
+   "at": 33.297,
+   "s": 1999,
+   "e": 2101,
+   "refrain": false,
+   "text": "Wir sind keine Stadt. Wir sind nur der Test.",
+   "words": [
+    {
+     "t": "Wir",
+     "s": 1999,
+     "e": 2006,
+     "hl": false
+    },
+    {
+     "t": "sind",
+     "s": 2006,
+     "e": 2014,
+     "hl": false
+    },
+    {
+     "t": "keine",
+     "s": 2014,
+     "e": 2026,
+     "hl": false
+    },
+    {
+     "t": "Stadt.",
+     "s": 2026,
+     "e": 2040,
+     "hl": false
+    },
+    {
+     "t": "Wir",
+     "s": 2059,
+     "e": 2064,
+     "hl": false
+    },
+    {
+     "t": "sind",
+     "s": 2064,
+     "e": 2071,
+     "hl": false
+    },
+    {
+     "t": "nur",
+     "s": 2071,
+     "e": 2080,
+     "hl": false
+    },
+    {
+     "t": "der",
+     "s": 2080,
+     "e": 2086,
+     "hl": false
+    },
+    {
+     "t": "Test.",
+     "s": 2086,
+     "e": 2101,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "line": 14,
+   "file": "stadt/e04/vo/l14.wav",
+   "src0": 0.05,
+   "at": 35.342,
+   "s": 2118,
+   "e": 2262,
+   "refrain": false,
+   "text": "Und das Spiel kommt erst raus, wenn jeder fünf Sterne hat.",
+   "words": [
+    {
+     "t": "Und",
+     "s": 2118,
+     "e": 2130,
+     "hl": false
+    },
+    {
+     "t": "das",
+     "s": 2130,
+     "e": 2137,
+     "hl": false
+    },
+    {
+     "t": "Spiel",
+     "s": 2137,
+     "e": 2148,
+     "hl": false
+    },
+    {
+     "t": "kommt",
+     "s": 2148,
+     "e": 2162,
+     "hl": false
+    },
+    {
+     "t": "erst",
+     "s": 2162,
+     "e": 2172,
+     "hl": false
+    },
+    {
+     "t": "raus,",
+     "s": 2172,
+     "e": 2187,
+     "hl": false
+    },
+    {
+     "t": "wenn",
+     "s": 2191,
+     "e": 2199,
+     "hl": false
+    },
+    {
+     "t": "jeder",
+     "s": 2199,
+     "e": 2214,
+     "hl": false
+    },
+    {
+     "t": "fünf",
+     "s": 2214,
+     "e": 2228,
+     "hl": true
+    },
+    {
+     "t": "Sterne",
+     "s": 2228,
+     "e": 2251,
+     "hl": true
+    },
+    {
+     "t": "hat.",
+     "s": 2251,
+     "e": 2262,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "line": 15,
+   "file": "stadt/e04/vo/l15.wav",
+   "src0": 0.05,
+   "at": 37.882,
+   "s": 2274,
+   "e": 2385,
+   "refrain": false,
+   "text": "Also habe ich das Schlimmste gemacht, was man hier machen kann.",
+   "words": [
+    {
+     "t": "Also",
+     "s": 2274,
+     "e": 2287,
+     "hl": false
+    },
+    {
+     "t": "habe",
+     "s": 2287,
+     "e": 2294,
+     "hl": false
+    },
+    {
+     "t": "ich",
+     "s": 2294,
+     "e": 2300,
+     "hl": false
+    },
+    {
+     "t": "das",
+     "s": 2300,
+     "e": 2307,
+     "hl": false
+    },
+    {
+     "t": "Schlimmste",
+     "s": 2307,
+     "e": 2325,
+     "hl": false
+    },
+    {
+     "t": "gemacht,",
+     "s": 2325,
+     "e": 2337,
+     "hl": false
+    },
+    {
+     "t": "was",
+     "s": 2342,
+     "e": 2346,
+     "hl": false
+    },
+    {
+     "t": "man",
+     "s": 2346,
+     "e": 2354,
+     "hl": false
+    },
+    {
+     "t": "hier",
+     "s": 2354,
+     "e": 2360,
+     "hl": false
+    },
+    {
+     "t": "machen",
+     "s": 2360,
+     "e": 2370,
+     "hl": false
+    },
+    {
+     "t": "kann.",
+     "s": 2370,
+     "e": 2385,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "line": 16,
+   "file": "stadt/e04/huss_x3s.wav",
+   "src0": 0.0,
+   "at": 40.532,
+   "s": 2432,
+   "e": 2766,
+   "refrain": true,
+   "text": "Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss! Huss!",
+   "words": [
+    {
+     "t": "Huss!",
+     "s": 2432,
+     "e": 2439,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2445,
+     "e": 2450,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2457,
+     "e": 2461,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2490,
+     "e": 2500,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2503,
+     "e": 2508,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2515,
+     "e": 2533,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2548,
+     "e": 2555,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2562,
+     "e": 2566,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2573,
+     "e": 2578,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2607,
+     "e": 2617,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2620,
+     "e": 2625,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2631,
+     "e": 2650,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2665,
+     "e": 2671,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2678,
+     "e": 2683,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2689,
+     "e": 2694,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2723,
+     "e": 2733,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2736,
+     "e": 2741,
+     "hl": true
+    },
+    {
+     "t": "Huss!",
+     "s": 2748,
+     "e": 2766,
+     "hl": true
+    }
+   ]
+  },
+  {
+   "line": 17,
+   "file": "stadt/e04/vo/l17.wav",
+   "src0": 0.05,
+   "at": 46.234,
+   "s": 2779,
+   "e": 2862,
+   "refrain": false,
+   "text": "Fünf Sterne. Die ganze Stadt.",
+   "words": [
+    {
+     "t": "Fünf",
+     "s": 2779,
+     "e": 2789,
+     "hl": true
+    },
+    {
+     "t": "Sterne.",
+     "s": 2789,
+     "e": 2817,
+     "hl": true
+    },
+    {
+     "t": "Die",
+     "s": 2829,
+     "e": 2835,
+     "hl": false
+    },
+    {
+     "t": "ganze",
+     "s": 2835,
+     "e": 2845,
+     "hl": false
+    },
+    {
+     "t": "Stadt.",
+     "s": 2845,
+     "e": 2862,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "line": 18,
+   "file": "stadt/e04/vo/l18.wav",
+   "src0": 0.05,
+   "at": 48.254,
+   "s": 2897,
+   "e": 2985,
+   "refrain": false,
+   "text": "Und jetzt warten wir. Immer noch.",
+   "words": [
+    {
+     "t": "Und",
+     "s": 2897,
+     "e": 2904,
+     "hl": false
+    },
+    {
+     "t": "jetzt",
+     "s": 2904,
+     "e": 2914,
+     "hl": false
+    },
+    {
+     "t": "warten",
+     "s": 2914,
+     "e": 2931,
+     "hl": false
+    },
+    {
+     "t": "wir.",
+     "s": 2931,
+     "e": 2944,
+     "hl": false
+    },
+    {
+     "t": "Immer",
+     "s": 2961,
+     "e": 2971,
+     "hl": false
+    },
+    {
+     "t": "noch.",
+     "s": 2971,
+     "e": 2985,
+     "hl": false
+    }
+   ]
+  },
+  {
+   "line": 19,
+   "file": "stadt/e04/vo/l19.wav",
+   "src0": 0.05,
+   "at": 49.924,
+   "s": 2998,
+   "e": 3108,
+   "refrain": false,
+   "text": "Schreib in die Kommentare, wie viele Sterne du hättest.",
+   "words": [
+    {
+     "t": "Schreib",
+     "s": 2998,
+     "e": 3012,
+     "hl": false
+    },
+    {
+     "t": "in",
+     "s": 3012,
+     "e": 3016,
+     "hl": false
+    },
+    {
+     "t": "die",
+     "s": 3016,
+     "e": 3021,
+     "hl": false
+    },
+    {
+     "t": "Kommentare,",
+     "s": 3021,
+     "e": 3043,
+     "hl": false
+    },
+    {
+     "t": "wie",
+     "s": 3051,
+     "e": 3055,
+     "hl": false
+    },
+    {
+     "t": "viele",
+     "s": 3055,
+     "e": 3067,
+     "hl": false
+    },
+    {
+     "t": "Sterne",
+     "s": 3067,
+     "e": 3085,
+     "hl": true
+    },
+    {
+     "t": "du",
+     "s": 3085,
+     "e": 3090,
+     "hl": false
+    },
+    {
+     "t": "hättest.",
+     "s": 3090,
+     "e": 3108,
+     "hl": false
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "id": "droneAvenue",
+   "line": 1,
+   "s": 0,
+   "e": 116,
+   "loc": "avenue",
+   "desc": "przelot dronem NISKO nad ulicą w dół, tłum skacze, nad każdą głową 1–3 migające gwiazdki (hook)",
+   "sec": [
+    0.0,
+    1.93
+   ]
+  },
+  {
+   "id": "crowdJump",
+   "line": 1,
+   "s": 116,
+   "e": 231,
+   "loc": "avenue",
+   "desc": "tłum skacze w rytm Huss, gwiazdki migają na beat",
+   "sec": [
+    1.93,
+    3.85
+   ]
+  },
+  {
+   "id": "ichClose",
+   "line": 2,
+   "s": 231,
+   "e": 364,
+   "loc": "avenue",
+   "desc": "zbliżenie Ich, nad nim pusto; wokół ludzie z gwiazdkami; „Sterne” żółte",
+   "sec": [
+    3.85,
+    6.07
+   ]
+  },
+  {
+   "id": "redLight",
+   "line": 3,
+   "s": 364,
+   "e": 441,
+   "loc": "avenue/skrzyżowanie",
+   "desc": "przechodzień wchodzi na czerwone światło",
+   "sec": [
+    6.07,
+    7.35
+   ]
+  },
+  {
+   "id": "popOne",
+   "line": 3,
+   "s": 441,
+   "e": 494,
+   "loc": "avenue/skrzyżowanie",
+   "desc": "POP 1 gwiazdka nad przechodniem, policjant odwraca głowę",
+   "sec": [
+    7.35,
+    8.23
+   ]
+  },
+  {
+   "id": "doenerBite",
+   "line": 4,
+   "s": 494,
+   "e": 571,
+   "loc": "doenerBar",
+   "desc": "chłopak gryzie Döner, napis „MAMPF”",
+   "sec": [
+    8.23,
+    9.52
+   ]
+  },
+  {
+   "id": "doenerPop",
+   "line": 4,
+   "s": 571,
+   "e": 637,
+   "loc": "doenerBar",
+   "desc": "POP 2 gwiazdki, Dönermann kręci głową",
+   "sec": [
+    9.52,
+    10.62
+   ]
+  },
+  {
+   "id": "omaRente",
+   "line": 5,
+   "s": 637,
+   "e": 757,
+   "loc": "omaRoom → ulica",
+   "desc": "Oma z torebką odbiera rentę za późno",
+   "sec": [
+    10.62,
+    12.62
+   ]
+  },
+  {
+   "id": "omaPop",
+   "line": 5,
+   "s": 757,
+   "e": 828,
+   "loc": "ulica",
+   "desc": "POP 3 gwiazdki nad Omą",
+   "sec": [
+    12.62,
+    13.8
+   ]
+  },
+  {
+   "id": "omaScooter",
+   "line": 6,
+   "s": 828,
+   "e": 919,
+   "loc": "ulica",
+   "desc": "Oma w ciemnych okularach na skuterze inwalidzkim, za nią radiowóz z kogutami",
+   "sec": [
+    13.8,
+    15.32
+   ]
+  },
+  {
+   "id": "teacher",
+   "line": 7,
+   "s": 919,
+   "e": 1026,
+   "loc": "classroom",
+   "desc": "nauczyciel przy tablicy blednie (zapomniane Hausaufgaben)",
+   "sec": [
+    15.32,
+    17.1
+   ]
+  },
+  {
+   "id": "teacherPop",
+   "line": 7,
+   "s": 1026,
+   "e": 1068,
+   "loc": "classroom",
+   "desc": "POP 4 gwiazdki nad nauczycielem",
+   "sec": [
+    17.1,
+    17.8
+   ]
+  },
+  {
+   "id": "heliSchool",
+   "line": 7,
+   "s": 1068,
+   "e": 1120,
+   "loc": "classroom (z zewnątrz, z góry)",
+   "desc": "helikopter nad szkołą, reflektor",
+   "sec": [
+    17.8,
+    18.67
+   ]
+  },
+  {
+   "id": "mirror",
+   "line": 8,
+   "s": 1120,
+   "e": 1250,
+   "loc": "bedroom",
+   "desc": "Ich patrzy w lustro, nad głową pusto, cisza (kontrast)",
+   "sec": [
+    18.67,
+    20.83
+   ]
+  },
+  {
+   "id": "onlyMeWide",
+   "line": 9,
+   "s": 1250,
+   "e": 1350,
+   "loc": "avenue szeroko",
+   "desc": "wszyscy z gwiazdkami, tylko Ich bez; kamera odjeżdża w górę",
+   "sec": [
+    20.83,
+    22.5
+   ]
+  },
+  {
+   "id": "ichRuns",
+   "line": 10,
+   "s": 1350,
+   "e": 1386,
+   "loc": "ulica",
+   "desc": "Ich ucieka",
+   "sec": [
+    22.5,
+    23.1
+   ]
+  },
+  {
+   "id": "copCars",
+   "line": 10,
+   "s": 1386,
+   "e": 1508,
+   "loc": "ulica",
+   "desc": "3 radiowozy, napis na radiowozie „VERDÄCHTIG SAUBER”, policjant z megafonem",
+   "sec": [
+    23.1,
+    25.13
+   ]
+  },
+  {
+   "id": "rathausSneak",
+   "line": 11,
+   "s": 1508,
+   "e": 1650,
+   "loc": "academy/ratusz",
+   "desc": "Ich skrada się, szafa z teczką „STRENG GEHEIM”",
+   "sec": [
+    25.13,
+    27.5
+   ]
+  },
+  {
+   "id": "monitorClose",
+   "line": 12,
+   "s": 1650,
+   "e": 1749,
+   "loc": "ratusz",
+   "desc": "zbliżenie monitora: „TESTSTADT FÜR GTA 6”",
+   "sec": [
+    27.5,
+    29.15
+   ]
+  },
+  {
+   "id": "monitorRelease",
+   "line": 12,
+   "s": 1749,
+   "e": 1878,
+   "loc": "ratusz",
+   "desc": "monitor przewija: „RELEASE: WENN ALLE FÜNF STERNE HABEN”",
+   "sec": [
+    29.15,
+    31.3
+   ]
+  },
+  {
+   "id": "monitorOverdue",
+   "line": 12,
+   "s": 1878,
+   "e": 1999,
+   "loc": "ratusz",
+   "desc": "zoom monitora: „ÜBERFÄLLIG SEIT 2013” (jak „OVERDUE BY 49 YEARS” we wzorze), czerwony przycisk miga",
+   "sec": [
+    31.3,
+    33.32
+   ]
+  },
+  {
+   "id": "ichShock",
+   "line": 13,
+   "s": 1999,
+   "e": 2118,
+   "loc": "ratusz",
+   "desc": "Ich zszokowany „o”, zoom na twarz",
+   "sec": [
+    33.32,
+    35.3
+   ]
+  },
+  {
+   "id": "progressBar",
+   "line": 14,
+   "s": 2118,
+   "e": 2274,
+   "loc": "neonHall",
+   "desc": "plansza z paskiem postępu „99,9 % – fehlt: 1 Person” + zdjęcie Ich",
+   "sec": [
+    35.3,
+    37.9
+   ]
+  },
+  {
+   "id": "marketBreath",
+   "line": 15,
+   "s": 2274,
+   "e": 2432,
+   "loc": "rynek",
+   "desc": "Ich na środku rynku bierze oddech, cała ulica patrzy",
+   "sec": [
+    37.9,
+    40.53
+   ]
+  },
+  {
+   "id": "ichScream",
+   "line": 16,
+   "s": 2432,
+   "e": 2548,
+   "loc": "rynek",
+   "desc": "Ich krzyczy HUSS → POP POP POP POP POP 5 gwiazdek",
+   "sec": [
+    40.53,
+    42.47
+   ]
+  },
+  {
+   "id": "streetJump",
+   "line": 16,
+   "s": 2548,
+   "e": 2665,
+   "loc": "rynek/avenue",
+   "desc": "cała ulica skacze (gest jak w E01)",
+   "sec": [
+    42.47,
+    44.42
+   ]
+  },
+  {
+   "id": "confettiJump",
+   "line": 16,
+   "s": 2665,
+   "e": 2779,
+   "loc": "rynek/avenue",
+   "desc": "konfetti, tłum skacze z gwiazdkami",
+   "sec": [
+    44.42,
+    46.32
+   ]
+  },
+  {
+   "id": "droneCity",
+   "line": 17,
+   "s": 2779,
+   "e": 2897,
+   "loc": "miasto z góry",
+   "desc": "przelot dronem nad całym miastem: tysiące gwiazdek, rollercoaster, diabelski młyn",
+   "sec": [
+    46.32,
+    48.28
+   ]
+  },
+  {
+   "id": "curbWait",
+   "line": 18,
+   "s": 2897,
+   "e": 2998,
+   "loc": "avenue",
+   "desc": "kadr jak ujęcie 1 (pętla): ludzie siedzą na krawężnikach z gwiazdkami, kalendarz/zegar",
+   "sec": [
+    48.28,
+    49.97
+   ]
+  },
+  {
+   "id": "commentStars",
+   "line": 19,
+   "s": 2998,
+   "e": 3090,
+   "loc": "avenue",
+   "desc": "pole komentarza z „⭐⭐⭐” nad ulicą",
+   "sec": [
+    49.97,
+    51.5
+   ]
+  },
+  {
+   "id": "loopSeam",
+   "line": 19,
+   "s": 3090,
+   "e": 3203,
+   "loc": "avenue",
+   "desc": "SZEW PĘTLI = kadr ujęcia 1 (przelot dronem nad ulicą)",
+   "sec": [
+    51.5,
+    53.38
+   ]
+  }
+ ],
+ "sfx": [
+  {
+   "name": "whoosh",
+   "f": 228,
+   "sec": 3.8,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 361,
+   "sec": 6.017,
+   "g": -13
+  },
+  {
+   "name": "whip",
+   "f": 438,
+   "sec": 7.3,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 491,
+   "sec": 8.183,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 568,
+   "sec": 9.467,
+   "g": -13
+  },
+  {
+   "name": "whip",
+   "f": 634,
+   "sec": 10.567,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 754,
+   "sec": 12.567,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 825,
+   "sec": 13.75,
+   "g": -13
+  },
+  {
+   "name": "whip",
+   "f": 916,
+   "sec": 15.267,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 1023,
+   "sec": 17.05,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 1065,
+   "sec": 17.75,
+   "g": -13
+  },
+  {
+   "name": "whip",
+   "f": 1117,
+   "sec": 18.617,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 1247,
+   "sec": 20.783,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 1347,
+   "sec": 22.45,
+   "g": -13
+  },
+  {
+   "name": "whip",
+   "f": 1383,
+   "sec": 23.05,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 1505,
+   "sec": 25.083,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 1647,
+   "sec": 27.45,
+   "g": -13
+  },
+  {
+   "name": "whip",
+   "f": 1746,
+   "sec": 29.1,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 1875,
+   "sec": 31.25,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 1996,
+   "sec": 33.267,
+   "g": -13
+  },
+  {
+   "name": "whip",
+   "f": 2115,
+   "sec": 35.25,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 2271,
+   "sec": 37.85,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 2776,
+   "sec": 46.267,
+   "g": -13
+  },
+  {
+   "name": "whip",
+   "f": 2894,
+   "sec": 48.233,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 2995,
+   "sec": 49.917,
+   "g": -13
+  },
+  {
+   "name": "whoosh",
+   "f": 3087,
+   "sec": 51.45,
+   "g": -13
+  },
+  {
+   "name": "ding",
+   "f": 320,
+   "sec": 5.333,
+   "g": -12
+  },
+  {
+   "name": "POP",
+   "f": 441,
+   "sec": 7.35,
+   "g": -7
+  },
+  {
+   "name": "POP",
+   "f": 571,
+   "sec": 9.517,
+   "g": -7
+  },
+  {
+   "name": "POP",
+   "f": 578,
+   "sec": 9.633,
+   "g": -7
+  },
+  {
+   "name": "POP",
+   "f": 757,
+   "sec": 12.617,
+   "g": -7
+  },
+  {
+   "name": "POP",
+   "f": 764,
+   "sec": 12.733,
+   "g": -7
+  },
+  {
+   "name": "POP",
+   "f": 771,
+   "sec": 12.85,
+   "g": -7
+  },
+  {
+   "name": "SIREN",
+   "f": 873,
+   "sec": 14.55,
+   "g": -15
+  },
+  {
+   "name": "POP",
+   "f": 1026,
+   "sec": 17.1,
+   "g": -7
+  },
+  {
+   "name": "POP",
+   "f": 1033,
+   "sec": 17.217,
+   "g": -7
+  },
+  {
+   "name": "POP",
+   "f": 1040,
+   "sec": 17.333,
+   "g": -7
+  },
+  {
+   "name": "POP",
+   "f": 1047,
+   "sec": 17.45,
+   "g": -7
+  },
+  {
+   "name": "HELI",
+   "f": 1062,
+   "sec": 17.7,
+   "g": -9
+  },
+  {
+   "name": "vine-boom",
+   "f": 1168,
+   "sec": 19.467,
+   "g": -7
+  },
+  {
+   "name": "SIREN",
+   "f": 1386,
+   "sec": 23.1,
+   "g": -11
+  },
+  {
+   "name": "record-scratch",
+   "f": 1508,
+   "sec": 25.133,
+   "g": -9
+  },
+  {
+   "name": "GONG",
+   "f": 1650,
+   "sec": 27.5,
+   "g": -9
+  },
+  {
+   "name": "mouse-click",
+   "f": 1749,
+   "sec": 29.15,
+   "g": -15
+  },
+  {
+   "name": "mouse-click",
+   "f": 1754,
+   "sec": 29.233,
+   "g": -15
+  },
+  {
+   "name": "mouse-click",
+   "f": 1759,
+   "sec": 29.317,
+   "g": -15
+  },
+  {
+   "name": "mouse-click",
+   "f": 1764,
+   "sec": 29.4,
+   "g": -15
+  },
+  {
+   "name": "mouse-click",
+   "f": 1769,
+   "sec": 29.483,
+   "g": -15
+  },
+  {
+   "name": "BOOM",
+   "f": 1878,
+   "sec": 31.3,
+   "g": -6
+  },
+  {
+   "name": "vine-boom",
+   "f": 2086,
+   "sec": 34.767,
+   "g": -6
+  },
+  {
+   "name": "ding",
+   "f": 2214,
+   "sec": 36.9,
+   "g": -12
+  },
+  {
+   "name": "POP",
+   "f": 2463,
+   "sec": 41.05,
+   "g": -10
+  },
+  {
+   "name": "POP",
+   "f": 2470,
+   "sec": 41.167,
+   "g": -10
+  },
+  {
+   "name": "POP",
+   "f": 2477,
+   "sec": 41.283,
+   "g": -10
+  },
+  {
+   "name": "POP",
+   "f": 2484,
+   "sec": 41.4,
+   "g": -10
+  },
+  {
+   "name": "POP",
+   "f": 2491,
+   "sec": 41.517,
+   "g": -10
+  },
+  {
+   "name": "CONFETTI",
+   "f": 2607,
+   "sec": 43.45,
+   "g": -16
+  },
+  {
+   "name": "CROWD",
+   "f": 2766,
+   "sec": 46.1,
+   "g": -15
+  },
+  {
+   "name": "CROWD",
+   "f": 2779,
+   "sec": 46.317,
+   "g": -15
+  },
+  {
+   "name": "snapchat-notification",
+   "f": 3021,
+   "sec": 50.35,
+   "g": -10
+  }
+ ]
+}

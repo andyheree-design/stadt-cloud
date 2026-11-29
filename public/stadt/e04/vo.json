@@ -1,0 +1,986 @@
+[
+ {
+  "line": 1,
+  "text": "Huss! Huss! Huss! Huss! Huss! Huss!",
+  "file": "stadt/e04/vo/huss_l02r.wav",
+  "dur": 1.754,
+  "wer": 0.0,
+  "f0": 400,
+  "words": [
+   {
+    "w": "Huss!",
+    "s": 0.0,
+    "e": 0.11
+   },
+   {
+    "w": "Huss!",
+    "s": 0.22,
+    "e": 0.3
+   },
+   {
+    "w": "Huss!",
+    "s": 0.41,
+    "e": 0.49
+   },
+   {
+    "w": "Huss!",
+    "s": 0.97,
+    "e": 1.14
+   },
+   {
+    "w": "Huss!",
+    "s": 1.19,
+    "e": 1.27
+   },
+   {
+    "w": "Huss!",
+    "s": 1.38,
+    "e": 1.692
+   }
+  ]
+ },
+ {
+  "line": 2,
+  "text": "In dieser Stadt kriegst du für alles Sterne.",
+  "file": "stadt/e04/vo/l02.wav",
+  "take": "fix2",
+  "dur": 2.15,
+  "gap": 0.24,
+  "wer": 0.0,
+  "hyp": "In dieser Stadt kriegst du für alles Sterne.",
+  "words": [
+   {
+    "w": "In",
+    "s": 0.06,
+    "e": 0.18
+   },
+   {
+    "w": "dieser",
+    "s": 0.18,
+    "e": 0.4
+   },
+   {
+    "w": "Stadt",
+    "s": 0.4,
+    "e": 0.72
+   },
+   {
+    "w": "kriegst",
+    "s": 0.72,
+    "e": 1.06
+   },
+   {
+    "w": "du",
+    "s": 1.06,
+    "e": 1.14
+   },
+   {
+    "w": "für",
+    "s": 1.14,
+    "e": 1.26
+   },
+   {
+    "w": "alles",
+    "s": 1.26,
+    "e": 1.54
+   },
+   {
+    "w": "Sterne.",
+    "s": 1.54,
+    "e": 2.04
+   }
+  ]
+ },
+ {
+  "line": 3,
+  "text": "Bei Rot über die Ampel? Ein Stern.",
+  "file": "stadt/e04/vo/l03.wav",
+  "take": 1,
+  "dur": 2.01,
+  "gap": 0.42,
+  "wer": 0.0,
+  "hyp": "Bei Rot über die Ampel? Ein Stern.",
+  "words": [
+   {
+    "w": "Bei",
+    "s": 0.03,
+    "e": 0.23
+   },
+   {
+    "w": "Rot",
+    "s": 0.23,
+    "e": 0.45
+   },
+   {
+    "w": "über",
+    "s": 0.45,
+    "e": 0.63
+   },
+   {
+    "w": "die",
+    "s": 0.63,
+    "e": 0.75
+   },
+   {
+    "w": "Ampel?",
+    "s": 0.75,
+    "e": 1.03
+   },
+   {
+    "w": "Ein",
+    "s": 1.31,
+    "e": 1.45
+   },
+   {
+    "w": "Stern.",
+    "s": 1.45,
+    "e": 1.71
+   }
+  ]
+ },
+ {
+  "line": 4,
+  "text": "Zu laut Döner gegessen? Zwei Sterne.",
+  "file": "stadt/e04/vo/l04.wav",
+  "take": 1,
+  "dur": 2.22,
+  "gap": 0.26,
+  "wer": 0.0,
+  "hyp": "Zu laut Döner gegessen? 2 Sterne.",
+  "words": [
+   {
+    "w": "Zu",
+    "s": 0.12,
+    "e": 0.24
+   },
+   {
+    "w": "laut",
+    "s": 0.24,
+    "e": 0.38
+   },
+   {
+    "w": "Döner",
+    "s": 0.38,
+    "e": 0.7
+   },
+   {
+    "w": "gegessen?",
+    "s": 0.7,
+    "e": 1.06
+   },
+   {
+    "w": "2",
+    "s": 1.4,
+    "e": 1.6
+   },
+   {
+    "w": "Sterne.",
+    "s": 1.6,
+    "e": 2.04
+   }
+  ]
+ },
+ {
+  "line": 5,
+  "text": "Meine Oma hat ihre Rente zu spät abgeholt. Drei Sterne.",
+  "file": "stadt/e04/vo/l05.wav",
+  "take": 1,
+  "dur": 2.925,
+  "gap": 0.28,
+  "wer": 0.0,
+  "hyp": "Meine Oma hat ihre Rente zu spät abgeholt. 3 Sterne.",
+  "words": [
+   {
+    "w": "Meine",
+    "s": 0.08,
+    "e": 0.24
+   },
+   {
+    "w": "Oma",
+    "s": 0.24,
+    "e": 0.46
+   },
+   {
+    "w": "hat",
+    "s": 0.46,
+    "e": 0.6
+   },
+   {
+    "w": "ihre",
+    "s": 0.6,
+    "e": 0.74
+   },
+   {
+    "w": "Rente",
+    "s": 0.74,
+    "e": 0.98
+   },
+   {
+    "w": "zu",
+    "s": 0.98,
+    "e": 1.14
+   },
+   {
+    "w": "spät",
+    "s": 1.14,
+    "e": 1.34
+   },
+   {
+    "w": "abgeholt.",
+    "s": 1.34,
+    "e": 1.78
+   },
+   {
+    "w": "3",
+    "s": 2.08,
+    "e": 2.32
+   },
+   {
+    "w": "Sterne.",
+    "s": 2.32,
+    "e": 2.78
+   }
+  ]
+ },
+ {
+  "line": 6,
+  "text": "Seitdem trägt sie nur noch Sonnenbrille.",
+  "file": "stadt/e04/vo/l06.wav",
+  "take": 1,
+  "dur": 1.565,
+  "gap": 0.28,
+  "wer": 0.0,
+  "hyp": "Seitdem trägt sie nur noch Sonnenbrille.",
+  "words": [
+   {
+    "w": "Seitdem",
+    "s": 0.135,
+    "e": 0.375
+   },
+   {
+    "w": "trägt",
+    "s": 0.375,
+    "e": 0.555
+   },
+   {
+    "w": "sie",
+    "s": 0.555,
+    "e": 0.675
+   },
+   {
+    "w": "nur",
+    "s": 0.675,
+    "e": 0.795
+   },
+   {
+    "w": "noch",
+    "s": 0.795,
+    "e": 0.895
+   },
+   {
+    "w": "Sonnenbrille.",
+    "s": 0.895,
+    "e": 1.375
+   }
+  ]
+ },
+ {
+  "line": 7,
+  "text": "Mein Lehrer hat die Hausaufgaben vergessen. Vier Sterne.",
+  "file": "stadt/e04/vo/l07.wav",
+  "take": 1,
+  "dur": 2.73,
+  "gap": 0.28,
+  "wer": 0.0,
+  "hyp": "Mein Lehrer hat die Hausaufgaben vergessen. 4 Sterne.",
+  "words": [
+   {
+    "w": "Mein",
+    "s": 0.09,
+    "e": 0.23
+   },
+   {
+    "w": "Lehrer",
+    "s": 0.23,
+    "e": 0.41
+   },
+   {
+    "w": "hat",
+    "s": 0.41,
+    "e": 0.59
+   },
+   {
+    "w": "die",
+    "s": 0.59,
+    "e": 0.67
+   },
+   {
+    "w": "Hausaufgaben",
+    "s": 0.67,
+    "e": 1.13
+   },
+   {
+    "w": "vergessen.",
+    "s": 1.13,
+    "e": 1.45
+   },
+   {
+    "w": "4",
+    "s": 1.87,
+    "e": 2.07
+   },
+   {
+    "w": "Sterne.",
+    "s": 2.07,
+    "e": 2.57
+   }
+  ]
+ },
+ {
+  "line": 8,
+  "text": "Und ich? Ich hab null Sterne.",
+  "file": "stadt/e04/vo/l08.wav",
+  "take": 1,
+  "dur": 1.69,
+  "gap": 0.24,
+  "wer": 0.0,
+  "hyp": "Und ich? Ich hab 0 Sterne.",
+  "words": [
+   {
+    "w": "Und",
+    "s": 0.12,
+    "e": 0.22
+   },
+   {
+    "w": "ich?",
+    "s": 0.22,
+    "e": 0.46
+   },
+   {
+    "w": "Ich",
+    "s": 0.7,
+    "e": 0.82
+   },
+   {
+    "w": "hab",
+    "s": 0.82,
+    "e": 0.92
+   },
+   {
+    "w": "0",
+    "s": 0.92,
+    "e": 1.12
+   },
+   {
+    "w": "Sterne.",
+    "s": 1.12,
+    "e": 1.54
+   }
+  ]
+ },
+ {
+  "line": 9,
+  "text": "Ich bin der Einzige in der ganzen Stadt.",
+  "file": "stadt/e04/vo/l09.wav",
+  "take": 1,
+  "dur": 1.67,
+  "gap": 0.32,
+  "wer": 0.0,
+  "hyp": "Ich bin der Einzige in der ganzen Stadt.",
+  "words": [
+   {
+    "w": "Ich",
+    "s": 0.09,
+    "e": 0.19
+   },
+   {
+    "w": "bin",
+    "s": 0.19,
+    "e": 0.27
+   },
+   {
+    "w": "der",
+    "s": 0.27,
+    "e": 0.39
+   },
+   {
+    "w": "Einzige",
+    "s": 0.39,
+    "e": 0.75
+   },
+   {
+    "w": "in",
+    "s": 0.75,
+    "e": 0.89
+   },
+   {
+    "w": "der",
+    "s": 0.89,
+    "e": 0.97
+   },
+   {
+    "w": "ganzen",
+    "s": 0.97,
+    "e": 1.17
+   },
+   {
+    "w": "Stadt.",
+    "s": 1.17,
+    "e": 1.47
+   }
+  ]
+ },
+ {
+  "line": 10,
+  "text": "Und genau deshalb verfolgt mich jetzt die Polizei.",
+  "file": "stadt/e04/vo/l10.wav",
+  "take": 1,
+  "dur": 2.25,
+  "gap": 0.34,
+  "wer": 0.0,
+  "hyp": "Und genau deshalb verfolgt mich jetzt die Polizei.",
+  "words": [
+   {
+    "w": "Und",
+    "s": 0.12,
+    "e": 0.18
+   },
+   {
+    "w": "genau",
+    "s": 0.18,
+    "e": 0.42
+   },
+   {
+    "w": "deshalb",
+    "s": 0.42,
+    "e": 0.72
+   },
+   {
+    "w": "verfolgt",
+    "s": 0.72,
+    "e": 1.2
+   },
+   {
+    "w": "mich",
+    "s": 1.2,
+    "e": 1.3
+   },
+   {
+    "w": "jetzt",
+    "s": 1.3,
+    "e": 1.48
+   },
+   {
+    "w": "die",
+    "s": 1.48,
+    "e": 1.62
+   },
+   {
+    "w": "Polizei.",
+    "s": 1.62,
+    "e": 1.98
+   }
+  ]
+ },
+ {
+  "line": 11,
+  "text": "Gestern habe ich im Rathaus einen geheimen Ordner gefunden.",
+  "file": "stadt/e04/vo/l11.wav",
+  "take": 1,
+  "dur": 2.47,
+  "gap": 0.44,
+  "wer": 0.0,
+  "hyp": "Gestern habe ich im Rathaus einen geheimen Ordner gefunden.",
+  "words": [
+   {
+    "w": "Gestern",
+    "s": 0.07,
+    "e": 0.35
+   },
+   {
+    "w": "habe",
+    "s": 0.35,
+    "e": 0.47
+   },
+   {
+    "w": "ich",
+    "s": 0.47,
+    "e": 0.57
+   },
+   {
+    "w": "im",
+    "s": 0.57,
+    "e": 0.67
+   },
+   {
+    "w": "Rathaus",
+    "s": 0.67,
+    "e": 1.01
+   },
+   {
+    "w": "einen",
+    "s": 1.01,
+    "e": 1.21
+   },
+   {
+    "w": "geheimen",
+    "s": 1.21,
+    "e": 1.61
+   },
+   {
+    "w": "Ordner",
+    "s": 1.61,
+    "e": 1.89
+   },
+   {
+    "w": "gefunden.",
+    "s": 1.89,
+    "e": 2.15
+   }
+  ]
+ },
+ {
+  "line": 12,
+  "text": "Teststadt für GTA sechs. Release: wenn alle fünf Sterne haben. Überfällig seit zweitausenddreizehn.",
+  "file": "stadt/e04/vo/l12.wav",
+  "take": 1,
+  "dur": 5.685,
+  "gap": 0.58,
+  "wer": 0.077,
+  "hyp": "Teststart für GTA 6. Release, wenn alle 5 Sterne haben. Überfällig seit 2013.",
+  "words": [
+   {
+    "w": "Teststart",
+    "s": 0.12,
+    "e": 0.52
+   },
+   {
+    "w": "für",
+    "s": 0.52,
+    "e": 0.7
+   },
+   {
+    "w": "GTA",
+    "s": 0.7,
+    "e": 0.94
+   },
+   {
+    "w": "6.",
+    "s": 0.94,
+    "e": 1.46
+   },
+   {
+    "w": "Release,",
+    "s": 1.78,
+    "e": 2.06
+   },
+   {
+    "w": "wenn",
+    "s": 2.5,
+    "e": 2.62
+   },
+   {
+    "w": "alle",
+    "s": 2.62,
+    "e": 2.84
+   },
+   {
+    "w": "5",
+    "s": 2.84,
+    "e": 3.02
+   },
+   {
+    "w": "Sterne",
+    "s": 3.02,
+    "e": 3.4
+   },
+   {
+    "w": "haben.",
+    "s": 3.4,
+    "e": 3.62
+   },
+   {
+    "w": "Überfällig",
+    "s": 3.92,
+    "e": 4.4
+   },
+   {
+    "w": "seit",
+    "s": 4.4,
+    "e": 4.52
+   },
+   {
+    "w": "2013.",
+    "s": 4.52,
+    "e": 5.16
+   }
+  ]
+ },
+ {
+  "line": 13,
+  "text": "Wir sind keine Stadt. Wir sind nur der Test.",
+  "file": "stadt/e04/vo/l13.wav",
+  "take": 1,
+  "dur": 1.975,
+  "gap": 0.0,
+  "wer": 0.0,
+  "hyp": "Wir sind keine Stadt. Wir sind nur der Test.",
+  "words": [
+   {
+    "w": "Wir",
+    "s": 0.055,
+    "e": 0.175
+   },
+   {
+    "w": "sind",
+    "s": 0.175,
+    "e": 0.315
+   },
+   {
+    "w": "keine",
+    "s": 0.315,
+    "e": 0.515
+   },
+   {
+    "w": "Stadt.",
+    "s": 0.515,
+    "e": 0.735
+   },
+   {
+    "w": "Wir",
+    "s": 1.055,
+    "e": 1.135
+   },
+   {
+    "w": "sind",
+    "s": 1.135,
+    "e": 1.255
+   },
+   {
+    "w": "nur",
+    "s": 1.255,
+    "e": 1.415
+   },
+   {
+    "w": "der",
+    "s": 1.415,
+    "e": 1.515
+   },
+   {
+    "w": "Test.",
+    "s": 1.515,
+    "e": 1.755
+   }
+  ]
+ },
+ {
+  "line": 14,
+  "text": "Und das Spiel kommt erst raus, wenn jeder fünf Sterne hat.",
+  "file": "stadt/e04/vo/l14.wav",
+  "take": 1,
+  "dur": 2.54,
+  "gap": 0.2,
+  "wer": 0.0,
+  "hyp": "Und das Spiel kommt erst raus, wenn jeder 5 Sterne hat.",
+  "words": [
+   {
+    "w": "Und",
+    "s": 0,
+    "e": 0.2
+   },
+   {
+    "w": "das",
+    "s": 0.2,
+    "e": 0.32
+   },
+   {
+    "w": "Spiel",
+    "s": 0.32,
+    "e": 0.5
+   },
+   {
+    "w": "kommt",
+    "s": 0.5,
+    "e": 0.74
+   },
+   {
+    "w": "erst",
+    "s": 0.74,
+    "e": 0.9
+   },
+   {
+    "w": "raus,",
+    "s": 0.9,
+    "e": 1.16
+   },
+   {
+    "w": "wenn",
+    "s": 1.22,
+    "e": 1.36
+   },
+   {
+    "w": "jeder",
+    "s": 1.36,
+    "e": 1.6
+   },
+   {
+    "w": "5",
+    "s": 1.6,
+    "e": 1.84
+   },
+   {
+    "w": "Sterne",
+    "s": 1.84,
+    "e": 2.22
+   },
+   {
+    "w": "hat.",
+    "s": 2.22,
+    "e": 2.4
+   }
+  ]
+ },
+ {
+  "line": 15,
+  "text": "Also habe ich das Schlimmste gemacht, was man hier machen kann.",
+  "file": "stadt/e04/vo/l15.wav",
+  "take": 1,
+  "dur": 2.1,
+  "gap": 0.32,
+  "wer": 0.0,
+  "hyp": "Also habe ich das schlimmste gemacht, was man hier machen kann.",
+  "words": [
+   {
+    "w": "Also",
+    "s": 0.06,
+    "e": 0.28
+   },
+   {
+    "w": "habe",
+    "s": 0.28,
+    "e": 0.4
+   },
+   {
+    "w": "ich",
+    "s": 0.4,
+    "e": 0.5
+   },
+   {
+    "w": "das",
+    "s": 0.5,
+    "e": 0.62
+   },
+   {
+    "w": "schlimmste",
+    "s": 0.62,
+    "e": 0.92
+   },
+   {
+    "w": "gemacht,",
+    "s": 0.92,
+    "e": 1.12
+   },
+   {
+    "w": "was",
+    "s": 1.2,
+    "e": 1.26
+   },
+   {
+    "w": "man",
+    "s": 1.26,
+    "e": 1.4
+   },
+   {
+    "w": "hier",
+    "s": 1.4,
+    "e": 1.5
+   },
+   {
+    "w": "machen",
+    "s": 1.5,
+    "e": 1.66
+   },
+   {
+    "w": "kann.",
+    "s": 1.66,
+    "e": 1.92
+   }
+  ]
+ },
+ {
+  "line": 16,
+  "text": "Huss! Huss! Huss! Huss! Huss! Huss!",
+  "file": "stadt/e04/vo/huss_l02r.wav",
+  "dur": 1.754,
+  "wer": 0.0,
+  "f0": 400,
+  "words": [
+   {
+    "w": "Huss!",
+    "s": 0.0,
+    "e": 0.11
+   },
+   {
+    "w": "Huss!",
+    "s": 0.22,
+    "e": 0.3
+   },
+   {
+    "w": "Huss!",
+    "s": 0.41,
+    "e": 0.49
+   },
+   {
+    "w": "Huss!",
+    "s": 0.97,
+    "e": 1.14
+   },
+   {
+    "w": "Huss!",
+    "s": 1.19,
+    "e": 1.27
+   },
+   {
+    "w": "Huss!",
+    "s": 1.38,
+    "e": 1.692
+   }
+  ]
+ },
+ {
+  "line": 17,
+  "text": "Fünf Sterne. Die ganze Stadt.",
+  "file": "stadt/e04/vo/l17.wav",
+  "take": 1,
+  "dur": 1.78,
+  "gap": 0.34,
+  "wer": 0.0,
+  "hyp": "5 Sterne. Die ganze Stadt.",
+  "words": [
+   {
+    "w": "5",
+    "s": 0.14,
+    "e": 0.3
+   },
+   {
+    "w": "Sterne.",
+    "s": 0.3,
+    "e": 0.76
+   },
+   {
+    "w": "Die",
+    "s": 0.96,
+    "e": 1.06
+   },
+   {
+    "w": "ganze",
+    "s": 1.06,
+    "e": 1.24
+   },
+   {
+    "w": "Stadt.",
+    "s": 1.24,
+    "e": 1.52
+   }
+  ]
+ },
+ {
+  "line": 18,
+  "text": "Und jetzt warten wir. Immer noch.",
+  "file": "stadt/e04/vo/l18.wav",
+  "take": 1,
+  "dur": 1.67,
+  "gap": 0.22,
+  "wer": 0.0,
+  "hyp": "Und jetzt warten wir. Immer noch.",
+  "words": [
+   {
+    "w": "Und",
+    "s": 0.08,
+    "e": 0.2
+   },
+   {
+    "w": "jetzt",
+    "s": 0.2,
+    "e": 0.36
+   },
+   {
+    "w": "warten",
+    "s": 0.36,
+    "e": 0.64
+   },
+   {
+    "w": "wir.",
+    "s": 0.64,
+    "e": 0.86
+   },
+   {
+    "w": "Immer",
+    "s": 1.14,
+    "e": 1.32
+   },
+   {
+    "w": "noch.",
+    "s": 1.32,
+    "e": 1.54
+   }
+  ]
+ },
+ {
+  "line": 19,
+  "text": "Schreib in die Kommentare, wie viele Sterne du hättest.",
+  "file": "stadt/e04/vo/l19.wav",
+  "take": 1,
+  "dur": 2.05,
+  "gap": 0.0,
+  "wer": 0.0,
+  "hyp": "Schreib in die Kommentare, wie viele Sterne du hättest.",
+  "words": [
+   {
+    "w": "Schreib",
+    "s": 0.09,
+    "e": 0.33
+   },
+   {
+    "w": "in",
+    "s": 0.33,
+    "e": 0.39
+   },
+   {
+    "w": "die",
+    "s": 0.39,
+    "e": 0.47
+   },
+   {
+    "w": "Kommentare,",
+    "s": 0.47,
+    "e": 0.85
+   },
+   {
+    "w": "wie",
+    "s": 0.97,
+    "e": 1.05
+   },
+   {
+    "w": "viele",
+    "s": 1.05,
+    "e": 1.25
+   },
+   {
+    "w": "Sterne",
+    "s": 1.25,
+    "e": 1.55
+   },
+   {
+    "w": "du",
+    "s": 1.55,
+    "e": 1.63
+   },
+   {
+    "w": "hättest.",
+    "s": 1.63,
+    "e": 1.93
+   }
+  ]
+ }
+]

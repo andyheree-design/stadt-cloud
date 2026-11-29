@@ -74,7 +74,7 @@ def main():
     gate = os.path.expanduser("~/.claude/hooks/stadt_gate.py")
     if os.path.exists(gate):
         print("\n=== BRAMKA JAKOSCI ===")
-        g = run([sys.executable, gate, out])
+        g = run([sys.executable, gate, out]); sys.stdout.reconfigure(encoding="utf-8", errors="replace")
         print(g.stdout or g.stderr)
         sys.exit(0 if g.returncode == 0 else 3)
 
