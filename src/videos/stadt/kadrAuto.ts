@@ -3,7 +3,7 @@
 // Napis: wybiera wysokość (0.6 / 0.8 / 0.36 od góry), która nie wchodzi na twarz głównej postaci.
 import * as THREE from "three";
 export const HEAD_C = 0.924, HEAD_TOP = 1.16, HEAD_BOT = 0.8; // R6: głowa S*4.62, HEAD_H=S*1.22 (+czapka)
-export const TOP_MAX = 0.84, SIZE_MAX = 0.3, CAP_YS = [0.6, 0.8, 0.36];
+export const TOP_MAX = 0.84, SIZE_MAX = 0.3, CAP_YS = [0.6, 0.64, 0.36, 0.3]  // B-30: wszystko w strefie bez UI TikToka (y 240–1260 px);
 type C = { p: number[]; l: number[]; fov: number; mv?: number[]; fast?: boolean; zoom?: number; fn?: (u: number) => { p: number[]; l: number[]; fov: number }; noAuto?: boolean };
 type A = { p: number[]; s?: number; mv?: number[]; c?: string };
 const ease = (u: number) => u * u * (3 - 2 * u);

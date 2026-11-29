@@ -29,5 +29,5 @@ import { nunito, poppins } from "./fonts"; // lokalne public/fonts, bez Google p
 /** napisy wzoru. Domyślnie „yellow” = jak klipy 7711764636965588257 / 7712451364546252065: małe litery, geometryczny gruby krój (Poppins 800),
  *  żółty #FFE500 z czarnym konturem, środek y≈0.735 H, słowo 7–10 liter ≈ 450 px szer. „white” = poprzedni wariant (biały + limonkowe słowa-klucze). */
 export const CaptionWzor: React.FC<{ words: Word[]; hl?: RegExp; variant?: "yellow" | "white" }> = ({ words, hl, variant = "yellow" }) => variant === "yellow"
-  ? <Caption words={words} y={0.735} size={100} color="#FFE500" font={poppins} weight={800} lower stroke={14} hl={hl} hlColor="#FFE500" spacing={0} shadow="0 5px 0 rgba(0,0,0,.6), 0 8px 14px rgba(0,0,0,.3)" />
+  ? <Caption words={words} y={0.64} size={100} color="#FFE500" font={poppins} weight={800} lower stroke={14} hl={hl} hlColor="#FFE500" spacing={0} shadow="0 5px 0 rgba(0,0,0,.6), 0 8px 14px rgba(0,0,0,.3)" />
   : <Caption words={words} y={0.73} size={112} color="#fff" font={nunito} stroke={20} hl={hl} hlColor="#e2fd00" spacing={0} shadow="0 7px 0 rgba(0,0,0,.55), 0 10px 18px rgba(0,0,0,.35)" />;

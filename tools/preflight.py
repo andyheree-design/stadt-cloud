@@ -113,7 +113,30 @@ else:
     if int(m.group(1)) >= 7:
         brak = [k for k in ("Zasada:", "Licznik:", "Bohater:", "Eskalacje:", "Kryzys:", "Twist:") if k not in t]
         if brak: zle("B-27", f"{docs[0].name}: brak pól szablonu historii {brak} (PLAN-100 SZABLON E07+)")
+        # B-28: przesłanka udowodniona (≥3 outliery z liczbami w sekcji „## Dowody”) + scenariusz przechodzi story_check.py
+        dw = re.search(r"^##[^\n]*Dowody[^\n]*\n(.*?)(?=^## |\Z)", t, re.M | re.S)
+        nd = len(re.findall(r"^\s*[-*]\s+.*\d", dw.group(1), re.M)) if dw else 0
+        if nd < 3: zle("B-28", f"{docs[0].name}: sekcja „## Dowody” ma {nd} referencji z liczbami (min. 3)")
+        scr = Path.home() / f"JARVIS-STUDIO/output/stadt/{ep}/script.txt"
+        if not scr.exists(): zle("B-28", f"brak {scr} (scenariusz dla story_check.py)")
+        else:
+            r28 = subprocess.run([sys.executable, str(ROOT / "tools/story_check.py"), str(scr)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if r28.returncode: zle("B-28", "story_check: " + " | ".join(l for l in r28.stdout.splitlines() if l.startswith("FAIL"))[:600])
 
+# B-30: napisy i overlaye poza dolnym pasem UI TikToka (y > 0,656 H = 1260 px) i górnym (< 0,125 H)
+for f in [ROOT / "src/videos/stadt/Caption.tsx", ROOT / "src/videos/stadt/kadrAuto.ts"]:
+    s = f.read_text(encoding="utf-8")
+    ys = [float(v) for v in re.findall(r"<Caption[^>]*y=\{(0?\.\d+)\}", s)]
+    m = re.search(r"CAP_YS\s*=\s*\[([^\]]+)\]", s)
+    if m: ys += [float(v) for v in m.group(1).split(",")]
+    bad = [y for y in ys if y > 0.656 or y < 0.125]
+    if bad: zle("B-30", f"{f.name}: napis w strefie UI TikToka y={bad} (dozwolone 0,125–0,656)")
+# B-34: od E07 tylko własna muzyka — zakaz music_orig / muzyki wyciętej z cudzych TikToków (prawa autorskie)
+if int(ep[1:]) >= 7:
+    b = Path.home() / f"remotion-shorts/tools/stadt_{ep}_build.py"
+    if not b.exists(): zle("B-34", f"brak {b.name} (builder odcinka)")
+    elif re.search(r"music_orig|demucs|tiktok_music", b.read_text(encoding="utf-8"), re.I):
+        zle("B-34", f"{b.name}: cudza muzyka (music_orig/demucs) — tylko własna")
 # B-18/B-19/B-21: kadr — głowy z zapasem, postać w kadrze, napisy poza twarzami (tools/kadr.sh)
 r = subprocess.run(f"bash tools/kadr.sh {ep}", shell=True, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
 if r.returncode:
