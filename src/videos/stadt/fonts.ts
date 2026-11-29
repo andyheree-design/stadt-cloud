@@ -26,3 +26,5 @@ export const fontsReady = (): Promise<void> => Promise.all(pending).then(() => u
 // kroje „miniaturowe” z github.com/google/fonts (OFL/Apache) — branding profilu
 export const luckiest = load("Luckiest Guy Local", "pro/LuckiestGuy-Regular.ttf", "400");
 export const lilita = load("Lilita One Local", "pro/LilitaOne-Regular.ttf", "400");
+export const bangers = load("Bangers Local", "pro/Bangers-Regular.ttf", "400");
+export const bungee = load("Bungee Local", "pro/Bungee-Regular.ttf", "400");
