@@ -130,6 +130,21 @@ jobs:
           echo "Suma części: $sum, full.mp4: $got, oczekiwane: $expected"
           ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate,pix_fmt -of default=nw=1 full.mp4
           if [ "$got" != "$expected" ]; then echo "::error::Liczba klatek $got != $expected"; exit 1; fi
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            tools
+            public/stadt
+      - name: Oddanie w chmurze (mux mix.wav + master -12 LUFS + kompresja <=30 MB)
+        run: |
+          ep=$(echo "${{ needs.plan.outputs.comp }}" | sed -E 's/^Stadt//' | tr 'A-Z' 'a-z')
+          wav="repo/public/stadt/$ep/mix.wav"
+          if [ -f "$wav" ]; then
+            STADT_PRESET=medium python3 repo/tools/deliver.py full.mp4 "$wav" oddanie.mp4 30 || true
+            ls -la oddanie.mp4 || true
+          else echo "brak $wav - pomijam oddanie"; fi
       - uses: actions/upload-artifact@v4
         with:
           name: full_${{ needs.plan.outputs.comp }}
@@ -138,4 +153,4 @@ jobs:
           compression-level: 0
       - name: Publiczne wydanie (pobieranie bez logowania)
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "render-${{ github.run_id }}" full.mp4 -R "${{ github.repository }}" -t "render ${{ needs.plan.outputs.comp }} ${{ github.run_id }}" -n "auto" --latest=false
+        run: gh release create "render-${{ github.run_id }}" full.mp4 $(ls oddanie.mp4 2>/dev/null) -R "${{ github.repository }}" -t "render ${{ needs.plan.outputs.comp }} ${{ github.run_id }}" -n "auto" --latest=false

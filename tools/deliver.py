@@ -45,10 +45,9 @@ def main():
     d = min(vdur, adur) if adur else vdur
     print(f"wideo {vdur:.2f}s, audio {adur:.2f}s -> dlugosc {d:.2f}s, cel {target_mb} MB")
 
-    print("mastering: pomiar loudnorm (pass 1/2 audio)...")
-    jm = measure_loudnorm(aud)
-    af = loudnorm_filter(jm)
-    print(f"  {'zmierzono' if jm else 'UWAGA: brak pomiaru, loudnorm jednoprzebiegowy'} -> I={TARGET_I} TP={TARGET_TP} LUFS")
+    from concurrent.futures import ThreadPoolExecutor
+    print("mastering: pomiar loudnorm (rownolegle z wideo pass 1)...")
+    fut = ThreadPoolExecutor(1).submit(measure_loudnorm, aud)
 
     a_kbps = 160
     total_kbps = (target_mb * 8192 * 0.94) / d
@@ -56,11 +55,13 @@ def main():
     print(f"docelowy bitrate wideo {v_kbps} kb/s + audio {a_kbps} kb/s")
     passlog = out + ".pass"
     base = ["-y", "-i", vid, "-i", aud, "-map", "0:v:0", "-map", "1:a:0",
-            "-c:v", "libx264", "-b:v", f"{v_kbps}k", "-preset", "slow",
+            "-c:v", "libx264", "-b:v", f"{v_kbps}k", "-preset", os.environ.get("STADT_PRESET", "medium"), "-threads", "0",
             "-pix_fmt", "yuv420p", "-shortest", "-movflags", "+faststart"]
     print("wideo pass 1/2..."); r1 = run(["ffmpeg", "-hide_banner", "-nostats", *base,
                                            "-pass", "1", "-passlogfile", passlog, "-an", "-f", "mp4", os.devnull])
     if r1.returncode != 0: print("PASS1 FAIL:\n" + r1.stderr[-1500:]); sys.exit(2)
+    jm = fut.result(); af = loudnorm_filter(jm)
+    print(f"  {'zmierzono' if jm else 'UWAGA: brak pomiaru, loudnorm jednoprzebiegowy'} -> I={TARGET_I} TP={TARGET_TP} LUFS")
     print("wideo pass 2/2 + master audio..."); r2 = run(["ffmpeg", "-hide_banner", "-nostats", *base,
                                            "-pass", "2", "-passlogfile", passlog,
                                            "-af", af, "-c:a", "aac", "-b:a", f"{a_kbps}k", out])
