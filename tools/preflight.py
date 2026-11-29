@@ -1,0 +1,115 @@
+#!/usr/bin/env python
+"""PREFLIGHT — automatyczni strażnicy ZNANYCH błędów (rejestr: JARVIS-STUDIO/docs/NOWY-FORMAT/BLEDY.md).
+Odpalany przed każdym pushem render.json (tools/kolejka.sh). Exit 1 = nie renderować.
+Każdy nowy błąd z BLEDY.md => nowy check tutaj (id B-xx w komunikacie), żeby nie wrócił.
+Użycie: python tools/preflight.py StadtE06 [--szybko]   (--szybko pomija tsc)
+"""
+import json, os, re, subprocess, sys, wave
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # B-09: cp1252 na Windows
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = Path.home() / "JARVIS-STUDIO/docs/NOWY-FORMAT/odcinki"
+REPO = "andyheree-design/stadt-cloud"
+comp = sys.argv[1] if len(sys.argv) > 1 else ""
+szybko = "--szybko" in sys.argv
+m = re.fullmatch(r"StadtE(\d\d)", comp)
+bledy, uwagi = [], []
+def zle(bid, msg): bledy.append(f"[{bid}] {msg}")
+
+if not m:
+    print(f"PREFLIGHT: nieznana kompozycja '{comp}'"); sys.exit(1)
+ep = f"e{m.group(1)}"; E = f"E{m.group(1)}"
+
+# B-07: kompozycja musi być w Root.tsx
+if f'id="{comp}"' not in (ROOT / "src/Root.tsx").read_text(encoding="utf-8"):
+    zle("B-07", f"{comp} nie jest zarejestrowany w src/Root.tsx")
+
+# B-03/B-04: timeline — Huss na starcie (≤8 s) i w puencie (ostatnie 25%), pokrycie ujęciami bez dziur
+tl_p = ROOT / f"public/stadt/{ep}/timeline.json"
+if not tl_p.exists():
+    zle("B-04", f"brak {tl_p.relative_to(ROOT)} (najpierw stadt-build)")
+    tl = None
+else:
+    tl = json.loads(tl_p.read_text(encoding="utf-8"))
+    fps, N = tl.get("fps"), tl.get("frames", 0)
+    if fps != 60: zle("B-05", f"fps={fps}, wymagane 60")
+    if not (30 * 60 <= N <= 75 * 60): zle("B-04", f"długość {N/60:.1f} s poza 30–75 s")
+    huss = [l for l in tl["lines"] if any(w["t"].lower().startswith("huss") for w in l.get("words", []))]
+    if not any(l["s"] <= 8 * 60 for l in huss): zle("B-03", "brak Huss w pierwszych 8 s (hook)")
+    if not any(l["e"] >= 0.75 * N for l in huss): zle("B-03", "brak Huss w puencie (ostatnie 25%)")
+    sh = sorted(tl["shots"], key=lambda s: s["s"])
+    if sh[0]["s"] != 0 or sh[-1]["e"] < N: zle("B-04", f"ujęcia nie pokrywają 0..{N}")
+    # B-12: tempo — średnie ujęcie ≤1,40 s (E05 1,33 / E06 1,39); E07+ cel ≤1,30
+    sr = N / 60 / len(sh)
+    if sr > 1.40: zle("B-12", f"za wolne tempo: śr. ujęcie {sr:.2f} s (max 1,40)")
+    elif sr > 1.30: uwagi.append(f"[B-12] śr. ujęcie {sr:.2f} s — cel ≤1,30")
+    for a, b in zip(sh, sh[1:]):
+        if b["s"] > a["e"]: zle("B-04", f"dziura w ujęciach {a['e']}→{b['s']}"); break
+    # B-08: każde ujęcie z timeline musi istnieć w pliku ujęć
+    shots_src = ROOT / f"src/videos/stadt/{ep}Shots.tsx"
+    if shots_src.exists():
+        src = shots_src.read_text(encoding="utf-8")
+        brak = sorted({s["id"] for s in sh if not re.search(rf"\b{re.escape(s['id'])}\b", src)})
+        if brak: uwagi.append(f"[B-08] ujęcia z timeline nie wprost w {shots_src.name}: {brak} (OK jeśli dziedziczone)")
+
+# B-03: mix.wav — istnieje, długość = timeline, nie cisza, nie przester; Huss głośniejszy niż narracja
+mix = ROOT / f"public/stadt/{ep}/mix.wav"
+if not mix.exists():
+    zle("B-03", "brak mix.wav")
+elif tl:
+    try:
+        import numpy as np
+        with wave.open(str(mix)) as w:
+            sr, ch, n = w.getframerate(), w.getnchannels(), w.getnframes()
+            a = np.frombuffer(w.readframes(n), dtype=np.int16).astype(np.float32) / 32768
+        a = a.reshape(-1, ch).mean(1)
+        dur = n / sr
+        if abs(dur - tl["frames"] / 60) > 0.6: zle("B-04", f"mix.wav {dur:.1f} s ≠ timeline {tl['frames']/60:.1f} s")
+        db = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
+        if db(a) < -35: zle("B-03", f"mix.wav prawie cisza ({db(a):.1f} dB)")
+        if np.max(np.abs(a)) > 0.999: uwagi.append("[B-03] mix.wav dotyka 0 dBFS (deliver i tak normalizuje)")
+        seg = lambda l: a[int(l["s"] / 60 * sr):int(l["e"] / 60 * sr)]
+        hu = [db(seg(l)) for l in huss]; vo = [db(seg(l)) for l in tl["lines"] if l not in huss]
+        if hu and vo and min(hu) < np.median(vo) + 1.0:
+            zle("B-03", f"Huss za cichy: min {min(hu):.1f} dB vs narracja {np.median(vo):.1f} dB (ma być głośniejszy)")
+    except ImportError:
+        uwagi.append("numpy niedostępny — pomijam pomiar mix.wav (NIE używać python -I, B-09)")
+
+# B-10: chmura renderuje to, co wypchnięte — żadnych niezacommitowanych zmian w src/ public/
+st = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", "src", "public"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+if st: zle("B-10", "niezacommitowane zmiany w src/public (chmura wyrenderuje starą wersję):\n   " + st.replace("\n", "\n   "))
+
+# B-02: nigdy dwa rendery tej samej kompozycji naraz w GHA
+try:
+    T = subprocess.run("printf 'protocol=https\\nhost=github.com\\n\\n' | git credential fill", shell=True,
+                       capture_output=True, text=True, cwd=ROOT).stdout
+    tok = re.search(r"^password=(.+)$", T, re.M)
+    import urllib.request
+    rq = urllib.request.Request(f"https://api.github.com/repos/{REPO}/actions/runs?per_page=15",
+                                headers={"Authorization": f"Bearer {tok.group(1)}"} if tok else {})
+    runs = json.load(urllib.request.urlopen(rq, timeout=20))["workflow_runs"]
+    dup = [r["id"] for r in runs if r["status"] in ("queued", "in_progress") and comp in (r.get("display_title") or "")]
+    if dup: zle("B-02", f"{comp} już się renderuje w GHA: run {dup}")
+except Exception as e:
+    uwagi.append(f"[B-02] nie sprawdziłem GHA ({e.__class__.__name__})")
+
+# B-11: każdy odcinek ma 3+ mierzalne ulepszenia vs poprzedni (kazdy-film-lepszy) zapisane w docu odcinka
+docs = list(DOCS.glob(f"{E}-*.md"))
+if not docs:
+    zle("B-11", f"brak docu odcinka {E}-*.md w {DOCS}")
+else:
+    t = docs[0].read_text(encoding="utf-8")
+    sek = re.search(r"^##[^\n]*ulepsze[^\n]*\n(.*?)(?=^## |\Z)", t, re.M | re.S | re.I)
+    pkt = len(re.findall(r"^\s*(?:[-*]|\d+\.)\s+\S", sek.group(1), re.M)) if sek else 0
+    if pkt < 3: zle("B-11", f"{docs[0].name}: sekcja „Ulepszenia vs poprzedni” ma {pkt} punktów (min. 3)")
+
+# B-06: TypeScript czysty
+if not szybko:
+    r = subprocess.run("npx tsc --noEmit -p .", shell=True, cwd=ROOT, capture_output=True, text=True)
+    if r.returncode: zle("B-06", "tsc: " + (r.stdout + r.stderr).strip().splitlines()[0][:200])
+
+for u in uwagi: print("uwaga:", u)
+if bledy:
+    print(f"PREFLIGHT {comp}: BLOKADA ({len(bledy)})"); [print(" ", b) for b in bledy]; sys.exit(1)
+print(f"PREFLIGHT {comp}: OK")
