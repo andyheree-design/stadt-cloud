@@ -102,3 +102,7 @@ export const SHOTS_E06: Record<string, SpecE03> = {
   // 14 — Und wenn du heute schon ein Türchen aufgemacht hast, kommst du auch rein.
   commentBox6: { ...B.commentBox, ui: (s) => <CommentJail at={s} text="Türchen offen 🍫" stampAt={45} /> },
 };
+
+// Huss/narrator po świątecznemu: czapka Mikołaja zamiast samego 67, śnieg w kadrze (refren ilustruje odcinek)
+const xmasIch = (sp: SpecE03): SpecE03 => ({ ...sp, acts: sp.acts?.map((a) => a.c === "ich" ? { ...a, look: { ...(a.look ?? {}), hat: "santa" as const, hatColor: "#d01f2a", hatAccent: "#ffffff" }, pose: a.pose?.six7 ? { ...a.pose, six7: 0, dance: 1, jump: 0.4 } : a.pose } : a), ui: snowy(sp.ui) });
+for (const k of ["hussLow", "hussGrind", "hussSix", "hussFast", "hussOutro", "ichSmug", "ichPoint"]) if (SHOTS_E06[k]) SHOTS_E06[k] = xmasIch(SHOTS_E06[k]);
