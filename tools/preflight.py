@@ -22,8 +22,9 @@ if not m:
 ep = f"e{m.group(1)}"; E = f"E{m.group(1)}"; EPN = int(m.group(1))  # B-35: numer odcinka raz — `m` bywa nadpisane niżej
 
 # B-07: kompozycja musi być w Root.tsx
-if f'id="{comp}"' not in (ROOT / "src/Root.tsx").read_text(encoding="utf-8"):
-    zle("B-07", f"{comp} nie jest zarejestrowany w src/Root.tsx")
+for rt in ("src/Root.tsx", "cloud/Root.tsx"):  # B-37: chmura (render/stills) bundluje cloud/index.ts → cloud/Root.tsx
+    if f'id="{comp}"' not in (ROOT / rt).read_text(encoding="utf-8"):
+        zle("B-07", f"{comp} nie jest zarejestrowany w {rt}")
 
 # B-03/B-04: timeline — Huss na starcie (≤8 s) i w puencie (ostatnie 25%), pokrycie ujęciami bez dziur
 tl_p = ROOT / f"public/stadt/{ep}/timeline.json"
