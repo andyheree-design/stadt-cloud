@@ -34,7 +34,13 @@ else:
     tl = json.loads(tl_p.read_text(encoding="utf-8"))
     fps, N = tl.get("fps"), tl.get("frames", 0)
     if fps != 60: zle("B-05", f"fps={fps}, wymagane 60")
-    if not (30 * 60 <= N <= 75 * 60): zle("B-04", f"długość {N/60:.1f} s poza 30–75 s")
+    lo, hi = (60, 95) if int(m.group(1)) >= 7 else (30, 75)  # PLAN-100 v2: hity DE/EN 68–204 s
+    if not (lo * 60 <= N <= hi * 60): zle("B-04", f"długość {N/60:.1f} s poza {lo}–{hi} s")
+    # B-26 (E07+): hook = zdanie-zasada „In dieser Stadt …” od pierwszej chwili (≤0,5 s)
+    if int(m.group(1)) >= 7:
+        l0 = sorted(tl["lines"], key=lambda l: l["s"])[0]
+        t0 = " ".join(w["t"] for w in l0.get("words", [])).lower()
+        if l0["s"] > 30 or not t0.startswith("in dieser stadt"): zle("B-26", f"hook: pierwsza kwestia ma zaczynać się „In dieser Stadt” ≤0,5 s (jest {l0['s']/60:.2f} s: {t0[:40]!r})")
     huss = [l for l in tl["lines"] if any(w["t"].lower().startswith("huss") for w in l.get("words", []))]
     if not any(l["s"] <= 8 * 60 for l in huss): zle("B-03", "brak Huss w pierwszych 8 s (hook)")
     if not any(l["e"] >= 0.75 * N for l in huss): zle("B-03", "brak Huss w puencie (ostatnie 25%)")
@@ -103,6 +109,10 @@ else:
     sek = re.search(r"^##[^\n]*ulepsze[^\n]*\n(.*?)(?=^## |\Z)", t, re.M | re.S | re.I)
     pkt = len(re.findall(r"^\s*(?:[-*]|\d+\.)\s+\S", sek.group(1), re.M)) if sek else 0
     if pkt < 3: zle("B-11", f"{docs[0].name}: sekcja „Ulepszenia vs poprzedni” ma {pkt} punktów (min. 3)")
+    # B-27 (E07+): szablon historii z PLAN-100 (analiza hitów 29.11) — bez tego nie renderujemy
+    if int(m.group(1)) >= 7:
+        brak = [k for k in ("Zasada:", "Licznik:", "Bohater:", "Eskalacje:", "Kryzys:", "Twist:") if k not in t]
+        if brak: zle("B-27", f"{docs[0].name}: brak pól szablonu historii {brak} (PLAN-100 SZABLON E07+)")
 
 # B-18/B-19/B-21: kadr — głowy z zapasem, postać w kadrze, napisy poza twarzami (tools/kadr.sh)
 r = subprocess.run(f"bash tools/kadr.sh {ep}", shell=True, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
