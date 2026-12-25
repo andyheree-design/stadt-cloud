@@ -20,7 +20,7 @@ tempo,beats=librosa.beat.beat_track(y=mu,sr=sr,units='time'); on=librosa.onset.o
 near=lambda A,B,t:round(100*np.mean([np.abs(np.asarray(B)-a).min()<t for a in A])) if len(A) and len(B) else None
 per=float(np.median(np.diff(beats))) if len(beats)>2 else 0
 from faster_whisper import WhisperModel
-seg,info=WhisperModel('medium',device='cpu',compute_type='int8').transcribe(W+'/htdemucs/a/vocals.wav',word_timestamps=True)
+seg,info=WhisperModel('medium',device='cpu',compute_type='int8').transcribe(librosa.resample(vo,orig_sr=sr,target_sr=16000).astype(np.float32),word_timestamps=True)
 w=[(x.word.strip(),round(x.start,2),round(x.end,2)) for s in seg for x in s.words]; gaps=np.array([b[1]-a[2] for a,b in zip(w,w[1:])]) if len(w)>1 else np.array([0])
 sp=sum(b-a for _,a,b in w)+gaps[(gaps>0)&(gaps<.3)].sum()
 l=subprocess.run(['ffmpeg','-hide_banner','-i',v,'-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True,errors='ignore').stderr[-900:]
