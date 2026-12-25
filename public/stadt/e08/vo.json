@@ -1,0 +1,1467 @@
+[
+ {
+  "line": 1,
+  "text": "In dieser Stadt hält der Bus nur, wenn du das schreist.",
+  "file": "stadt/e08/vo/l01.wav",
+  "dur": 2.455,
+  "words": [
+   {
+    "w": "In",
+    "s": 0.023,
+    "e": 0.039
+   },
+   {
+    "w": "dieser",
+    "s": 0.075,
+    "e": 0.285
+   },
+   {
+    "w": "Stadt",
+    "s": 0.326,
+    "e": 0.532
+   },
+   {
+    "w": "hält",
+    "s": 0.562,
+    "e": 0.716
+   },
+   {
+    "w": "der",
+    "s": 0.747,
+    "e": 0.839
+   },
+   {
+    "w": "Bus",
+    "s": 0.885,
+    "e": 1.024
+   },
+   {
+    "w": "nur",
+    "s": 1.085,
+    "e": 1.27
+   },
+   {
+    "w": "wenn",
+    "s": 1.344,
+    "e": 1.393
+   },
+   {
+    "w": "du",
+    "s": 1.434,
+    "e": 1.516
+   },
+   {
+    "w": "das",
+    "s": 1.547,
+    "e": 1.639
+   },
+   {
+    "w": "schreist",
+    "s": 1.67,
+    "e": 2.132
+   }
+  ]
+ },
+ {
+  "line": 3,
+  "text": "Der Bodybuilder schreit so.",
+  "file": "stadt/e08/vo/l03.wav",
+  "dur": 1.354,
+  "words": [
+   {
+    "w": "Der",
+    "s": 0.023,
+    "e": 0.231
+   },
+   {
+    "w": "Bodybuilder",
+    "s": 0.28,
+    "e": 0.662
+   },
+   {
+    "w": "schreit",
+    "s": 0.692,
+    "e": 0.908
+   },
+   {
+    "w": "so",
+    "s": 0.969,
+    "e": 1.092
+   }
+  ]
+ },
+ {
+  "line": 4,
+  "text": "Der Bürgermeister schreit so.",
+  "file": "stadt/e08/vo/l04.wav",
+  "dur": 1.369,
+  "words": [
+   {
+    "w": "Der",
+    "s": 0.023,
+    "e": 0.185
+   },
+   {
+    "w": "Bürgermeister",
+    "s": 0.215,
+    "e": 0.677
+   },
+   {
+    "w": "schreit",
+    "s": 0.708,
+    "e": 0.985
+   },
+   {
+    "w": "so",
+    "s": 1.046,
+    "e": 1.169
+   }
+  ]
+ },
+ {
+  "line": 5,
+  "text": "Sogar das Baby schreit so.",
+  "file": "stadt/e08/vo/l05.wav",
+  "dur": 1.438,
+  "words": [
+   {
+    "w": "Sogar",
+    "s": 0.023,
+    "e": 0.285
+   },
+   {
+    "w": "das",
+    "s": 0.3,
+    "e": 0.346
+   },
+   {
+    "w": "Baby",
+    "s": 0.408,
+    "e": 0.654
+   },
+   {
+    "w": "schreit",
+    "s": 0.685,
+    "e": 0.962
+   },
+   {
+    "w": "so",
+    "s": 1.023,
+    "e": 1.146
+   }
+  ]
+ },
+ {
+  "line": 6,
+  "text": "Nur der Fahrer flüstert immer irgendwas.",
+  "file": "stadt/e08/vo/l06.wav",
+  "dur": 1.946,
+  "words": [
+   {
+    "w": "Nur",
+    "s": 0.023,
+    "e": 0.208
+   },
+   {
+    "w": "der",
+    "s": 0.238,
+    "e": 0.331
+   },
+   {
+    "w": "Fahrer",
+    "s": 0.38,
+    "e": 0.638
+   },
+   {
+    "w": "flüstert",
+    "s": 0.7,
+    "e": 1.008
+   },
+   {
+    "w": "immer",
+    "s": 1.048,
+    "e": 1.254
+   },
+   {
+    "w": "irgendwas",
+    "s": 1.289,
+    "e": 1.685
+   }
+  ]
+ },
+ {
+  "line": 7,
+  "text": "Keiner hört hin.",
+  "file": "stadt/e08/vo/l07.wav",
+  "dur": 1.075,
+  "words": [
+   {
+    "w": "Keiner",
+    "s": 0.023,
+    "e": 0.29
+   },
+   {
+    "w": "hört",
+    "s": 0.331,
+    "e": 0.475
+   },
+   {
+    "w": "hin",
+    "s": 0.521,
+    "e": 0.659
+   }
+  ]
+ },
+ {
+  "line": 8,
+  "text": "Ich bin Ben, und ich kann nicht schreien.",
+  "file": "stadt/e08/vo/l08.wav",
+  "dur": 1.962,
+  "words": [
+   {
+    "w": "Ich",
+    "s": 0.023,
+    "e": 0.038
+   },
+   {
+    "w": "bin",
+    "s": 0.069,
+    "e": 0.162
+   },
+   {
+    "w": "Ben",
+    "s": 0.223,
+    "e": 0.408
+   },
+   {
+    "w": "und",
+    "s": 0.654,
+    "e": 0.838
+   },
+   {
+    "w": "ich",
+    "s": 0.869,
+    "e": 0.962
+   },
+   {
+    "w": "kann",
+    "s": 0.998,
+    "e": 1.146
+   },
+   {
+    "w": "nicht",
+    "s": 1.177,
+    "e": 1.331
+   },
+   {
+    "w": "schreien",
+    "s": 1.346,
+    "e": 1.638
+   }
+  ]
+ },
+ {
+  "line": 9,
+  "text": "Am Montag wollte ich nur zur Schule.",
+  "file": "stadt/e08/vo/l09.wav",
+  "dur": 1.762,
+  "words": [
+   {
+    "w": "Am",
+    "s": 0.023,
+    "e": 0.208
+   },
+   {
+    "w": "Montag",
+    "s": 0.257,
+    "e": 0.577
+   },
+   {
+    "w": "wollte",
+    "s": 0.603,
+    "e": 0.762
+   },
+   {
+    "w": "ich",
+    "s": 0.792,
+    "e": 0.885
+   },
+   {
+    "w": "nur",
+    "s": 0.915,
+    "e": 1.008
+   },
+   {
+    "w": "zur",
+    "s": 1.038,
+    "e": 1.131
+   },
+   {
+    "w": "Schule",
+    "s": 1.177,
+    "e": 1.5
+   }
+  ]
+ },
+ {
+  "line": 10,
+  "text": "Heute ist Freitag.",
+  "file": "stadt/e08/vo/l10.wav",
+  "dur": 1.136,
+  "words": [
+   {
+    "w": "Heute",
+    "s": 0.023,
+    "e": 0.29
+   },
+   {
+    "w": "ist",
+    "s": 0.321,
+    "e": 0.413
+   },
+   {
+    "w": "Freitag",
+    "s": 0.459,
+    "e": 0.844
+   }
+  ]
+ },
+ {
+  "line": 11,
+  "text": "Der Mann neben mir hat nur bitte gesagt.",
+  "file": "stadt/e08/vo/l11.wav",
+  "dur": 1.946,
+  "words": [
+   {
+    "w": "Der",
+    "s": 0.023,
+    "e": 0.208
+   },
+   {
+    "w": "Mann",
+    "s": 0.245,
+    "e": 0.392
+   },
+   {
+    "w": "neben",
+    "s": 0.423,
+    "e": 0.577
+   },
+   {
+    "w": "mir",
+    "s": 0.608,
+    "e": 0.7
+   },
+   {
+    "w": "hat",
+    "s": 0.746,
+    "e": 0.885
+   },
+   {
+    "w": "nur",
+    "s": 0.915,
+    "e": 1.008
+   },
+   {
+    "w": "bitte",
+    "s": 1.048,
+    "e": 1.254
+   },
+   {
+    "w": "gesagt",
+    "s": 1.315,
+    "e": 1.685
+   }
+  ]
+ },
+ {
+  "line": 12,
+  "text": "Er sitzt hier seit neunzehnhundertsiebenundachtzig.",
+  "file": "stadt/e08/vo/l12.wav",
+  "dur": 2.275,
+  "words": [
+   {
+    "w": "Er",
+    "s": 0.023,
+    "e": 0.167
+   },
+   {
+    "w": "sitzt",
+    "s": 0.213,
+    "e": 0.413
+   },
+   {
+    "w": "hier",
+    "s": 0.438,
+    "e": 0.536
+   },
+   {
+    "w": "seit",
+    "s": 0.561,
+    "e": 0.659
+   },
+   {
+    "w": "neunzehnhundertsiebenundachtzig",
+    "s": 0.7,
+    "e": 2.075
+   }
+  ]
+ },
+ {
+  "line": 13,
+  "text": "Und für jeden Leisen kommt ein Wagen dazu.",
+  "file": "stadt/e08/vo/l13.wav",
+  "dur": 2.185,
+  "words": [
+   {
+    "w": "Und",
+    "s": 0.023,
+    "e": 0.138
+   },
+   {
+    "w": "für",
+    "s": 0.185,
+    "e": 0.323
+   },
+   {
+    "w": "jeden",
+    "s": 0.354,
+    "e": 0.508
+   },
+   {
+    "w": "Leisen",
+    "s": 0.569,
+    "e": 0.938
+   },
+   {
+    "w": "kommt",
+    "s": 0.969,
+    "e": 1.123
+   },
+   {
+    "w": "ein",
+    "s": 1.154,
+    "e": 1.246
+   },
+   {
+    "w": "Wagen",
+    "s": 1.308,
+    "e": 1.554
+   },
+   {
+    "w": "dazu",
+    "s": 1.615,
+    "e": 1.862
+   }
+  ]
+ },
+ {
+  "line": 14,
+  "text": "Wagen vier ist eine Schule.",
+  "file": "stadt/e08/vo/l14.wav",
+  "dur": 1.315,
+  "words": [
+   {
+    "w": "Wagen",
+    "s": 0.023,
+    "e": 0.346
+   },
+   {
+    "w": "vier",
+    "s": 0.395,
+    "e": 0.592
+   },
+   {
+    "w": "ist",
+    "s": 0.623,
+    "e": 0.715
+   },
+   {
+    "w": "eine",
+    "s": 0.74,
+    "e": 0.838
+   },
+   {
+    "w": "Schule",
+    "s": 0.885,
+    "e": 1.268
+   }
+  ]
+ },
+ {
+  "line": 15,
+  "text": "Wagen neun ist ein Dönerladen.",
+  "file": "stadt/e08/vo/l15.wav",
+  "dur": 1.547,
+  "words": [
+   {
+    "w": "Wagen",
+    "s": 0.023,
+    "e": 0.331
+   },
+   {
+    "w": "neun",
+    "s": 0.392,
+    "e": 0.638
+   },
+   {
+    "w": "ist",
+    "s": 0.669,
+    "e": 0.762
+   },
+   {
+    "w": "ein",
+    "s": 0.792,
+    "e": 0.885
+   },
+   {
+    "w": "Dönerladen",
+    "s": 0.946,
+    "e": 1.5
+   }
+  ]
+ },
+ {
+  "line": 16,
+  "text": "Wagen zwölf hat ein Freibad.",
+  "file": "stadt/e08/vo/l16.wav",
+  "dur": 1.639,
+  "words": [
+   {
+    "w": "Wagen",
+    "s": 0.023,
+    "e": 0.362
+   },
+   {
+    "w": "zwölf",
+    "s": 0.423,
+    "e": 0.731
+   },
+   {
+    "w": "hat",
+    "s": 0.762,
+    "e": 0.854
+   },
+   {
+    "w": "ein",
+    "s": 0.885,
+    "e": 0.977
+   },
+   {
+    "w": "Freibad",
+    "s": 1.023,
+    "e": 1.592
+   }
+  ]
+ },
+ {
+  "line": 17,
+  "text": "Eines Morgens stieg meine Oma mit Kuchen ein.",
+  "file": "stadt/e08/vo/l17.wav",
+  "dur": 2.138,
+  "words": [
+   {
+    "w": "Eines",
+    "s": 0.023,
+    "e": 0.215
+   },
+   {
+    "w": "Morgens",
+    "s": 0.252,
+    "e": 0.523
+   },
+   {
+    "w": "stieg",
+    "s": 0.544,
+    "e": 0.708
+   },
+   {
+    "w": "meine",
+    "s": 0.738,
+    "e": 0.892
+   },
+   {
+    "w": "Oma",
+    "s": 0.985,
+    "e": 1.2
+   },
+   {
+    "w": "mit",
+    "s": 1.231,
+    "e": 1.323
+   },
+   {
+    "w": "Kuchen",
+    "s": 1.385,
+    "e": 1.631
+   },
+   {
+    "w": "ein",
+    "s": 1.708,
+    "e": 1.938
+   }
+  ]
+ },
+ {
+  "line": 18,
+  "text": "Sie wollte mich retten.",
+  "file": "stadt/e08/vo/l18.wav",
+  "dur": 1.108,
+  "words": [
+   {
+    "w": "Sie",
+    "s": 0.023,
+    "e": 0.138
+   },
+   {
+    "w": "wollte",
+    "s": 0.174,
+    "e": 0.385
+   },
+   {
+    "w": "mich",
+    "s": 0.409,
+    "e": 0.508
+   },
+   {
+    "w": "retten",
+    "s": 0.554,
+    "e": 0.815
+   }
+  ]
+ },
+ {
+  "line": 19,
+  "text": "Aber Oma sagt auch immer bitte.",
+  "file": "stadt/e08/vo/l19.wav",
+  "dur": 1.651,
+  "words": [
+   {
+    "w": "Aber",
+    "s": 0.023,
+    "e": 0.22
+   },
+   {
+    "w": "Oma",
+    "s": 0.312,
+    "e": 0.466
+   },
+   {
+    "w": "sagt",
+    "s": 0.515,
+    "e": 0.712
+   },
+   {
+    "w": "auch",
+    "s": 0.737,
+    "e": 0.835
+   },
+   {
+    "w": "immer",
+    "s": 0.866,
+    "e": 1.02
+   },
+   {
+    "w": "bitte",
+    "s": 1.072,
+    "e": 1.328
+   }
+  ]
+ },
+ {
+  "line": 20,
+  "text": "Die Tür ging zu.",
+  "file": "stadt/e08/vo/l20.wav",
+  "dur": 1.169,
+  "words": [
+   {
+    "w": "Die",
+    "s": 0.023,
+    "e": 0.231
+   },
+   {
+    "w": "Tür",
+    "s": 0.277,
+    "e": 0.415
+   },
+   {
+    "w": "ging",
+    "s": 0.452,
+    "e": 0.6
+   },
+   {
+    "w": "zu",
+    "s": 0.702,
+    "e": 0.908
+   }
+  ]
+ },
+ {
+  "line": 21,
+  "text": "Der Bus wurde schneller.",
+  "file": "stadt/e08/vo/l21.wav",
+  "dur": 1.246,
+  "words": [
+   {
+    "w": "Der",
+    "s": 0.023,
+    "e": 0.185
+   },
+   {
+    "w": "Bus",
+    "s": 0.231,
+    "e": 0.369
+   },
+   {
+    "w": "wurde",
+    "s": 0.4,
+    "e": 0.554
+   },
+   {
+    "w": "schneller",
+    "s": 0.591,
+    "e": 0.923
+   }
+  ]
+ },
+ {
+  "line": 22,
+  "text": "Zweitausend Leute saßen fest.",
+  "file": "stadt/e08/vo/l22.wav",
+  "dur": 1.815,
+  "words": [
+   {
+    "w": "Zweitausend",
+    "s": 0.023,
+    "e": 0.662
+   },
+   {
+    "w": "Leute",
+    "s": 0.702,
+    "e": 0.908
+   },
+   {
+    "w": "saßen",
+    "s": 0.969,
+    "e": 1.215
+   },
+   {
+    "w": "fest",
+    "s": 1.289,
+    "e": 1.585
+   }
+  ]
+ },
+ {
+  "line": 23,
+  "text": "Der Bus war jetzt länger als die Stadt.",
+  "file": "stadt/e08/vo/l23.wav",
+  "dur": 1.777,
+  "words": [
+   {
+    "w": "Der",
+    "s": 0.023,
+    "e": 0.162
+   },
+   {
+    "w": "Bus",
+    "s": 0.208,
+    "e": 0.346
+   },
+   {
+    "w": "war",
+    "s": 0.377,
+    "e": 0.469
+   },
+   {
+    "w": "jetzt",
+    "s": 0.51,
+    "e": 0.715
+   },
+   {
+    "w": "länger",
+    "s": 0.746,
+    "e": 0.962
+   },
+   {
+    "w": "als",
+    "s": 0.992,
+    "e": 1.085
+   },
+   {
+    "w": "die",
+    "s": 1.115,
+    "e": 1.208
+   },
+   {
+    "w": "Stadt",
+    "s": 1.259,
+    "e": 1.515
+   }
+  ]
+ },
+ {
+  "line": 24,
+  "text": "Und dann sah ich vorne ein Rücklicht.",
+  "file": "stadt/e08/vo/l24.wav",
+  "dur": 1.738,
+  "words": [
+   {
+    "w": "Und",
+    "s": 0.023,
+    "e": 0.185
+   },
+   {
+    "w": "dann",
+    "s": 0.222,
+    "e": 0.369
+   },
+   {
+    "w": "sah",
+    "s": 0.4,
+    "e": 0.492
+   },
+   {
+    "w": "ich",
+    "s": 0.523,
+    "e": 0.615
+   },
+   {
+    "w": "vorne",
+    "s": 0.662,
+    "e": 0.862
+   },
+   {
+    "w": "ein",
+    "s": 0.892,
+    "e": 0.985
+   },
+   {
+    "w": "Rücklicht",
+    "s": 1.034,
+    "e": 1.477
+   }
+  ]
+ },
+ {
+  "line": 25,
+  "text": "Es war unser eigenes.",
+  "file": "stadt/e08/vo/l25.wav",
+  "dur": 1.352,
+  "words": [
+   {
+    "w": "Es",
+    "s": 0.023,
+    "e": 0.167
+   },
+   {
+    "w": "war",
+    "s": 0.198,
+    "e": 0.29
+   },
+   {
+    "w": "unser",
+    "s": 0.321,
+    "e": 0.475
+   },
+   {
+    "w": "eigenes",
+    "s": 0.526,
+    "e": 0.967
+   }
+  ]
+ },
+ {
+  "line": 26,
+  "text": "Wir fuhren direkt in uns selbst rein.",
+  "file": "stadt/e08/vo/l26.wav",
+  "dur": 1.754,
+  "words": [
+   {
+    "w": "Wir",
+    "s": 0.023,
+    "e": 0.046
+   },
+   {
+    "w": "fuhren",
+    "s": 0.077,
+    "e": 0.292
+   },
+   {
+    "w": "direkt",
+    "s": 0.336,
+    "e": 0.6
+   },
+   {
+    "w": "in",
+    "s": 0.641,
+    "e": 0.723
+   },
+   {
+    "w": "uns",
+    "s": 0.754,
+    "e": 0.846
+   },
+   {
+    "w": "selbst",
+    "s": 0.89,
+    "e": 1.154
+   },
+   {
+    "w": "rein",
+    "s": 1.215,
+    "e": 1.462
+   }
+  ]
+ },
+ {
+  "line": 27,
+  "text": "Oma hielt meine Hand ganz fest.",
+  "file": "stadt/e08/vo/l27.wav",
+  "dur": 1.731,
+  "words": [
+   {
+    "w": "Oma",
+    "s": 0.023,
+    "e": 0.269
+   },
+   {
+    "w": "hielt",
+    "s": 0.31,
+    "e": 0.515
+   },
+   {
+    "w": "meine",
+    "s": 0.546,
+    "e": 0.7
+   },
+   {
+    "w": "Hand",
+    "s": 0.737,
+    "e": 0.885
+   },
+   {
+    "w": "ganz",
+    "s": 0.934,
+    "e": 1.131
+   },
+   {
+    "w": "fest",
+    "s": 1.192,
+    "e": 1.438
+   }
+  ]
+ },
+ {
+  "line": 28,
+  "text": "Da wurde mir klar: Einer muss jetzt schreien.",
+  "file": "stadt/e08/vo/l28.wav",
+  "dur": 2.387,
+  "words": [
+   {
+    "w": "Da",
+    "s": 0.023,
+    "e": 0.033
+   },
+   {
+    "w": "wurde",
+    "s": 0.064,
+    "e": 0.218
+   },
+   {
+    "w": "mir",
+    "s": 0.248,
+    "e": 0.341
+   },
+   {
+    "w": "klar",
+    "s": 0.402,
+    "e": 0.648
+   },
+   {
+    "w": "Einer",
+    "s": 0.925,
+    "e": 1.202
+   },
+   {
+    "w": "muss",
+    "s": 1.239,
+    "e": 1.387
+   },
+   {
+    "w": "jetzt",
+    "s": 1.428,
+    "e": 1.633
+   },
+   {
+    "w": "schreien",
+    "s": 1.664,
+    "e": 2.064
+   }
+  ]
+ },
+ {
+  "line": 29,
+  "text": "Ich holte ganz tief Luft.",
+  "file": "stadt/e08/vo/l29.wav",
+  "dur": 1.446,
+  "words": [
+   {
+    "w": "Ich",
+    "s": 0.023,
+    "e": 0.231
+   },
+   {
+    "w": "holte",
+    "s": 0.277,
+    "e": 0.477
+   },
+   {
+    "w": "ganz",
+    "s": 0.526,
+    "e": 0.723
+   },
+   {
+    "w": "tief",
+    "s": 0.754,
+    "e": 0.908
+   },
+   {
+    "w": "Luft",
+    "s": 0.969,
+    "e": 1.215
+   }
+  ]
+ },
+ {
+  "line": 30,
+  "text": "Es kam nur ein Pieps.",
+  "file": "stadt/e08/vo/l30.wav",
+  "dur": 1.177,
+  "words": [
+   {
+    "w": "Es",
+    "s": 0.023,
+    "e": 0.146
+   },
+   {
+    "w": "kam",
+    "s": 0.192,
+    "e": 0.331
+   },
+   {
+    "w": "nur",
+    "s": 0.362,
+    "e": 0.454
+   },
+   {
+    "w": "ein",
+    "s": 0.485,
+    "e": 0.577
+   },
+   {
+    "w": "Pieps",
+    "s": 0.623,
+    "e": 0.946
+   }
+  ]
+ },
+ {
+  "line": 31,
+  "text": "Ich holte noch mal Luft.",
+  "file": "stadt/e08/vo/l31.wav",
+  "dur": 1.131,
+  "words": [
+   {
+    "w": "Ich",
+    "s": 0.023,
+    "e": 0.162
+   },
+   {
+    "w": "holte",
+    "s": 0.192,
+    "e": 0.346
+   },
+   {
+    "w": "noch",
+    "s": 0.371,
+    "e": 0.469
+   },
+   {
+    "w": "mal",
+    "s": 0.5,
+    "e": 0.592
+   },
+   {
+    "w": "Luft",
+    "s": 0.654,
+    "e": 0.9
+   }
+  ]
+ },
+ {
+  "line": 32,
+  "text": "Der Bus stand.",
+  "file": "stadt/e08/vo/l32.wav",
+  "dur": 0.977,
+  "words": [
+   {
+    "w": "Der",
+    "s": 0.023,
+    "e": 0.162
+   },
+   {
+    "w": "Bus",
+    "s": 0.223,
+    "e": 0.408
+   },
+   {
+    "w": "stand",
+    "s": 0.469,
+    "e": 0.777
+   }
+  ]
+ },
+ {
+  "line": 33,
+  "text": "Einen Zentimeter vor uns selbst.",
+  "file": "stadt/e08/vo/l33.wav",
+  "dur": 1.562,
+  "words": [
+   {
+    "w": "Einen",
+    "s": 0.023,
+    "e": 0.285
+   },
+   {
+    "w": "Zentimeter",
+    "s": 0.346,
+    "e": 0.838
+   },
+   {
+    "w": "vor",
+    "s": 0.869,
+    "e": 0.962
+   },
+   {
+    "w": "uns",
+    "s": 0.992,
+    "e": 1.085
+   },
+   {
+    "w": "selbst",
+    "s": 1.146,
+    "e": 1.515
+   }
+  ]
+ },
+ {
+  "line": 34,
+  "text": "Die Tür ging auf.",
+  "file": "stadt/e08/vo/l34.wav",
+  "dur": 1.238,
+  "words": [
+   {
+    "w": "Die",
+    "s": 0.023,
+    "e": 0.3
+   },
+   {
+    "w": "Tür",
+    "s": 0.346,
+    "e": 0.485
+   },
+   {
+    "w": "ging",
+    "s": 0.509,
+    "e": 0.608
+   },
+   {
+    "w": "auf",
+    "s": 0.7,
+    "e": 0.977
+   }
+  ]
+ },
+ {
+  "line": 35,
+  "text": "Und als Allererster rannte der Fahrer raus.",
+  "file": "stadt/e08/vo/l35.wav",
+  "dur": 1.894,
+  "words": [
+   {
+    "w": "Und",
+    "s": 0.023,
+    "e": 0.032
+   },
+   {
+    "w": "als",
+    "s": 0.078,
+    "e": 0.217
+   },
+   {
+    "w": "Allererster",
+    "s": 0.248,
+    "e": 0.709
+   },
+   {
+    "w": "rannte",
+    "s": 0.74,
+    "e": 0.955
+   },
+   {
+    "w": "der",
+    "s": 0.971,
+    "e": 1.017
+   },
+   {
+    "w": "Fahrer",
+    "s": 1.066,
+    "e": 1.325
+   },
+   {
+    "w": "raus",
+    "s": 1.386,
+    "e": 1.632
+   }
+  ]
+ },
+ {
+  "line": 36,
+  "text": "„Endlich! Das flüstere ich seit dreißig Jahren!“",
+  "file": "stadt/e08/vo/l36.wav",
+  "dur": 2.946,
+  "words": [
+   {
+    "w": "Endlich",
+    "s": 0.048,
+    "e": 0.346
+   },
+   {
+    "w": "Das",
+    "s": 0.692,
+    "e": 0.9
+   },
+   {
+    "w": "flüstere",
+    "s": 0.962,
+    "e": 1.392
+   },
+   {
+    "w": "ich",
+    "s": 1.438,
+    "e": 1.577
+   },
+   {
+    "w": "seit",
+    "s": 1.626,
+    "e": 1.823
+   },
+   {
+    "w": "dreißig",
+    "s": 1.869,
+    "e": 2.315
+   },
+   {
+    "w": "Jahren",
+    "s": 2.377,
+    "e": 2.746
+   }
+  ]
+ },
+ {
+  "line": 37,
+  "text": "Oma gab ihm ein Stück Kuchen.",
+  "file": "stadt/e08/vo/l37.wav",
+  "dur": 1.224,
+  "words": [
+   {
+    "w": "Oma",
+    "s": 0.023,
+    "e": 0.254
+   },
+   {
+    "w": "gab",
+    "s": 0.3,
+    "e": 0.438
+   },
+   {
+    "w": "ihm",
+    "s": 0.469,
+    "e": 0.562
+   },
+   {
+    "w": "ein",
+    "s": 0.592,
+    "e": 0.685
+   },
+   {
+    "w": "Stück",
+    "s": 0.705,
+    "e": 0.869
+   },
+   {
+    "w": "Kuchen",
+    "s": 0.9,
+    "e": 1.177
+   }
+  ]
+ },
+ {
+  "line": 38,
+  "text": "Jetzt war nur noch ein Platz frei.",
+  "file": "stadt/e08/vo/l38.wav",
+  "dur": 1.462,
+  "words": [
+   {
+    "w": "Jetzt",
+    "s": 0.023,
+    "e": 0.062
+   },
+   {
+    "w": "war",
+    "s": 0.092,
+    "e": 0.185
+   },
+   {
+    "w": "nur",
+    "s": 0.215,
+    "e": 0.308
+   },
+   {
+    "w": "noch",
+    "s": 0.332,
+    "e": 0.431
+   },
+   {
+    "w": "ein",
+    "s": 0.477,
+    "e": 0.615
+   },
+   {
+    "w": "Platz",
+    "s": 0.656,
+    "e": 0.862
+   },
+   {
+    "w": "frei",
+    "s": 0.935,
+    "e": 1.231
+   }
+  ]
+ },
+ {
+  "line": 39,
+  "text": "Das Lenkrad.",
+  "file": "stadt/e08/vo/l39.wav",
+  "dur": 0.946,
+  "words": [
+   {
+    "w": "Das",
+    "s": 0.023,
+    "e": 0.162
+   },
+   {
+    "w": "Lenkrad",
+    "s": 0.208,
+    "e": 0.715
+   }
+  ]
+ },
+ {
+  "line": 40,
+  "text": "Und alle guckten mich an.",
+  "file": "stadt/e08/vo/l40.wav",
+  "dur": 1.285,
+  "words": [
+   {
+    "w": "Und",
+    "s": 0.023,
+    "e": 0.162
+   },
+   {
+    "w": "alle",
+    "s": 0.211,
+    "e": 0.408
+   },
+   {
+    "w": "guckten",
+    "s": 0.428,
+    "e": 0.654
+   },
+   {
+    "w": "mich",
+    "s": 0.678,
+    "e": 0.777
+   },
+   {
+    "w": "an",
+    "s": 0.859,
+    "e": 1.023
+   }
+  ]
+ },
+ {
+  "line": 42,
+  "text": "In dieser Stadt hält der Bus jetzt, wenn du bitte sagst.",
+  "file": "stadt/e08/vo/l42.wav",
+  "dur": 2.628,
+  "words": [
+   {
+    "w": "In",
+    "s": 0.023,
+    "e": 0.167
+   },
+   {
+    "w": "dieser",
+    "s": 0.202,
+    "e": 0.413
+   },
+   {
+    "w": "Stadt",
+    "s": 0.454,
+    "e": 0.659
+   },
+   {
+    "w": "hält",
+    "s": 0.69,
+    "e": 0.782
+   },
+   {
+    "w": "der",
+    "s": 0.813,
+    "e": 0.905
+   },
+   {
+    "w": "Bus",
+    "s": 0.952,
+    "e": 1.09
+   },
+   {
+    "w": "jetzt",
+    "s": 1.142,
+    "e": 1.398
+   },
+   {
+    "w": "wenn",
+    "s": 1.656,
+    "e": 1.828
+   },
+   {
+    "w": "du",
+    "s": 1.869,
+    "e": 1.952
+   },
+   {
+    "w": "bitte",
+    "s": 1.992,
+    "e": 2.198
+   },
+   {
+    "w": "sagst",
+    "s": 2.259,
+    "e": 2.628
+   }
+  ]
+ }
+]
