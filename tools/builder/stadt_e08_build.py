@@ -157,7 +157,7 @@ def horn(d):
     u = np.arange(int(d * SR)) / SR; w = sum(np.sign(np.sin(2 * np.pi * f * u)) * .35 + np.sin(2 * np.pi * f * u) for f in (311.1, 392.0, 466.2))
     return fades(filt(w.astype(np.float32), "low", 2600) * 0.3, 0.008, 0.03)
 # B-47: klakson 0.5 zagłuszał „Huss” (Whisper nie słyszał); źródło i poziom klaksonu wybrane pomiarem, wariant przez HUSS_V="x2c|chor:poziom"
-HSRC, HORN = os.environ.get("HUSS_V", "x2c:0.15").split(":"); HORN = float(HORN)
+HSRC, HORN = os.environ.get("HUSS_V", "x2c:0").split(":"); HORN = float(HORN)
 hs = load(os.path.join(PUB, "stadt", "e07", "huss_x2c.wav") if HSRC == "x2c" else os.path.join(SFXD, "huss.wav")); hs = fades(hs[: int(HUSS_D * SR)].copy(), .002, .02)
 def shift(a, semi):
     r = 2 ** (semi / 12); b = ff(a, f"asetrate={int(SR * r)},aresample={SR},atempo={1 / r:.5f}"); return np.pad(b, (0, max(0, len(a) - len(b))))[: len(a)]

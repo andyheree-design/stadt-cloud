@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+# B-47: "Huss" musi byc slyszalny JUZ W MIKSIE, przed renderem (ten sam test co bramka). Tylko w chmurze. Uzycie: huss_check.py e09
+import hashlib, json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stadt_gate as g
+ep = sys.argv[1]; d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public", "stadt", ep); p = os.path.join(d, "mix.wav")
+# okno = tylko sam refren z timeline, min. 2x "Huss" (samo "Haus" z lektora to falszywe trafienie, E08 x2c:0.3)
+T = json.load(open(os.path.join(d, "timeline.json"), encoding="utf-8")); H = [l for l in T["lines"] if "huss" in l["file"].rsplit("/", 1)[-1]]
+assert len(H) >= 2, "brak dwoch refrenow Huss w timeline"
+def hear(l):
+    s, e = l["s"] / T["fps"], l["e"] / T["fps"]
+    for mid in ("small", "medium"):
+        for o in (0.4, 0.15, 0.0):
+            segs, _ = g._model(mid).transcribe(g.pcm(p, max(0, s - o), e - s + o + 0.2), language="de", beam_size=1, vad_filter=False, condition_on_previous_text=False)
+            t = " ".join(x.text for x in segs).strip()
+            if len(g.HUSS.findall(t)) >= 2: return t
+    return None
+a, b = hear(H[0]), hear(H[-1])
+print(f"HUSS start: {a}  puenta: {b}")
+if not (a and b): print("BŁĄD B-47: Huss niesłyszalny w miksie"); sys.exit(1)
+open(os.path.join(d, "huss_ok.txt"), "w").write(hashlib.sha256(open(p, "rb").read()).hexdigest())

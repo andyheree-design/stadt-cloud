@@ -154,6 +154,12 @@ if shots_src.exists() and EPN >= 6:
 kp = ROOT / f"src/videos/stadt/Stadt{E}.tsx"
 if kp.exists() and re.search(r"<group[^>]*>\s*<Town", kp.read_text(encoding="utf-8")): zle("B-44", f"{kp.name}: <Town> w <group> = czarne niebo; użyj prop dz")
 
+# B-47: Huss sprawdzony Whisperem w chmurze dla DOKLADNIE tego miksu (od E08)
+import hashlib
+if int(re.sub(r"\D", "", E) or 0) >= 8:
+    dm = ROOT / "public/stadt" / E.lower(); ok_ = dm / "huss_ok.txt"; mx = dm / "mix.wav"
+    if not (ok_.exists() and mx.exists() and ok_.read_text().strip() == hashlib.sha256(mx.read_bytes()).hexdigest()): zle("B-47", "Huss niesprawdzony dla tego mix.wav — bash tools/chmura.sh build " + E.lower())
+
 # B-24: emoji w komentarzach (CommentJail) renderuje się jako krzaczek
 if shots_src.exists():
     em = re.findall(r'text="([^"]*[🀀-🿿][^"]*)"', shots_src.read_text(encoding="utf-8"))
