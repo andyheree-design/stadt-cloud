@@ -28,13 +28,13 @@ export const StadtE09: React.FC = () => {
   useEffect(() => { fontsReady().then(() => setOk(true)); }, []); useEffect(() => { if (ok) continueRender(h); }, [ok, h]);
   const shots = TL.shots as { id: string; s: number; e: number }[], sh = shots.find((s) => f >= s.s && f < s.e) ?? shots[shots.length - 1], S = SHOTS_E09[sh.id]; if (!S) throw new Error("brak ujęcia " + sh.id);
   const u = Math.min(1, (f - sh.s) / (sh.e - sh.s)), hop = S.hop?.(u) ?? 0, fl = S.fliegt ? 4 * u * (1 - u) : 0, C = S.cam.p, F = S.fell, foc = S.kadr !== "plan" && !S.innen ? S.cam.focus ?? null : null;
-  const T = S.cam.l, gasse = (x: number, z: number) => { const dx = C[0] - T[0], dz = C[2] - T[2], L = dx * dx + dz * dz, k = Math.max(0, Math.min(1.25, ((x - T[0]) * dx + (z - T[2]) * dz) / L)); return Math.hypot(x - T[0] - dx * k, z - T[2] - dz * k) < 1.5; };
+  const T = S.cam.l, gasse = (x: number, z: number, b = 1.5) => { const dx = C[0] - T[0], dz = C[2] - T[2], L = dx * dx + dz * dz, k = Math.max(0, Math.min(1.25, ((x - T[0]) * dx + (z - T[2]) * dz) / L)); return Math.hypot(x - T[0] - dx * k, z - T[2] - dz * k) < b; };
   return <AbsoluteFill style={{ background: "#7cc0ff" }}>
     {ok && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.02 }} camera={{ fov: 50, near: 0.08, far: 1100 }}>
       <CamRig S={S} u={u} />
       <Sonne9 {...(S.sonne ?? { c: [0, 0, 0], R: 12 })} abend={S.abend} />
       {!S.innen && <><Himmel9 abend={S.abend} /><Land9 klippe={!!S.land} dz={S.land?.dz} />
-        <group position={[0, hop, 0]}><Patrick t={t} fern={!!S.fern} {...(S.hase ?? {})} /><Stadt9 hop={S.fliegt ? (i) => fl * (0.5 + ((i * 37) % 17) / 10) : undefined} ohne={S.ohneHaus ? (x, z) => z > 8 && z < 44 && Math.abs(x) < 11 : undefined} />{F && <Fell key={sh.id} {...F} gasse={gasse} />}</group></>}
+        <group position={[0, hop, 0]}><Patrick t={t} fern={!!S.fern} {...((typeof S.hase === "function" ? S.hase(u) : S.hase) ?? {})} /><Stadt9 hop={S.fliegt ? (i) => fl * (0.5 + ((i * 37) % 17) / 10) : undefined} ohne={(x, z) => (S.ohneHaus && z > 8 && z < 44 && Math.abs(x) < 11) || (!S.fern && (gasse(x, z, 2.9) || Math.hypot(x - C[0], z - C[2]) < 5))} />{F && <Fell key={sh.id} {...F} gasse={(x, z) => gasse(x, z)} />}</group></>}
       <group key={sh.id} position={[0, hop, 0]}>
         {(S.crowd ?? []).map((c, k) => <Crowd key={k} {...c} guys={c.luft ? c.guys.map((g, i) => ({ ...g, p: [g.p[0], g.p[1] + c.luft! * fl * (0.6 + ((i * 29) % 13) / 14), g.p[2]] as [number, number, number] })) : c.guys} t={t} />)}
         {(S.acts ?? []).map((a, k) => <Actor key={k} a={a} k={k} t={t} u={u} f={f} />)}
