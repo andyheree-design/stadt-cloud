@@ -108,14 +108,14 @@ VOICE = "highpass=f=75,equalizer=f=220:t=q:w=1:g=-1.5,equalizer=f=3200:t=q:w=1:g
 VL = -14.6  # lektor
 for L in vo:
     if L in REFRAIN: continue
-    a = ff(load(os.path.join(PUB, vo[L]["file"])), VOICE); q = np.pad(a, (0, max(0, int(.45 * SR) - len(a)))); a *= db(VL - lufs(q) - (2 if L == 17 else 0))  # szept 3 dB ciszej
+    a = ff(load(os.path.join(PUB, vo[L]["file"])), VOICE); q = np.pad(a, (0, max(0, int(.45 * SR) - len(a)))); a *= db(VL - lufs(q) - (1 if L == 17 else 0))  # szept 3 dB ciszej
     for l, s0, s1, at in clips:
         if l == L: put(vbus, fades(a[int(s0 * SR):int(s1 * SR)]), at)
 # okrzyk: 4× ten sam oryginalny głos, najgłośniejszy element; w kulminacji pogłos wagonu
 def dense(a, ceil=0.0):
     a = ff(a / np.abs(a).max() * .5, "acompressor=threshold=0.09:ratio=4:attack=2:release=60:makeup=2"); a = a / np.abs(a).max(); a = np.tanh(a * 1.9) / np.tanh(1.9); return a
 P = {n: load(os.path.join(SFXD, f"pat{n}.wav")) for n in PAT}
-for n in P: P[n] = dense(P[n]); P[n] *= db(VL + 5.0 - lufs(P[n]))
+for n in P: P[n] = dense(P[n]); P[n] *= db(VL + 3.6 - lufs(P[n]))
 for s in shouts:
     y = fades(P[s["pat"]][: int(PAT[s["pat"]] * SR)], .003, .04)
     if s["who"] == "alleNah":  # całe miasto: ten sam głos + krótkie echa doliny
