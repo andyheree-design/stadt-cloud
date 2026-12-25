@@ -144,7 +144,7 @@ for L in vo:
 yell = load(os.path.join(SFXD, "okrzyk.wav"))
 def dense(a, ceil=0.0):  # gęstszy = głośniejszy przy tym samym szczycie (limit TP -2,5)
     a = ff(a / np.abs(a).max() * .5, "acompressor=threshold=0.09:ratio=4:attack=2:release=60:makeup=2"); a = a / np.abs(a).max(); a = np.tanh(a * 1.9) / np.tanh(1.9); return a
-yell = dense(yell); yell *= db(VL + 5.6 - lufs(yell))
+yell = dense(yell); yell *= db(VL + 5.0 - lufs(yell))
 for k, s in enumerate(shouts):
     y = yell
     if k == 4:
@@ -164,7 +164,7 @@ for semi, d, g in ((3, .018, .5), (-3, .031, .5), (-5, .012, .35)): n = int(d * 
 hn = np.zeros_like(ch)
 for a, b in HUSS_W: q = horn(b - a + 0.03); i = int(a * SR); q = q[: len(hn) - i]; hn[i:i + len(q)] += q
 ch = ch / np.abs(ch).max() + hn / np.abs(hn).max() * 0.5
-ch = dense(ch); ch *= db(VL + 3 - lufs(ch))
+ch = dense(ch); ch *= db(VL + 2.3 - lufs(ch))
 sf.write(os.path.join(E, "huss.wav"), ch / max(1, np.abs(ch).max() * 1.05), SR, subtype="PCM_16")
 for L in REFRAIN: put(hbus, ch, ls(L) / FPS)
 
