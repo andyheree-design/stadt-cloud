@@ -11,7 +11,7 @@ w=set('$idx'.split()); j=[x for x in json.load(sys.stdin).get('jobs',[]) if x['n
 bad=[x['name'] for x in j if x['status']=='completed' and x['conclusion']!='success']
 print('FAIL '+','.join(bad) if bad else ('OK' if len(j)==len(w) and all(x['status']=='completed' for x in j) else 'WAIT'))" 2>/dev/null)
   case "$st" in OK) break;; FAIL*) echo "PODGLAD BLAD: $st"; exit 3;; esac
-  sleep 90
+  sleep 20
 done
 D=out/podglad_$RUNID; rm -rf "$D"; mkdir -p "$D"; : > "$D/list.txt"
 arts=$(curl -s -H "$H" "https://api.github.com/repos/$R/actions/runs/$RUNID/artifacts?per_page=100")
@@ -22,6 +22,9 @@ for i in $idx; do
   echo "file 'z$i/part_$i.mp4'" >> "$D/list.txt"
 done
 ffmpeg -v error -y -f concat -safe 0 -i "$D/list.txt" -c copy "$D/v.mp4" || { echo "PODGLAD BLAD: concat"; exit 6; }
-ffmpeg -v error -y -i "$D/v.mp4" -i "$MIX" -map 0:v -map 1:a -c:v copy -af loudnorm=I=-12:TP=-1:LRA=11,aresample=48000 \
+# B-45: miks już zmasterowany w builderze idzie bez zmian
+I=$(ffmpeg -hide_banner -nostats -i "$MIX" -af ebur128 -f null - 2>&1 | grep -o "I: *-[0-9.]* LUFS" | tail -1 | grep -o "[-][0-9.]*")
+AF=$(python -c "print('aresample=48000' if -14.5 <= float('$I') <= -12.5 else 'loudnorm=I=-12:TP=-1:LRA=11,aresample=48000')")
+ffmpeg -v error -y -i "$D/v.mp4" -i "$MIX" -map 0:v -map 1:a -c:v copy -af "$AF" \
   -c:a aac -b:a 192k -shortest -movflags +faststart "$OUT" || { echo "PODGLAD BLAD: mux"; exit 7; }
 echo "PODGLAD GOTOWY $OUT $(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT") s"

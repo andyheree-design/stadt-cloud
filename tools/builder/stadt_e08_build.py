@@ -156,14 +156,16 @@ for k, s in enumerate(shouts):
 def horn(d):
     u = np.arange(int(d * SR)) / SR; w = sum(np.sign(np.sin(2 * np.pi * f * u)) * .35 + np.sin(2 * np.pi * f * u) for f in (311.1, 392.0, 466.2))
     return fades(filt(w.astype(np.float32), "low", 2600) * 0.3, 0.008, 0.03)
-hs = load(os.path.join(SFXD, "huss.wav")); hs = hs[: int(HUSS_D * SR)]
+# B-47: klakson 0.5 zagłuszał „Huss” (Whisper nie słyszał); źródło i poziom klaksonu wybrane pomiarem, wariant przez HUSS_V="x2c|chor:poziom"
+HSRC, HORN = os.environ.get("HUSS_V", "x2c:0.15").split(":"); HORN = float(HORN)
+hs = load(os.path.join(PUB, "stadt", "e07", "huss_x2c.wav") if HSRC == "x2c" else os.path.join(SFXD, "huss.wav")); hs = fades(hs[: int(HUSS_D * SR)].copy(), .002, .02)
 def shift(a, semi):
     r = 2 ** (semi / 12); b = ff(a, f"asetrate={int(SR * r)},aresample={SR},atempo={1 / r:.5f}"); return np.pad(b, (0, max(0, len(a) - len(b))))[: len(a)]
 ch = hs.copy()
-for semi, d, g in ((3, .018, .5), (-3, .031, .5), (-5, .012, .35)): n = int(d * SR); ch[n:] += shift(hs, semi)[: len(hs) - n] * g
+for semi, d, g in () if HSRC == "x2c" else ((3, .018, .5), (-3, .031, .5), (-5, .012, .35)): n = int(d * SR); ch[n:] += shift(hs, semi)[: len(hs) - n] * g
 hn = np.zeros_like(ch)
 for a, b in HUSS_W: q = horn(b - a + 0.03); i = int(a * SR); q = q[: len(hn) - i]; hn[i:i + len(q)] += q
-ch = ch / np.abs(ch).max() + hn / np.abs(hn).max() * 0.5
+ch = ch / np.abs(ch).max() + hn / np.abs(hn).max() * HORN
 ch = dense(ch); ch *= db(VL + 2.3 - lufs(ch))
 sf.write(os.path.join(E, "huss.wav"), ch / max(1, np.abs(ch).max() * 1.05), SR, subtype="PCM_16")
 for L in REFRAIN: put(hbus, ch, ls(L) / FPS)
@@ -226,7 +228,7 @@ mus += pd * smooth(pg, .15)
 cut = np.ones(N, np.float32)
 for s in shouts: cut[max(0, int((s["s"] / FPS - .03) * SR)):int(s["e"] / FPS * SR)] = db(-20)
 rest = (mus + fxb) * smooth(cut, .03)
-for L in REFRAIN: a, b = int(ls(L) / FPS * SR), int(le(L) / FPS * SR); rest[a:b] *= db(-3)
+for L in REFRAIN: a, b = int(ls(L) / FPS * SR), int(le(L) / FPS * SR); rest[a:b] *= db(-9)
 mix = vbus + hbus + sbus + rest; mix[-int(.35 * SR):] *= np.linspace(1, 0, int(.35 * SR))
 
 def tp(a): return 20 * np.log10(np.abs(resample_poly(a, 4, 1)).max())

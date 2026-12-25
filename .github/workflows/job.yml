@@ -23,7 +23,7 @@ jobs:
         run: |
           T=$(jq -r .zadanie job.json); A=$(jq -r ".args[$I] // empty" job.json)
           [ -z "$A" ] && { echo "brak czesci $I"; exit 0; }
-          case "$T" in pomiar|sprawdz|build) ;; *) echo "nieznane zadanie $T"; exit 2;; esac
+          case "$T" in pomiar|sprawdz|build|huss) ;; *) echo "nieznane zadanie $T"; exit 2;; esac
           mkdir -p wynik; ln -sfn "$PWD" ~/stadt-cloud
           bash "tools/job/$T.sh" "$A" 2>&1 | tee "wynik/log_$I.txt"; exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
