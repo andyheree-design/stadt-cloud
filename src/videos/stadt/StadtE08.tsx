@@ -17,6 +17,10 @@ import { placeCam, captionY } from "./kadrAuto";
 import TL from "../../../public/stadt/e08/timeline.json";
 
 export const STADT_E08_FRAMES = TL.frames;
+// B-49: piksel NaN/Inf (np. bump na trójkącie widzianym od krawędzi) rozlewał się przez Bloom na biały kadr → podmiana na kolor materiału
+if (!THREE.ShaderChunk.opaque_fragment.includes("B49")) THREE.ShaderChunk.opaque_fragment = `{ /*B49*/ vec3 q = outgoingLight; if (!(q.r >= 0.0 && q.r < 40.0 && q.g >= 0.0 && q.g < 40.0 && q.b >= 0.0 && q.b < 40.0) || any(isnan(q)) || any(isinf(q))) outgoingLight = clamp(diffuseColor.rgb, 0.0, 1.0); }
+` + THREE.ShaderChunk.opaque_fragment;
+
 const WORDS: Word[] = TL.lines.flatMap((l: any) => l.words.map((w: any) => ({ t: w.t, s: w.s, e: w.e })));
 const SHOUTS = TL.shouts as { s: number; raus: number; e: number }[];
 // ───────── ruch ust ─────────
