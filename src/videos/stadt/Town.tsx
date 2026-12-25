@@ -287,7 +287,7 @@ const park = (B: Batch, r: () => number) => {
   for (let i = 0; i < 60; i++) { const x = -5 - r() * 22, z = -42 + (r() < 0.5 ? -1 : 1) * (1.9 + r() * 0.6); B.add(sph, B.mat("fl" + (i % 4), std({ color: fl[i % 4] })), M4(x, 0.08, z, 0, 0, 0, [0.07, 0.07, 0.07])); }
 };
 
-export const buildTown = (light: LightPreset = "day") => {
+export const buildTown = (light: LightPreset = "day", noCars = false) => {
   const night = light === "night", B = new Batch(), r = rng(42);
   B.add(wbox(400, 0.02, 400, 4), B.mat("grass", texMat(grassTex())), M4(0, -0.02, -60));
   const asph = B.mat("asph", texMat(asphaltTex()), false, true);
@@ -331,7 +331,7 @@ export const buildTown = (light: LightPreset = "day") => {
   const root = B.build();
   const cols = ["#3fae4a", "#d94a3a", "#3b74d6", "#f2c230", "#f4f4f4", "#7a4fc9", "#222428"];
   let ci = 0;
-  for (let z = 3; z > -90; z -= 9) for (const sx of [-1, 1]) { if ((ci++ % 3) === 1 || Math.abs(z + sx * 3 - CROSS_Z) < 4 || (sx < 0 && z > -12)) continue; const c = car(cols[ci % cols.length]); c.position.set(sx * 1.2, 0.02, z + sx * 3); c.rotation.y = sx < 0 ? 0 : Math.PI; root.add(c); }
+  for (let z = 3; z > -90; z -= 9) for (const sx of [-1, 1]) { if (noCars || (ci++ % 3) === 1 || Math.abs(z + sx * 3 - CROSS_Z) < 4 || (sx < 0 && z > -12)) continue; const c = car(cols[ci % cols.length]); c.position.set(sx * 1.2, 0.02, z + sx * 3); c.rotation.y = sx < 0 ? 0 : Math.PI; root.add(c); }
   return root;
 };
 
@@ -348,9 +348,9 @@ const LIGHT: Record<LightPreset, { hemi: [string, string, number]; sun: [string,
 };
 
 /** całe miasto + światło. Kamera i postacie z zewnątrz. */
-export const Town: React.FC<{ kit?: TownKit; light?: LightPreset; center?: [number, number]; fog?: [number, number]; wide?: boolean }> = ({ light = "day", center = [0, -12], fog, wide }) => {
+export const Town: React.FC<{ kit?: TownKit; light?: LightPreset; center?: [number, number]; fog?: [number, number]; wide?: boolean; noCars?: boolean }> = ({ light = "day", center = [0, -12], fog, wide, noCars }) => {
   const L = LIGHT[light], sky = SKIES[light];
-  const town = useMemo(() => buildTown(light), [light]);
+  const town = useMemo(() => buildTown(light, noCars), [light, noCars]);
   const sun = useMemo(() => {
     const d = new THREE.DirectionalLight(L.sun[0], L.sun[1]); d.position.set(L.sunPos[0] + center[0], L.sunPos[1], L.sunPos[2] + center[1]); d.castShadow = true;
     d.shadow.mapSize.set(4096, 4096); const c = d.shadow.camera as THREE.OrthographicCamera;

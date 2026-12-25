@@ -15,6 +15,7 @@ export type R6Look = {
   /** v3: otwarta kurtka (kolor), pasek (kolor | false = brak), zarost (kolor), podeszwa butów */
   jacket?: string; belt?: string | false; beard?: string; sole?: string;
   /** styl „wzór” (Roblox story): głowa-kostka, płaska twarz, gładkie tekstury bez szumu */ block?: boolean;
+  /** E08: masa mięśni (1 = kulturysta), skala głowy, wąsy, długa broda */ buff?: number; head?: number; mustache?: string; longBeard?: string;
   /** zgodność wstecz */ shirtDetail?: "none" | "tie" | "apron" | "bag" | "stripes"; detailColor?: string;
 };
 export type R6Pose = {
@@ -26,6 +27,10 @@ export type R6Pose = {
   headScratch?: number; // 0..1 ręka za głową (pewna siebie poza)
   cross?: number;   // 0..1 ręce skrzyżowane
   lean?: number;    // pochylenie do przodu (rad)
+  sit?: number;     // 0..1 siedzi (nogi poziomo; siedzisko na y≈0,3)
+  mouth?: number;   // 0..6 otwarcie ust (ruch ust zgrany z dźwiękiem); brak = usta z twarzy
+  blink?: boolean;
+  beat?: number;    // faza tańca w beatach (zamiast stałych 2,2 Hz)
   six7?: number;    // 0..1 gest „67” (dłonie przed sobą, na zmianę góra/dół)
 };
 
@@ -74,10 +79,10 @@ function blockFaceTexture(face: Face) {
   });
 }
 
-function faceTexture(face: Face) {
+export function faceTexture(face: Face, lvl?: number, blink?: boolean) {
   if (smoothNow) return blockFaceTexture(face);
   // 1024×512: twarz zajmuje środek (decal owinięty na ~150° walca głowy)
-  return canvasTex("face2:" + face, 1024, 512, (g) => {
+  return canvasTex("face2:" + face + (lvl === undefined ? "" : ":m" + lvl) + (blink ? ":b" : ""), 1024, 512, (g) => {
     const cx = 512, k = 1.55; // skala rysunku
     g.fillStyle = "#151515"; g.strokeStyle = "#151515"; g.lineCap = "round"; g.lineJoin = "round";
     const eye = (x: number, y: number, rx = 17, ry = 34) => { g.beginPath(); g.ellipse(cx + x * k, y, rx * k / 1.55 * 1.2, ry * k / 1.55 * 1.2, 0, 0, Math.PI * 2); g.fill();
@@ -108,6 +113,15 @@ function faceTexture(face: Face) {
       case "smug": eye(L, EY + 4, 17, 26); eye(R, EY + 4, 17, 26); g.fillStyle = "#151515"; brow(-80, 160, -25, 158); brow(80, 150, 25, 160);
         g.beginPath(); g.moveTo(cx - 60, 320); g.quadraticCurveTo(cx + 30, 345, cx + 85, 290); g.stroke(); break;
       default: eye(L, EY); eye(R, EY); g.beginPath(); g.arc(cx, 245, 80, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+    }
+    if (blink) { g.clearRect(cx - 135, 184, 270, 80); g.lineWidth = 13; for (const x of [L, R]) { g.beginPath(); g.moveTo(cx + x * k - 24, EY + 4); g.quadraticCurveTo(cx + x * k, EY + 20, cx + x * k + 24, EY + 4); g.stroke(); } }
+    if (lvl !== undefined) { // E08: usta otwarte 0..6 (0 = zamknięte), 6 = krzyk
+      g.clearRect(cx - 180, 266, 360, 220); const q = lvl / 6, w = 44 + 52 * q, h = 6 + 76 * q, y = 322 + 26 * q;
+      if (lvl === 0) { g.lineWidth = 14; g.beginPath(); g.moveTo(cx - 46, y); g.quadraticCurveTo(cx, y + 12, cx + 46, y); g.stroke(); }
+      else { g.fillStyle = "#3a0d12"; g.strokeStyle = "#151515"; g.lineWidth = 12; g.beginPath(); g.ellipse(cx, y, w, h, 0, 0, Math.PI * 2); g.fill(); g.save(); g.clip();
+        g.fillStyle = "#e8505b"; g.beginPath(); g.ellipse(cx, y + h * 0.75, w * 0.72, h * 0.5, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#fff"; g.fillRect(cx - w, y - h, w * 2, Math.max(8, h * 0.34));
+        if (lvl > 4) { g.fillStyle = "#c33a45"; g.beginPath(); g.ellipse(cx, y - h * 0.34, 8, 20, 0, 0, Math.PI * 2); g.fill(); } g.restore(); g.stroke(); }
     }
   });
 }
@@ -235,7 +249,7 @@ const stripeTex = (a: string, b: string) => canvasTex(`pstripe:${a}:${b}`, 256, 
 // ---------- geometria głowy Roblox (walec z zaokrągleniami) ----------
 const HEAD_R = S * 0.62, HEAD_H = S * 1.22, HEAD_C = S * 0.24;
 let headGeo: THREE.LatheGeometry | null = null, faceGeo: THREE.CylinderGeometry | null = null;
-const getHead = () => {
+export const getHead = () => {
   if (!headGeo) {
     const pts: THREE.Vector2[] = [], h = HEAD_H / 2;
     pts.push(new THREE.Vector2(0, -h));
@@ -417,7 +431,7 @@ export const R6: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: [
   const accent = look.accent ?? look.detailColor ?? "#ffd23f";
   const acc = look.acc ?? (look.shirtDetail === "bag" ? ["bag" as Acc] : []);
   const block = !!look.block; smoothNow = block;
-  const faceTex = useMemo(() => faceTexture(look.face ?? "smile"), [look.face, block]);
+  const faceTex = useMemo(() => faceTexture(look.face ?? "smile", pose.mouth, pose.blink), [look.face, block, pose.mouth, pose.blink]);
   const torsoTex = useMemo(() => clothTexture(cloth, look.shirt, accent, look.print, look.jacket), [cloth, look.shirt, accent, look.print, look.jacket]);
   const backTex = useMemo(() => backTexture(look.jacket ?? look.shirt, cloth === "hoodie"), [look.jacket, look.shirt, cloth]);
   const sleeve = look.jacket ?? look.shirt, shortSleeve = !!look.bareArms && !look.jacket && ["tee", "stripes", "uniform", "blouse"].includes(cloth);
@@ -430,7 +444,7 @@ export const R6: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: [
 
   const w = pose.walk ?? 0, ws = pose.walkSpeed ?? 1.8, ph = t * ws * Math.PI * 2;
   const swing = Math.sin(ph) * 0.75 * w;
-  const dance = pose.dance ?? 0, dph = t * 2.2 * Math.PI * 2;
+  const dance = pose.dance ?? 0, dph = pose.beat !== undefined ? pose.beat * Math.PI : t * 2.2 * Math.PI * 2, sit = pose.sit ?? 0, buff = look.buff ?? 0;
   const bob = Math.abs(Math.sin(ph)) * 0.035 * w + Math.abs(Math.sin(t * 9)) * 0.15 * (pose.jump ?? 0) + Math.abs(Math.sin(dph)) * 0.04 * dance;
   const shake = (pose.shake ?? 0) * Math.sin(t * 55) * 0.05 + Math.sin(dph) * 0.12 * dance;
   const talk = (pose.talk ?? 0) * (Math.sin(t * 13) * 0.07 + Math.sin(t * 7.3) * 0.05);
@@ -454,13 +468,13 @@ export const R6: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: [
     <group position={[position[0], position[1] + bob + pu * (S * 0.6 + puY * S * 0.35), position[2]]} rotation={[0, rotY, shake]} scale={scale}>
       <group rotation={[bodyPitch, 0, 0]} position={[0, pu * -S * 0.5, 0]}>
         {[-1, 1].map((s) => (
-          <group key={s} position={[s * S * 0.5, legLen, 0]} rotation={[s * swing + (dance ? Math.sin(dph + s) * 0.2 * dance : 0), 0, 0]}>
+          <group key={s} position={[s * S * 0.5, legLen, 0]} rotation={[s * swing - 1.5 * sit + (dance ? Math.sin(dph + s) * 0.2 * dance : 0), 0, 0]}>
             <Block size={[S * 0.98, legLen, S * 0.98]} color={look.pants} side={legTex} pos={[0, -S, 0]} />
             <RoundedBox args={[S * 1.04, S * 0.3, S * 1.2]} radius={S * 0.07} smoothness={2} castShadow position={[0, -legLen + S * 0.2, S * 0.1]}><Mat color={shoes} rough={0.55} /></RoundedBox>
             <RoundedBox args={[S * 1.08, S * 0.09, S * 1.26]} radius={S * 0.03} smoothness={2} castShadow position={[0, -legLen + S * 0.045, S * 0.1]}><Mat color={look.sole ?? "#efefef"} rough={0.7} /></RoundedBox>
             <mesh position={[0, -legLen + S * 0.27, S * 0.705]}><boxGeometry args={[S * 0.5, S * 0.03, S * 0.02]} /><Mat color={shade(shoes, 0.55)} /></mesh>
           </group>))}
-        <group position={[0, S * 3, 0]}>
+        <group position={[0, S * 3, 0]} scale={[1 + 0.38 * buff, 1 + 0.06 * buff, 1 + 0.45 * buff]}>
           <Block size={[S * 2, S * 2, S]} color={look.jacket ?? look.shirt} front={torsoTex} />
           <mesh position={[0, 0, -S / 2 - 0.0015]} rotation={[0, Math.PI, 0]}><planeGeometry args={[S * 1.96, S * 1.96]} /><meshStandardMaterial map={backTex} roughness={0.6} /></mesh>
           {belt && <group position={[0, -S * 0.9, 0]}>
@@ -479,18 +493,18 @@ export const R6: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: [
           {acc.includes("chain") && <mesh position={[0, S * 0.45, S * 0.53]} rotation={[0, 0, Math.PI]}><torusGeometry args={[S * 0.45, S * 0.04, 8, 24, Math.PI]} /><meshStandardMaterial color="#e8c240" metalness={0.9} roughness={0.25} /></mesh>}
           {acc.includes("medal") && <mesh position={[0, S * 0.1, S * 0.53]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[S * 0.18, S * 0.18, S * 0.04, 24]} /><meshStandardMaterial color="#e8c240" metalness={0.9} roughness={0.25} /></mesh>}
         </group>
-        <group position={[-S * 1.5, S * 3.75, 0]} rotation={[rArmX, 0, -rArmZ]}>
+        <group position={[-S * (1.5 + 0.62 * buff), S * 3.75, 0]} rotation={[rArmX, 0, -rArmZ - 0.16 * buff]} scale={[1 + 0.5 * buff, 1, 1 + 0.5 * buff]}>
           <Block size={[S * 0.98, S * 2, S * 0.98]} color={look.jacket ? look.jacket : look.bareArms && !shortSleeve ? skin : look.shirt} side={armTex} pos={[0, -S * 0.75, 0]} />
           {(pose.phone ?? 0) > 0.3 && <RoundedBox args={[S * 0.55, S * 0.08, S * 0.95]} radius={S * 0.03} position={[0, -S * 1.85, S * 0.35]}><Mat color="#1a1a1a" rough={0.2} /></RoundedBox>}
           {children}
         </group>
-        <group position={[S * 1.5, S * 3.75, 0]} rotation={[lArmX, 0, -lArmZ]}>
+        <group position={[S * (1.5 + 0.62 * buff), S * 3.75, 0]} rotation={[lArmX, 0, -lArmZ + 0.16 * buff]} scale={[1 + 0.5 * buff, 1, 1 + 0.5 * buff]}>
           <Block size={[S * 0.98, S * 2, S * 0.98]} color={look.jacket ? look.jacket : look.bareArms && !shortSleeve ? skin : look.shirt} side={armTex} pos={[0, -S * 0.75, 0]} />
           {acc.includes("watch") && <group position={[0, -S * 1.33, 0]}>
             <mesh><boxGeometry args={[S * 1.02, S * 0.13, S * 1.02]} /><Mat color="#262626" rough={0.6} /></mesh>
             <mesh position={[0, 0, S * 0.52]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[S * 0.17, S * 0.17, S * 0.05, 20]} /><meshStandardMaterial color="#d9d9d9" metalness={0.9} roughness={0.25} /></mesh></group>}
         </group>
-        <group position={[0, S * 4.62, 0]} rotation={[talk, talk * 0.6, 0]}>
+        <group position={[0, S * (4.0 + 0.62 * (look.head ?? 1)), 0]} rotation={[talk, talk * 0.6, 0]} scale={look.head ?? 1}>
           {block ? <>
             <RoundedBox args={[BH_W, HEAD_H, BH_W]} radius={S * 0.17} smoothness={4} castShadow receiveShadow><Mat color={skin} rough={0.6} /></RoundedBox>
             <mesh geometry={getBlockFace()} position={[0, 0, BH_W / 2 + 0.0012]}><meshStandardMaterial map={faceTex} transparent roughness={0.6} depthWrite={false} polygonOffset polygonOffsetFactor={-2} /></mesh>
@@ -498,6 +512,8 @@ export const R6: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: [
           <mesh geometry={headGeo} castShadow receiveShadow><Mat color={skin} rough={0.45} /></mesh>
           <mesh geometry={faceGeo}><meshStandardMaterial map={faceTex} transparent roughness={0.5} depthWrite={false} polygonOffset polygonOffsetFactor={-2} /></mesh></>}
           <mesh position={[0, -HEAD_H / 2 - S * 0.04, 0]}><cylinderGeometry args={[S * 0.3, S * 0.3, S * 0.12, 16]} /><Mat color={skin} /></mesh>
+          {look.mustache && [-1, 1].map((sx) => <group key={"mu" + sx} position={[sx * S * 0.15, -S * 0.1, HEAD_R * 0.98]} rotation={[0, sx * 0.3, sx * -0.25]}><mesh castShadow rotation={[0, 0, Math.PI / 2]}><capsuleGeometry args={[S * 0.07, S * 0.2, 4, 10]} /><Mat color={look.mustache} rough={0.9} /></mesh></group>)}
+          {look.longBeard && <group position={[0, -S * 0.95, HEAD_R * 0.86]}>{[-2, -1, 0, 1, 2].map((q) => <mesh key={q} castShadow position={[q * S * 0.17, Math.abs(q) * S * 0.16, -Math.abs(q) * S * 0.05]} rotation={[Math.PI, 0, 0]}><coneGeometry args={[S * 0.16, S * (1.5 - Math.abs(q) * 0.25), 10]} /><Mat color={look.longBeard} rough={0.95} /></mesh>)}</group>}
           {look.beard && <group>
             <mesh castShadow position={[0, -HEAD_H / 2 + S * 0.13, 0]}><cylinderGeometry args={[HEAD_R * 1.03, HEAD_R * 1.0, S * 0.2, 40, 1, false, -Math.PI * 0.42, Math.PI * 0.84]} /><Mat color={look.beard} rough={0.95} /></mesh>
             {[-1, 1].map((sx) => <mesh key={sx} castShadow position={[sx * HEAD_R * 0.9, -S * 0.12, HEAD_R * 0.42]} rotation={[0, sx * 1.1, 0]}><boxGeometry args={[S * 0.16, S * 0.42, S * 0.05]} /><Mat color={look.beard} rough={0.95} /></mesh>)}</group>}
