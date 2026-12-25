@@ -468,11 +468,12 @@ export const R6: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: [
     <group position={[position[0], position[1] + bob + pu * (S * 0.6 + puY * S * 0.35), position[2]]} rotation={[0, rotY, shake]} scale={scale}>
       <group rotation={[bodyPitch, 0, 0]} position={[0, pu * -S * 0.5, 0]}>
         {[-1, 1].map((s) => (
-          <group key={s} position={[s * S * 0.5, legLen, 0]} rotation={[s * swing - 1.5 * sit + (dance ? Math.sin(dph + s) * 0.2 * dance : 0), 0, 0]}>
-            <Block size={[S * 0.98, legLen, S * 0.98]} color={look.pants} side={legTex} pos={[0, -S, 0]} />
+          <group key={s} position={[s * S * 0.5, legLen, 0]} rotation={[s * swing + (dance ? Math.sin(dph + s) * 0.2 * dance : 0), 0, 0]}>
+            {sit > 0.5 ? <><Block size={[S * 0.98, S * 0.98, S * 1.95]} color={look.pants} pos={[0, -S * 0.5, S * 0.48]} /><Block size={[S * 0.96, S * 1.05, S * 0.96]} color={look.pants} pos={[0, -S * 1.45, S * 0.97]} /></> : <Block size={[S * 0.98, legLen, S * 0.98]} color={look.pants} side={legTex} pos={[0, -S, 0]} />}
+            <group position={[0, 0, sit > 0.5 ? S * 0.97 : 0]}>
             <RoundedBox args={[S * 1.04, S * 0.3, S * 1.2]} radius={S * 0.07} smoothness={2} castShadow position={[0, -legLen + S * 0.2, S * 0.1]}><Mat color={shoes} rough={0.55} /></RoundedBox>
             <RoundedBox args={[S * 1.08, S * 0.09, S * 1.26]} radius={S * 0.03} smoothness={2} castShadow position={[0, -legLen + S * 0.045, S * 0.1]}><Mat color={look.sole ?? "#efefef"} rough={0.7} /></RoundedBox>
-            <mesh position={[0, -legLen + S * 0.27, S * 0.705]}><boxGeometry args={[S * 0.5, S * 0.03, S * 0.02]} /><Mat color={shade(shoes, 0.55)} /></mesh>
+            <mesh position={[0, -legLen + S * 0.27, S * 0.705]}><boxGeometry args={[S * 0.5, S * 0.03, S * 0.02]} /><Mat color={shade(shoes, 0.55)} /></mesh></group>
           </group>))}
         <group position={[0, S * 3, 0]} scale={[1 + 0.38 * buff, 1 + 0.06 * buff, 1 + 0.45 * buff]}>
           <Block size={[S * 2, S * 2, S]} color={look.jacket ?? look.shirt} front={torsoTex} />

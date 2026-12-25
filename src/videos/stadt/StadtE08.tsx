@@ -27,7 +27,7 @@ const syll = (w: string) => Math.max(1, (w.toLowerCase().match(/[aeiouyäöü]+/
 const sayLvl = (f: number) => { const w = WORDS.find((x) => f >= x.s && f < x.e); if (!w) return 0; const k = ((f - w.s) / Math.max(1, w.e - w.s)) * syll(w.t); return Math.round(1 + 3 * Math.sin(Math.PI * (k % 1))); };
 
 const CamRig: React.FC<{ S: Spec8; u: number; t: number }> = ({ S, u, t }) => {
-  const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera, gl = useThree((s) => s.gl); gl.toneMappingExposure = 1.25;
+  const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera, gl = useThree((s) => s.gl); gl.toneMappingExposure = S.inside ? 1.32 : 1.7;
   cam.far = S.far ?? 320; const p = placeCam(cam, S.cam as any, u, (S.acts ?? []) as any), sh = S.cam.shake ?? 0;
   if (sh) { cam.position.set(p[0] + Math.sin(t * 61) * sh, p[1] + Math.sin(t * 53 + 1) * sh, p[2]); const l = S.cam.fn ? S.cam.fn(u).l : S.cam.l; cam.lookAt(l[0], l[1], l[2]); cam.updateMatrixWorld(); }
   return null;
@@ -56,7 +56,7 @@ export const StadtE08: React.FC = () => {
     <AbsoluteFill style={{ background: "#000" }}>
       {kit && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.25 }} camera={{ fov: 50, near: 0.05, far: 320 }}>
         <CamRig S={S} u={u} t={t} />
-        {inside ? <Abteil key={inside.kind ?? "bus"} t={t} {...inside} /> : <Town key={(S.town?.center ?? []).join() + !!S.town?.wide} kit={kit} light={S.light ?? "day"} noCars center={S.town?.center ?? [S.cam.l[0], S.cam.l[2]]} fog={S.town?.fog} wide={S.town?.wide} />}
+        {inside ? <Abteil key={inside.kind ?? "bus"} t={t} {...inside} /> : <group position={[0, 0, -(S.town?.dz ?? 0)]}><Town key={(S.town?.center ?? []).join() + !!S.town?.wide} kit={kit} light={S.light ?? "day"} noCars center={S.town?.center ?? [S.cam.l[0], S.cam.l[2] + (S.town?.dz ?? 0)]} fog={S.town?.fog} wide={S.town?.wide} /></group>}
         <Fx focus={focus} bokeh={focus ? fx.bokeh ?? 2 : 0} aoRadius={inside ? 0.5 : 1.0} ao={inside ? 1.2 : 2.0} bright={fx.bright ?? 0.03} contrast={fx.contrast ?? 0.04} sat={fx.sat ?? 0.22} vignette={0.25} grain={0} ca={0} />
         {(S.crowd ?? []).map((c, k) => <Crowd key={sh.id + k} {...c} t={t} beat={c.mode === "dance" ? beatAt(f) : undefined} />)}
         {(S.acts ?? []).map((a, k) => <Actor key={sh.id + k} a={a} k={k} t={t} u={u} f={f} indoor={!!inside} />)}
@@ -64,7 +64,7 @@ export const StadtE08: React.FC = () => {
       </ThreeCanvas>}
       {S.ui?.(sh.s, sh.e)}
       <Tafel67 f={f} />
-      <Caption words={WORDS} y={capY} size={92} color="#ffe23a" font={fredoka} stroke={14} big={/^huss/i} />
+      <Caption words={WORDS} y={S.capY ?? capY} size={92} color="#ffe23a" font={fredoka} stroke={14} big={/^huss/i} />
       <Shout f={f} />
       <Audio src={staticFile(TL.audio)} />
     </AbsoluteFill>
@@ -85,7 +85,7 @@ const Shout: React.FC<{ f: number }> = ({ f }) => {
 /** tablica busa: WAGEN + FAHRGÄSTE (górna strefa bezpieczna) */
 const CK = TL.counter as { f: number; w: number; g: number }[];
 const Tafel67: React.FC<{ f: number }> = ({ f }) => {
-  const i = CK.map((c) => c.f <= f).lastIndexOf(true), k = CK[i]; if (!k || k.w < 0 || SHOUTS.some((s) => f >= s.s && f < s.e)) return null;
+  const i = CK.map((c) => c.f <= f).lastIndexOf(true), k = CK[i]; if (!k || k.w < 0 || (f - k.f > 82 && k.g !== 2000) || SHOUTS.some((s) => f >= s.s && f < s.e)) return null;
   const p = CK[i - 1], a = Math.min(1, (f - k.f) / 22), g0 = p && p.g > 0 ? p.g : k.g, g = Math.round(g0 + (k.g - g0) * a), pop = f - k.f < 12 ? 1 + 0.16 * (1 - (f - k.f) / 12) : 1;
   const cell = (l: string, v: string, w: number) => <div style={{ width: w }}><div style={{ fontSize: 30, letterSpacing: 3, color: "#ffc21a", opacity: 0.85 }}>{l}</div><div style={{ fontSize: 76, lineHeight: 1, color: "#ffb21a", fontVariantNumeric: "tabular-nums" }}>{v}</div></div>;
   return <div style={{ position: "absolute", top: 244, left: 0, right: 0, display: "flex", justifyContent: "center" }}><div style={{ display: "flex", background: "#101418", border: "7px solid #2b2f38", borderRadius: 24, padding: "14px 26px 10px", fontFamily: fredoka, fontWeight: 700, textAlign: "center", transform: `scale(${pop})`, boxShadow: "0 10px 26px rgba(0,0,0,.4)" }}>{cell("WAGEN", String(k.w), 190)}{cell("FAHRGÄSTE", g.toLocaleString("de-DE"), 300)}</div></div>;

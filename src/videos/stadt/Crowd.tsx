@@ -53,7 +53,7 @@ export const Crowd: React.FC<{ guys: Guy[]; mode?: Mode; t: number; beat?: numbe
     B.copy(R).multiply(loc(0, 0, 0, lean));
     const put = (im: THREE.InstancedMesh, k: number, l: THREE.Matrix4) => { O.multiplyMatrices(B, l); im.setMatrixAt(k, O); };
     [-1, 1].forEach((sx, k) => {
-      const lm = loc(sx * S * 0.5, S * 2, 0, leg + sx * sw); put(M.leg, i * 2 + k, lm); put(M.shoe, i * 2 + k, lm);
+      const lm = loc(sx * S * 0.5, S * 2, 0, leg + sx * sw); put(M.leg, i * 2 + k, lm); if (m === "sit") M.shoe.setMatrixAt(i * 2 + k, Z); else put(M.shoe, i * 2 + k, lm);
       const am = loc(sx * S * 1.5, S * 3.75, 0, k ? la : ra, 0, sx * (k ? lz : rz2)); put(M.arm, i * 2 + k, am); put(M.hand, i * 2 + k, am);
     });
     put(M.torso, i, loc(0, S * 3, 0));

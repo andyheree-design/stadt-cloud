@@ -13,7 +13,7 @@ type Kind = "front" | "mid" | "tail";
 const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial({ roughness: 0.5, ...o });
 const MATS: Record<string, () => THREE.Material> = {
   paint: () => std({ color: "#ffc21a", roughness: 0.35 }), stripe: () => std({ color: "#1f5fd6", roughness: 0.4 }), dark: () => std({ color: "#23262d", roughness: 0.7 }), tire: () => std({ color: "#17181b", roughness: 0.9 }),
-  chrome: () => std({ color: "#dfe3e8", metalness: 0.7, roughness: 0.25 }), glass: () => std({ color: "#bfe6ff", transparent: true, opacity: 0.22, roughness: 0.05, depthWrite: false }), roof: () => std({ color: "#fff3cf", roughness: 0.5 }),
+  chrome: () => std({ color: "#dfe3e8", metalness: 0.7, roughness: 0.25 }), glass: () => std({ color: "#bfe6ff", transparent: true, opacity: 0.22, roughness: 0.05, depthWrite: false }), roof: () => std({ color: "#ffd452", roughness: 0.5 }),
   light: () => std({ color: "#fffbe0", emissive: "#fff3b0", emissiveIntensity: 1.6 }), tail: () => std({ color: "#ff2a1f", emissive: "#ff1408", emissiveIntensity: 2.2 }), blink: () => std({ color: "#ff9a1f", emissive: "#ff8a00", emissiveIntensity: 1 }), seat: () => std({ color: "#2f6fe0", roughness: 0.8 }), floor: () => std({ color: "#7e8590", roughness: 0.9 }), led: () => std({ color: "#101418", roughness: 0.4 }),
 };
 const matC: Record<string, THREE.Material> = {}; const mat = (k: string) => (matC[k] ??= MATS[k]());
@@ -105,7 +105,7 @@ export const Abteil: React.FC<{ kind?: AKind; t: number; speed?: number; label?:
       for (let z = Z0 + 0.3; z <= 1.2; z += 0.7) { add(P, "dark", bx(0.03, 0.2, 0.02), s * 0.62, AH - 0.44, z); add(P, "band", new THREE.TorusGeometry(0.06, 0.014, 8, 16), s * 0.62, AH - 0.6, z); } }
     add(P, "ceil", bx(AW, 0.06, L), 0, AH + 0.03, zc);
     add(P, "wall", bx(0.95, AH, 0.08), -0.98, AH / 2, Z0); add(P, "wall", bx(0.95, AH, 0.08), 0.98, AH / 2, Z0); add(P, "wall", bx(1.1, 0.55, 0.08), 0, AH - 0.27, Z0); add(P, "dark", bx(1.1, 1.85, 0.05), 0, 0.92, Z0 - 0.4);
-    if (seats) for (const [x, , z] of SEATS) { add(P, "seat", rb(0.56, 0.1, 0.5, 0.04), x, 0.24, z + 0.08); add(P, "seat", rb(0.56, 0.72, 0.09, 0.04), x, 0.62, z - 0.2); add(P, "band", rb(0.58, 0.07, 0.11, 0.03), x, 1.0, z - 0.2); add(P, "dark", bx(0.08, 0.2, 0.3), x, 0.1, z); }
+    if (seats) for (const [x, , z] of SEATS) { add(P, "seat", rb(0.56, 0.1, 0.5, 0.04), x, 0.15, z + 0.08); add(P, "seat", rb(0.56, 0.72, 0.09, 0.04), x, 0.55, z - 0.2); add(P, "band", rb(0.58, 0.07, 0.11, 0.03), x, 0.93, z - 0.2); add(P, "dark", bx(0.08, 0.2, 0.3), x, 0.06, z); }
     return done(P); }, [seats]);
   const mats = useMemo<Record<string, THREE.Material>>(() => ({ wall: std({ color: C.wall, roughness: 0.6 }), band: std({ color: C.band, roughness: 0.45 }), dark: std({ color: "#2b2f38", roughness: 0.7 }), strip: std({ color: "#fff", emissive: "#fffbe8", emissiveIntensity: 1.1 }), pole: std({ color: "#ffb400", roughness: 0.3, metalness: 0.2 }), ceil: std({ color: "#ffffff", roughness: 0.8 }), seat: std({ color: kind === "disco" ? "#ff4fa0" : "#2f6fe0", roughness: 0.75 }) }), [kind]);
   const tex = useMemo(() => [-1, 1].map((s) => { const q = panorama().clone(); q.repeat.set(s * 1.6, 1); q.needsUpdate = true; return q; }), []);
@@ -116,7 +116,7 @@ export const Abteil: React.FC<{ kind?: AKind; t: number; speed?: number; label?:
     <hemisphereLight args={["#ffffff", "#a99c8c", disco ? 1.3 : 2.1]} /><directionalLight position={[2.2, 5, 7]} intensity={disco ? 1.2 : 2.1} color="#fff4e0" castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={6} shadow-camera-bottom={-8} shadow-bias={-0.0006} shadow-normalBias={0.02} />
     <directionalLight position={[-6, 3, -2]} intensity={0.9} color="#d8ecff" />
     {disco && [0, 1, 2].map((k) => <pointLight key={k} position={[Math.sin(t * 3 + k * 2) * 1.1, 1.9, -0.6 - k * 1.8]} color={hue(k)} intensity={9} distance={5} decay={1.4} />)}
-    {geo.map(({ k, g }) => <mesh key={k} geometry={g} material={mats[k]} castShadow={k !== "strip" && k !== "ceil"} receiveShadow />)}
+    {geo.map(({ k, g }) => <mesh key={k} geometry={g} material={mats[k]} castShadow={k === "seat"} receiveShadow />)}
     <mesh position={[0, -0.03, zc]} receiveShadow><boxGeometry args={[AW, 0.06, L]} /><meshStandardMaterial color={C.floor} roughness={kind === "pool" ? 0.08 : 0.85} /></mesh>
     {tex.map((q, i) => <mesh key={i} position={[(i ? 1 : -1) * 3.4, 1.5, zc - 2]} rotation={[0, i ? -Math.PI / 2 : Math.PI / 2, 0]}><planeGeometry args={[26, 5]} /><meshBasicMaterial map={q} toneMapped={false} /></mesh>)}
     <Tafel p={[0, AH - 0.26, Z0 + 0.09]} w={1.5} h={0.34} text={label} bg="#101418" fg="#ffb21a" glow={1.1} />
@@ -125,7 +125,7 @@ export const Abteil: React.FC<{ kind?: AKind; t: number; speed?: number; label?:
 };
 /** kierowca: kierownica + pulpit, z = pozycja kierowcy (patrzy w +z) */
 export const Cockpit: React.FC<{ z?: number; turn?: number; x?: number; seat?: boolean }> = ({ z = 1.4, turn = 0, x = 0, seat = true }) => <group position={[x, 0, z]}>
-  {seat && <><mesh position={[0, 0.24, 0.05]} castShadow><boxGeometry args={[0.62, 0.12, 0.56]} /><meshStandardMaterial color="#2b2f38" /></mesh><mesh position={[0, 0.7, -0.27]} castShadow><boxGeometry args={[0.62, 0.95, 0.12]} /><meshStandardMaterial color="#2b2f38" /></mesh></>}
+  {seat && <><mesh position={[0, 0.14, 0.05]} castShadow><boxGeometry args={[0.62, 0.12, 0.56]} /><meshStandardMaterial color="#2b2f38" /></mesh><mesh position={[0, 0.7, -0.27]} castShadow><boxGeometry args={[0.62, 0.95, 0.12]} /><meshStandardMaterial color="#2b2f38" /></mesh></>}
   <group position={[0, 0.56, 0.62]} rotation={[-0.75, 0, 0]}><group rotation={[0, 0, turn]}><mesh castShadow><torusGeometry args={[0.31, 0.035, 14, 40]} /><meshStandardMaterial color="#1b1d22" roughness={0.4} /></mesh>{[0, 2.1, 4.2].map((a) => <mesh key={a} position={[Math.cos(a + 0.52) * 0.15, Math.sin(a + 0.52) * 0.15, 0]} rotation={[0, 0, a + 0.52]}><boxGeometry args={[0.3, 0.05, 0.03]} /><meshStandardMaterial color="#1b1d22" /></mesh>)}<mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.09, 0.09, 0.05, 24]} /><meshStandardMaterial color="#ffc21a" /></mesh></group></group>
   <mesh position={[0, 0.2, 0.95]} castShadow receiveShadow><boxGeometry args={[1.9, 0.42, 0.34]} /><meshStandardMaterial color="#343944" roughness={0.6} /></mesh>
 </group>;

@@ -14,6 +14,10 @@ const F = (k: string, m: string) => { if (!fails.has(k)) fails.set(k, m); }, W =
 const dbg = process.env.KDBG ? new RegExp(process.env.KDBG) : null;
 for (const id of [...new Set((TL.shots as { id: string }[]).map((s) => s.id))]) {
   const S = SH[id]; if (!S) { F(id, `${id}: brak specyfikacji`); continue; }
+  // B-43: kamera ulicy nie może stać w ścianie (budynki |x|>3,2 po obu stronach, dach < 17 m; park po lewej z −33,5…−51 jest otwarty przez bramę −43,6…−40,4)
+  if (S.town?.dz !== undefined || S.noCars8) for (const u of [0, 0.5, 1]) { const c = S.cam.fn ? S.cam.fn(u) : S.cam, x = c.p[0], z = c.p[2] + (S.town?.dz ?? 0), y = c.p[1];
+    const park = x < 0 && z < -33.5 && z > -51, brama = z < -40.6 && z > -43.4;
+    if (Math.abs(x) > 3.2 && y < 17 && z < 21 && z > -117 && !(park && (brama || x > -3.3))) F(id + "b", `B-43 ${id}: kamera w budynku/ogrodzeniu (x ${x.toFixed(1)}, y ${y.toFixed(1)}, z ${z.toFixed(1)})`); }
   const acts = S.acts ?? []; if (!acts.length) { W(id + "p", `B-19 ${id}: ujęcie bez postaci (tylko rekwizyt) — sprawdź na arkuszu, czy pokazuje to, o czym mowa`); continue; }
   const wide = WIDE.test(id) || S.town?.wide || S.kadr === "plan";
   const capY = legacy ? 0.6 : (placeCam(cam, { ...S.cam }, 0.5, acts), captionY(cam, acts, 0.5));
@@ -33,6 +37,6 @@ for (const id of [...new Set((TL.shots as { id: string }[]).map((s) => s.id))]) 
 }
 for (const w of warns.values()) console.log("uwaga:", w);
 for (const f of fails.values()) console.log("  ", f);
-const n = new Set([...fails.keys()].map((k) => k.replace(/[0tsxmc]$/, ""))).size;
+const n = new Set([...fails.keys()].map((k) => k.replace(/[0tsxmcb]$/, ""))).size;
 console.log(fails.size ? `KADR ${ep}: BLOKADA (${n} ujęć z wadą)` : `KADR ${ep}: OK`);
 process.exit(fails.size ? 1 : 0);
