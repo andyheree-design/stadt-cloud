@@ -124,6 +124,25 @@ else:
             r28 = subprocess.run([sys.executable, str(ROOT / "tools/story_check.py"), str(scr)], capture_output=True, text=True, encoding="utf-8", errors="replace")
             if r28.returncode: zle("B-28", "story_check: " + " | ".join(l for l in r28.stdout.splitlines() if l.startswith("FAIL"))[:600])
 
+# B-51/B-52 (E09+): rdzeń = aktualny mem z pomiarem; różnorodność miejsc i ruchu kamery wg WZOR-GOOPIE-2026-12-25.md
+if EPN >= 9:
+    t9 = docs[0].read_text(encoding="utf-8") if docs else ""
+    mm = re.search(r"^## Mem[^\n]*\n(.*?)(?=^## |\Z)", t9, re.M | re.S)
+    if not mm or not re.search(r"\d{1,2}\.\d{1,2}", mm.group(1)) or not re.search(r"\d+\s*(%|M|K|tys|mln)", mm.group(1)): zle("B-51", "doc odcinka bez „## Mem” z datą i liczbą z pomiaru")
+    else:
+        nazwa = re.search(r"^\s*[-*]\s+([\wÄÖÜäöüß]+)", mm.group(1), re.M); sc9 = Path.home() / f"JARVIS-STUDIO/output/stadt/{ep}/script.txt"
+        if nazwa and sc9.exists() and nazwa.group(1).lower() not in sc9.read_text(encoding="utf-8").lower(): zle("B-51", f"mem „{nazwa.group(1)}” nie pada w scenariuszu")
+    if tl_p.exists() and shots_src.exists():
+        src9 = shots_src.read_text(encoding="utf-8"); sh9 = json.loads(tl_p.read_text(encoding="utf-8"))["shots"]; ort, art, tot = {}, {}, sum(x["e"] - x["s"] for x in sh9)
+        for x in sh9:
+            q = re.search(rf"^\s*{re.escape(x['id'])}:\s*\{{\s*ort:\s*\"([^\"]+)\",\s*art:\s*\"([^\"]+)\"", src9, re.M)
+            if not q: zle("B-52", f"ujęcie {x['id']} bez ort/art na początku definicji"); continue
+            ort[q.group(1)] = ort.get(q.group(1), 0) + x["e"] - x["s"]; art[q.group(2)] = art.get(q.group(2), 0) + 1
+        if len(ort) < 10: zle("B-52", f"tylko {len(ort)} miejsc (min. 10)")
+        for k, v in ort.items():
+            if v > 0.2 * tot: zle("B-52", f"miejsce „{k}” zajmuje {100 * v / tot:.0f} % czasu (max 20)")
+        if len(art) < 4 or max(art.values(), default=0) > 0.5 * len(sh9): zle("B-52", f"monotonna kamera: {art}")
+
 # B-30: napisy i overlaye poza dolnym pasem UI TikToka (y > 0,656 H = 1260 px) i górnym (< 0,125 H)
 for f in [ROOT / "src/videos/stadt/Caption.tsx", ROOT / "src/videos/stadt/kadrAuto.ts"]:
     s = f.read_text(encoding="utf-8")
