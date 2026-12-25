@@ -63,7 +63,7 @@ export const StadtE08: React.FC = () => {
         <React.Fragment key={sh.id}>{S.props?.(u, t, f)}</React.Fragment>
       </ThreeCanvas>}
       {S.ui?.(sh.s, sh.e)}
-      <Tafel67 f={f} />
+      {!S.noTafel && <Tafel67 f={f} />}
       <Caption words={WORDS} y={S.capY ?? capY} size={92} color="#ffe23a" font={fredoka} stroke={14} big={/^huss/i} />
       <Shout f={f} />
       <Audio src={staticFile(TL.audio)} />
