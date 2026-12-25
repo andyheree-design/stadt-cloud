@@ -64,7 +64,7 @@ export const face7 = (face: Face, o: { lvl?: number; blink?: boolean; eye?: stri
 type Style = "messy" | "combed" | "buzz" | "curl" | "fluff"; const tuftC = new Map<string, THREE.BufferGeometry>();
 /** kosmyki na czaszce promienia r; kolor wierzchołków = odcienie jednego koloru */
 export const tufts = (style: Style, color: string, r = HEAD_R * 1.02) => { const key = style + color + r, hit = tuftC.get(key); if (hit) return hit; const L: THREE.BufferGeometry[] = [], n = style === "buzz" ? 0 : style === "combed" ? 120 : 130;
-  const cap = new THREE.SphereGeometry(r * 1.05, 32, 14, 0, PI * 2, 0, PI * 0.5); cap.scale(1, 0.72, 1); const q0 = cap.toNonIndexed(); L.push(q0);
+  const cap = new THREE.SphereGeometry(r * 1.05, 32, 14, 0, PI * 2, 0, PI * 0.5); cap.scale(1, 0.72, 1); const q0 = style === "buzz" ? new THREE.LatheGeometry(([[1.05, 0.03], [1.065, 0.1], [1.065, 0.2], [1.03, 0.3], [0.94, 0.37], [0.7, 0.4], [0.001, 0.41]] as const).map(([x, y]) => new THREE.Vector2(r * x, S * y)), 40).toNonIndexed() : cap.toNonIndexed(); L.push(q0);
   const back = new THREE.CylinderGeometry(r * 1.05, r * 1.03, S * 0.42, 32, 1, true, PI * 0.36, PI * 1.28); back.translate(0, -S * 0.16, 0); L.push(back.toNonIndexed());
   const up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), comb = new THREE.Vector3(), M = new THREE.Matrix4(), Q = new THREE.Quaternion();
   for (let i = 0; i < n; i++) { const a = i * 2.39996, k = (i + 0.5) / n, el = Math.asin(1 - k) * 0.98; d.set(Math.sin(a) * Math.cos(el), Math.sin(el), Math.cos(a) * Math.cos(el)); const front = d.z > 0.45 && el < 0.5; if (front && el < 0.22) continue;
@@ -73,7 +73,7 @@ export const tufts = (style: Style, color: string, r = HEAD_R * 1.02) => { const
     M.compose(new THREE.Vector3(d.x * r, d.y * r * 0.76, d.z * r), Q.setFromUnitVectors(up, dir), new THREE.Vector3(1, 1, 1)); g.applyMatrix4(M); L.push(g); }
   L.forEach((g, i) => { const c = new THREE.Color(color).multiplyScalar(i < 2 ? 0.8 : 0.82 + h(i, 9) * 0.5), m = g.attributes.position.count, A = new Float32Array(m * 3); for (let j = 0; j < m; j++) { A[j * 3] = c.r; A[j * 3 + 1] = c.g; A[j * 3 + 2] = c.b; } g.setAttribute("color", new THREE.BufferAttribute(A, 3)); });
   const G = mergeGeometries(L, false)!; tuftC.set(key, G); return G; };
-const Hair7: React.FC<{ style: Style; color: string }> = ({ style, color }) => <mesh geometry={useMemo(() => tufts(style, color), [style, color])} position={[0, HEAD_H / 2 - S * 0.32, -S * 0.02]} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.7} /></mesh>;
+const Hair7: React.FC<{ style: Style; color: string }> = ({ style, color }) => <mesh geometry={useMemo(() => tufts(style, color), [style, color])} position={[0, HEAD_H / 2 - S * 0.32, -S * 0.02]} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.7} side={2} /></mesh>;
 
 // ───────── dłoń, but, tułów ─────────
 const Hand7: React.FC<{ skin: string; s: number; curl?: number }> = ({ skin, s, curl = 0.35 }) => <group>
@@ -133,7 +133,7 @@ const Torso7: React.FC<{ look: R6Look; cloth: string; accent: string; skin: stri
       {look.print && <Print t={look.print} c={cloth === "apron" ? "#fff" : accent} p={[0, S * 0.1, F + S * (cloth === "apron" ? 0.13 : 0.012)]} w={S * 1.2} />}</>}
     {["tee", "stripes", "suit", "uniform", "tank"].includes(cloth) && look.belt !== false && <group position={[0, -S * 0.93, 0]}><RB a={[S * 2.0, S * 0.17, S * 1.06]} rad={S * 0.05}><M7 c={look.belt || "#2a1f18"} f="leather" r={0.4} /></RB><mesh position={[0, 0, S * 0.56]}><torusGeometry args={[S * 0.11, S * 0.028, 6, 4]} /><M7 c="#e2c04c" m={0.9} r={0.22} /></mesh></group>}
     {acc.includes("pearls") && Array.from({ length: 15 }, (_, i) => { const a = PI * (0.06 + (0.88 * i) / 14); return <mesh key={i} position={[Math.cos(a) * S * 0.46, S * 1.0 - Math.sin(a) * S * 0.36, S * (0.5 + 0.06 * Math.sin(a))]} castShadow><sphereGeometry args={[S * 0.058, 14, 10]} /><M7 c="#fbf6ea" r={0.15} m={0.15} /></mesh>; })}
-    {acc.includes("chain") && Array.from({ length: 17 }, (_, i) => { const a = PI * (0.05 + (0.9 * i) / 16); return <mesh key={i} position={[Math.cos(a) * S * 0.47, S * 1.0 - Math.sin(a) * S * 0.66, S * (0.54 + 0.12 * Math.sin(a))]} rotation={[0, i % 2 ? PI / 2 : 0, a + PI / 2]} castShadow><torusGeometry args={[S * 0.052, S * 0.02, 8, 14]} /><M7 c="#f0c63c" m={0.95} r={0.18} /></mesh>; })}
+    {acc.includes("chain") && Array.from({ length: 17 }, (_, i) => { const a = PI * (0.05 + (0.9 * i) / 16); return <mesh key={i} position={[Math.cos(a) * S * 0.47, S * 1.0 - Math.sin(a) * S * 0.66, S * ((look.buff ? 0.68 : 0.58) + 0.12 * Math.sin(a))]} rotation={[0, i % 2 ? PI / 2 : 0, a + PI / 2]} castShadow><torusGeometry args={[S * 0.052, S * 0.02, 8, 14]} /><M7 c="#f0c63c" m={0.95} r={0.18} /></mesh>; })}
     {acc.includes("bag") && <><mesh position={[0, S * 0.02, S * 0.02]} rotation={[0, 0, 0.72]}><torusGeometry args={[S * 1.16, S * 0.055, 6, 40]} /><M7 c="#5a3a1a" f="leather" /></mesh></>}
     {look.plugs === "ruck" && <Rucksack p={[0, S * 0.05, -S * 0.78]} />}
   </>; };
