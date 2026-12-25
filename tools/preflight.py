@@ -153,7 +153,8 @@ for f in [ROOT / "src/videos/stadt/Caption.tsx", ROOT / "src/videos/stadt/kadrAu
     if bad: zle("B-30", f"{f.name}: napis w strefie UI TikToka y={bad} (dozwolone 0,125–0,656)")
 # B-34: od E07 tylko własna muzyka — zakaz music_orig / muzyki wyciętej z cudzych TikToków (prawa autorskie)
 if EPN >= 7:
-    b = Path.home() / f"remotion-shorts/tools/stadt_{ep}_build.py"
+    b = Path(__file__).resolve().parent / f"builder/stadt_{ep}_build.py"  # ten sam plik, ktory liczy miks w chmurze
+    if not b.exists(): b = Path.home() / f"remotion-shorts/tools/stadt_{ep}_build.py"
     if not b.exists(): zle("B-34", f"brak {b.name} (builder odcinka)")
     elif re.search(r"music_orig|demucs|tiktok_music", b.read_text(encoding="utf-8"), re.I):
         zle("B-34", f"{b.name}: cudza muzyka (music_orig/demucs) — tylko własna")
