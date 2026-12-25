@@ -27,7 +27,7 @@ const syll = (w: string) => Math.max(1, (w.toLowerCase().match(/[aeiouyäöü]+/
 const sayLvl = (f: number) => { const w = WORDS.find((x) => f >= x.s && f < x.e); if (!w) return 0; const k = ((f - w.s) / Math.max(1, w.e - w.s)) * syll(w.t); return Math.round(1 + 3 * Math.sin(Math.PI * (k % 1))); };
 
 const CamRig: React.FC<{ S: Spec8; u: number; t: number }> = ({ S, u, t }) => {
-  const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera, gl = useThree((s) => s.gl); gl.toneMappingExposure = S.inside ? 1.4 : 1.7;
+  const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera, gl = useThree((s) => s.gl); gl.toneMappingExposure = S.inside ? 1.45 : 2.05;
   cam.far = S.far ?? 320; const p = placeCam(cam, S.cam as any, u, (S.acts ?? []) as any), sh = S.cam.shake ?? 0;
   if (sh) { cam.position.set(p[0] + Math.sin(t * 61) * sh, p[1] + Math.sin(t * 53 + 1) * sh, p[2]); const l = S.cam.fn ? S.cam.fn(u).l : S.cam.l; cam.lookAt(l[0], l[1], l[2]); cam.updateMatrixWorld(); }
   return null;
