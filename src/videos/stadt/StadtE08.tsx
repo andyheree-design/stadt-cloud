@@ -27,7 +27,7 @@ const syll = (w: string) => Math.max(1, (w.toLowerCase().match(/[aeiouyäöü]+/
 const sayLvl = (f: number) => { const w = WORDS.find((x) => f >= x.s && f < x.e); if (!w) return 0; const k = ((f - w.s) / Math.max(1, w.e - w.s)) * syll(w.t); return Math.round(1 + 3 * Math.sin(Math.PI * (k % 1))); };
 
 const CamRig: React.FC<{ S: Spec8; u: number; t: number }> = ({ S, u, t }) => {
-  const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera, gl = useThree((s) => s.gl); gl.toneMappingExposure = S.inside ? 1.32 : 1.7;
+  const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera, gl = useThree((s) => s.gl); gl.toneMappingExposure = S.inside ? 1.4 : 1.7;
   cam.far = S.far ?? 320; const p = placeCam(cam, S.cam as any, u, (S.acts ?? []) as any), sh = S.cam.shake ?? 0;
   if (sh) { cam.position.set(p[0] + Math.sin(t * 61) * sh, p[1] + Math.sin(t * 53 + 1) * sh, p[2]); const l = S.cam.fn ? S.cam.fn(u).l : S.cam.l; cam.lookAt(l[0], l[1], l[2]); cam.updateMatrixWorld(); }
   return null;
@@ -56,7 +56,7 @@ export const StadtE08: React.FC = () => {
     <AbsoluteFill style={{ background: "#000" }}>
       {kit && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.25 }} camera={{ fov: 50, near: 0.05, far: 320 }}>
         <CamRig S={S} u={u} t={t} />
-        {inside ? <Abteil key={inside.kind ?? "bus"} t={t} {...inside} /> : <group position={[0, 0, -(S.town?.dz ?? 0)]}><Town key={(S.town?.center ?? []).join() + !!S.town?.wide} kit={kit} light={S.light ?? "day"} noCars center={S.town?.center ?? [S.cam.l[0], S.cam.l[2] + (S.town?.dz ?? 0)]} fog={S.town?.fog} wide={S.town?.wide} /></group>}
+        {inside ? <Abteil key={inside.kind ?? "bus"} t={t} {...inside} /> : <Town dz={S.town?.dz} key={(S.town?.center ?? []).join() + !!S.town?.wide} kit={kit} light={S.light ?? "day"} noCars center={S.town?.center ?? [S.cam.l[0], S.cam.l[2] + (S.town?.dz ?? 0)]} fog={S.town?.fog} wide={S.town?.wide} />}
         <Fx focus={focus} bokeh={focus ? fx.bokeh ?? 2 : 0} aoRadius={inside ? 0.5 : 1.0} ao={inside ? 1.2 : 2.0} bright={fx.bright ?? 0.03} contrast={fx.contrast ?? 0.04} sat={fx.sat ?? 0.22} vignette={0.25} grain={0} ca={0} />
         {(S.crowd ?? []).map((c, k) => <Crowd key={sh.id + k} {...c} t={t} beat={c.mode === "dance" ? beatAt(f) : undefined} />)}
         {(S.acts ?? []).map((a, k) => <Actor key={sh.id + k} a={a} k={k} t={t} u={u} f={f} indoor={!!inside} />)}

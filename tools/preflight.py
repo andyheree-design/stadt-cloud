@@ -150,6 +150,10 @@ if shots_src.exists() and EPN >= 6:
     puste = [k for k, body in re.findall(r"^\s{2}(\w+):\s*\{(.*?)\},?\s*$", src, re.M) if "acts" in body and "props" not in body and "ui" not in body]
     if puste: uwagi.append(f"[B-20] ujęcia bez props/ui (dodać dosłowny szczegół): {puste[:12]}")
 
+# B-44: Town w <group> gubi tło i mgłę (attach idzie do grupy) → czarne niebo
+kp = ROOT / f"src/videos/stadt/Stadt{E}.tsx"
+if kp.exists() and re.search(r"<group[^>]*>\s*<Town", kp.read_text(encoding="utf-8")): zle("B-44", f"{kp.name}: <Town> w <group> = czarne niebo; użyj prop dz")
+
 # B-24: emoji w komentarzach (CommentJail) renderuje się jako krzaczek
 if shots_src.exists():
     em = re.findall(r'text="([^"]*[🀀-🿿][^"]*)"', shots_src.read_text(encoding="utf-8"))

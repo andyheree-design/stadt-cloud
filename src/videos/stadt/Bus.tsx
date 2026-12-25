@@ -102,7 +102,7 @@ export const Abteil: React.FC<{ kind?: AKind; t: number; speed?: number; label?:
       for (let z = Z0; z <= Z1; z += 2.1) add(P, "wall", bx(0.09, 1.1, 0.16), s * AW / 2, 1.36, z);
       add(P, "strip", bx(0.24, 0.03, L), s * 0.75, AH - 0.02, zc); add(P, "pole", cyl(0.022, L, 10), s * 0.62, AH - 0.32, zc, Math.PI / 2);
       for (let z = Z0 + 0.6; z <= 0.4; z += 2.1) add(P, "pole", cyl(0.024, AH, 10), s * 0.62, AH / 2, z);
-      for (let z = Z0 + 0.3; z <= 1.2; z += 0.7) { add(P, "dark", bx(0.03, 0.2, 0.02), s * 0.62, AH - 0.44, z); add(P, "band", new THREE.TorusGeometry(0.06, 0.014, 8, 16), s * 0.62, AH - 0.6, z); } }
+      if (seats) for (let z = Z0 + 0.3; z <= 1.2; z += 0.7) { add(P, "dark", bx(0.03, 0.2, 0.02), s * 0.62, AH - 0.44, z); add(P, "band", new THREE.TorusGeometry(0.06, 0.014, 8, 16), s * 0.62, AH - 0.6, z); } }
     add(P, "ceil", bx(AW, 0.06, L), 0, AH + 0.03, zc);
     add(P, "wall", bx(0.95, AH, 0.08), -0.98, AH / 2, Z0); add(P, "wall", bx(0.95, AH, 0.08), 0.98, AH / 2, Z0); add(P, "wall", bx(1.1, 0.55, 0.08), 0, AH - 0.27, Z0); add(P, "dark", bx(1.1, 1.85, 0.05), 0, 0.92, Z0 - 0.4);
     if (seats) for (const [x, , z] of SEATS) { add(P, "seat", rb(0.56, 0.1, 0.5, 0.04), x, 0.15, z + 0.08); add(P, "seat", rb(0.56, 0.72, 0.09, 0.04), x, 0.55, z - 0.2); add(P, "band", rb(0.58, 0.07, 0.11, 0.03), x, 0.93, z - 0.2); add(P, "dark", bx(0.08, 0.2, 0.3), x, 0.06, z); }
@@ -125,8 +125,8 @@ export const Abteil: React.FC<{ kind?: AKind; t: number; speed?: number; label?:
 };
 /** kierowca: kierownica + pulpit, z = pozycja kierowcy (patrzy w +z) */
 export const Cockpit: React.FC<{ z?: number; turn?: number; x?: number; seat?: boolean }> = ({ z = 1.4, turn = 0, x = 0, seat = true }) => <group position={[x, 0, z]}>
-  {seat && <><mesh position={[0, 0.14, 0.05]} castShadow><boxGeometry args={[0.62, 0.12, 0.56]} /><meshStandardMaterial color="#2b2f38" /></mesh><mesh position={[0, 0.7, -0.27]} castShadow><boxGeometry args={[0.62, 0.95, 0.12]} /><meshStandardMaterial color="#2b2f38" /></mesh></>}
+  {seat && <><mesh position={[0, 0.14, 0.05]} castShadow><boxGeometry args={[0.62, 0.12, 0.56]} /><meshStandardMaterial color="#2f6fe0" roughness={0.75} /></mesh><mesh position={[0, 0.7, -0.27]} castShadow><boxGeometry args={[0.62, 0.95, 0.12]} /><meshStandardMaterial color="#2f6fe0" roughness={0.75} /></mesh></>}
   <group position={[0, 0.56, 0.62]} rotation={[-0.75, 0, 0]}><group rotation={[0, 0, turn]}><mesh castShadow><torusGeometry args={[0.31, 0.035, 14, 40]} /><meshStandardMaterial color="#1b1d22" roughness={0.4} /></mesh>{[0, 2.1, 4.2].map((a) => <mesh key={a} position={[Math.cos(a + 0.52) * 0.15, Math.sin(a + 0.52) * 0.15, 0]} rotation={[0, 0, a + 0.52]}><boxGeometry args={[0.3, 0.05, 0.03]} /><meshStandardMaterial color="#1b1d22" /></mesh>)}<mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.09, 0.09, 0.05, 24]} /><meshStandardMaterial color="#ffc21a" /></mesh></group></group>
-  <mesh position={[0, 0.2, 0.95]} castShadow receiveShadow><boxGeometry args={[1.9, 0.42, 0.34]} /><meshStandardMaterial color="#343944" roughness={0.6} /></mesh>
+  <mesh position={[0, 0.2, 0.95]} castShadow receiveShadow><boxGeometry args={[1.9, 0.42, 0.34]} /><meshStandardMaterial color="#59616f" roughness={0.6} /></mesh>
 </group>;
 export { block };

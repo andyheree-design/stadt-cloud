@@ -323,7 +323,7 @@ export const buildTown = (light: LightPreset = "day", noCars = false) => {
   mountains(B, night);
   for (let z = 20; z > -112; z -= 8) for (const sx of [-1, 1]) if (Math.abs(z + sx * 2 - CROSS_Z) > 3) lamp(B, sx * 2.05, z + sx * 2, sx, night);
   for (let z = 16; z > -112; z -= 12) for (const sx of [-1, 1]) if (Math.abs(z - sx * 3 - CROSS_Z) > 4 && !(sx < 0 && z > -24) && !(sx < 0 && Math.abs(z + 3 + 42) < 5)) tree(B, sx * 2.35, z - sx * 3, 0.8 + r() * 0.2, r);
-  for (let z = 12; z > -100; z -= 24) for (const sx of [-1, 1]) bench(B, sx * 2.95, z + sx * 5, sx < 0 ? Math.PI / 2 : -Math.PI / 2);
+  for (let z = 12; z > -100; z -= 24) for (const sx of [-1, 1]) if (!(noCars && sx < 0 && Math.abs(z - 5 + 42) < 4)) bench(B, sx * 2.95, z + sx * 5, sx < 0 ? Math.PI / 2 : -Math.PI / 2);
   for (let z = 9; z > -100; z -= 18) for (const sx of [-1, 1]) bin(B, sx * 2.1, z + sx * 1.3);
   park(B, r);
   hydrant(B, 2.1, -3.3); hydrant(B, -2.1, -15.5); hydrant(B, 2.1, -40);
@@ -348,7 +348,7 @@ const LIGHT: Record<LightPreset, { hemi: [string, string, number]; sun: [string,
 };
 
 /** całe miasto + światło. Kamera i postacie z zewnątrz. */
-export const Town: React.FC<{ kit?: TownKit; light?: LightPreset; center?: [number, number]; fog?: [number, number]; wide?: boolean; noCars?: boolean }> = ({ light = "day", center = [0, -12], fog, wide, noCars }) => {
+export const Town: React.FC<{ kit?: TownKit; light?: LightPreset; center?: [number, number]; fog?: [number, number]; wide?: boolean; noCars?: boolean; dz?: number }> = ({ light = "day", center = [0, -12], fog, wide, noCars, dz = 0 }) => {
   const L = LIGHT[light], sky = SKIES[light];
   const town = useMemo(() => buildTown(light, noCars), [light, noCars]);
   const sun = useMemo(() => {
@@ -362,11 +362,13 @@ export const Town: React.FC<{ kit?: TownKit; light?: LightPreset; center?: [numb
     <>
       <primitive attach="background" object={bg} />
       <fog attach="fog" args={[sky.horizon, fog?.[0] ?? L.fog[0], fog?.[1] ?? L.fog[1]]} />
+      <group position={[0, 0, -dz]}>{/* E08: przesunięcie miasta; tło i mgła MUSZĄ zostać poza grupą (B-44) */}
       <hemisphereLight args={L.hemi} />
       <directionalLight color={L.rim[0]} intensity={L.rim[1]} position={[-6, 8, -14]} />
       <primitive object={sun} />
       <primitive object={sun.target} />
       <primitive object={town} />
+      </group>
     </>
   );
 };
