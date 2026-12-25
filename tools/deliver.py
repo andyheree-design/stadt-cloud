@@ -29,6 +29,8 @@ def measure_loudnorm(aud):
 def loudnorm_filter(j):
     if not j:
         return f"loudnorm=I={TARGET_I}:TP={TARGET_TP}:LRA={TARGET_LRA}"
+    if -14.5 <= float(j["input_i"]) <= -12.5 and float(j["input_tp"]) <= -1.5:
+        return "anull"  # B-45: miks juz zmasterowany w builderze (E08+): drugi loudnorm sciskalby okrzyk wzgledem lektora
     return (f"loudnorm=I={TARGET_I}:TP={TARGET_TP}:LRA={TARGET_LRA}"
             f":measured_I={j['input_i']}:measured_TP={j['input_tp']}"
             f":measured_LRA={j['input_lra']}:measured_thresh={j['input_thresh']}"
@@ -61,7 +63,7 @@ def main():
                                            "-pass", "1", "-passlogfile", passlog, "-an", "-f", "mp4", os.devnull])
     if r1.returncode != 0: print("PASS1 FAIL:\n" + r1.stderr[-1500:]); sys.exit(2)
     jm = fut.result(); af = loudnorm_filter(jm)
-    print(f"  {'zmierzono' if jm else 'UWAGA: brak pomiaru, loudnorm jednoprzebiegowy'} -> I={TARGET_I} TP={TARGET_TP} LUFS")
+    print(f"  {'zmierzono' if jm else 'UWAGA: brak pomiaru, loudnorm jednoprzebiegowy'} -> {af[:60]}")
     print("wideo pass 2/2 + master audio..."); r2 = run(["ffmpeg", "-hide_banner", "-nostats", *base,
                                            "-pass", "2", "-passlogfile", passlog,
                                            "-af", af, "-c:a", "aac", "-b:a", f"{a_kbps}k", out])

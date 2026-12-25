@@ -232,21 +232,22 @@ mix = vbus + hbus + sbus + rest; mix[-int(.35 * SR):] *= np.linspace(1, 0, int(.
 def tp(a): return 20 * np.log10(np.abs(resample_poly(a, 4, 1)).max())
 def lim(a, ceil=-2.5):  # limiter z 4× nadpróbkowaniem
     return ff(a, f"aresample=192000,alimiter=limit={db(ceil):.4f}:attack=3:release=50:level=false,aresample={SR}")[:N]
-g = -13.5 - METER.integrated_loudness(mix)
+INT = lambda a: METER.integrated_loudness(np.stack([a, a], 1))  # B-46: plik jest stereo, więc +3 dB względem mono
+g = -13.5 - INT(mix)
 for _ in range(5):
-    out = lim(mix * db(g)); d = -13.5 - METER.integrated_loudness(out); g += d
+    out = lim(mix * db(g)); d = -13.5 - INT(out); g += d
     if abs(d) < .1: break
-I, T = METER.integrated_loudness(out), tp(out)
+I, T = INT(out), tp(out)
 sf.write(os.path.join(E, "mix.wav"), np.stack([out, out], 1), SR, subtype="PCM_16")
 # kontrola: okrzyk vs lektor, pad vs lektor, LRA
 seg = lambda a, s, e: a[int(s / FPS * SR):int(e / FPS * SR)]
 vo_l = np.median([lufs(seg(out, l["s"], l["e"])) for l in lines if l["line"] not in (1, 2, 41, 42)])
 sh_l = [lufs(seg(out, s["s"], s["e"])) for s in shouts]; hu_l = [lufs(seg(out, ls(L), le(L))) for L in REFRAIN]
 lra = subprocess.run(["ffmpeg", "-hide_banner", "-i", os.path.join(E, "mix.wav"), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
-lra = float(re.findall(r"LRA:\s+([\d.]+) LU", lra)[-1])
-print(f"I {I:.1f} LUFS, TP {T:.1f} dBTP, LRA {lra}; lektor {vo_l:.1f}, okrzyki {[round(float(q), 1) for q in sh_l]}, Huss {[round(float(q), 1) for q in hu_l]}; pad {lufs(pd) - VL:.0f} dB")
+ff_i = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", lra)[-1]); lra = float(re.findall(r"LRA:\s+([\d.]+) LU", lra)[-1])
+print(f"I {I:.1f} LUFS (ffmpeg {ff_i}), TP {T:.1f} dBTP, LRA {lra}; lektor {vo_l:.1f}, okrzyki {[round(float(q), 1) for q in sh_l]}, Huss {[round(float(q), 1) for q in hu_l]}; pad {lufs(pd) - VL:.0f} dB")
 err = []
-if abs(I + 13.5) > .4: err.append("głośność")
+if abs(I + 13.5) > .4 or abs(ff_i + 13.5) > .4: err.append(f"głośność {I:.1f} / ffmpeg {ff_i} (B-46)")
 if T > -2: err.append(f"TP {T:.1f} > -2 (B-41)")
 if min(sh_l) - vo_l < 3.5: err.append(f"okrzyk tylko {min(sh_l) - vo_l:.1f} dB nad lektorem")
 if min(hu_l) - vo_l < 1: err.append("Huss za cicho (B-03)")
