@@ -81,9 +81,12 @@ const ben = (n: number, o: CO, q: Partial<Spec8> = {}, h: Parameters<typeof HERD
 /** kierowca zza kierownicy; słyszy bzdury przez pomarańczowe zatyczki */
 const drv = (o: CO, word?: string, q: Partial<Spec8> = {}): Spec8 => S(bus({ z: -1.0, n: 6 }), cu("fahrer", 0, 1.3, { h: 0.2, hy: 0.05, ...o, pose: { sit: 1, ...(o.pose ?? {}) } }), { ...q, props: (u, t, f) => <><Cockpit7 z={1.25} t={t} turn={Math.sin(t * 2) * 0.1} />{word && <Fz p={[0.27, 1.13, 1.32]} t={t} s={0.9} />}{q.props?.(u, t, f)}</> });
 
+/** pasażerowie za przednią szybą — jadą razem z autobusem (stali = wystają przed szybę) */
+const FENSTER: Guy[] = riders(line(1, LX, 0.2), "cheer", 6).map((g, i) => ({ ...g, p: [LX + (i % 3 - 1) * 0.44, FLOOR, 1.75 - (i > 2 ? 0.55 : 0)] as V3, r: 0 }));
+
 const RAW: Record<string, Spec8> = {
   // 1 — In dieser Stadt [ICH MUSS RAUS!] hält der Bus nur, wenn du das schreist.
-  hookBus: S(OUT, { cam: { p: [0.5, 0.95, 7.4], l: [-1.45, 1.15, 0], fov: 50, shake: 0.012 }, kadr: "plan", props: roll(6, -1.5, 1.6, { led: "KEIN HALT" }), crowd: [{ guys: riders(line(1, LX, 0.2), "cheer", 6).map((g, i) => ({ ...g, p: [LX + (i % 3 - 1) * 0.44, FLOOR, 1.75 - (i > 2 ? 0.55 : 0)] as V3, r: 0 })), mode: "stare", faces: ["shock", "cry", "shock"] }, { guys: SIDE(40, -26, 4, "wave", (x) => (x < 0 ? PI / 2 : -PI / 2)), mode: "wave" }] }),
+  hookBus: S(OUT, { cam: { p: [0.5, 0.95, 7.4], l: [-1.45, 1.15, 0], fov: 50, shake: 0.012 }, kadr: "plan", props: (u, t) => <>{roll(6, -1.5, 1.6, { led: "KEIN HALT" })(u)}<group position={[0, 0, -1.7 + 3.1 * u]}><Crowd guys={FENSTER} mode="stare" faces={["shock", "cry", "shock"]} t={t} /></group></>, crowd: [{ guys: SIDE(40, -26, 4, "wave", (x) => (x < 0 ? PI / 2 : -PI / 2)), mode: "wave" }] }),
   hookYell: S(bus({ z: 0, mode: "stand", faces: ["shock", "shock", "angry"] }), cu("pendler", 0, 1.3, { h: 0.215, yell: true, face: "shock", pose: { armsUp: 0.25, shake: 0.25 }, shake: 0.006 }), { props: () => <StopKaputt p={[-0.52, 1.0, 1.15]} /> }),
   hookYell2: S(bus({ z: 0, mode: "stand", faces: ["shock", "shock", "angry"] }), cu("pendler", 0, 1.3, { h: 0.25, e: -0.3, a: -0.1, yell: true, face: "shock", pose: { armsUp: 0.75, shake: 0.7 }, shake: 0.02 }), { props: (u) => <Ring p={[0, 0.85, 1.0]} u={u} r={2.4} />, punch: true }),
   hookStop: S(OUT, GATE, { cam: { p: [-5.0, 1.25, 1.2], l: [-1.85, 0.95, 0.25], fov: 54, shake: 0.014 }, kadr: "plan", acts: [{ c: "pendler", face: "happy", pose: { armsUp: 1 }, p: [-1.75, 0.34, 0], r: -PI / 2, mv: [-0.75, 0.4], hop: 0.5 }], props: (u) => <>{street(line(4, LX, 0), { door: Math.min(1, u * 4), led: "HALT!" })}</>, crowd: [{ guys: riders(line(4, LX, 0), "stand", 6), mode: "stand" }] }),

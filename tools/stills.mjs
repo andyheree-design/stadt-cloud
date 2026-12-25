@@ -3,7 +3,8 @@ import { renderStill, selectComposition } from "@remotion/renderer";
 import fs from "node:fs";
 const [serveUrl, id, ep, part, parts] = process.argv.slice(2);
 const tl = JSON.parse(fs.readFileSync(`public/stadt/${ep}/timeline.json`, "utf8"));
-const fr = tl.shots.map((s) => Math.round((s.s + s.e) / 2)).filter((_, i) => i % Number(parts) === Number(part));
+// B-50: hook także na początku i końcu (ruch: pasażerowie zostawali przed szybą, środek tego nie pokazał)
+const fr = [tl.shots[0].s + 1, ...tl.shots.map((s) => Math.round((s.s + s.e) / 2)), tl.shots[0].e - 2].filter((_, i) => i % Number(parts) === Number(part));
 const composition = await selectComposition({ serveUrl, id, chromiumOptions: { gl: "swangle" } });
 fs.mkdirSync("stills", { recursive: true });
 for (const f of fr) {

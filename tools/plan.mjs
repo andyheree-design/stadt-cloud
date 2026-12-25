@@ -16,6 +16,14 @@ for (let i = 0, a = S; a < N; i++, a += size) {
   const b = Math.min(N - 1, a + size - 1);
   include.push({ idx: String(i).padStart(2, "0"), from: a, to: b });
 }
+// łatka: "only" + "base" w render.json → licz tylko te kawałki (reszta z artefaktów przebiegu base; ten sam podział!)
+const R = fs.existsSync("render.json") ? JSON.parse(fs.readFileSync("render.json", "utf8")) : {}, all = include.slice();
+if (R.base && Array.isArray(R.only) && R.composition === id) {
+  const bad = R.only.filter((i) => !all[i]);
+  if (bad.length || !R.only.length) { console.error(`only: zły numer kawałka ${bad}`); process.exit(1); }
+  include.length = 0; include.push(...R.only.map((i) => all[i])); console.log(`base=${R.base}`);
+  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `base=${R.base}\n`);
+}
 const lines = [`frames=${N - S}`, `fps=${c.fps}`, `matrix=${JSON.stringify({ include })}`];
 console.log(lines.join("\n"));
 if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n");

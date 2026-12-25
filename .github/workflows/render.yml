@@ -29,6 +29,7 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       frames: ${{ steps.plan.outputs.frames }}
+      base: ${{ steps.plan.outputs.base }}
       comp: ${{ steps.params.outputs.comp }}
     steps:
       - uses: actions/checkout@v4
@@ -108,11 +109,16 @@ jobs:
   concat:
     needs: [plan, render]
     runs-on: ubuntu-latest
-    permissions: { contents: write }
+    permissions: { contents: write, actions: read }
     timeout-minutes: 20
     steps:
+      - name: Łatka — pozostałe kawałki z poprzedniego przebiegu
+        if: needs.plan.outputs.base != ''
+        uses: actions/download-artifact@v4
+        with: { pattern: "part_*", path: parts, merge-multiple: true, run-id: "${{ needs.plan.outputs.base }}", github-token: "${{ github.token }}" }
       - uses: actions/download-artifact@v4
-        with: { pattern: "part_*", path: parts, merge-multiple: true }
+        with: { pattern: "part_*", path: nowe, merge-multiple: true }
+      - run: mkdir -p parts && cp -f nowe/part_*.mp4 parts/ && ls nowe
       - name: Łączenie ffmpeg concat -c copy + kontrola liczby klatek
         run: |
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }

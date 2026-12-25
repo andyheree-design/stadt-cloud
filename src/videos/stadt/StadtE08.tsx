@@ -76,7 +76,7 @@ export const StadtE08: React.FC = () => {
 
 /** ICH MUSS RAUS!: słowo po słowie dokładnie na dźwięk, nad głową (twarz i usta zostają odsłonięte) */
 const Shout: React.FC<{ f: number }> = ({ f }) => {
-  const s = SHOUTS.find((x) => f >= x.s && f < x.e + 2); if (!s) return null;
+  const s = SHOUTS.find((x) => f >= x.s && f < x.e - 1); if (!s) return null; // B-50: nie wchodzi na następne ujęcie
   const a = f - s.s, w = [["ICH", 13], ["MUSS", 23]] as const, r = f - s.raus, sk = r > 0 ? 9 * Math.exp(-r / 40) : 0, dx = Math.sin(f * 2.1) * sk, dy = Math.cos(f * 2.7) * sk;
   const pop = (d: number) => (d < 0 ? 0 : d < 5 ? 0.6 + 0.12 * d : Math.max(1, 1.2 - 0.05 * (d - 5))), st = (px: number): React.CSSProperties => ({ fontFamily: luckiest, WebkitTextStroke: `${px}px #111`, paintOrder: "stroke fill", lineHeight: 1 });
   return <div style={{ position: "absolute", top: 246, left: 0, right: 0, textAlign: "center", transform: `translate(${dx}px,${dy}px)` }}>
