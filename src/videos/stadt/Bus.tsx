@@ -83,7 +83,7 @@ export const riders = (cars: Car[], m: Mode = "sit", per = 6): Guy[] => cars.fla
 // ───────── wnętrze ─────────
 export const AW = 2.9, AH = 2.35; const Z0 = -9, Z1 = 4.6;
 let pano: THREE.CanvasTexture | null = null;
-const panorama = () => { if (pano) return pano; const c = document.createElement("canvas"); c.width = 2048; c.height = 512; const g = c.getContext("2d")!; let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+export const panorama = () => { if (pano) return pano; const c = document.createElement("canvas"); c.width = 2048; c.height = 512; const g = c.getContext("2d")!; let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const q = g.createLinearGradient(0, 0, 0, 512); q.addColorStop(0, "#5fb4f5"); q.addColorStop(0.7, "#cdeaff"); g.fillStyle = q; g.fillRect(0, 0, 2048, 512); g.fillStyle = "#fff"; for (let i = 0; i < 9; i++) { const x = r() * 2048, y = 40 + r() * 110; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(x + k * 32, y + (k % 2) * 10, 38, 20, 0, 0, 7); g.fill(); } }
   g.fillStyle = "#5cb043"; g.fillRect(0, 400, 2048, 112); g.fillStyle = "#8f959e"; g.fillRect(0, 452, 2048, 60);
   const col = ["#e88a5a", "#f3d9a4", "#c8553d", "#9cc4e4", "#f7efe0", "#d98aa8", "#a6c98a"]; for (let i = 0; i < 12; i++) { const x = i * 171 + 8, w = 128 + r() * 34, h = 170 + r() * 130, y = 440 - h; g.fillStyle = col[i % 7]; g.fillRect(x, y, w, h); g.fillStyle = "#8a4433"; g.beginPath(); g.moveTo(x - 10, y); g.lineTo(x + w / 2, y - 62); g.lineTo(x + w + 10, y); g.fill();

@@ -4,6 +4,7 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { RoundedBox } from "@react-three/drei";
+import { R7 } from "./R7";
 
 export type Face = "smile" | "grin" | "sad" | "evil" | "shock" | "angry" | "smug" | "wink" | "happy" | "cry";
 export type Hat = "none" | "cap" | "capBack" | "tophat" | "hair" | "bun" | "beanie" | "postcap" | "party" | "chef" | "longhair" | "spiky" | "sidepart" | "curly" | "ponytail" | "bob" | "fade" | "police" | "santa";
@@ -16,6 +17,7 @@ export type R6Look = {
   jacket?: string; belt?: string | false; beard?: string; sole?: string;
   /** styl „wzór” (Roblox story): głowa-kostka, płaska twarz, gładkie tekstury bez szumu */ block?: boolean;
   /** E08: masa mięśni (1 = kulturysta), skala głowy, wąsy, długa broda */ buff?: number; head?: number; mustache?: string; longBeard?: string;
+  /** E08 v2: modele R7 */ hd?: boolean; eye?: string; lashes?: boolean; freckles?: boolean; wrinkles?: boolean; plugs?: string;
   /** zgodność wstecz */ shirtDetail?: "none" | "tie" | "apron" | "bag" | "stripes"; detailColor?: string;
 };
 export type R6Pose = {
@@ -45,7 +47,7 @@ const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647
 const hashKey = (k: string) => { let h = 2166136261; for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619); return (h >>> 0) % 2147483646 + 1; };
 // styl gładki (block): ustawiany synchronicznie w renderze R6 na czas tworzenia tekstur → osobny klucz cache, bez szumu/winiety
 let smoothNow = false;
-const canvasTex = (key0: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
+export const canvasTex = (key0: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
   const key = (smoothNow ? "s:" : "") + key0;
   const hit = texCache.get(key); if (hit) return hit;
   const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d")!;
@@ -126,7 +128,7 @@ export function faceTexture(face: Face, lvl?: number, blink?: boolean) {
   });
 }
 
-const shade = (hex: string, f: number) => { const c = new THREE.Color(hex); c.multiplyScalar(f); return "#" + c.getHexString(); };
+export const shade = (hex: string, f: number) => { const c = new THREE.Color(hex); c.multiplyScalar(f); return "#" + c.getHexString(); };
 
 /** przód tułowia 512×512 */
 function clothTexture(cloth: Cloth, base: string, accent: string, print?: string, jacket?: string) {
@@ -247,7 +249,7 @@ const stripeTex = (a: string, b: string) => canvasTex(`pstripe:${a}:${b}`, 256, 
 });
 
 // ---------- geometria głowy Roblox (walec z zaokrągleniami) ----------
-const HEAD_R = S * 0.62, HEAD_H = S * 1.22, HEAD_C = S * 0.24;
+export const HEAD_R = S * 0.62, HEAD_H = S * 1.22, HEAD_C = S * 0.24;
 let headGeo: THREE.LatheGeometry | null = null, faceGeo: THREE.CylinderGeometry | null = null;
 export const getHead = () => {
   if (!headGeo) {
@@ -311,7 +313,7 @@ const BlockHair: React.FC<{ hat: string; color: string }> = ({ hat, color }) => 
   </group>;
 };
 
-const Hat: React.FC<{ hat: Hat; color: string; accent: string }> = ({ hat, color, accent }) => {
+export const HatMesh: React.FC<{ hat: Hat; color: string; accent: string }> = ({ hat, color, accent }) => {
   const r = HEAD_R, top = HEAD_H / 2;
   switch (hat) {
     case "cap": case "capBack": { const back = hat === "capBack" ? Math.PI : 0; return <group position={[0, top - S * 0.2, 0]} rotation={[0, back, 0]}>
@@ -395,7 +397,7 @@ const Hat: React.FC<{ hat: Hat; color: string; accent: string }> = ({ hat, color
   }
 };
 /** włosy wystające spod czapki (jak we wzorze: brąz na bokach i z tyłu, baki) */
-const HairUnder: React.FC<{ color: string }> = ({ color }) => {
+export const HairUnder: React.FC<{ color: string }> = ({ color }) => {
   const r = HEAD_R;
   return <group>
     <mesh castShadow position={[0, S * 0.3, 0]}><cylinderGeometry args={[r * 1.05, r * 1.05, S * 0.34, 40, 1, false, Math.PI * 0.3, Math.PI * 1.4]} /><Mat color={color} rough={0.8} /></mesh>
@@ -424,27 +426,11 @@ const Accessory: React.FC<{ a: Acc; color: string }> = ({ a, color }) => {
 
 const Hand: React.FC<{ skin: string }> = () => null;
 
-export const R6: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: [number, number, number]; rotY?: number; scale?: number; children?: React.ReactNode }> =
-({ look, pose = {}, t, position = [0, 0, 0], rotY = 0, scale = 1, children }) => {
-  const skin = look.skin ?? "#f0c39c";
-  const cloth: Cloth = look.cloth ?? (look.shirtDetail === "tie" ? "suit" : look.shirtDetail === "apron" ? "apron" : look.shirtDetail === "stripes" ? "stripes" : look.shirtDetail === "bag" ? "uniform" : "tee");
-  const accent = look.accent ?? look.detailColor ?? "#ffd23f";
-  const acc = look.acc ?? (look.shirtDetail === "bag" ? ["bag" as Acc] : []);
-  const block = !!look.block; smoothNow = block;
-  const faceTex = useMemo(() => faceTexture(look.face ?? "smile", pose.mouth, pose.blink), [look.face, block, pose.mouth, pose.blink]);
-  const torsoTex = useMemo(() => clothTexture(cloth, look.shirt, accent, look.print, look.jacket), [cloth, look.shirt, accent, look.print, look.jacket]);
-  const backTex = useMemo(() => backTexture(look.jacket ?? look.shirt, cloth === "hoodie"), [look.jacket, look.shirt, cloth]);
-  const sleeve = look.jacket ?? look.shirt, shortSleeve = !!look.bareArms && !look.jacket && ["tee", "stripes", "uniform", "blouse"].includes(cloth);
-  const belt = look.belt === false ? null : look.belt ?? (["tee", "stripes", "suit", "uniform", "tank"].includes(cloth) ? "#2a1f18" : null);
-  const shoes = look.shoes ?? "#2b2b2b";
-  const legTex = useMemo(() => legTexture(look.pants, look.shoes ?? "#2b2b2b"), [look.pants, look.shoes]);
-  const armTex = useMemo(() => sleeveTexture(sleeve, skin, (!!look.bareArms && !shortSleeve && !look.jacket) || (cloth === "tank" && !look.jacket), shortSleeve), [sleeve, skin, look.bareArms, cloth, shortSleeve, look.jacket]);
-  smoothNow = false;
-  const { headGeo, faceGeo } = getHead();
-
+/** układ kończyn z pozy: wspólny dla R6 i R7 */
+export const rig = (pose: R6Pose, t: number, buff = 0) => {
   const w = pose.walk ?? 0, ws = pose.walkSpeed ?? 1.8, ph = t * ws * Math.PI * 2;
   const swing = Math.sin(ph) * 0.75 * w;
-  const dance = pose.dance ?? 0, dph = pose.beat !== undefined ? pose.beat * Math.PI : t * 2.2 * Math.PI * 2, sit = pose.sit ?? 0, buff = look.buff ?? 0;
+  const dance = pose.dance ?? 0, dph = pose.beat !== undefined ? pose.beat * Math.PI : t * 2.2 * Math.PI * 2, sit = pose.sit ?? 0;
   const bob = Math.abs(Math.sin(ph)) * 0.035 * w + Math.abs(Math.sin(t * 9)) * 0.15 * (pose.jump ?? 0) + Math.abs(Math.sin(dph)) * 0.04 * dance;
   const shake = (pose.shake ?? 0) * Math.sin(t * 55) * 0.05 + Math.sin(dph) * 0.12 * dance;
   const talk = (pose.talk ?? 0) * (Math.sin(t * 13) * 0.07 + Math.sin(t * 7.3) * 0.05);
@@ -462,6 +448,28 @@ export const R6: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: [
   const pu = pose.pushup ?? 0, puY = (Math.sin(t * 5) * 0.5 + 0.5);
   const bodyPitch = pu * (Math.PI / 2 - 0.12 - puY * 0.1) + (pose.lean ?? 0);
   if (pu) { rArmX = rArmX * (1 - pu) - (Math.PI / 2 + 0.1) * pu - puY * 0.4 * pu; lArmX = rArmX; rArmZ *= 1 - pu; lArmZ *= 1 - pu; }
+  return { w, ph, swing, dance, dph, sit, buff, bob, shake, talk, rArmX, rArmZ, lArmX, lArmZ, pu, puY, bodyPitch };
+};
+
+const R6Base: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: [number, number, number]; rotY?: number; scale?: number; children?: React.ReactNode }> =
+({ look, pose = {}, t, position = [0, 0, 0], rotY = 0, scale = 1, children }) => {
+  const skin = look.skin ?? "#f0c39c";
+  const cloth: Cloth = look.cloth ?? (look.shirtDetail === "tie" ? "suit" : look.shirtDetail === "apron" ? "apron" : look.shirtDetail === "stripes" ? "stripes" : look.shirtDetail === "bag" ? "uniform" : "tee");
+  const accent = look.accent ?? look.detailColor ?? "#ffd23f";
+  const acc = look.acc ?? (look.shirtDetail === "bag" ? ["bag" as Acc] : []);
+  const block = !!look.block; smoothNow = block;
+  const faceTex = useMemo(() => faceTexture(look.face ?? "smile", pose.mouth, pose.blink), [look.face, block, pose.mouth, pose.blink]);
+  const torsoTex = useMemo(() => clothTexture(cloth, look.shirt, accent, look.print, look.jacket), [cloth, look.shirt, accent, look.print, look.jacket]);
+  const backTex = useMemo(() => backTexture(look.jacket ?? look.shirt, cloth === "hoodie"), [look.jacket, look.shirt, cloth]);
+  const sleeve = look.jacket ?? look.shirt, shortSleeve = !!look.bareArms && !look.jacket && ["tee", "stripes", "uniform", "blouse"].includes(cloth);
+  const belt = look.belt === false ? null : look.belt ?? (["tee", "stripes", "suit", "uniform", "tank"].includes(cloth) ? "#2a1f18" : null);
+  const shoes = look.shoes ?? "#2b2b2b";
+  const legTex = useMemo(() => legTexture(look.pants, look.shoes ?? "#2b2b2b"), [look.pants, look.shoes]);
+  const armTex = useMemo(() => sleeveTexture(sleeve, skin, (!!look.bareArms && !shortSleeve && !look.jacket) || (cloth === "tank" && !look.jacket), shortSleeve), [sleeve, skin, look.bareArms, cloth, shortSleeve, look.jacket]);
+  smoothNow = false;
+  const { headGeo, faceGeo } = getHead();
+
+  const { swing, dance, dph, sit, buff, bob, shake, talk, rArmX, rArmZ, lArmX, lArmZ, pu, puY, bodyPitch } = rig(pose, t, look.buff ?? 0);
   const legLen = S * 2;
 
   return (
@@ -521,7 +529,7 @@ export const R6: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: [
           <group scale={block ? [1.13, 1, 1.13] : [1, 1, 1]}>
           {block && BLOCK_HAIR.includes(look.hat ?? "none") ? <BlockHair hat={look.hat!} color={look.hatColor ?? "#3a2416"} /> : null}
           {look.hair && ["cap", "capBack", "beanie", "postcap", "party", "chef", "tophat"].includes(look.hat ?? "none") && <HairUnder color={look.hair} />}
-          {!(block && BLOCK_HAIR.includes(look.hat ?? "none")) && <Hat hat={look.hat ?? "none"} color={look.hatColor ?? "#333"} accent={look.hatAccent ?? accent} />}
+          {!(block && BLOCK_HAIR.includes(look.hat ?? "none")) && <HatMesh hat={look.hat ?? "none"} color={look.hatColor ?? "#333"} accent={look.hatAccent ?? accent} />}
           {acc.filter((a) => a === "glasses" || a === "headphones" || a === "tape").map((a) => <Accessory key={a} a={a} color={accent} />)}
           </group>
         </group>
@@ -530,6 +538,8 @@ export const R6: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: [
   );
 };
 void Hand;
+/** hd = nowe modele (R7): dłonie z palcami, twarz 3D, ubrania z brył */
+export const R6: React.FC<React.ComponentProps<typeof R6Base>> = (q) => (q.look.hd ? <R7 {...q} /> : <R6Base {...q} />);
 
 // Stała obsada Hinterhausen (własne projekty, nie kopie postaci wzoru)
 export const CAST: Record<string, R6Look> = {

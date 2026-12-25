@@ -1,0 +1,605 @@
+[
+ {
+  "line": 1,
+  "who": "A",
+  "text": "In dieser Stadt hält der Bus nur, wenn du das schreist.",
+  "file": "stadt/e08/vo2/l01.wav",
+  "dur": 2.338,
+  "words": [
+   {
+    "w": "In",
+    "s": 0.0,
+    "e": 0.062
+   },
+   {
+    "w": "dieser",
+    "s": 0.097,
+    "e": 0.308
+   },
+   {
+    "w": "Stadt",
+    "s": 0.348,
+    "e": 0.554
+   },
+   {
+    "w": "hält",
+    "s": 0.585,
+    "e": 0.738
+   },
+   {
+    "w": "der",
+    "s": 0.754,
+    "e": 0.8
+   },
+   {
+    "w": "Bus",
+    "s": 0.862,
+    "e": 1.046
+   },
+   {
+    "w": "nur",
+    "s": 1.123,
+    "e": 1.354
+   },
+   {
+    "w": "wenn",
+    "s": 1.428,
+    "e": 1.477
+   },
+   {
+    "w": "du",
+    "s": 1.518,
+    "e": 1.6
+   },
+   {
+    "w": "das",
+    "s": 1.631,
+    "e": 1.723
+   },
+   {
+    "w": "schreist",
+    "s": 1.754,
+    "e": 2.154
+   }
+  ]
+ },
+ {
+  "line": 3,
+  "who": "A",
+  "text": "Der Bodybuilder schreit so.",
+  "file": "stadt/e08/vo2/l03.wav",
+  "dur": 1.538,
+  "words": [
+   {
+    "w": "Der",
+    "s": 0.031,
+    "e": 0.4
+   },
+   {
+    "w": "Bodybuilder",
+    "s": 0.462,
+    "e": 0.892
+   },
+   {
+    "w": "schreit",
+    "s": 0.923,
+    "e": 1.2
+   },
+   {
+    "w": "so",
+    "s": 1.262,
+    "e": 1.385
+   }
+  ]
+ },
+ {
+  "line": 5,
+  "who": "A",
+  "text": "Sogar das Baby schreit so.",
+  "file": "stadt/e08/vo2/l05.wav",
+  "dur": 1.369,
+  "words": [
+   {
+    "w": "Sogar",
+    "s": 0.031,
+    "e": 0.338
+   },
+   {
+    "w": "das",
+    "s": 0.369,
+    "e": 0.462
+   },
+   {
+    "w": "Baby",
+    "s": 0.511,
+    "e": 0.708
+   },
+   {
+    "w": "schreit",
+    "s": 0.738,
+    "e": 1.015
+   },
+   {
+    "w": "so",
+    "s": 1.077,
+    "e": 1.2
+   }
+  ]
+ },
+ {
+  "line": 8,
+  "who": "A",
+  "text": "Ich bin Ben, und ich kann nicht schreien.",
+  "file": "stadt/e08/vo2/l08.wav",
+  "dur": 2.215,
+  "words": [
+   {
+    "w": "Ich",
+    "s": 0.262,
+    "e": 0.492
+   },
+   {
+    "w": "bin",
+    "s": 0.538,
+    "e": 0.677
+   },
+   {
+    "w": "Ben",
+    "s": 0.738,
+    "e": 0.923
+   },
+   {
+    "w": "und",
+    "s": 1.154,
+    "e": 1.292
+   },
+   {
+    "w": "ich",
+    "s": 1.323,
+    "e": 1.415
+   },
+   {
+    "w": "kann",
+    "s": 1.44,
+    "e": 1.538
+   },
+   {
+    "w": "nicht",
+    "s": 1.569,
+    "e": 1.723
+   },
+   {
+    "w": "schreien",
+    "s": 1.738,
+    "e": 2.031
+   }
+  ]
+ },
+ {
+  "line": 10,
+  "who": "A",
+  "text": "Ich muss raus.",
+  "file": "stadt/e08/vo2/l10.wav",
+  "dur": 0.854,
+  "words": [
+   {
+    "w": "Ich",
+    "s": 0.031,
+    "e": 0.054
+   },
+   {
+    "w": "muss",
+    "s": 0.091,
+    "e": 0.238
+   },
+   {
+    "w": "raus",
+    "s": 0.3,
+    "e": 0.669
+   }
+  ]
+ },
+ {
+  "line": 11,
+  "who": "B",
+  "text": "Maus?",
+  "file": "stadt/e08/vo2/l11.wav",
+  "dur": 0.78,
+  "words": [
+   {
+    "w": "Maus",
+    "s": 0.088,
+    "e": 0.6
+   }
+  ]
+ },
+ {
+  "line": 12,
+  "who": "A",
+  "text": "Nein! Raus!",
+  "file": "stadt/e08/vo2/l12.wav",
+  "dur": 1.369,
+  "words": [
+   {
+    "w": "Nein",
+    "s": 0.061,
+    "e": 0.385
+   },
+   {
+    "w": "Raus",
+    "s": 0.662,
+    "e": 1.185
+   }
+  ]
+ },
+ {
+  "line": 13,
+  "who": "B",
+  "text": "Haus?",
+  "file": "stadt/e08/vo2/l13.wav",
+  "dur": 0.7,
+  "words": [
+   {
+    "w": "Haus",
+    "s": 0.452,
+    "e": 0.579
+   }
+  ]
+ },
+ {
+  "line": 14,
+  "who": "A",
+  "text": "Raus!",
+  "file": "stadt/e08/vo2/l14.wav",
+  "dur": 0.862,
+  "words": [
+   {
+    "w": "Raus",
+    "s": 0.034,
+    "e": 0.6
+   }
+  ]
+ },
+ {
+  "line": 15,
+  "who": "B",
+  "text": "Strauß?",
+  "file": "stadt/e08/vo2/l15.wav",
+  "dur": 0.94,
+  "words": [
+   {
+    "w": "Strauß",
+    "s": 0.214,
+    "e": 0.721
+   }
+  ]
+ },
+ {
+  "line": 16,
+  "who": "A",
+  "text": "Raus!",
+  "file": "stadt/e08/vo2/l16.wav",
+  "dur": 0.97,
+  "words": [
+   {
+    "w": "Raus",
+    "s": 0.031,
+    "e": 0.728
+   }
+  ]
+ },
+ {
+  "line": 17,
+  "who": "B",
+  "text": "Applaus?",
+  "file": "stadt/e08/vo2/l17.wav",
+  "dur": 1.08,
+  "words": [
+   {
+    "w": "Applaus",
+    "s": 0.172,
+    "e": 0.94
+   }
+  ]
+ },
+ {
+  "line": 18,
+  "who": "A",
+  "text": "Das war am Montag.",
+  "file": "stadt/e08/vo2/l18.wav",
+  "dur": 0.969,
+  "words": [
+   {
+    "w": "Das",
+    "s": 0.063,
+    "e": 0.082
+   },
+   {
+    "w": "war",
+    "s": 0.112,
+    "e": 0.205
+   },
+   {
+    "w": "am",
+    "s": 0.245,
+    "e": 0.328
+   },
+   {
+    "w": "Montag",
+    "s": 0.389,
+    "e": 0.82
+   }
+  ]
+ },
+ {
+  "line": 19,
+  "who": "A",
+  "text": "Heute ist Freitag.",
+  "file": "stadt/e08/vo2/l19.wav",
+  "dur": 1.04,
+  "words": [
+   {
+    "w": "Heute",
+    "s": 0.031,
+    "e": 0.168
+   },
+   {
+    "w": "ist",
+    "s": 0.198,
+    "e": 0.291
+   },
+   {
+    "w": "Freitag",
+    "s": 0.337,
+    "e": 0.783
+   }
+  ]
+ },
+ {
+  "line": 20,
+  "who": "A",
+  "text": "Ich holte ganz tief Luft.",
+  "file": "stadt/e08/vo2/l20.wav",
+  "dur": 1.238,
+  "words": [
+   {
+    "w": "Ich",
+    "s": 0.031,
+    "e": 0.042
+   },
+   {
+    "w": "holte",
+    "s": 0.073,
+    "e": 0.227
+   },
+   {
+    "w": "ganz",
+    "s": 0.276,
+    "e": 0.473
+   },
+   {
+    "w": "tief",
+    "s": 0.504,
+    "e": 0.658
+   },
+   {
+    "w": "Luft",
+    "s": 0.732,
+    "e": 1.027
+   }
+  ]
+ },
+ {
+  "line": 21,
+  "who": "A",
+  "text": "Es kam nur ein Pieps.",
+  "file": "stadt/e08/vo2/l21.wav",
+  "dur": 1.178,
+  "words": [
+   {
+    "w": "Es",
+    "s": 0.031,
+    "e": 0.045
+   },
+   {
+    "w": "kam",
+    "s": 0.091,
+    "e": 0.229
+   },
+   {
+    "w": "nur",
+    "s": 0.26,
+    "e": 0.352
+   },
+   {
+    "w": "ein",
+    "s": 0.383,
+    "e": 0.475
+   },
+   {
+    "w": "Pieps",
+    "s": 0.537,
+    "e": 0.968
+   }
+  ]
+ },
+ {
+  "line": 22,
+  "who": "A",
+  "text": "Da reichte es dem Strauß.",
+  "file": "stadt/e08/vo2/l22.wav",
+  "dur": 1.427,
+  "words": [
+   {
+    "w": "Da",
+    "s": 0.031,
+    "e": 0.052
+   },
+   {
+    "w": "reichte",
+    "s": 0.113,
+    "e": 0.421
+   },
+   {
+    "w": "es",
+    "s": 0.462,
+    "e": 0.544
+   },
+   {
+    "w": "dem",
+    "s": 0.575,
+    "e": 0.667
+   },
+   {
+    "w": "Strauß",
+    "s": 0.728,
+    "e": 1.221
+   }
+  ]
+ },
+ {
+  "line": 24,
+  "who": "B",
+  "text": "Ach, raus! Sag das doch gleich!",
+  "file": "stadt/e08/vo2/l24.wav",
+  "dur": 2.327,
+  "words": [
+   {
+    "w": "Ach",
+    "s": 0.104,
+    "e": 0.138
+   },
+   {
+    "w": "raus",
+    "s": 0.277,
+    "e": 0.815
+   },
+   {
+    "w": "Sag",
+    "s": 1.046,
+    "e": 1.185
+   },
+   {
+    "w": "das",
+    "s": 1.246,
+    "e": 1.431
+   },
+   {
+    "w": "doch",
+    "s": 1.48,
+    "e": 1.677
+   },
+   {
+    "w": "gleich",
+    "s": 1.747,
+    "e": 2.169
+   }
+  ]
+ },
+ {
+  "line": 25,
+  "who": "A",
+  "text": "Endlich war ich draußen.",
+  "file": "stadt/e08/vo2/l25.wav",
+  "dur": 1.203,
+  "words": [
+   {
+    "w": "Endlich",
+    "s": 0.031,
+    "e": 0.338
+   },
+   {
+    "w": "war",
+    "s": 0.369,
+    "e": 0.462
+   },
+   {
+    "w": "ich",
+    "s": 0.492,
+    "e": 0.585
+   },
+   {
+    "w": "draußen",
+    "s": 0.615,
+    "e": 1.015
+   }
+  ]
+ },
+ {
+  "line": 26,
+  "who": "A",
+  "text": "Aber mein Rucksack war noch drin.",
+  "file": "stadt/e08/vo2/l26.wav",
+  "dur": 1.315,
+  "words": [
+   {
+    "w": "Aber",
+    "s": 0.031,
+    "e": 0.051
+   },
+   {
+    "w": "mein",
+    "s": 0.088,
+    "e": 0.235
+   },
+   {
+    "w": "Rucksack",
+    "s": 0.266,
+    "e": 0.543
+   },
+   {
+    "w": "war",
+    "s": 0.574,
+    "e": 0.666
+   },
+   {
+    "w": "noch",
+    "s": 0.691,
+    "e": 0.789
+   },
+   {
+    "w": "drin",
+    "s": 0.83,
+    "e": 1.097
+   }
+  ]
+ },
+ {
+  "line": 27,
+  "who": "A",
+  "text": "Ich muss rein.",
+  "file": "stadt/e08/vo2/l27.wav",
+  "dur": 0.613,
+  "words": [
+   {
+    "w": "Ich",
+    "s": 0.031,
+    "e": 0.077
+   },
+   {
+    "w": "muss",
+    "s": 0.126,
+    "e": 0.323
+   },
+   {
+    "w": "rein",
+    "s": 0.385,
+    "e": 0.613
+   }
+  ]
+ },
+ {
+  "line": 28,
+  "who": "B",
+  "text": "Schwein?",
+  "file": "stadt/e08/vo2/l28.wav",
+  "dur": 0.8,
+  "words": [
+   {
+    "w": "Schwein",
+    "s": 0.174,
+    "e": 0.561
+   }
+  ]
+ }
+]

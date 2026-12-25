@@ -2,7 +2,9 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { getHead, faceTexture, Face, STUD as S } from "./R6";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { getHead, Face, STUD as S } from "./R6";
+import { face7, tufts, fabric } from "./R7";
 
 export type Mode = "sit" | "stand" | "dance" | "cheer" | "run" | "swim" | "stare" | "phone" | "wave";
 export type Guy = { p: [number, number, number]; r: number; m?: Mode; s?: number };
@@ -16,22 +18,33 @@ const pick = <T,>(a: T[], i: number, k: number) => a[Math.floor(h(i, k) * a.leng
 const box = (w: number, hh: number, d: number, dy = 0) => { const g = new RoundedBoxGeometry(w, hh, d, 2, S * 0.08); g.translate(0, dy, 0); return g; };
 let G: Record<string, THREE.BufferGeometry> | null = null;
 const geos = () => { if (!G) { const { headGeo, faceGeo } = getHead(), hr = S * 0.62;
-  const hair = new THREE.SphereGeometry(hr * 1.09, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.5); hair.scale(1, 0.72, 1); hair.translate(0, S * 0.3, -S * 0.05);
+  const hair: THREE.BufferGeometry = new THREE.SphereGeometry(hr * 1.09, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.5); hair.scale(1, 0.72, 1); hair.translate(0, S * 0.3, -S * 0.05);
   const back = new RoundedBoxGeometry(hr * 1.9, S * 1.1, S * 0.3, 2, S * 0.1); back.translate(0, -S * 0.05, -hr * 0.85);
-  G = { leg: box(S * 0.98, S * 1.86, S * 0.98, -S * 0.93), shoe: box(S * 1.04, S * 0.3, S * 1.24, -S * 1.85), torso: box(S * 2, S * 2, S), arm: box(S * 0.98, S * 1.45, S * 0.98, -S * 0.45), hand: box(S * 0.96, S * 0.55, S * 0.96, -S * 1.45), head: headGeo!, hair, back, face: faceGeo! }; }
+  // v2: scalone detale (kolor wierzchołka × kolor osoby): kołnierz, kieszenie, ściągacze, palce, uszy, nos, sznurówki
+  const part = (g0: THREE.BufferGeometry, x = 0, y = 0, z = 0, k = 1, rx = 0, sc: [number, number, number] = [1, 1, 1], rz = 0) => { const q = (g0.index ? g0.toNonIndexed() : g0.clone()); for (const a of Object.keys(q.attributes)) if (!["position", "normal", "uv"].includes(a)) q.deleteAttribute(a);
+    q.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(...sc))); q.setAttribute("color", new THREE.BufferAttribute(new Float32Array(q.attributes.position.count * 3).fill(k), 3)); return q; };
+  const R = (w: number, hh: number, d: number, rr = 0.1) => new RoundedBoxGeometry(w * S, hh * S, d * S, 2, Math.min(rr, Math.min(w, hh, d) * 0.48) * S), cap = (rr: number, l: number) => new THREE.CapsuleGeometry(rr * S, l * S, 3, 8), sp = (rr: number) => new THREE.SphereGeometry(rr * S, 14, 10);
+  const torso = mergeGeometries([part(R(1.94, 1.96, 0.98, 0.2)), part(new THREE.TorusGeometry(S * 0.44, S * 0.09, 8, 24), 0, S * 0.97, 0, 0.78, Math.PI / 2), part(R(2.0, 0.2, 1.03), 0, -S * 0.9, 0, 0.78), part(R(0.5, 0.46, 0.08), S * 0.5, S * 0.24, S * 0.5, 0.86), part(R(0.52, 0.12, 0.1), S * 0.5, S * 0.44, S * 0.51, 0.74), part(R(0.05, 1.7, 0.03), 0, 0, S * 0.5, 0.7)])!;
+  const arm = mergeGeometries([part(sp(0.46), 0, 0, 0), part(R(0.86, 1.4, 0.86, 0.22), 0, -S * 0.5, 0), part(R(0.9, 0.2, 0.9), 0, -S * 1.1, 0, 0.78)])!;
+  const hand = mergeGeometries([part(R(0.62, 0.42, 0.38, 0.13), 0, -S * 1.38, 0), ...[-1.5, -0.5, 0.5, 1.5].map((q) => part(cap(0.078, 0.18), q * S * 0.155, -S * 1.68, S * 0.03, 1, -0.3)), part(cap(0.088, 0.16), S * 0.33, -S * 1.42, S * 0.12, 1, -0.4, [1, 1, 1], 0.6)])!;
+  const leg = mergeGeometries([part(R(0.92, 1.72, 0.92, 0.16), 0, -S * 0.88, 0), part(R(0.98, 0.16, 0.98), 0, -S * 1.6, 0, 0.8), part(R(0.03, 1.3, 0.95), S * 0.46, -S * 0.8, 0, 0.66)])!;
+  const shoe = mergeGeometries([part(R(0.96, 0.1, 1.34), 0, -S * 1.95, S * 0.14, 1.3), part(R(0.9, 0.36, 0.9, 0.14), 0, -S * 1.74, -S * 0.06), part(sp(0.44), 0, -S * 1.88, S * 0.42, 0.95, 0, [1, 0.75, 0.95]), ...[0, 1, 2].map((i) => part(R(0.5, 0.05, 0.05), 0, -S * (1.5 + i * 0.075), S * (0.14 + i * 0.13), 1.5, 0.5))])!;
+  const head = mergeGeometries([part(headGeo!), part(cap(0.34, 0.1), 0, -S * 0.66, 0, 0.93), part(sp(0.09), 0, -S * 0.1, S * 0.62, 0.96), ...[-1, 1].map((q) => part(sp(0.17), q * S * 0.64, -S * 0.02, 0, 0.95, 0, [0.42, 1, 0.8]))])!;
+  const lock = tufts("combed", "#ffffff").clone(); lock.translate(0, S * 0.29, -S * 0.02);
+  G = { leg, shoe, torso, arm, hand, head, hair: part(hair), lock, back: part(back), face: faceGeo! }; }
   return G; };
 const FACES: Record<string, Face[]> = { dance: ["happy", "grin", "smile"], cheer: ["happy", "grin", "happy"], wave: ["happy", "smile", "grin"], sit: ["smug", "smile", "sad"], stand: ["smug", "smile", "sad"], phone: ["smug", "smile", "smug"], run: ["happy", "shock", "grin"], swim: ["happy", "grin", "smile"], stare: ["shock", "shock", "smug"] };
 
 export const Crowd: React.FC<{ guys: Guy[]; mode?: Mode; t: number; beat?: number; faces?: Face[]; mouth?: number; kids?: boolean }> = ({ guys, mode = "stand", t, beat, faces, mouth, kids }) => {
   const n = guys.length, fs = faces ?? FACES[mode], fkey = fs.join() + ":" + (mouth ?? "");
   const M = useMemo(() => {
-    const g = geos(), std = () => new THREE.MeshStandardMaterial({ roughness: 0.6 });
-    const mk = (geo: THREE.BufferGeometry, k: number, col: (i: number) => string, cast = true) => { const m = new THREE.InstancedMesh(geo, std(), k); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; for (let i = 0; i < k; i++) m.setColorAt(i, new THREE.Color(col(i))); return m; };
+    const g = geos(), std = () => new THREE.MeshStandardMaterial({ roughness: 0.6, vertexColors: true }), cloth = () => new THREE.MeshStandardMaterial({ roughness: 0.75, vertexColors: true, bumpMap: n <= 60 ? fabric("weave", 7) : null, bumpScale: 0.7 });
+    const mk = (geo: THREE.BufferGeometry, k: number, col: (i: number) => string, cast = true) => { const m = new THREE.InstancedMesh(geo, geo === g.torso || geo === g.arm || geo === g.leg ? cloth() : std(), k); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; for (let i = 0; i < k; i++) m.setColorAt(i, new THREE.Color(col(i))); return m; };
     const sk = (i: number) => pick(SKIN, i, 1), sh = (i: number) => pick(SHIRT, i, 2), pa = (i: number) => pick(PANTS, i, 3), ha = (i: number) => pick(HAIR, i, 4), half = (f: (i: number) => string) => (i: number) => f(i >> 1);
     const face = [0, 1, 2].map(() => { const m = new THREE.InstancedMesh(g.face, new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), n); m.frustumCulled = false; return m; });
-    return { leg: mk(g.leg, n * 2, half(pa)), shoe: mk(g.shoe, n * 2, half((i) => h(i, 6) > 0.5 ? "#f2f2f2" : "#2b2b2b"), false), torso: mk(g.torso, n, sh), arm: mk(g.arm, n * 2, half(sh)), hand: mk(g.hand, n * 2, half(sk), false), head: mk(g.head, n, sk), hair: mk(g.hair, n, ha), back: mk(g.back, n, ha), face };
+    return { leg: mk(g.leg, n * 2, half(pa)), shoe: mk(g.shoe, n * 2, half((i) => h(i, 6) > 0.5 ? "#f2f2f2" : "#2b2b2b"), false), torso: mk(g.torso, n, sh), arm: mk(g.arm, n * 2, half(sh)), hand: mk(g.hand, n * 2, half(sk), false), head: mk(g.head, n, sk), hair: mk(n <= 60 ? g.lock : g.hair, n, ha), back: mk(g.back, n, ha), face };
   }, [n]);
-  useMemo(() => { M.face.forEach((m, k) => { const mat = m.material as THREE.MeshStandardMaterial; mat.map = faceTexture(fs[k % fs.length], mouth); mat.needsUpdate = true; }); }, [M, fkey]);
+  useMemo(() => { M.face.forEach((m, k) => { const mat = m.material as THREE.MeshStandardMaterial; mat.map = face7(fs[k % fs.length], { lvl: mouth, eye: ["#5a3b22", "#3f6fa8", "#3f7a4a"][k] }); mat.needsUpdate = true; }); }, [M, fkey]);
   // macierze liczone w renderze (deterministycznie z t)
   const R = new THREE.Matrix4(), B = new THREE.Matrix4(), L = new THREE.Matrix4(), O = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), Z = new THREE.Matrix4().makeScale(0, 0, 0), one = new THREE.Vector3(1, 1, 1);
   const loc = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => L.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), one);
