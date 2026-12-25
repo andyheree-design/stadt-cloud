@@ -34,14 +34,14 @@ export const KanalAvatarBen: React.FC = () => { const { ok } = useReady(false); 
 export const KanalBanner: React.FC = () => { const { kit, ok } = useReady(true); return <AbsoluteFill style={{ background: "#8fd0ff" }}>
   {ok && kit && <Kv w={2560} h={1440}><Cam p={[0, 1.0, 5.9]} l={[0, 0.95, 0.7]} fov={28} exp={2.3} /><directionalLight position={[0.6, 2.2, 7]} intensity={1.3} color="#fff3df" /><Town kit={kit} light="day" noCars center={[0, -4]} />
     <Train cars={line(3, 0, -4.6)} led="KEIN HALT" /><Crowd guys={block(120, -3.6, 3.6, -20, -2.2, 0, 0.05)} mode="dance" t={1.3} beat={0.5} />
-    <Fig c="ben" p={[-1.0, 0, 0.8]} r={0.12} face="shock" pose={{ mouth: 6, armsUp: 0.75 }} /><Strauss p={[1.02, 0, 0.75]} r={-0.12} s={1.02} duck={0.34} t={0.4} mood="wut" mouth={6} />
+    <Fig c="ben" p={[-1.0, 0, 0.8]} r={0.12} face="shock" pose={{ mouth: 6, armsUp: 0.75 }} /><Strauss p={[1.02, 0, 0.75]} r={-0.12} s={1.02} duck={0.41} t={0.4} mood="wut" mouth={6} />
     <Maus p={[-1.62, 0, 0.55]} r={0.24} s={0.98} t={0.5} dance={1} look={0.4} /><Schwein p={[1.68, 0, 0.6]} r={-0.28} s={1.0} t={0.5} dance={1} mouth={4} look={-0.3} />
     <Fig c="fahrer" p={[-2.1, 0, 0.3]} r={0.22} face="happy" pose={{ mouth: 4 }} /><Fig c="bodyb" p={[2.16, 0, 0.1]} r={-0.2} s={1.1} face="grin" pose={{ armsUp: 0.75 }} />
     <Fx bokeh={0} aoRadius={0.8} ao={1.7} bright={0.03} contrast={0.05} sat={0.24} vignette={0.2} grain={0} ca={0} /></Kv>}
   <AbsoluteFill style={{ background: "radial-gradient(ellipse 760px 330px at 50% 50%, rgba(12,26,62,.5), rgba(12,26,62,0) 100%)" }} />
   <div style={{ position: "absolute", left: 507, width: 1546, top: 508, height: 423, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6 }}>
-    <T size={118} st={{ letterSpacing: 4 }}>IN DIESER</T><T size={236} c="#ffd21f" st={{ letterSpacing: 6, marginTop: -4 }}>STADT</T>
-    <div style={{ marginTop: 0, background: "#e3191c", border: "7px solid #14203f", borderRadius: 40, padding: "3px 30px 5px", transform: "rotate(-2deg)" }}><span style={{ fontFamily: fredoka, fontWeight: 700, fontSize: 44, color: "#fff", letterSpacing: 1 }}>HUSS! HUSS! HUSS!</span></div></div>
+    <T size={102} st={{ letterSpacing: 4 }}>IN DIESER</T><T size={204} c="#ffd21f" st={{ letterSpacing: 6, marginTop: -4 }}>STADT</T>
+    <div style={{ marginTop: 0, background: "#e3191c", border: "7px solid #14203f", borderRadius: 40, padding: "3px 30px 5px", transform: "rotate(-2deg)" }}><span style={{ fontFamily: fredoka, fontWeight: 700, fontSize: 38, color: "#fff", letterSpacing: 1 }}>HUSS! HUSS! HUSS!</span></div></div>
 </AbsoluteFill>; };
 
 export const KanalCoverE08: React.FC = () => { const { ok } = useReady(false); return <AbsoluteFill>{ok && <Kv w={1080} h={1920}><Cam p={[0.08, 1.12, 4.15]} l={[0.04, 0.98, 0.9]} fov={41} exp={1.45} /><Abteil7 t={0.4} label="LINIE 67" />
@@ -49,5 +49,5 @@ export const KanalCoverE08: React.FC = () => { const { ok } = useReady(false); r
     <Sitz p={[0.06, 0, 1.5]} /><Fig c="ben" p={[0.06, 0.02, 1.5]} face="shock" pose={{ sit: 1, mouth: 6, armsUp: 0.8 }} />
     <Sitz p={[-0.74, 0, 1.0]} /><Maus p={[-0.68, 0.2, 1.1]} r={0.25} s={1.0} t={0.4} look={0.6} /><Haus p={[0.86, 0, 0.75]} r={-0.28} s={0.98} t={0.4} /><Strauss p={[0.46, 0, 0.6]} r={-0.12} s={1.0} duck={0.24} t={0.4} mood="wut" mouth={2} />
     <Fx bokeh={0} aoRadius={0.5} ao={1.2} bright={0} contrast={0.05} sat={0.2} vignette={0.25} grain={0} ca={0} /></Kv>}
-  <div style={{ position: "absolute", top: 258, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center" }}><T size={120}>ICH MUSS</T><T size={262} c="#ff2a2a" o="#fff" w={0.1} st={{ filter: "drop-shadow(0 0 0 #14203f) drop-shadow(0 10px 0 #14203f)", transform: "rotate(-3deg)", marginTop: -8 }}>RAUS!</T></div>
+  <div style={{ position: "absolute", top: 306, left: 0, right: 0, display: "flex", flexDirection: "column", alignItems: "center" }}><T size={112}>ICH MUSS</T><T size={244} c="#ff2a2a" o="#fff" w={0.1} st={{ filter: "drop-shadow(0 0 0 #14203f) drop-shadow(0 10px 0 #14203f)", transform: "rotate(-3deg)", marginTop: -8 }}>RAUS!</T></div>
 </AbsoluteFill>; };
