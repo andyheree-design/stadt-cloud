@@ -35,7 +35,7 @@ else:
     tl = json.loads(tl_p.read_text(encoding="utf-8"))
     fps, N = tl.get("fps"), tl.get("frames", 0)
     if fps != 60: zle("B-05", f"fps={fps}, wymagane 60")
-    lo, hi = (60, 95) if EPN >= 7 else (30, 75)  # PLAN-100 v2: hity DE/EN 68–204 s
+    lo, hi = (34, 46) if EPN >= 8 else (60, 95) if EPN == 7 else (30, 75)  # od E08: użytkownik chce krótko i gęsto (B-48, 25.12); wcześniej PLAN-100: hity 68–204 s
     if not (lo * 60 <= N <= hi * 60): zle("B-04", f"długość {N/60:.1f} s poza {lo}–{hi} s")
     # B-26 (E07+): hook = zdanie-zasada „In dieser Stadt …” od pierwszej chwili (≤0,5 s)
     if EPN >= 7:
