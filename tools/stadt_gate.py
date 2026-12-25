@@ -82,7 +82,7 @@ def check(p):
     ex = ThreadPoolExecutor(2)
     fa = ex.submit(run, ["ffmpeg", "-hide_banner", "-nostats", "-i", p, "-af", "ebur128,silencedetect=n=-45dB:d=0.8", "-vn", "-f", "null", "-"])
     fv = ex.submit(run, ["ffmpeg", "-hide_banner", "-nostats", "-threads", "0", "-i", p, "-vf",
-                         "scale=270:-2,split[a][b];[a]blackdetect=d=0.3:pix_th=0.08,nullsink;[b]fps=2,signalstats,metadata=print:key=lavfi.signalstats.YAVG",
+                         "scale=270:-2,split[a][b];[a]blackdetect=d=0.3:pix_th=0.08,nullsink;[b]signalstats,metadata=print:key=lavfi.signalstats.YAVG",
                          "-an", "-f", "null", "-"]) if v else None
     r = fa.result().stderr
     lufs = re.findall(r"I:\s+(-?[\d.]+) LUFS", r); lufs = float(lufs[-1]) if lufs else -99
@@ -100,6 +100,10 @@ def check(p):
             white = sum(1 for y in ys if y > 245)
             if white >= max(2, len(ys) // 10):
                 errs.append(f"biała/wyprana scena: {white}/{len(ys)} klatek YAVG>245 (możliwy render bez tekstur)")
+            # B-49: pojedyncze białe/czarne mignięcie — klatka odstaje o >55 od obu sąsiedztw (0,1 s przed i po)
+            med = lambda q: sorted(q)[len(q) // 2]
+            bad = [i for i, y in enumerate(ys) if y > 215 or any(abs(y - med(ys[a:b])) <= 55 for a, b in ((max(0, i - 7), i), (i + 1, i + 8)) if ys[a:b]) is False]
+            if bad: errs.append(f"B-49 mignięcie: {len(bad)} klatek, np. {', '.join(f'{i / fps:.2f} s ({ys[i]:.0f})' for i in bad[:6])}")
             if sum(ys) / len(ys) < 40:
                 errs.append(f"obraz za ciemny: średni YAVG {sum(ys)/len(ys):.0f} < 40")
     h = huss_in(p, 0.5, min(8.0, dur - 1))
