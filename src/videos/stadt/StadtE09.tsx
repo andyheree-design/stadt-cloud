@@ -11,8 +11,8 @@ import { Caption, Word } from "./Caption";
 import { Crowd } from "./Crowd";
 import { placeCam } from "./kadrAuto";
 import { SHOTS_E09, Spec9, Act9 } from "./e09Shots";
-import { Patrick, Land9, Himmel9, Sonne9, Fell } from "./Hase9";
-import { Haeuser9, FellStadt9, Strahlen9, Markt9, aufMarkt9 } from "./Welt9";
+import { NACKEN, Patrick, Land9, Himmel9, Sonne9, Fell } from "./Hase9";
+import { Haeuser9, FellStadt9, Strahlen9, Markt9, aufMarkt9, imFellStadt9 } from "./Welt9";
 import { aktor9, menge9, haseGruppe, Staub9 } from "./Leben9";
 import "./StadtE08"; // B-49: podmiana NaN/Inf w opaque_fragment
 import TL from "../../../public/stadt/e09/timeline.json";
@@ -25,6 +25,8 @@ const CamRig: React.FC<{ S: Spec9; u: number }> = ({ S, u }) => { const cam = us
 const Actor: React.FC<{ a: Act9; k: number; t: number; u: number; f: number; sek: number }> = ({ a, k, t, u, f, sek }) => { const base = CAST[a.c]; if (!base) throw new Error("brak postaci " + a.c); const look: R6Look = { ...base, ...(a.look ?? {}), ...(a.face ? { face: a.face } : {}) }, q = aktor9(a, u, sek, t, k);
   return <><group position={q.p} rotation={[0, q.rotY, q.roll]} scale={q.scale}><R6 look={look} t={q.uhr} pose={{ ...q.pose, kopf: q.kopf ?? q.pose.kopf, mouth: a.yell ? jit(f) : a.say ? sayLvl(f) : undefined, blink: !a.yell && !["angry", "shock", "evil"].includes(look.face ?? "") && (t + k * 1.37) % 2.7 < 0.11 }}>{a.hold}</R6></group><Staub9 p={q.fuss} k={q.staub} /></>; };
 
+/** miejsca na głowie: ludzie i rekwizyty dostają ten sam obrót co głowa (inaczej nos zasłaniał burmistrza) */
+const AUF_KOPF = new Set(["nase", "backe", "stirn", "ohr", "ohrweit", "seil", "luftOhr", "auge"]);
 export const StadtE09: React.FC = () => {
   const f = useCurrentFrame(), t = f / 60, [ok, setOk] = useState(false), [h] = useState(() => delayRender("fonty"));
   useEffect(() => { fontsReady().then(() => setOk(true)); }, []); useEffect(() => { if (ok) continueRender(h); }, [ok, h]);
@@ -36,12 +38,12 @@ export const StadtE09: React.FC = () => {
       <CamRig S={S} u={u} />
       <Sonne9 {...(S.sonne ?? { c: [0, 0, 0], R: 12 })} abend={S.abend} />
       {!S.innen && <><Himmel9 abend={S.abend} /><Land9 klippe={!!S.land} dz={S.land?.dz} />
-        <group {...G}><Patrick t={t} fern={!!S.fern} {...H} />{S.fern && <FellStadt9 t={t} kopf={H.kopf as any} streck={H.streck} />}{S.strahlen && <Strahlen9 t={t} />}{S.markt && <Markt9 t={t} wind={S.wind ?? 1} />}<Haeuser9 t={t} kopf={H.kopf as any} wind={S.wind ?? 1} hop={S.fliegt ? (i) => fl * (0.5 + ((i * 37) % 17) / 10) : undefined} ohne={(x, z) => (S.ohneHaus && z > 8 && z < 44 && Math.abs(x) < 11) || (!S.fern && (gasse(x, z, 2.9) || Math.hypot(x - C[0], z - C[2]) < 5))} />{F && <Fell key={sh.id} {...F} gasse={(x, z) => gasse(x, z) || (!!S.markt && aufMarkt9(x, z))} />}</group></>}
-      <group key={sh.id} {...G}>
+        <group {...G}><Patrick t={t} fern={!!S.fern} fensterFrei={imFellStadt9} {...H} />{S.fern && <FellStadt9 t={t} kopf={H.kopf as any} streck={H.streck} />}{S.strahlen && <Strahlen9 t={t} />}{S.markt && <Markt9 t={t} wind={S.wind ?? 1} />}<Haeuser9 t={t} kopf={H.kopf as any} wind={S.wind ?? 1} hop={S.fliegt ? (i) => fl * (0.5 + ((i * 37) % 17) / 10) : undefined} ohne={(x, z) => (S.ohneHaus && z > 8 && z < 44 && Math.abs(x) < 11) || (!S.fern && (gasse(x, z, 2.9) || Math.hypot(x - C[0], z - C[2]) < 5))} />{F && <Fell key={sh.id} {...F} gasse={(x, z) => gasse(x, z) || (!!S.markt && aufMarkt9(x, z))} />}</group></>}
+      <group key={sh.id} {...G}><group position={NACKEN} rotation={AUF_KOPF.has(S.ort) ? ((H.kopf ?? [0, 0, 0]) as any) : [0, 0, 0]}><group position={[-NACKEN[0], -NACKEN[1], -NACKEN[2]]}>
         {(S.crowd ?? []).map((c, k) => <Crowd key={k} {...c} guys={menge9(c, u, sek, t)} t={t} />)}
         {(S.acts ?? []).map((a, k) => <Actor key={k} a={a} k={k} t={t} u={u} f={f} sek={sek} />)}
         {S.props?.(u, t, f)}
-      </group>
+      </group></group></group>
       <Fx focus={foc} bokeh={foc ? S.bokeh ?? 1.4 : 0} aoRadius={S.kadr === "plan" && !F ? 5 : 0.8} ao={1.6} bright={0} contrast={0.02} sat={0.05} vignette={0} grain={0} ca={0} bloom={0.25} bloomThr={0.9} />
     </ThreeCanvas>}
     <Caption words={WORDS} y={S.capY ?? 0.65} size={96} color="#f3ff2e" font={fredoka} stroke={14} big={/^(huss|patrick)/i} />
