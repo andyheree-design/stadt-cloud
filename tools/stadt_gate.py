@@ -28,6 +28,7 @@ def odcinek_chant(p, dur):
     # Brak pewnego dopasowania = zwykła bramka Huss (nigdy łagodniej).
     import glob, numpy as np
     root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public", "stadt")
+    if not os.path.isdir(root): root = os.path.join(os.path.expanduser("~"), "stadt-cloud", "public", "stadt")  # kopia w ~/.claude/hooks
     def ob(f):
         a = pcm(f, 0, dur + 1); n = len(a) // 800; return np.sqrt(np.mean(a[:n * 800].reshape(n, 800) ** 2, 1))
     for f in sorted(glob.glob(os.path.join(root, "e*", "timeline.json"))):
