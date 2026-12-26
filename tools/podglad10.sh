@@ -6,8 +6,8 @@ export PYTHONIOENCODING=utf-8; T0=$(date +%s); czas(){ echo "[$(( ($(date +%s)-T
 TR=$'\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_017JsoGxTBBUCdrFR3tzYXjq'
 zapisz(){ git add "$@" 2>/dev/null; git diff --cached --quiet || git commit -qm "$EP $M$TR"; git push -q 2>/dev/null; [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || { echo "STOP: push nie przeszedl"; exit 1; }; }
 if [ "$2" = build ]; then
-  M="miks"; zapisz src/videos/stadt tools/builder "tools/podglad10.sh" $P/timeline.json
-  bash tools/chmura.sh build "$EP" > out/build_$EP.log 2>&1 || { tail -5 out/build_$EP.log; find out/job -name "log_0*" -exec tail -8 {} \; | cut -c1-400; echo "STOP: miks"; exit 4; }
+  M="miks"; zapisz .gitignore tools/huss_check.py src/videos/stadt tools/builder "tools/podglad10.sh" $P/timeline.json
+  bash tools/chmura.sh build "$EP" > out/build_$EP.log 2>&1 || { tail -5 out/build_$EP.log; find out/job -name "log_0*" -exec tail -18 {} \; | cut -c1-400; echo "STOP: miks"; exit 4; }
   J=out/job/$EP; python -c "import json,sys;a,b=[json.load(open(p,encoding='utf-8')) for p in sys.argv[1:]];sys.exit(a['shots']!=b['shots'] or a['frames']!=b['frames'])" $J/timeline.json $P/timeline.json || { echo "STOP: os czasu miksu inna niz lokalna"; exit 5; }
   cp $J/mix.wav $J/timeline.json $P/; [ -f $J/huss_ok.txt ] && cp $J/huss_ok.txt $P/
   czas "miks: $(find out/job -name 'log_0*' -exec grep -aE '^I -' {} \; | cut -c1-260)"

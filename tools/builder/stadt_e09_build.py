@@ -59,7 +59,7 @@ def ja_leise(d=.06):  # mały Patrick odpowiada po co drugim okrzyku, ledwo sły
 SUPPE = False  # False = 33 ujęcia i ok. 1,5 s krócej (mieści się w limicie 46 s z preflight B-04)
 # B-26: „In dieser Stadt” od klatki 0 (łapa nad przepaścią już w kadrze); końcowe PATRICK! wpada w pętli tuż przed nim
 shot("hookRuf"); fx("GROLLEN", -9); on(HIT1); say("l01"); pt("riesigen Hasen", -.3)
-shot("hookHase"); chant("ganze Stadt", "Patrick!", CHOR, .4, 1, pat=(1, 2)); ruhe(.18); fx("SCHRITT", -3); pt("ciężki krok"); pause(.05); on(HIT1 + 4)
+shot("hookHase"); chant("ganze Stadt", "Patrick!", CHOR, .4, 0, pat=(1, 2)); ruhe(.18); fx("SCHRITT", -3); pt("ciężki krok"); pause(.05); on(HIT1 + 4)
 shot("gesicht"); say("name"); pt("Patrick hört nie", -.2)
 shot("mayorRuft"); say("rief"); pause(.01); on(BAR(4)); chant("Bürgermeister 1", "Patrick!", ["mayor"], n=1, pat=(5,))
 shot("niesen1"); ja_leise(.02); ruhe(.30); fx("niesen", -3); pause(.48); pt("Nieser 1"); pause(.16)
@@ -188,8 +188,8 @@ for s in shouts:
     if orig:
         for k, a in zip(s["pat"], s["at"]):
             q = RUF[f"pat{k}.wav"][int(PAT[k][0] * SR):]; q = q[: int((s["dur"] if s["schnitt"] else PAT[k][1] + .08) * SR)]; q = fades(q / np.abs(q).max(), .002, .04); d = int(a * SR); y[d:d + len(q)] += q
-            if s["n"] >= 5:
-                for j, ra in enumerate((.94, 1.06, .89)[: 2 if s["n"] < 8 else 3]): q2 = shift(q, ra); e = d + int((.018 + .013 * j) * SR); y[e:e + len(q2)] += q2 * .22
+            if s["n"] >= 8:  # kopie tylko w dwóch scenach z całym tłumem; hook i urząd = czysty oryginał (B-47)
+                for j, ra in enumerate((.94, 1.06)): q2 = shift(q, ra); e = d + int((.018 + .013 * j) * SR); y[e:e + len(q2)] += q2 * .16
         y = ff(y / np.abs(y).max() * .7, "acompressor=threshold=0.2:ratio=2.5:attack=3:release=70:makeup=1.6")[:L]; y = np.pad(y, (0, L - len(y))) / np.abs(y).max()
     for i, f in enumerate([] if orig else s["files"]):
         h = s["wort"] == "Horst!"; q = RUF[f] / np.abs(RUF[f]).max(); d = int((i * 7 % 5) * (.002 if h else .004) * SR)
