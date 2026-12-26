@@ -61,7 +61,7 @@ SUPPE = False  # False = 33 ujęcia i ok. 1,5 s krócej (mieści się w limicie 
 shot("hookRuf"); fx("GROLLEN", -9); on(HIT1); say("l01"); pt("riesigen Hasen", -.3)
 shot("hookHase"); chant("ganze Stadt", "Patrick!", CHOR, .4, 0, pat=(1, 2)); ruhe(.18); fx("SCHRITT", -3); pt("ciężki krok"); pause(.05); on(HIT1 + 4)
 shot("gesicht"); say("name"); pt("Patrick hört nie", -.2)
-shot("mayorRuft"); say("rief"); pause(.01); on(BAR(4)); chant("Bürgermeister 1", "Patrick!", ["mayor"], n=1, pat=(5,))
+shot("mayorRuft"); say("rief"); pause(.01); on(BAR(4)); chant("Bürgermeister 1", "Patrick!", ["mayor"], n=1, pat=(1,))
 shot("niesen1"); ja_leise(.02); ruhe(.30); fx("niesen", -3); pause(.48); pt("Nieser 1"); pause(.16)
 shot("mayorNeu"); on(BAR(6), -1.0); say("neuen"); pt("neuer Bürgermeister", -.1)
 if SUPPE: shot("suppe"); say("l05"); pt("Suppe von der Decke", -.2)
@@ -72,10 +72,10 @@ shot("warteschleife"); pause(.01); chant("Ben ins Ohr", "Patrick!", ["ben"], n=1
 shot("omaNase"); on(BAR(9)); say("nase"); pt("Oma lacht nur", -.2)
 shot("klippe"); landung("klippe", -9, .93); fx("schreck", -15, 1.2, True); say("l10", cut={6: "omaAngst"}); pt("Klippe", -.2)
 shot("alleRufen"); say("l11")
-shot("alleNah"); on(HIT2, 1.5); chant("Menschenpyramide + ganze Stadt", "Patrick!", CHOR + ["ben", "mayor"], 1.9, 3, pat=(1, 5)); pt("Pyramide kippt", -.2)
+shot("alleNah"); on(HIT2, 1.5); chant("Menschenpyramide + ganze Stadt", "Patrick!", CHOR + ["ben", "mayor"], 1.9, 3, pat=(1, 2)); pt("Pyramide kippt", -.2)
 shot("ticket"); say("l12"); fx("STEMPEL", -8, -.12); pt("Strafzettel", -.2)
 shot("ticketEssen"); pause(.02); say("ass"); fx("kauen", -8, -.10); pt("aß ihn", -.1); pause(.06)
-shot("niesen2"); pause(.01); on(BAR(12)); chant("Bürgermeister 2", "Patrick!", ["Harry"], n=1, pat=(5,), schnitt=.52); ja_leise(.0); ruhe(.12); fx("niesen", -2, -.24); pause(.24); pt("Nieser 2"); pause(.07)
+shot("niesen2"); pause(.01); on(BAR(12)); chant("Bürgermeister 2", "Patrick!", ["Harry"], n=1, pat=(1,), schnitt=.52); ja_leise(.0); ruhe(.12); fx("niesen", -2, -.24); pause(.24); pt("Nieser 2"); pause(.07)
 shot("mayorWeg"); on(BAR(14), -1.0); say("suchen"); pt("wieder kein Bürgermeister", -.1)
 shot("zieht"); say("zog", cut={5: "plopp"}); fx("PLOPP", -4, .04); pt("Plopp", .05); pause(.33)
 shot("benFluestert"); low(); pause(.06); say("fluester", art="figur", g=-3); pause(.12); say("l09"); pt("Nichts", -.1); pause(.10)
@@ -89,7 +89,7 @@ shot("omaGefragt"); say("immer", art="figur"); pt("Schon immer", -1.25); pt("nie
 shot("aufsWort"); on(BAR(9)); say("horstwort"); pt("aufs Wort", -.1)
 shot("werPatrick"); say("wer")
 shot("ich"); ruhe(.18, -30); say("klein", cut={}, art="figur"); pt("Ich", -1.7); pt("seit dreißig Jahren Ja", -.2); pause(.06)
-shot("hopEnde"); on(SCHLUSS - 2 * BEAT, 1.5); chant("alle, aus Gewohnheit", "Patrick!", CHOR + ["ben", "mayor"], 1.4, 1, pat=(1, 2)); fx("SCHRITT", -5); pt("PATRICK!"); pause(.05); off()
+shot("hopEnde"); on(SCHLUSS - 2 * BEAT, 1.5); chant("alle, aus Gewohnheit", "Patrick!", CHOR + ["ben", "mayor"], 1.4, 0, pat=(2, 1)); fx("SCHRITT", -5); pt("PATRICK!"); pause(.05); off()
 TOTAL = fr(t); sec = TOTAL / FPS
 for a, b in zip(shots, shots[1:]): a["e"] = b["s"]
 shots[-1]["e"] = TOTAL
@@ -188,7 +188,7 @@ for s in shouts:
     if orig:
         for k, a in zip(s["pat"], s["at"]):
             q = RUF[f"pat{k}.wav"][int(PAT[k][0] * SR):]; q = q[: int((s["dur"] if s["schnitt"] else PAT[k][1] + .08) * SR)]; q = fades(q / np.abs(q).max(), .002, .04); d = int(a * SR); y[d:d + len(q)] += q
-            if s["n"] >= 8:  # kopie tylko w dwóch scenach z całym tłumem; hook i urząd = czysty oryginał (B-47)
+            if s["echo"] >= 3:  # kopie tylko przy piramidzie; wszędzie indziej czysty oryginał (B-47: kopie rozmazywały słowo)
                 for j, ra in enumerate((.94, 1.06)): q2 = shift(q, ra); e = d + int((.018 + .013 * j) * SR); y[e:e + len(q2)] += q2 * .16
         y = ff(y / np.abs(y).max() * .7, "acompressor=threshold=0.2:ratio=2.5:attack=3:release=70:makeup=1.6")[:L]; y = np.pad(y, (0, L - len(y))) / np.abs(y).max()
     for i, f in enumerate([] if orig else s["files"]):
