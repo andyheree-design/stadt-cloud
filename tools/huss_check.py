@@ -10,8 +10,10 @@ if C:  # odcinek z wlasnym okrzykiem zamiast Huss: tak samo min. 2 trafienia w o
     F, wynik = T["fps"], []
     for nr, slowo, ok in ((0, C["start"], lambda l: l["s"] / F <= 8), (-1, C["final"], lambda l: l["s"] / F >= T["frames"] / F - 10)):
         L = [l for l in g.chant_linie(T, slowo) if ok(l)]; l = L[nr] if L else None
-        wynik.append(l and g.slychac(p, l["s"] / F, l["e"] / F, g.wzorzec(slowo), 2, ("small", "medium"))); print(f"CHANT {slowo}: {wynik[-1]}")
-    for l in g.chant_linie(T, C["start"]):  # diagnoza: co słyszy Whisper przy każdym okrzyku (nie wpływa na wynik)
+        wynik.append(l and g.slychac(p, l["s"] / F, l["e"] / F, g.wzorzec(slowo), 1 if " " in slowo else 2, ("small", "medium"))); print(f"CHANT {slowo}: {wynik[-1]}")
+        if " " in slowo:  # kontrola: w kwestii lektora słowo-klucz NIE może zostać wykryte, inaczej test nic nie znaczy
+            k = next(x for x in T["lines"] if x["art"] == "lektor" and x["s"] / F > 3); falsz = g.slychac(p, k["s"] / F, k["e"] / F, g.wzorzec(slowo), 1, ("small",)); print(f"  kontrola @{k['s'] / F:.2f} s: {falsz}"); wynik.append(not falsz)
+    for l in g.chant_linie(T, C["start"]) + g.chant_linie(T, C["final"]):  # diagnoza: co słyszy Whisper przy każdym okrzyku (nie wpływa na wynik)
         s, e = l["s"] / F, l["e"] / F; print(f"  słychać @{s:.2f} s:", [" ".join(x.text for x in g._model("small").transcribe(g.pcm(p, max(0, s - o), e - s + o + .2), language="de", beam_size=1, vad_filter=False, condition_on_previous_text=False)[0]).strip() for o in (.4, 0.0)], flush=True)
     if not all(wynik): print("BŁĄD B-47: okrzyk niesłyszalny w miksie"); sys.exit(1)
     open(os.path.join(d, "huss_ok.txt"), "w").write(hashlib.sha256(open(p, "rb").read()).hexdigest()); sys.exit(0)

@@ -7,7 +7,10 @@ import json, os, re, subprocess, sys
 HUSS = re.compile(r"\bh[aouü]+[sß]+h?\b", re.I)
 # Odcinek bez Hussa: timeline.json ma "chant": {"start": "patrick", "final": "horst"} i te słowa sprawdzamy zamiast Huss (E09, decyzja użytkownika 26.12)
 SLOWA = {"huss": HUSS, "patrick": re.compile(r"\bpatri(?:ck|c|k)s?\b", re.I), "halt stopp": re.compile(r"\bhalt\b|\bstop+\b", re.I)}  # E10: okrzyk dwuwyrazowy, trafienie = Halt albo Stopp, wymagane 2
-def wzorzec(slowo): return SLOWA.get(slowo.lower()) or re.compile(rf"\b{re.escape(slowo)}\b", re.I)
+def wzorzec(slowo):
+    # okrzyk = całe zdanie (E11): liczy się słowo-klucz, czyli najdłuższe słowo z dowolną końcówką; pojedyncze słowa jak dotąd
+    if " " in slowo: k = max(slowo.split(), key=len); return re.compile(rf"\b{re.escape(k[:-1])}\w*", re.I)
+    return SLOWA.get(slowo.lower()) or re.compile(rf"\b{re.escape(slowo)}\b", re.I)
 
 def chant_linie(T, slowo):
     # tylko prawdziwe okrzyki (art "okrzyk", same te słowa): imię wypowiedziane przez lektora się nie liczy
