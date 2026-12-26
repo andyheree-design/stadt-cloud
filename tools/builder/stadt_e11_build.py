@@ -69,7 +69,7 @@ shot("ab"); say("f_ab", art="figur", g=1.0); pt("Abstempeln? Gerne!", -.5); paus
 shot("stempel"); off(); mark("stempel", .10); fx("stempel", -4, .06); pt("BAMM", .15); pause(.90)
 shot("schmerz"); on(BAR(17)); ruf("schmerz"); pt("Schmerzensgeld", -.5); pause(.03)
 shot("oma"); say("sagte"); pause(.03); say("oma", art="figur", g=1.0); pt("Dann stich doch", -.3)
-shot("stille"); ruf("tamam"); pt("Tamam, lan", -.3); fx("schreck", -9, .02); mark("stille"); ruhe(.62)
+shot("stille"); ruf("tamam"); pt("Tamam, lan", -.3); fx("schreck", -9, -.45); mark("stille"); ruhe(.62, -34)
 shot("klar"); on(BAR(3), -1.0); say("klar", cut={4: "tafel"}); pt("Sticht eine Biene", -.9); pt("stirbt sie", -.1); pause(.02); off()
 shot("vergiss"); ruf("vergiss"); pt("im Sarg", -1.2); pt("vergiss mich nicht", -.2); pause(.02)
 shot("sarg"); on(.424 + 1.853, 2.0, st="sarg"); mark("sarg"); pt("Sargträger tanzen", .3); pt("tanzen weiter", .9); pause(1.10)
