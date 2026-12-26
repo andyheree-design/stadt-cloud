@@ -1,93 +1,130 @@
-# E09 PATRICK: lektor + oryginalne „Patrick! Patrick!” z mema (3 podwójne okrzyki) + Huss = skok zająca + własna muzyka. Plan nowy, tor audio z E08.
-# W chmurze: bash tools/chmura.sh build e09.  Lokalnie tylko sam plan (sekunda, bez audio): python tools/builder/stadt_e09_build.py --plan
-import difflib, json, os, re, subprocess, sys, tempfile
+# E09 v3 „Der heißt doch Horst": okrzyk „Patrick! Patrick!" własnymi głosami (słowa zawsze co pół sekundy), żart co ≤3,2 s. Bez Hussa, bez klaksonu, bez próbek z cudzych filmów. v1: stadt_e09_build_v1.py
+# W chmurze: bash tools/chmura.sh build e09.  Lokalnie: --plan (sam plan) albo --test (wczytanie plików i synteza efektów, bez miksu)
+import json, os, re, subprocess, sys
 import numpy as np
 sys.stdout.reconfigure(encoding="utf-8")
-PLAN_ONLY = "--plan" in sys.argv
-HERE = os.path.dirname(os.path.abspath(__file__)); CLOUD = os.path.expanduser("~/stadt-cloud")
-ROOT = os.path.dirname(os.path.dirname(HERE)) if os.path.basename(HERE) == "builder" else CLOUD
-PUB = os.path.join(ROOT, "public"); E = os.path.join(PUB, "stadt", "e09"); SFXD = os.path.join(ROOT, "tools", "builder", "sfx")
-SR, FPS, BPM = 48000, 60, 119; BEAT = 60 / BPM
+PLAN_ONLY, TEST = "--plan" in sys.argv, "--test" in sys.argv
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
+PUB = os.path.join(ROOT, "public"); E = os.path.join(PUB, "stadt", "e09"); SFXD = os.path.join(HERE, "sfx")
+SR, FPS, BPM = 48000, 60, 120; BEAT = 60 / BPM
 fr = lambda t: int(round(t * FPS)); db = lambda g: 10 ** (g / 20)
 norm = lambda s: re.sub(r"[^a-zäöüß0-9]", "", s.lower())
+vo = {x["key"]: x for x in json.load(open(os.path.join(E, "vo_v2.json"), encoding="utf-8"))}
+TEMPO = 1.0  # v3: lektora nie przyspieszać
 
-def tokens(x):
-    sc, al = x["text"].split(), x["words"]; A, B = [norm(s) for s in sc], [norm(w["w"]) for w in al]; T = [None] * len(sc)
-    for a, b, n in difflib.SequenceMatcher(None, A, B, autojunk=False).get_matching_blocks():
-        for k in range(n): T[a + k] = (al[b + k]["s"], al[b + k]["e"])
-    assert None not in T, f"wiersz {x['line']}: brak czasu słowa {[s for s, t in zip(sc, T) if t is None]}"
-    return [{"t": s, "s": a, "e": b} for s, (a, b) in zip(sc, T)]
+# ───────── plan: scenariusz w kolejności czasu ─────────
+CHOR = ["Callum", "Harry", "Laura", "Matilda", "Charlie", "Lily"]
+lines, shots, shouts, clips, mus, sfx, pts, stille, leise_ja, land, t = [], [], [], [], [], [], [], [], [], {}, 0.0
+def shot(sid):
+    assert all(q["id"] != sid for q in shots), sid
+    shots.append({"id": sid, "line": len(lines) + 1, "s": fr(t), "e": 0})
+def pause(d): global t; t += d
+def say(key, a=0, b=None, cut={}, art="lektor", g=0.0):  # słowa a..b; cut = {nr słowa: ujęcie zaczynające się na tym słowie}
+    global t
+    x = vo[key]; k = TEMPO if art == "lektor" else 1.0; T, W = x["text"].split(), x["words"]; assert len(T) == len(W) and all(norm(p) == norm(q["w"]) for p, q in zip(T, W)), key
+    b = len(T) if b is None else b; s0 = max(0, W[a]["s"] - .03); s1 = min(x["dur"], W[b - 1]["e"] + (.10 if b == len(T) else .05)); t0 = t
+    ws = [{"t": T[i], "s": fr(t0 + (W[i]["s"] - s0) / k), "e": fr(t0 + (W[i]["e"] - s0) / k)} for i in range(a, b)]
+    for i, sid in sorted(cut.items()): t = t0 + (W[i]["s"] - s0) / k - .05; shot(sid)
+    clips.append({"key": key, "s0": s0, "s1": s1, "at": t0, "k": k, "art": art, "g": g})
+    lines.append({"line": len(lines) + 1, "art": art, "file": x["file"], "s": fr(t0), "e": ws[-1]["e"], "words": ws}); t = t0 + (W[b - 1]["e"] - s0) / k
+    return t0
+def chant(who, wort, stimmen, g=0.0, echo=0, n=2):  # zawsze ten sam rytm: słowo co pół sekundy
+    global t
+    pre = "ruf" if wort == "Patrick!" else "horst"
+    shouts.append({"s": fr(t), "raus": fr(t), "e": fr(t + n * BEAT), "slow": n, "who": who, "wort": wort, "n": len(stimmen), "g": g, "echo": echo, "files": [f"e09_{pre}_{v}.wav" for v in stimmen]})
+    lines.append({"line": len(lines) + 1, "art": "okrzyk", "file": "okrzyk", "s": fr(t), "e": fr(t + n * BEAT) - 1, "words": [{"t": wort, "s": fr(t + i * BEAT), "e": fr(t + (i + 1) * BEAT) - 1} for i in range(n)]})
+    pts.append((t, wort + " " + who)); t += n * BEAT
+def pt(name, d=0.0): pts.append((t + d, name))
+def fx(name, g, d=0.0, foley=False): sfx.append({"name": name, "f": fr(max(0, t + d)), "g": g, "foley": foley})
+# muzyka: własny utwór C (musik_c, 120 BPM). Pierwsza miara .067 s, takty co 2 s; mocne uderzenia po pauzie w pliku: 15,567 / 31,567 / 43,567
+BAR = lambda n: .067 + 2 * n; HIT1, HIT2, SCHLUSS = 15.567, 31.567, 43.567
+def on(src, lv=0.0, at=None): off(at); mus.append({"s": t if at is None else at, "e": None, "src": src, "lv": lv})
+def off(at=None):
+    if mus and mus[-1]["e"] is None: mus[-1]["e"] = t if at is None else at
+def low():  # puenta: ten sam utwór gra dalej bardzo cicho (B-55: bez dziur w dźwięku)
+    m = mus[-1]; on(m["src"] + t - m["s"], -12.0)
+def landung(sid, g, d=0.0): fx("landung", g, d); land[sid] = fr(t + d)
 
-vo = {x["line"]: x for x in json.load(open(os.path.join(E, "vo.json"), encoding="utf-8"))}
-HUSS_W = [(0.0, .11), (.22, .30), (.41, .49), (.97, 1.14), (1.19, 1.27), (1.38, 1.692)]; HUSS_D = 1.754
-for L in (2, 30): vo[L] = {"line": L, "file": "stadt/e09/huss.wav", "dur": HUSS_D, "text": " ".join(["Huss!"] * 6), "words": [{"w": "Huss!", "s": a, "e": b} for a, b in HUSS_W]}
-ORDER = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 30]
-PLAN = {1: [("In", "hookHase")], 3: [("Er", "gesicht"), ("und", "hoertNie")], 5: [("Suppe", "suppe")], 6: [("Ich", "benOhr")], 7: [("Oma", "omaNase")], 8: [("Ich", "benAtmet")], 9: [("Nichts", "nichts")],
-    10: [("Bis", "klippe"), ("auf", "omaAngst")], 11: [("Die", "alleRufen")], 12: [("Der", "ticket")], 13: [("Patrick", "weiter")], 14: [("Da", "benDenkt")], 15: [("Mein", "steckt")], 16: [("Ich", "zieht"), ("und", "plopp")],
-    17: [("Oma", "omaKohl"), ("Patrick", "augeAuf")], 18: [("Patrick", "stopp")], 19: [("Jetzt", "hoertAlles")], 20: [("In", "psst")], 21: [("Oma", "omaFragt")]}
-REFRAIN = {2: ("hopStadt", "hopBen"), 30: ("hopDorf2", "hopEnde")}
-# okrzyk mema: numery próbek pat1..5 (czas trwania), ujęcie; każdy woła tym samym głosem
-PAT = {1: .80, 2: .92, 3: 1.40, 4: 1.14, 5: .80}
-SHOUT = {3: ("mayorRuft", (1, 2)), 8: ("benSchreit", (5, 1)), 11: ("alleNah", (2, 3))}
-GAG = {9: [("nichts", .45)], 16: [("plopp", .45)], 18: [("stopp", .25)], 21: [("omaFragt", .3)]}   # chwila na obraz bez lektora
-GAP = {1: .02, 2: .1, 5: .16, 6: .12, 7: .12, 10: .12, 12: .14, 13: .1, 14: .08, 15: .14, 17: .18, 19: .12, 20: .16, 21: .04}
+def ruhe(d, tief=-19):  # celowa pauza: muzyka stoi, tło prawie milknie
+    off(); stille.append((t + .03, t + d - .02, tief)); pause(d)
+def ja_leise(d=.06):  # mały Patrick odpowiada po co drugim okrzyku, ledwo słyszalnie; NIE w napisach
+    leise_ja.append({"s": fr(t + d), "e": fr(t + d + .3), "t": "Ja?"})
 
-lines, shots, shouts, clips, segs, t = [], [], [], [], [], 0.0
-def shot(sid, L, s):
-    assert not any(q["id"] == sid for q in shots), f"powtórzone ujęcie {sid}"
-    shots.append({"id": sid, "line": L, "s": max(0, s), "e": 0})
-for L in ORDER:
-    x = vo[L]; ws = tokens(x); off = t - ws[0]["s"]
-    words = [{"t": w["t"], "s": fr(w["s"] + off), "e": fr(w["e"] + off)} for w in ws]; end = ws[-1]["e"] + off
-    clips.append((L, max(0, ws[0]["s"] - 0.02), min(x["dur"], ws[-1]["e"] + 0.12), t - min(0.02, ws[0]["s"])))
-    if L in REFRAIN:
-        for i, sid in enumerate(REFRAIN[L]): shot(sid, L, words[i * 3]["s"] - 3)
-    else:
-        j = 0
-        for pre, sid in PLAN[L]:
-            while j < len(words) and not norm(words[j]["t"]).startswith(norm(pre)): j += 1
-            assert j < len(words), f"brak kotwicy {pre!r} w wierszu {L}"
-            shot(sid, L, words[j]["s"] - (4 if L > 1 else 99)); j += 1
-    lines.append({"line": L, "file": x["file"], "s": fr(t), "e": fr(end), "words": words})
-    t = end
-    if L in SHOUT:
-        sid, nr = SHOUT[L]; t += .06; shot(sid, L, fr(t) - 2); s0 = t; w = []
-        for n in nr: shouts.append({"s": fr(t), "raus": fr(t), "e": fr(t + PAT[n]), "who": sid, "pat": n}); w.append({"t": "Patrick!", "s": fr(t), "e": fr(t + PAT[n]) - 1}); t += PAT[n] - .06
-        lines.append({"line": 100 + L, "file": "okrzyk", "s": fr(s0), "e": fr(t), "words": w})
-    if L == 2: segs.append({"k": "hook", "s": 0.0, "e": t + 0.1})
-    t += sum(d for _, d in GAG.get(L, [])) + GAP.get(L, 0.10)
-segs.append({"k": "final", "s": lines[-1]["s"] / FPS, "e": t + 0.25})
-TOTAL = fr(t + 0.25)
+SUPPE = False  # False = 33 ujęcia i ok. 1,5 s krócej (mieści się w limicie 46 s z preflight B-04)
+# B-26: „In dieser Stadt” od klatki 0 (łapa nad przepaścią już w kadrze); końcowe PATRICK! wpada w pętli tuż przed nim
+shot("hookRuf"); fx("GROLLEN", -9); on(HIT1); say("l01"); pt("riesigen Hasen", -.3)
+shot("hookHase"); chant("ganze Stadt", "Patrick!", CHOR, .4, 1); ruhe(.34); fx("SCHRITT", -3); pt("ciężki krok"); pause(.14); on(HIT1 + 4)
+shot("gesicht"); say("name"); pt("Patrick hört nie", -.2)
+shot("mayorRuft"); say("rief"); pause(.04); on(BAR(4)); chant("Bürgermeister 1", "Patrick!", ["mayor"], n=1)
+shot("niesen1"); ja_leise(.02); ruhe(.30); fx("niesen", -3); pause(.48); pt("Nieser 1"); pause(.16)
+shot("mayorNeu"); on(BAR(6), -1.0); say("neuen"); pt("neuer Bürgermeister", -.1)
+if SUPPE: shot("suppe"); say("l05"); pt("Suppe von der Decke", -.2)
+shot("rufAmt"); say("rufamt"); pt("ein Amt", -.1)
+shot("stempel"); on(BAR(8), 1.0); chant("Ruf-Amt, 200 Beamte", "Patrick!", ["amtDaniel", "amtEric", "amtAlice", "amtGeorge", "amtBrian"], 1.0); fx("STEMPEL", -4); pt("Stempel HAT NICHT GEHÖRT"); pause(.09)
+shot("benOhr"); say("l06"); pt("wohnt im Ohr", -.2)
+shot("warteschleife"); pause(.03); chant("Ben ins Ohr", "Patrick!", ["ben"], n=1); off(); ja_leise(.02); fx("WARTE", -8, .10); pt("Wartemusik", .12); pause(.40); say("warte"); pt("Warteschleife", -.1)
+shot("omaNase"); on(BAR(9)); say("nase"); pt("Oma lacht nur", -.2)
+shot("klippe"); landung("klippe", -9, .93); fx("schreck", -15, 1.2, True); say("l10", cut={6: "omaAngst"}); pt("Klippe", -.2)
+shot("alleRufen"); say("l11")
+shot("alleNah"); on(HIT2, 1.5); chant("Menschenpyramide + ganze Stadt", "Patrick!", CHOR + ["ben", "mayor"], 1.9, 3); pt("Pyramide kippt", -.2)
+shot("ticket"); say("l12"); fx("STEMPEL", -8, -.12); pt("Strafzettel", -.2)
+shot("ticketEssen"); pause(.02); say("ass"); fx("kauen", -8, -.10); pt("aß ihn", -.1); pause(.06)
+shot("niesen2"); pause(.04); on(BAR(12)); chant("Bürgermeister 2", "Patrick!", ["Harry"], n=1); ja_leise(.0); ruhe(.12); fx("niesen", -2, -.24); pause(.24); pt("Nieser 2"); pause(.16)
+shot("mayorWeg"); on(BAR(14), -1.0); say("suchen"); pt("wieder kein Bürgermeister", -.1)
+shot("zieht"); say("zog", cut={5: "plopp"}); fx("PLOPP", -4, .04); pt("Plopp", .05); pause(.33)
+shot("benFluestert"); low(); pause(.06); say("fluester", art="figur", g=-3); pause(.12); say("l09"); pt("Nichts", -.1); pause(.10)
+shot("omaLacht"); on(BAR(2), -2.0); say("klar"); lach = t; pt("Oma lacht immer"); pause(.02)
+shot("omaSagt"); ruhe(.13); low(); say("oma", art="figur"); pt("Der heißt doch Horst", -.2)
+shot("guenther"); ruhe(.60); fx("BOOM", -5); say("horst", art="figur", g=3.5); pt("Horst?", -.3)
+shot("bremst"); on(BAR(5), 1.0); fx("BRAKE", -9); pt("Vollbremsung", .3); pause(.90)
+shot("ja"); low(); say("ja", art="figur", g=2.5); pt("Ja?", -.6)
+shot("seitWann"); low(); say("seitwann", art="figur")
+shot("omaGefragt"); say("immer", art="figur"); pt("Schon immer", -1.25); pt("nie gefragt", -.2)
+shot("aufsWort"); on(BAR(9)); say("horstwort"); pt("aufs Wort", -.1)
+shot("werPatrick"); say("wer")
+shot("ich"); ruhe(.40, -30); say("klein", cut={}, art="figur"); pt("Ich", -1.7); pt("seit dreißig Jahren Ja", -.2); pause(.06)
+shot("hopEnde"); on(SCHLUSS - 2 * BEAT, 1.5); chant("alle, aus Gewohnheit", "Patrick!", CHOR + ["ben", "mayor"], 1.4, 1); fx("SCHRITT", -5); pt("PATRICK!"); pause(.12); off()
+TOTAL = fr(t); sec = TOTAL / FPS
 for a, b in zip(shots, shots[1:]): a["e"] = b["s"]
 shots[-1]["e"] = TOTAL
-lens = np.array([(s["e"] - s["s"]) / FPS for s in shots]); sec = TOTAL / FPS; nw = sum(len(l["words"]) for l in lines)
+
+# ───────── strażnicy planu ─────────
+lens = np.array([(s["e"] - s["s"]) / FPS for s in shots]); nw = sum(len(l["words"]) for l in lines)
 print(f"czas {sec:.2f} s, ujęć {len(shots)}, mediana {np.median(lens):.2f}, śr {lens.mean():.2f}, min {lens.min():.2f} max {lens.max():.2f}; słów/min {nw / sec * 60:.0f}")
-for s, l in zip(shots, lens):
-    if l > 2.3 or l < 0.6: print(f"  uwaga {s['id']} (w. {s['line']}) {l:.2f} s")
-assert 34 <= sec <= 46 and 1.1 <= np.median(lens) <= 1.6 and lens.max() <= 3.1 and lens.min() >= 0.45, "tempo poza WZOR-GOOPIE"
-pt = sorted(s["s"] / FPS for s in shots if s["id"] in ("hopStadt", "hoertNie", "mayorRuft", "suppe", "omaNase", "benSchreit", "nichts", "omaAngst", "alleNah", "ticket", "weiter", "steckt", "plopp", "stopp", "psst", "omaFragt", "hopDorf2")) + [sec]
-hole = max(b - a for a, b in zip([0] + pt, pt)); print(f"puent {len(pt) - 1}, najdłuższa dziura {hole:.1f} s"); assert hole <= 5, f"B-48: {hole:.1f} s bez puenty"
-
-def word(L, pre): return next(w for l in lines if l["line"] == L for w in l["words"] if norm(w["t"]).startswith(norm(pre)))["s"]
-ls = lambda L: next(l["s"] for l in lines if l["line"] == L); le = lambda L: next(l["e"] for l in lines if l["line"] == L)
-at = lambda sid: next(q["s"] for q in shots if q["id"] == sid)
-counter = []
-
-# SFX: każdy należy do puenty (B-41: bez whooshy)
-sfx = [{"name": n, "f": int(f), "g": g} for n, f, g in [
-    ("THUD", at("hopBen") - 4, -6), ("vine-boom", at("nichts") + 2, -9), ("THUD", at("klippe") + 40, -5), ("ding", at("ticket") + 60, -10), ("THUD", at("weiter") + 50, -5), ("record-scratch", at("steckt") - 4, -11),
-    ("PLOPP", word(16, "Plopp") + 6, -5), ("BRAKE", at("stopp"), -11), ("vine-boom", word(21, "Kohl") + 4, -7), ("THUD", at("hopEnde") - 4, -6)]]
-rate = len(sfx) / sec * 10; assert rate <= 3.7, f"B-41: SFX {rate:.1f}/10 s"
-print(f"SFX {len(sfx)} = {rate:.1f}/10 s")
-beats = [{"k": s["k"], "s": fr(s["s"]), "e": fr(s["e"]), "f": [round((s["s"] + i * BEAT) * FPS, 2) for i in range(int((s["e"] - s["s"]) / BEAT) + 1)]} for s in segs]
-TL = {"fps": FPS, "frames": TOTAL, "bpm": BPM, "audio": "stadt/e09/mix.wav", "lines": lines, "shots": shots, "shouts": shouts, "sfx": sfx, "counter": counter, "beats": beats}
-json.dump(TL, open(os.path.join(E, "timeline.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-if PLAN_ONLY: print("ids:", " ".join(s["id"] for s in shots)); sys.exit()
+print(" ".join(f"{s['id']}:{l:.2f}" for s, l in zip(shots, lens)))
+IDS = "hookRuf hookHase gesicht mayorRuft niesen1 mayorNeu suppe rufAmt stempel benOhr warteschleife omaNase klippe omaAngst alleRufen alleNah ticket ticketEssen niesen2 mayorWeg zieht plopp benFluestert omaLacht omaSagt guenther bremst ja seitWann omaGefragt aufsWort werPatrick ich hopEnde".split()
+assert [s["id"] for s in shots] == [q for q in IDS if SUPPE or q != "suppe"], "kolejność ujęć niezgodna z kontraktem"
+pats = [s for s in shouts if s["wort"] == "Patrick!"]; top = next(s for s in pats if s["who"].startswith("Menschen"))  # kulminacja = piramida ludzi
+for s in shouts: print(f"  okrzyk {s['s'] / FPS:5.2f} s  {s['slow']}× {s['wort']}  {s['who']} ({s['n']} gł., {s['g']:+.1f} dB)")
+err = []
+if not (42 <= sec <= 48 and 1.1 <= np.median(lens) <= 1.6 and lens.max() <= 3.1): err.append("tempo poza WZOR-GOOPIE")
+if lens.min() < .9: err.append(f"B-54: ujęcie krótsze niż 0,9 s ({shots[int(lens.argmin())]['id']} {lens.min():.2f})")
+if lens.mean() > 1.40: err.append(f"B-12: śr. ujęcie {lens.mean():.2f} > 1,40")
+if lines[0]["s"] > 3 or shouts[0]["s"] - lines[0]["e"] > 6: err.append(f"hook: zdanie od {lines[0]['s'] / FPS:.2f} s (ma być 0), okrzyk {shouts[0]['s'] / FPS:.2f} s (najpóźniej 0,1 s po zdaniu)")
+if sum(s["slow"] for s in pats) < 8: err.append("mniej niż 8 okrzyków Patrick")
+if max(pats, key=lambda s: (s["n"], s["g"])) is not top: err.append("kulminacja nie jest największym okrzykiem")
+P_ = sorted(p for p, _ in pts); holes = [b - a for a, b in zip([0] + P_, P_ + [sec])]; print(f"puent {len(P_)}, najdłuższa dziura {max(holes):.1f} s")
+for q, n in sorted(pts): print(f"  puenta {q:5.2f}  {n}")
+if max(holes) > 3.2: err.append(f"v3: {max(holes):.1f} s bez puenty (max 3,2)")
+rate = len(sfx) / sec * 10; print(f"SFX {len(sfx)} = {rate:.1f}/10 s (w tym cichy foley {sum(s['foley'] for s in sfx)})")
+if rate > 3.7: err.append(f"B-41: SFX {rate:.1f}/10 s")
+WOLNO = {"hookRuf", "hookHase", "mayorRuft", "niesen1", "stempel", "warteschleife", "niesen2", "plopp", "benFluestert", "omaSagt", "guenther", "bremst", "ja", "ich"}  # puenty: obraz mówi sam
+wo = lambda f: next(s["id"] for s in shots if s["s"] <= f < s["e"])
+for a, b in zip(lines, lines[1:]):
+    gap = (b["s"] - a["e"]) / FPS
+    if gap > .2 and not {wo(a["e"]), wo(b["s"])} & WOLNO: err.append(f"dziura {gap:.2f} s po linii {a['line']} ({wo(a['e'])})")
+for k, f in land.items():
+    q = next(s for s in shots if s["id"] == k); u = (f - q["s"]) / (q["e"] - q["s"]); print(f"  lądowanie {k}: {f / FPS:.2f} s, u={u:.2f}")
+    if abs(u - .70) > .03:  # haseSprung() w Leben9.tsx ląduje przy u = 0,70
+         err.append(f"lądowanie {k} przy u={u:.2f}")
+if err: print("BŁĘDY PLANU: " + "; ".join(err)); sys.exit(1)
+beats = [{"k": "musik", "s": fr(m["s"]), "e": fr(m["e"]), "f": [round((m["s"] + i * BEAT) * FPS, 2) for i in range(int((m["e"] - m["s"]) / BEAT + .01) + 1)]} for m in mus]
+TL = {"fps": FPS, "frames": TOTAL, "bpm": BPM, "audio": "stadt/e09/mix.wav", "chant": {"start": "patrick", "final": "patrick"}, "lines": lines, "shots": shots, "shouts": shouts, "sfx": sfx, "landungen": land, "leiseJa": leise_ja, "counter": [], "beats": beats}
+if not TEST: json.dump(TL, open(os.path.join(E, "timeline.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+if PLAN_ONLY: print("PLAN OK"); sys.exit()
 
 # ───────── audio ─────────
-import pyloudnorm as pyln, soundfile as sf
 from scipy.signal import butter, sosfilt, resample_poly
-TMP = tempfile.mkdtemp(prefix="e09b_")
 def ff(a, af, sr_out=SR):
     r = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", af, "-ac", "1", "-ar", str(sr_out), "-f", "f32le", "-"], input=a.astype(np.float32).tobytes(), capture_output=True, check=True)
     return np.frombuffer(r.stdout, np.float32).copy()
@@ -95,146 +132,111 @@ def load(p):
     y = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).copy()
     assert len(y) and np.abs(y).max() > 0.05, f"CISZA w {p}"; return y
 filt = lambda y, kind, f, o=2: sosfilt(butter(o, f, kind, fs=SR, output="sos"), y).astype(np.float32)
+def fades(a, i=0.004, o=0.012):
+    a = a.copy(); n, m = int(i * SR), int(o * SR); a[:n] *= np.linspace(0, 1, n); a[-m:] *= np.linspace(1, 0, m); return a
+def synth(name):  # wszystkie efekty liczone tutaj, zero cudzych próbek
+    rng = np.random.default_rng(1); n = int(SR * 1.6); u = np.arange(n) / SR; z = rng.standard_normal(n).astype(np.float32); s = lambda f: np.sin(2 * np.pi * f * u)
+    def stein(d, f): v = np.maximum(u - d, 0); return (u > d) * np.sin(2 * np.pi * f * v * (1 - .25 * v)) * np.exp(-v * 42)
+    if name == "BRAKE": ph = 2 * np.pi * np.cumsum(520 - 260 * np.clip(u / .9, 0, 1) + 26 * s(23)) / SR; y = filt(z, "band", (180, 1700)) * 1.6 * (.7 + .3 * s(19)) * np.clip(u / .03, 0, 1) * np.clip((1.05 - u) / .35, 0, 1) + .25 * np.sin(ph) * np.exp(-u * 3)  # łapy orzą ziemię
+    elif name == "GROLLEN":  # pomruk ziemi od klatki 0 + osuwające się kamienie
+        y = (filt(z, "low", 90, 4) * 6 + .5 * s(43) * (.7 + .3 * s(7)) + filt(z, "band", (120, 420)) * .5) * np.clip(u / .01, 0, 1) * np.clip((1.3 - u) / .9, 0, 1)
+        for d in np.sort(rng.uniform(.0, 1.1, 16)): y = y + stein(d, rng.uniform(380, 1700)) * rng.uniform(.25, .7)
+    elif name == "SCHRITT": y = np.sin(2 * np.pi * np.cumsum(105 * np.exp(-u * 10) + 38) / SR) * np.exp(-u * 4.5) * 1.5 + filt(z, "low", 900) * np.exp(-u * 13) * 1.6 + filt(z, "band", (900, 3800)) * np.exp(-np.maximum(u - .1, 0) * 14) * (u > .1) * .3
+    elif name == "BOOM": y = np.tanh(2.2 * np.sin(2 * np.pi * np.cumsum(150 * np.exp(-u * 7) + 46) / SR) * np.exp(-u * 3.2)) + filt(z, "low", 2500) * np.exp(-u * 30) * .8
+    elif name == "STEMPEL": y = np.sin(2 * np.pi * np.cumsum(190 * np.exp(-u * 30) + 90) / SR) * np.exp(-u * 24) + filt(z, "band", (700, 5000)) * np.exp(-u * 55) * 1.6
+    elif name == "CLONK": y = sum((u > d) * g * sum(a * np.sin(2 * np.pi * f * np.maximum(u - d, 0)) for a, f in ((1, 640), (.7, 1130), (.5, 1890), (.3, 2750))) * np.exp(-np.maximum(u - d, 0) * 13) for d, g in ((0, 1), (.17, .55), (.28, .3)))
+    elif name == "WARTE":  # własna banalna melodyjka oczekiwania, stłumiona jak w słuchawce telefonu
+        n = int(SR * 1.75); u = np.arange(n) / SR; y = np.zeros(n)
+        for i, m in enumerate((72, 76, 79, 77, 74, 77, 76, 72, 74, 71, 72, 72)): d = i * .14; v = np.maximum(u - d, 0); f0 = 440 * 2 ** ((m - 69) / 12); y += (u > d) * np.exp(-v * 9) * (np.sin(2 * np.pi * f0 * v) + .4 * np.sin(6 * np.pi * f0 * v)) + (.5 * (u > d) * np.exp(-v * 14) * np.sin(2 * np.pi * f0 / 4 * v) if i % 2 == 0 else 0)
+        y = np.tanh(filt(y.astype(np.float32), "band", (450, 2600), 3) * 1.8)
+    elif name == "PLOPP": y = np.sin(2 * np.pi * np.cumsum(260 + 900 * np.clip(u / .07, 0, 1) ** 2) / SR) * np.exp(-u * 26) + (u > .3) * (np.sin(2 * np.pi * np.cumsum(110 * np.exp(-np.maximum(u - .3, 0) * 12) + 45) / SR) + filt(z, "low", 1500) * .8) * np.exp(-np.maximum(u - .3, 0) * 13)  # dom wyskakuje i ląduje 0,3 s później
+    else: raise ValueError(name)
+    y = np.asarray(y, np.float32); return fades(y / np.abs(y).max() * .9, .002, .05)
+FX = {}
+for s in sfx:
+    n = s["name"]
+    if n not in FX: q = synth(n) if n.isupper() else load(os.path.join(SFXD, f"e09_{n}.mp3")); FX[n] = q / np.abs(q).max() * .9
+FX["kauen"] = fades(FX["kauen"][int(.36 * SR):int(1.02 * SR)], .01, .05); LACH = load(os.path.join(SFXD, "e09_omalacht.mp3"))
+RUF = {f: load(os.path.join(SFXD, f)) for s in shouts for f in s["files"]}; MUS = load(os.path.join(SFXD, "e09_musik.mp3")); LEISE = load(os.path.join(PUB, vo["jaleise"]["file"])); VOX = {c["key"]: load(os.path.join(PUB, vo[c["key"]]["file"])) for c in clips}
+if TEST: print(f"TEST OK: efekty {sorted(FX)}, okrzyki {len(RUF)}, głosy {len(VOX)}, muzyka {len(MUS) / SR:.1f} s"); sys.exit()
+
+import pyloudnorm as pyln, soundfile as sf
 METER = pyln.Meter(SR, block_size=0.4)
 def lufs(a):  # krótkie kawałki: dopełnij powtórzeniem
     k = int(np.ceil(SR * 1.2 / len(a))); return METER.integrated_loudness(np.tile(a, k) if k > 1 else a)
-def fades(a, i=0.004, o=0.012):
-    a = a.copy(); n, m = int(i * SR), int(o * SR); a[:n] *= np.linspace(0, 1, n); a[-m:] *= np.linspace(1, 0, m); return a
-
-N = int(SR * sec); vbus, hbus, sbus, fxb = (np.zeros(N, np.float32) for _ in range(4))
+N = int(SR * sec); vbus, fxb = np.zeros(N, np.float32), np.zeros(N, np.float32)
 def put(bus, a, at, g=0.0):
     i = max(0, int(at * SR)); s = a[: max(0, N - i)]; bus[i:i + len(s)] += s * db(g)
+def dense(a): a = ff(a / np.abs(a).max() * .5, "acompressor=threshold=0.09:ratio=4:attack=2:release=60:makeup=2"); a = a / np.abs(a).max(); return np.tanh(a * 1.9) / np.tanh(1.9)
 VOICE = "highpass=f=75,equalizer=f=220:t=q:w=1:g=-1.5,equalizer=f=3200:t=q:w=1:g=2,acompressor=threshold=0.1:ratio=3.5:attack=6:release=90:makeup=2"
 VL = -14.6  # lektor
-for L in vo:
-    if L in REFRAIN: continue
-    a = ff(load(os.path.join(PUB, vo[L]["file"])), VOICE); q = np.pad(a, (0, max(0, int(.45 * SR) - len(a)))); a *= db(VL - lufs(q) - (1 if L == 17 else 0))  # szept 3 dB ciszej
-    for l, s0, s1, at in clips:
-        if l == L: put(vbus, fades(a[int(s0 * SR):int(s1 * SR)]), at)
-# okrzyk: 4× ten sam oryginalny głos, najgłośniejszy element; w kulminacji pogłos wagonu
-def dense(a, ceil=0.0):
-    a = ff(a / np.abs(a).max() * .5, "acompressor=threshold=0.09:ratio=4:attack=2:release=60:makeup=2"); a = a / np.abs(a).max(); a = np.tanh(a * 1.9) / np.tanh(1.9); return a
-P = {n: load(os.path.join(SFXD, f"pat{n}.wav")) for n in PAT}
-for n in P: P[n] = dense(P[n]); P[n] *= db(VL + 3.6 - lufs(P[n]))
+for c in clips:
+    a = VOX[c["key"]]; a = ff(a[int(c["s0"] * SR):int(c["s1"] * SR)], VOICE + (f",atempo={c['k']}" if c["k"] != 1 else "")); a *= db(VL + c["g"] - lufs(a)); put(vbus, fades(a), c["at"])
+a = LACH[: int(1.75 * SR)]; put(vbus, fades(a * db(VL - 5 - lufs(a)), .01, .3), lach - .55)  # Oma chichocze pod końcem zdania, urywa się przed swoją kwestią
+for q in leise_ja: put(vbus, fades(LEISE * db(VL - 13 - lufs(LEISE))), q["s"] / FPS - .04)  # ledwo słyszalne „Ja?”
+# okrzyki: ten sam rytm, rosnąca liczba głosów; chór = głosy przesunięte o kilka ms + kopie ±, echo doliny tylko z własnych nagrań
+def shift(a, r): b = ff(a, f"asetrate={int(SR * r)},aresample={SR},atempo={1 / r:.5f}"); return np.pad(b, (0, max(0, len(a) - len(b))))[: len(a)]
+SH = []
 for s in shouts:
-    y = fades(P[s["pat"]][: int(PAT[s["pat"]] * SR)], .003, .04)
-    if s["who"] == "alleNah":  # całe miasto: ten sam głos + krótkie echa doliny
-        z = np.concatenate([y, np.zeros(int(.5 * SR), np.float32)])
-        for d, g in ((.13, .3), (.27, .2), (.42, .12)): n = int(d * SR); z[n:n + len(y)] += (filt(y, "low", 3500) * g)[: len(z) - n]
-        y = z
-    put(sbus, y, s["s"] / FPS)
-
-# Huss = klakson autobusu: własny chór + dwutonowy klakson w tym samym rytmie
-def horn(d):
-    u = np.arange(int(d * SR)) / SR; w = sum(np.sign(np.sin(2 * np.pi * f * u)) * .35 + np.sin(2 * np.pi * f * u) for f in (311.1, 392.0, 466.2))
-    return fades(filt(w.astype(np.float32), "low", 2600) * 0.3, 0.008, 0.03)
-# B-47: klakson 0.5 zagłuszał „Huss” (Whisper nie słyszał); źródło i poziom klaksonu wybrane pomiarem, wariant przez HUSS_V="x2c|chor:poziom"
-HSRC, HORN = os.environ.get("HUSS_V", "x2c:0").split(":"); HORN = float(HORN)
-hs = load(os.path.join(PUB, "stadt", "e07", "huss_x2c.wav") if HSRC == "x2c" else os.path.join(SFXD, "huss.wav")); hs = fades(hs[: int(HUSS_D * SR)].copy(), .002, .02)
-def shift(a, semi):
-    r = 2 ** (semi / 12); b = ff(a, f"asetrate={int(SR * r)},aresample={SR},atempo={1 / r:.5f}"); return np.pad(b, (0, max(0, len(a) - len(b))))[: len(a)]
-ch = hs.copy()
-for semi, d, g in () if HSRC == "x2c" else ((3, .018, .5), (-3, .031, .5), (-5, .012, .35)): n = int(d * SR); ch[n:] += shift(hs, semi)[: len(hs) - n] * g
-hn = np.zeros_like(ch)
-for a, b in HUSS_W: q = horn(b - a + 0.03); i = int(a * SR); q = q[: len(hn) - i]; hn[i:i + len(q)] += q
-ch = ch / np.abs(ch).max() + hn / np.abs(hn).max() * HORN
-ch = dense(ch); ch *= db(VL + 2.3 - lufs(ch))
-sf.write(os.path.join(E, "huss.wav"), ch / max(1, np.abs(ch).max() * 1.05), SR, subtype="PCM_16")
-for L in REFRAIN: put(hbus, ch, ls(L) / FPS)
-
-h01 = lambda x: np.modf(np.abs(np.sin(np.floor(x) * 127.1) * 43758.5453))[0]
-def synth(name):
-    rng = np.random.default_rng(1); n = int(SR * 1.6); u = np.arange(n) / SR; z = rng.standard_normal(n).astype(np.float32); s = lambda f: np.sin(2 * np.pi * f * u)
-    if name == "BRAKE": ph = 2 * np.pi * np.cumsum(2300 - 500 * u + 40 * s(31)) / SR; y = (np.sin(ph) + .5 * np.sin(1.51 * ph) + filt(z, "band", (1500, 5000)) * .8) * np.clip(u / .03, 0, 1) * np.exp(-u * 4.2)
-    elif name == "DOOR": y = filt(z, "high", 2500) * np.clip(u / .02, 0, 1) * np.exp(-u * 6) + (u > .38) * np.exp(-np.maximum(u - .38, 0) * 28) * s(95) * 1.2
-    elif name == "CRICKET": y = s(4300) * (np.sin(2 * np.pi * 28 * u) > 0) * (((u % .5) < .22)) * (u < 1.25)
-    elif name == "CLUNK": y = (s(70) + .6 * s(143)) * np.exp(-u * 16) + filt(z, "band", (700, 3500)) * np.exp(-u * 40) * 1.5 + (.4 * s(1210) + .3 * s(1873)) * np.exp(-u * 11) * .5
-    elif name == "BELL": y = (s(1890) + .7 * s(2540) + .4 * s(3710)) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 17 * u))) * np.exp(-u * 2.5) * (u < .9)
-    elif name == "SPLASH": y = filt(z, "low", 5000) * np.exp(-u * 5) * np.clip(u / .012, 0, 1) + sum(np.sin(2 * np.pi * f * u * (1 + 4 * u)) * np.exp(-u * 16) * .4 for f in (420, 690))
-    elif name == "REV": ph = 2 * np.pi * np.cumsum(55 + 95 * np.clip(u / .8, 0, 1) ** 1.5) / SR; y = filt((((ph / np.pi) % 2 - 1) + .5 * ((1.5 * ph / np.pi) % 2 - 1)).astype(np.float32), "low", 1600) * np.clip(u / .08, 0, 1) * np.clip((1.4 - u) / .5, 0, 1)
-    elif name == "PIEPS": ph = 2 * np.pi * np.cumsum(1900 + 900 * np.clip(u / .16, 0, 1) ** .6) / SR; y = np.sin(ph) * np.clip(u / .012, 0, 1) * np.clip((.24 - u) / .05, 0, 1)
-    elif name == "SQUEAK": y = sum((u > d) * np.sin(2 * np.pi * np.cumsum(2300 + 900 * np.sin(np.clip((u - d) / .13, 0, 1) * np.pi)) / SR) * np.clip((u - d) / .008, 0, 1) * np.clip((d + .13 - u) / .03, 0, 1) for d in (0, .19))
-    elif name == "THUD": y = np.sin(2 * np.pi * np.cumsum(120 * np.exp(-u * 9) + 42) / SR) * np.exp(-u * 7) * 1.3 + filt(z, "low", 1400) * np.exp(-u * 16) * 1.4 + filt(z, "band", (900, 4200)) * np.exp(-np.maximum(u - .12, 0) * 11) * (u > .12) * .45 * (h01(u * 38) > .5)
-    elif name == "HOOT": f = 190 + 70 * np.sin(np.clip(u / .5, 0, 1) * np.pi) + 6 * s(24); ph = 2 * np.pi * np.cumsum(f) / SR; y = filt((np.sin(ph) + .6 * np.sin(2 * ph) + .5 * np.sin(3 * ph) + .3 * np.sin(5 * ph)).astype(np.float32), "low", 2200) * np.clip(u / .03, 0, 1) * np.clip((.55 - u) / .12, 0, 1)
-    elif name == "CLAP":
-        n2 = int(SR * 2.1); y = np.zeros(n2, np.float32); c0 = filt(rng.standard_normal(2400), "band", (900, 3800)) * np.exp(-np.arange(2400) / SR * 130)
-        for q in np.sort(rng.uniform(0, 1.95, 620)): i = int(q * SR); m = c0 * rng.uniform(.25, 1); y[i:i + len(m)] += m[: n2 - i]
-        uu = np.arange(n2) / SR; y = y * np.clip(uu / .12, 0, 1) * np.clip((2.08 - uu) / .3, 0, 1)
-    elif name == "PLOPP": y = np.sin(2 * np.pi * np.cumsum(420 + 900 * np.clip(u / .05, 0, 1) ** 2) / SR) * np.exp(-u * 38) + (u > .16) * np.sin(2 * np.pi * np.cumsum(470 + 1000 * np.clip((u - .16) / .05, 0, 1) ** 2) / SR) * np.exp(-np.maximum(u - .16, 0) * 38)
-    elif name == "WHISTLE": y = np.sin(2 * np.pi * np.cumsum(2500 - 3300 * u) / SR) * np.clip(u / .02, 0, 1) * np.clip((.42 - u) / .03, 0, 1)
-    elif name == "OINK": y = sum((u > d) * np.clip((u - d) / .015, 0, 1) * np.clip((d + .17 - u) / .05, 0, 1) * filt((((u * f0 * (1 + .25 * np.sin((u - d) * 18))) % 1) * 2 - 1 + .5 * z * (h01(u * 74) > .4)).astype(np.float32), "band", (260, 2100)) for d, f0 in ((0, 150), (.24, 175)))
-    elif name == "SPARKLE": y = sum((u > d) * np.sin(2 * np.pi * f * (u - d)) * np.exp(-np.maximum(u - d, 0) * 7) for d, f in ((0, 1568), (.08, 1976), (.16, 2349), (.24, 3136)))
-    else: raise ValueError(name)
-    y = np.asarray(y, np.float32); return y / np.abs(y).max() * .9
-cache = {}
-for s in sfx:
-    n = s["name"]; cache.setdefault(n, None)
-    if cache[n] is None: cache[n] = synth(n) if n.isupper() else load(os.path.join(SFXD, n + ".wav")); cache[n] = cache[n] / np.abs(cache[n]).max() * .9
-    put(fxb, cache[n], s["f"] / FPS, s["g"])
-
-# muzyka: 119 BPM, a-Moll (Am F C G), stopa 4/4, klaskanie, bas na „i”, akordy, własna melodia
-hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-CH = [(45, (57, 60, 64, 69)), (41, (57, 60, 65, 69)), (48, (55, 60, 64, 67)), (43, (55, 59, 62, 67))]
-MEL = [76, None, 76, 79, 81, None, 79, 76, 77, None, 77, 81, 84, 81, 79, None, 79, None, 79, 76, 72, None, 74, 76, 74, None, 74, 71, 74, 76, 79, None]
-def full(d):
-    n = int((d + .3) * SR); y = np.zeros(n, np.float32); rng = np.random.default_rng(8)
-    def nt(at, w):
-        i = int(at * SR); w = w[: max(0, n - i)]; y[i:i + len(w)] += w
-    def saw(f, L, det=(.994, 1, 1.006)):
-        u = np.arange(int(L * SR)) / SR; return sum(((u * f * q + .3 * k) % 1) * 2 - 1 for k, q in enumerate(det)) / len(det), u
-    for b in range(int(d / BEAT) + 1):
-        at = b * BEAT; bass, c = CH[(b // 4) % 4]; u = np.arange(int(.34 * SR)) / SR
-        nt(at, (np.sin(2 * np.pi * (47 * u + 6.5 * (1 - np.exp(-u * 32)))) * np.exp(-u * 9) * .95).astype(np.float32))
-        if b % 2: nt(at, filt(rng.standard_normal(len(u)), "band", (900, 6500)) * np.exp(-u * 20) * .5)
-        nt(at + BEAT / 2, filt(rng.standard_normal(4800), "high", 7000) * np.exp(-np.arange(4800) / SR * 45) * .22)
-        for h in (.5, .75): w, q = saw(hz(bass), BEAT * .24); nt(at + h * BEAT, fades(filt(w, "low", 700), .004, .02) * .5)
-        for h in (0, .75) if b % 2 == 0 else (.5,):
-            q = np.arange(int(.26 * SR)) / SR; w = sum(saw(hz(m + 12), .26)[0] for m in c); nt(at + h * BEAT, filt(w, "band", (300, 4200)) * np.exp(-q * 9) * .13)
-        for h in range(2):
-            m = MEL[(b * 2 + h) % len(MEL)]
-            if m: q = np.arange(int(.3 * SR)) / SR; nt(at + h * BEAT / 2, ((np.sin(2 * np.pi * hz(m) * q) + .35 * np.sin(4 * np.pi * hz(m) * q) + .3 * np.sign(np.sin(2 * np.pi * hz(m) * q)) * .5) * np.exp(-q * 6) * np.clip(q / .004, 0, 1) * .3).astype(np.float32))
-    y = np.tanh(y * 1.2); y = y[: int((d + .15) * SR)]; return fades(y, .003, .15)
-def pad(n):
-    y = np.zeros(n + SR * 3, np.float32); step = BEAT * 4; k = 0
-    while k * step < n / SR:
-        L = int((step + .5) * SR); u = np.arange(L) / SR; c = CH[k % 4][1]
-        w = sum(np.sin(2 * np.pi * hz(m) * u * q) for m in c for q in (.998, 1.002)) + .25 * sum(np.sin(4 * np.pi * hz(m) * u) for m in c)
-        i = int(k * step * SR); y[i:i + L] += (w * np.clip(u / .4, 0, 1) * np.clip((step + .5 - u) / .5, 0, 1)).astype(np.float32); k += 1
-    return filt(y[:n], "high", 230)
-mus = np.zeros(N, np.float32); LV = {"hook": -14, "party": -4, "final": -8}; on = np.zeros(N, np.float32)
-for s in segs:
-    y = full(s["e"] - s["s"]); y *= db(VL + LV[s["k"]] - lufs(y)); put(mus, y, s["s"]); on[int(s["s"] * SR):int(s["e"] * SR)] = 1
+    L = int(1.9 * SR); y = np.zeros(L, np.float32)
+    for i, f in enumerate(s["files"]):
+        h = s["wort"] == "Horst!"; q = RUF[f] / np.abs(RUF[f]).max(); d = int((i * 7 % 5) * (.002 if h else .004) * SR)
+        if s["slow"] == 1: q = fades(q[: int(BEAT * SR)], .001, .03)
+        y[d:d + len(q)] += q * (.45 if h and i else 1)  # przy równych głosach „Horst” był niezrozumiały (pomiar 26.12)
+        if s["n"] >= 5 and s["wort"] != "Horst!" and i < 4: q2 = shift(q, (.92, 1.07, .88, 1.12)[i]); d = int((.012 + .006 * i) * SR); y[d:d + len(q2)] += q2 * .45
+    y = dense(y); dry = y.copy()
+    for d, g in ((.13, .22), (.27, .14), (.42, .09))[: s["echo"]]: n = int(d * SR); y[n:] += filt(dry, "low", 3200)[: L - n] * g
+    SH.append(fades(y * db(VL + 3.9 + s["g"] - lufs(y[: s["slow"] * int(BEAT * SR)])), .003, .2))
+for s in sfx: put(fxb, FX[s["name"]], s["f"] / FPS, s["g"])
 smooth = lambda m, d: np.convolve(m, np.ones(int(d * SR)) / int(d * SR), "same").astype(np.float32)
-pd = pad(N); pd *= db(VL - 18 - lufs(pd)); pg = 1 - on
-q0, q1 = ls(16) / FPS, ls(18) / FPS; pg[int(q0 * SR):int(q1 * SR)] = 0  # wdech, pieps, krzyk, stop: cisza pod spodem
-mus += pd * smooth(pg, .15)
-cut = np.ones(N, np.float32)
-for s in shouts: cut[max(0, int((s["s"] / FPS - .03) * SR)):int(s["e"] / FPS * SR)] = db(-20)
-rest = (mus + fxb) * smooth(cut, .03)
-for L in REFRAIN: a, b = int(ls(L) / FPS * SR), int(le(L) / FPS * SR); rest[a:b] *= db(-9)
-mix = vbus + hbus + sbus + rest; mix[-int(.35 * SR):] *= np.linspace(1, 0, int(.35 * SR))
+def env(iv, g, pre=.05, post=.08, sm=.07):  # 1 → g w podanych przedziałach (klatki)
+    m = np.ones(N, np.float32)
+    for a, b in iv: m[max(0, int((a / FPS - pre) * SR)):int((b / FPS + post) * SR)] = db(g)
+    return smooth(m, sm)
+SP = [(l["s"], l["e"]) for l in lines if l["art"] != "okrzyk"]; RF = [(l["s"], l["e"]) for l in lines if l["art"] == "okrzyk"]
+mb = np.zeros(N, np.float32); ref = lufs(MUS[int(2 * SR):int(12 * SR)])
+for m in mus: i = int(m["src"] * SR) - int(.004 * SR); a = MUS[i:i + int((m["e"] - m["s"]) * SR)]; put(mb, fades(a, .003, .025), m["s"], VL - 3.5 + m["lv"] - ref)
+sp = (1 - env(SP, -200)); sp = np.clip(sp, 0, 1); mid = filt(mb, "band", (900, 4200)); mb = (mb - .55 * mid * sp) * env(SP, -8.5) * env(RF, -5)  # pod lektorem: ciszej i z miejscem na 1–4 kHz
+rng = np.random.default_rng(3); wind = filt(rng.standard_normal(N), "band", (150, 900)); wind *= db(-31) / np.sqrt(np.mean(wind ** 2)); w = np.ones(N, np.float32)
+for a, b, g in stille: w[int(a * SR):int(b * SR)] = db(g)  # celowe pauzy
+rest = mb + fxb * env(SP, -2) * env(RF, -4) + wind * smooth(w, .04)
+fin = np.ones(N, np.float32); k = int(.03 * SR); fin[-k:] = np.linspace(1, 0, k)
 
 def tp(a): return 20 * np.log10(np.abs(resample_poly(a, 4, 1)).max())
-def lim(a, ceil=-2.5):  # limiter z 4× nadpróbkowaniem
-    return ff(a, f"aresample=192000,alimiter=limit={db(ceil):.4f}:attack=3:release=50:level=false,aresample={SR}")[:N]
+def lim(a, ceil=-2.5): return ff(a, f"aresample=192000,alimiter=limit={db(ceil):.4f}:attack=3:release=50:level=false,aresample={SR}")[:N]  # limiter z 4× nadpróbkowaniem
 INT = lambda a: METER.integrated_loudness(np.stack([a, a], 1))  # B-46: plik jest stereo, więc +3 dB względem mono
-g = -13.5 - INT(mix)
-for _ in range(5):
-    out = lim(mix * db(g)); d = -13.5 - INT(out); g += d
-    if abs(d) < .1: break
-I, T = INT(out), tp(out)
-sf.write(os.path.join(E, "mix.wav"), np.stack([out, out], 1), SR, subtype="PCM_16")
-# kontrola: okrzyk vs lektor, pad vs lektor, LRA
 seg = lambda a, s, e: a[int(s / FPS * SR):int(e / FPS * SR)]
-vo_l = np.median([lufs(seg(out, l["s"], l["e"])) for l in lines if l["line"] not in (2, 30, 17) and l["line"] < 100])
-sh_l = [lufs(seg(out, s["s"], s["e"])) for s in shouts]; hu_l = [lufs(seg(out, ls(L), le(L))) for L in REFRAIN]
-lra = subprocess.run(["ffmpeg", "-hide_banner", "-i", os.path.join(E, "mix.wav"), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
-ff_i = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", lra)[-1]); lra = float(re.findall(r"LRA:\s+([\d.]+) LU", lra)[-1])
-print(f"I {I:.1f} LUFS (ffmpeg {ff_i}), TP {T:.1f} dBTP, LRA {lra}; lektor {vo_l:.1f}, okrzyki {[round(float(q), 1) for q in sh_l]}, Huss {[round(float(q), 1) for q in hu_l]}; pad {lufs(pd) - VL:.0f} dB")
-err = []
+extra = np.zeros(len(shouts))
+for rund in range(5):  # limiter zjada okrzyki: podnieś dokładnie te, którym brakuje, i zmierz jeszcze raz
+    sbus = np.zeros(N, np.float32)
+    for s, y, x in zip(shouts, SH, extra): put(sbus, y, s["s"] / FPS, x)
+    mix = (vbus + sbus + rest) * fin; g = -13.5 - INT(mix)
+    for _ in range(5):
+        out = lim(mix * db(g)); d = -13.5 - INT(out); g += d
+        if abs(d) < .1: break
+    vo_l = float(np.median([lufs(seg(out, l["s"], l["e"])) for l in lines if l["art"] == "lektor"])); sh_l = np.array([lufs(seg(out, s["s"], s["e"])) for s in shouts])
+    k = shouts.index(top); need = np.array([vo_l + 3.7] * len(shouts)); need[k] = max(need[k], sh_l[0] + 1.2); miss = np.maximum(0, need - sh_l)
+    if miss.max() < .05: break
+    extra += miss * 1.3
+out = np.pad(out, (0, max(0, N - len(out)))); I, T = INT(out), tp(out); MP = os.path.join(E, "mix.wav")
+sf.write(MP, np.stack([out, out], 1), SR, subtype="PCM_16")
+r = subprocess.run(["ffmpeg", "-hide_banner", "-i", MP, "-af", "ebur128,silencedetect=n=-45dB:d=0.8", "-f", "null", "-"], capture_output=True, text=True).stderr
+ff_i = float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r)[-1]); lra = float(re.findall(r"LRA:\s+([\d.]+) LU", r)[-1]); sil = re.findall(r"silence_start: ([\d.]+)", r)
+rms = lambda a: 20 * np.log10(np.sqrt(np.mean(a ** 2)) + 1e-9); still2 = stille[-2]; q2 = rms(out[int((still2[0] + .08) * SR):int(still2[1] * SR)])
+hop_ = int(.05 * SR); leise = [rms(out[i:i + hop_]) < -38 for i in range(0, N - hop_, hop_)]; gaps, i = [], 0  # przerwy >0,3 s (wzór: 0), dozwolone tylko celowe (ruhe)
+while i < len(leise):
+    j = i
+    while j < len(leise) and leise[j]: j += 1
+    if (j - i) * .05 > .3 and not any(a - .15 <= i * .05 and j * .05 <= b + .15 for a, b, _ in stille): gaps.append((round(i * .05, 2), round(j * .05, 2)))
+    i = max(j, i + 1)
+print(f"I {I:.1f} LUFS (ffmpeg {ff_i}), TP {T:.1f} dBTP, LRA {lra}; lektor {vo_l:.1f}, okrzyki {[round(float(q), 1) for q in sh_l]}; cisza przed „Horst?” {q2:.0f} dB; muzyka/lektor {lufs(mb) - VL:.0f} dB")
 if abs(I + 13.5) > .4 or abs(ff_i + 13.5) > .4: err.append(f"głośność {I:.1f} / ffmpeg {ff_i} (B-46)")
 if T > -2: err.append(f"TP {T:.1f} > -2 (B-41)")
-if min(sh_l) - vo_l < 3.5: err.append(f"okrzyk tylko {min(sh_l) - vo_l:.1f} dB nad lektorem")
-if min(hu_l) - vo_l < 1: err.append("Huss za cicho (B-03)")
+if sh_l.min() - vo_l < 3.5: err.append(f"okrzyk tylko {sh_l.min() - vo_l:.1f} dB nad lektorem")
+if sh_l[k] < sh_l[0] + 1: err.append(f"kulminacja tylko {sh_l[k] - sh_l[0]:.1f} dB nad hookiem")
 if lra > 5: err.append(f"LRA {lra}")
+elif lra > 3.5: print(f"uwaga: LRA {lra}, wzór ma 2,8")
+if gaps: err.append(f"przerwy w dźwięku {gaps[:5]}")
+if sil: err.append(f"cisza >0,8 s od {sil[:4]}")
+if q2 > -36: err.append(f"przed „Horst?” za głośno: {q2:.0f} dB")
 print("BŁĘDY: " + "; ".join(err) if err else f"OK {TOTAL} klatek"); sys.exit(bool(err))

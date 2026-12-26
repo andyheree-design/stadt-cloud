@@ -5,6 +5,39 @@
 import json, os, re, subprocess, sys
 
 HUSS = re.compile(r"\bh[aouü]+[sß]+h?\b", re.I)
+# Odcinek bez Hussa: timeline.json ma "chant": {"start": "patrick", "final": "horst"} i te słowa sprawdzamy zamiast Huss (E09, decyzja użytkownika 26.12)
+SLOWA = {"huss": HUSS, "patrick": re.compile(r"\bpatri(?:ck|c|k)s?\b", re.I)}
+def wzorzec(slowo): return SLOWA.get(slowo.lower()) or re.compile(rf"\b{re.escape(slowo)}\b", re.I)
+
+def chant_linie(T, slowo):
+    # tylko prawdziwe okrzyki (art "okrzyk", same te słowa): imię wypowiedziane przez lektora się nie liczy
+    n = lambda s: re.sub(r"[^\wäöüß]", "", s.lower())
+    return [l for l in sorted(T["lines"], key=lambda l: l["s"]) if l.get("art") == "okrzyk" and l.get("words") and all(n(w["t"]) == slowo.lower() for w in l["words"])]
+
+def slychac(p, s, e, rx, ile, modele):
+    # okno = tylko sam okrzyk; ile = minimalna liczba trafień
+    for mid in modele:
+        for o in (0.4, 0.15, 0.0):
+            segs, _ = _model(mid).transcribe(pcm(p, max(0, s - o), e - s + o + 0.2), language="de", beam_size=1, vad_filter=False, condition_on_previous_text=False)
+            t = " ".join(x.text for x in segs).strip()
+            if len(rx.findall(t)) >= ile: return t
+    return None
+
+def odcinek_chant(p, dur):
+    # Film z chmury nazywa się zawsze oddanie.mp4, więc odcinek rozpoznajemy po DŹWIĘKU: ta sama długość i ta sama obwiednia co mix.wav.
+    # Brak pewnego dopasowania = zwykła bramka Huss (nigdy łagodniej).
+    import glob, numpy as np
+    root = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public", "stadt")
+    def ob(f):
+        a = pcm(f, 0, dur + 1); n = len(a) // 800; return np.sqrt(np.mean(a[:n * 800].reshape(n, 800) ** 2, 1))
+    for f in sorted(glob.glob(os.path.join(root, "e*", "timeline.json"))):
+        try: T = json.load(open(f, encoding="utf-8"))
+        except Exception: continue
+        m = os.path.join(os.path.dirname(f), "mix.wav")
+        if not T.get("chant") or not os.path.exists(m) or abs(T["frames"] / T["fps"] - dur) > 0.3: continue
+        a, b = ob(p), ob(m); n = min(len(a), len(b)) - 4
+        if n > 100 and max(np.corrcoef(a[i:i + n], b[:n])[0, 1] for i in range(4)) > 0.9: return T
+    return None
 
 def run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -106,6 +139,15 @@ def check(p):
             if bad: errs.append(f"B-49 mignięcie: {len(bad)} klatek, np. {', '.join(f'{i / fps:.2f} s ({ys[i]:.0f})' for i in bad[:6])}")
             if sum(ys) / len(ys) < 40:
                 errs.append(f"obraz za ciemny: średni YAVG {sum(ys)/len(ys):.0f} < 40")
+    T = odcinek_chant(p, dur)
+    if T:
+        # te same dwa miejsca co Huss: pierwsze 8 s i ostatnie 10 s
+        F = T["fps"]; best = _best_model_id(); mod = ["small"] + ([best] if best != "small" else [])
+        for gdzie, slowo, wybor in (("start", T["chant"]["start"], lambda L: next((l for l in L if l["s"] / F <= 8), None)), ("puenta", T["chant"]["final"], lambda L: next((l for l in L[::-1] if l["s"] / F >= dur - 10), None))):
+            l = wybor(chant_linie(T, slowo)); t = l and slychac(p, l["s"] / F, l["e"] / F, wzorzec(slowo), 1, mod)
+            if t: info.append(f"„{slowo}” {gdzie} @{l['s'] / F:.2f} s: {t[:40]}")
+            else: errs.append(f"okrzyk „{slowo}” NIESŁYSZALNY ({gdzie}: {'pierwsze 8 s' if gdzie == 'start' else 'ostatnie 10 s'}, Whisper)")
+        return errs, info
     h = huss_in(p, 0.5, min(8.0, dur - 1))
     if not h: errs.append("„Huss” NIESŁYSZALNY w pierwszych 8 s (Whisper)")
     else: info.append(f"Huss start @{h[0]} s: {h[1][:40]}")

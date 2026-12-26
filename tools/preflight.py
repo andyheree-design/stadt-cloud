@@ -42,9 +42,14 @@ else:
         l0 = sorted(tl["lines"], key=lambda l: l["s"])[0]
         t0 = " ".join(w["t"] for w in l0.get("words", [])).lower()
         if l0["s"] > 30 or not t0.startswith("in dieser stadt"): zle("B-26", f"hook: pierwsza kwestia ma zaczynać się „In dieser Stadt” ≤0,5 s (jest {l0['s']/60:.2f} s: {t0[:40]!r})")
-    huss = [l for l in tl["lines"] if any(w["t"].lower().startswith("huss") for w in l.get("words", []))]
-    if not any(l["s"] <= 8 * 60 for l in huss): zle("B-03", "brak Huss w pierwszych 8 s (hook)")
-    if not any(l["e"] >= 0.75 * N for l in huss): zle("B-03", "brak Huss w puencie (ostatnie 25%)")
+    chant = tl.get("chant")  # E09+: własny okrzyk zamiast Huss, te same progi; liczą się tylko linie okrzyku, nie imię w ustach lektora
+    if chant:
+        from stadt_gate import chant_linie
+        cs, cf = chant_linie(tl, chant["start"]), chant_linie(tl, chant["final"]); huss, HN = cs + cf, f"okrzyk „{chant['start']}/{chant['final']}”"
+    else:
+        huss = [l for l in tl["lines"] if any(w["t"].lower().startswith("huss") for w in l.get("words", []))]; cs = cf = huss; HN = "Huss"
+    if not any(l["s"] <= 8 * 60 for l in cs): zle("B-03", f"brak {HN} w pierwszych 8 s (hook)")
+    if not any(l["e"] >= 0.75 * N for l in cf): zle("B-03", f"brak {HN} w puencie (ostatnie 25%)")
     sh = sorted(tl["shots"], key=lambda s: s["s"])
     if sh[0]["s"] != 0 or sh[-1]["e"] < N: zle("B-04", f"ujęcia nie pokrywają 0..{N}")
     # B-12: tempo — średnie ujęcie ≤1,40 s (E05 1,33 / E06 1,39); E07+ cel ≤1,30
@@ -79,7 +84,7 @@ elif tl:
         seg = lambda l: a[int(l["s"] / 60 * sr):int(l["e"] / 60 * sr)]
         hu = [db(seg(l)) for l in huss]; vo = [db(seg(l)) for l in tl["lines"] if l not in huss]
         if hu and vo and min(hu) < np.median(vo) + 1.0:
-            zle("B-03", f"Huss za cichy: min {min(hu):.1f} dB vs narracja {np.median(vo):.1f} dB (ma być głośniejszy)")
+            zle("B-03", f"{HN} za cichy: min {min(hu):.1f} dB vs narracja {np.median(vo):.1f} dB (ma być głośniejszy)")
     except ImportError:
         uwagi.append("numpy niedostępny — pomijam pomiar mix.wav (NIE używać python -I, B-09)")
 
@@ -178,7 +183,7 @@ if kp.exists() and re.search(r"<group[^>]*>\s*<Town", kp.read_text(encoding="utf
 import hashlib
 if int(re.sub(r"\D", "", E) or 0) >= 8:
     dm = ROOT / "public/stadt" / E.lower(); ok_ = dm / "huss_ok.txt"; mx = dm / "mix.wav"
-    if not (ok_.exists() and mx.exists() and ok_.read_text().strip() == hashlib.sha256(mx.read_bytes()).hexdigest()): zle("B-47", "Huss niesprawdzony dla tego mix.wav — bash tools/chmura.sh build " + E.lower())
+    if not (ok_.exists() and mx.exists() and ok_.read_text().strip() == hashlib.sha256(mx.read_bytes()).hexdigest()): zle("B-47", "Huss/okrzyk niesprawdzony dla tego mix.wav — bash tools/chmura.sh build " + E.lower())
 
 # B-24: emoji w komentarzach (CommentJail) renderuje się jako krzaczek
 if shots_src.exists():

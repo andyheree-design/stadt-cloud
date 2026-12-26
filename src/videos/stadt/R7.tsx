@@ -169,7 +169,7 @@ export const R7: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: V
     <group position={[0, S * 3, 0]} scale={[1 + 0.38 * b, 1 + 0.06 * b, 1 + 0.45 * b]}><Torso7 look={look} cloth={cloth} accent={accent} skin={skin} /></group>
     {arm(-1, q.rArmX, -q.rArmZ - 0.05 - 0.16 * b, children)}{arm(1, q.lArmX, -q.lArmZ + 0.05 + 0.16 * b)}
     <mesh position={[0, S * 4.05, 0]} castShadow><cylinderGeometry args={[S * 0.34 * hw, S * 0.42 * hw, S * 0.3, 24]} /><M7 c={skin} f="skin" /></mesh>
-    <group position={[0, S * (4.0 + 0.62 * (look.head ?? 1)), 0]} rotation={[q.talk, q.talk * 0.6, 0]} scale={look.head ?? 1}>
+    <group position={[0, S * (4.0 + 0.62 * (look.head ?? 1)), 0]} rotation={[q.talk + (pose.kopf?.[0] ?? 0), q.talk * 0.6 + (pose.kopf?.[1] ?? 0), 0]} scale={look.head ?? 1}>
       <mesh geometry={headGeo!} castShadow receiveShadow scale={[1.02, 1, 1]}><M7 c={skin} f="skin" r={0.5} /></mesh><mesh geometry={faceGeo} scale={[1.022, 1, 1.004]}><meshStandardMaterial map={ftex} transparent roughness={0.42} depthWrite={false} polygonOffset polygonOffsetFactor={-2} /></mesh>
       <mesh position={[0, -S * 0.1, HEAD_R * 1.0]} scale={[1, 0.86, 0.9]} castShadow><sphereGeometry args={[S * 0.088, 18, 14]} /><M7 c={shade(skin, 0.97)} r={0.45} /></mesh>
       {[-1, 1].map((s) => <group key={s} position={[s * HEAD_R * 1.03, -S * 0.02, -S * 0.02]} rotation={[0, s * 0.35, s * -0.1]}><mesh scale={[0.42, 1, 0.8]} castShadow><sphereGeometry args={[S * 0.17, 18, 14]} /><M7 c={skin} r={0.5} /></mesh><mesh position={[s * S * 0.045, 0, S * 0.03]} scale={[0.3, 0.62, 0.5]}><sphereGeometry args={[S * 0.15, 14, 10]} /><M7 c={shade(skin, 0.78)} /></mesh>

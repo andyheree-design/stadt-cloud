@@ -1,0 +1,1297 @@
+[
+ {
+  "line": 1,
+  "who": "A",
+  "text": "In dieser Stadt wohnen wir auf einem riesigen Hasen.",
+  "file": "stadt/e09/vo/l01.wav",
+  "dur": 2.395,
+  "words": [
+   {
+    "w": "In",
+    "s": 0.0,
+    "e": 0.062
+   },
+   {
+    "w": "dieser",
+    "s": 0.088,
+    "e": 0.246
+   },
+   {
+    "w": "Stadt",
+    "s": 0.287,
+    "e": 0.492
+   },
+   {
+    "w": "wohnen",
+    "s": 0.523,
+    "e": 0.738
+   },
+   {
+    "w": "wir",
+    "s": 0.769,
+    "e": 0.862
+   },
+   {
+    "w": "auf",
+    "s": 0.892,
+    "e": 0.985
+   },
+   {
+    "w": "einem",
+    "s": 1.025,
+    "e": 1.231
+   },
+   {
+    "w": "riesigen",
+    "s": 1.28,
+    "e": 1.662
+   },
+   {
+    "w": "Hasen",
+    "s": 1.754,
+    "e": 2.154
+   }
+  ],
+  "key": "l01"
+ },
+ {
+  "line": 3,
+  "who": "A",
+  "text": "Er heißt Patrick, und Patrick hört nie.",
+  "file": "stadt/e09/vo/l03.wav",
+  "dur": 2.2,
+  "words": [
+   {
+    "w": "Er",
+    "s": 0.031,
+    "e": 0.154
+   },
+   {
+    "w": "heißt",
+    "s": 0.191,
+    "e": 0.554
+   },
+   {
+    "w": "Patrick",
+    "s": 0.581,
+    "e": 0.769
+   },
+   {
+    "w": "und",
+    "s": 1.046,
+    "e": 1.138
+   },
+   {
+    "w": "Patrick",
+    "s": 1.185,
+    "e": 1.508
+   },
+   {
+    "w": "hört",
+    "s": 1.548,
+    "e": 1.754
+   },
+   {
+    "w": "nie",
+    "s": 1.815,
+    "e": 2.0
+   }
+  ],
+  "key": "l03"
+ },
+ {
+  "line": 5,
+  "who": "A",
+  "text": "Suppe essen wir hier von der Decke.",
+  "file": "stadt/e09/vo/l05.wav",
+  "dur": 1.662,
+  "words": [
+   {
+    "w": "Suppe",
+    "s": 0.031,
+    "e": 0.462
+   },
+   {
+    "w": "essen",
+    "s": 0.502,
+    "e": 0.708
+   },
+   {
+    "w": "wir",
+    "s": 0.738,
+    "e": 0.831
+   },
+   {
+    "w": "hier",
+    "s": 0.855,
+    "e": 0.954
+   },
+   {
+    "w": "von",
+    "s": 0.985,
+    "e": 1.077
+   },
+   {
+    "w": "der",
+    "s": 1.108,
+    "e": 1.2
+   },
+   {
+    "w": "Decke",
+    "s": 1.237,
+    "e": 1.508
+   }
+  ],
+  "key": "l05"
+ },
+ {
+  "line": 6,
+  "who": "A",
+  "text": "Ich bin Ben und wohne in seinem Ohr.",
+  "file": "stadt/e09/vo/l06.wav",
+  "dur": 1.938,
+  "words": [
+   {
+    "w": "Ich",
+    "s": 0.031,
+    "e": 0.354
+   },
+   {
+    "w": "bin",
+    "s": 0.4,
+    "e": 0.538
+   },
+   {
+    "w": "Ben",
+    "s": 0.6,
+    "e": 0.785
+   },
+   {
+    "w": "und",
+    "s": 0.815,
+    "e": 0.908
+   },
+   {
+    "w": "wohne",
+    "s": 0.969,
+    "e": 1.215
+   },
+   {
+    "w": "in",
+    "s": 1.236,
+    "e": 1.277
+   },
+   {
+    "w": "seinem",
+    "s": 1.312,
+    "e": 1.523
+   },
+   {
+    "w": "Ohr",
+    "s": 1.585,
+    "e": 1.769
+   }
+  ],
+  "key": "l06"
+ },
+ {
+  "line": 9,
+  "who": "A",
+  "text": "Nichts.",
+  "file": "stadt/e09/vo/l09.wav",
+  "dur": 0.462,
+  "words": [
+   {
+    "w": "Nichts",
+    "s": 0.167,
+    "e": 0.292
+   }
+  ],
+  "key": "l09"
+ },
+ {
+  "line": 10,
+  "who": "A",
+  "text": "Bis eines Tages Patrick mit Oma auf eine Klippe zuhüpfte.",
+  "file": "stadt/e09/vo/l10.wav",
+  "dur": 2.613,
+  "words": [
+   {
+    "w": "Bis",
+    "s": 0.031,
+    "e": 0.054
+   },
+   {
+    "w": "eines",
+    "s": 0.095,
+    "e": 0.3
+   },
+   {
+    "w": "Tages",
+    "s": 0.331,
+    "e": 0.608
+   },
+   {
+    "w": "Patrick",
+    "s": 0.654,
+    "e": 0.977
+   },
+   {
+    "w": "mit",
+    "s": 1.008,
+    "e": 1.1
+   },
+   {
+    "w": "Oma",
+    "s": 1.162,
+    "e": 1.346
+   },
+   {
+    "w": "auf",
+    "s": 1.377,
+    "e": 1.469
+   },
+   {
+    "w": "eine",
+    "s": 1.494,
+    "e": 1.592
+   },
+   {
+    "w": "Klippe",
+    "s": 1.633,
+    "e": 1.9
+   },
+   {
+    "w": "zuhüpfte",
+    "s": 1.962,
+    "e": 2.392
+   }
+  ],
+  "key": "l10"
+ },
+ {
+  "line": 11,
+  "who": "A",
+  "text": "Die ganze Stadt schrie.",
+  "file": "stadt/e09/vo/l11.wav",
+  "dur": 1.2,
+  "words": [
+   {
+    "w": "Die",
+    "s": 0.031,
+    "e": 0.138
+   },
+   {
+    "w": "ganze",
+    "s": 0.19,
+    "e": 0.446
+   },
+   {
+    "w": "Stadt",
+    "s": 0.498,
+    "e": 0.754
+   },
+   {
+    "w": "schrie",
+    "s": 0.769,
+    "e": 1.0
+   }
+  ],
+  "key": "l11"
+ },
+ {
+  "line": 12,
+  "who": "A",
+  "text": "Der Polizist gab ihm einen Strafzettel.",
+  "file": "stadt/e09/vo/l12.wav",
+  "dur": 1.777,
+  "words": [
+   {
+    "w": "Der",
+    "s": 0.031,
+    "e": 0.054
+   },
+   {
+    "w": "Polizist",
+    "s": 0.085,
+    "e": 0.485
+   },
+   {
+    "w": "gab",
+    "s": 0.515,
+    "e": 0.608
+   },
+   {
+    "w": "ihm",
+    "s": 0.638,
+    "e": 0.731
+   },
+   {
+    "w": "einen",
+    "s": 0.762,
+    "e": 0.915
+   },
+   {
+    "w": "Strafzettel",
+    "s": 0.952,
+    "e": 1.531
+   }
+  ],
+  "key": "l12"
+ },
+ {
+  "key": "nase",
+  "who": "A",
+  "text": "Oma wohnt auf der Nase und lacht nur.",
+  "file": "stadt/e09/vo2/nase.wav",
+  "dur": 1.962,
+  "words": [
+   {
+    "w": "oma",
+    "s": 0.038,
+    "e": 0.254
+   },
+   {
+    "w": "wohnt",
+    "s": 0.285,
+    "e": 0.469
+   },
+   {
+    "w": "auf",
+    "s": 0.5,
+    "e": 0.592
+   },
+   {
+    "w": "der",
+    "s": 0.608,
+    "e": 0.715
+   },
+   {
+    "w": "nase",
+    "s": 0.746,
+    "e": 1.1
+   },
+   {
+    "w": "und",
+    "s": 1.208,
+    "e": 1.315
+   },
+   {
+    "w": "lacht",
+    "s": 1.377,
+    "e": 1.623
+   },
+   {
+    "w": "nur",
+    "s": 1.669,
+    "e": 1.869
+   }
+  ]
+ },
+ {
+  "key": "zog",
+  "who": "A",
+  "text": "Ich zog sogar mein Haus aus seinem Ohr.",
+  "file": "stadt/e09/vo2/zog.wav",
+  "dur": 1.715,
+  "words": [
+   {
+    "w": "ich",
+    "s": 0.038,
+    "e": 0.146
+   },
+   {
+    "w": "zog",
+    "s": 0.208,
+    "e": 0.377
+   },
+   {
+    "w": "sogar",
+    "s": 0.408,
+    "e": 0.608
+   },
+   {
+    "w": "mein",
+    "s": 0.638,
+    "e": 0.792
+   },
+   {
+    "w": "haus",
+    "s": 0.823,
+    "e": 1.038
+   },
+   {
+    "w": "aus",
+    "s": 1.085,
+    "e": 1.162
+   },
+   {
+    "w": "seinem",
+    "s": 1.192,
+    "e": 1.408
+   },
+   {
+    "w": "ohr",
+    "s": 1.469,
+    "e": 1.623
+   }
+  ]
+ },
+ {
+  "key": "klar",
+  "who": "A",
+  "text": "Da wurde mir klar, warum Oma immer lacht.",
+  "file": "stadt/e09/vo2/klar.wav",
+  "dur": 1.9,
+  "words": [
+   {
+    "w": "da",
+    "s": 0.038,
+    "e": 0.115
+   },
+   {
+    "w": "wurde",
+    "s": 0.146,
+    "e": 0.3
+   },
+   {
+    "w": "mir",
+    "s": 0.331,
+    "e": 0.423
+   },
+   {
+    "w": "klar",
+    "s": 0.469,
+    "e": 0.638
+   },
+   {
+    "w": "warum",
+    "s": 0.685,
+    "e": 0.946
+   },
+   {
+    "w": "oma",
+    "s": 1.023,
+    "e": 1.238
+   },
+   {
+    "w": "immer",
+    "s": 1.331,
+    "e": 1.485
+   },
+   {
+    "w": "lacht",
+    "s": 1.546,
+    "e": 1.808
+   }
+  ]
+ },
+ {
+  "key": "sagte",
+  "who": "A",
+  "text": "Da sagte Oma:",
+  "file": "stadt/e09/vo2/sagte.wav",
+  "dur": 0.669,
+  "words": [
+   {
+    "w": "da",
+    "s": 0.038,
+    "e": 0.1
+   },
+   {
+    "w": "sagte",
+    "s": 0.146,
+    "e": 0.346
+   },
+   {
+    "w": "oma",
+    "s": 0.408,
+    "e": 0.577
+   }
+  ]
+ },
+ {
+  "key": "stehen",
+  "who": "A",
+  "text": "Der Hase blieb sofort stehen:",
+  "file": "stadt/e09/vo2/stehen.wav",
+  "dur": 1.346,
+  "words": [
+   {
+    "w": "der",
+    "s": 0.038,
+    "e": 0.146
+   },
+   {
+    "w": "hase",
+    "s": 0.192,
+    "e": 0.438
+   },
+   {
+    "w": "blieb",
+    "s": 0.485,
+    "e": 0.623
+   },
+   {
+    "w": "sofort",
+    "s": 0.654,
+    "e": 0.931
+   },
+   {
+    "w": "stehen",
+    "s": 0.992,
+    "e": 1.254
+   }
+  ]
+ },
+ {
+  "key": "jetzt",
+  "who": "A",
+  "text": "Jetzt hört der Hase in dieser Stadt aufs Wort.",
+  "file": "stadt/e09/vo2/jetzt.wav",
+  "dur": 1.992,
+  "words": [
+   {
+    "w": "jetzt",
+    "s": 0.038,
+    "e": 0.254
+   },
+   {
+    "w": "hört",
+    "s": 0.285,
+    "e": 0.423
+   },
+   {
+    "w": "der",
+    "s": 0.438,
+    "e": 0.531
+   },
+   {
+    "w": "hase",
+    "s": 0.562,
+    "e": 0.838
+   },
+   {
+    "w": "in",
+    "s": 0.885,
+    "e": 0.946
+   },
+   {
+    "w": "dieser",
+    "s": 0.977,
+    "e": 1.177
+   },
+   {
+    "w": "stadt",
+    "s": 1.208,
+    "e": 1.408
+   },
+   {
+    "w": "aufs",
+    "s": 1.454,
+    "e": 1.592
+   },
+   {
+    "w": "wort",
+    "s": 1.638,
+    "e": 1.9
+   }
+  ]
+ },
+ {
+  "key": "wer",
+  "who": "A",
+  "text": "Und wer ist dann Patrick?",
+  "file": "stadt/e09/vo2/wer.wav",
+  "dur": 1.131,
+  "words": [
+   {
+    "w": "und",
+    "s": 0.038,
+    "e": 0.177
+   },
+   {
+    "w": "wer",
+    "s": 0.223,
+    "e": 0.346
+   },
+   {
+    "w": "ist",
+    "s": 0.392,
+    "e": 0.454
+   },
+   {
+    "w": "dann",
+    "s": 0.5,
+    "e": 0.623
+   },
+   {
+    "w": "patrick",
+    "s": 0.669,
+    "e": 1.038
+   }
+  ]
+ },
+ {
+  "key": "hand",
+  "who": "A",
+  "text": "Ganz hinten hob einer die Hand:",
+  "file": "stadt/e09/vo2/hand.wav",
+  "dur": 1.223,
+  "words": [
+   {
+    "w": "ganz",
+    "s": 0.038,
+    "e": 0.208
+   },
+   {
+    "w": "hinten",
+    "s": 0.254,
+    "e": 0.485
+   },
+   {
+    "w": "hob",
+    "s": 0.531,
+    "e": 0.654
+   },
+   {
+    "w": "einer",
+    "s": 0.7,
+    "e": 0.838
+   },
+   {
+    "w": "die",
+    "s": 0.854,
+    "e": 0.946
+   },
+   {
+    "w": "hand",
+    "s": 0.962,
+    "e": 1.177
+   }
+  ]
+ },
+ {
+  "key": "fluester",
+  "who": "A",
+  "text": "Patrick?",
+  "file": "stadt/e09/vo2/fluester.wav",
+  "dur": 0.577,
+  "words": [
+   {
+    "w": "patrick",
+    "s": 0.038,
+    "e": 0.485
+   }
+  ]
+ },
+ {
+  "key": "horst",
+  "who": "A",
+  "text": "Horst?",
+  "file": "stadt/e09/vo2/horst.wav",
+  "dur": 0.592,
+  "words": [
+   {
+    "w": "horst",
+    "s": 0.038,
+    "e": 0.5
+   }
+  ]
+ },
+ {
+  "key": "amt",
+  "who": "A",
+  "text": "Wir haben dafür sogar ein Amt:",
+  "file": "stadt/e09/vo2/amt.wav",
+  "dur": 1.392,
+  "words": [
+   {
+    "w": "wir",
+    "s": 0.038,
+    "e": 0.146
+   },
+   {
+    "w": "haben",
+    "s": 0.192,
+    "e": 0.346
+   },
+   {
+    "w": "dafür",
+    "s": 0.377,
+    "e": 0.592
+   },
+   {
+    "w": "sogar",
+    "s": 0.623,
+    "e": 0.854
+   },
+   {
+    "w": "ein",
+    "s": 0.9,
+    "e": 1.038
+   },
+   {
+    "w": "amt",
+    "s": 1.1,
+    "e": 1.362
+   }
+  ]
+ },
+ {
+  "key": "morgens",
+  "who": "A",
+  "text": "Morgens:",
+  "file": "stadt/e09/vo2/morgens.wav",
+  "dur": 0.577,
+  "words": [
+   {
+    "w": "morgens",
+    "s": 0.038,
+    "e": 0.485
+   }
+  ]
+ },
+ {
+  "key": "mittags",
+  "who": "A",
+  "text": "Mittags:",
+  "file": "stadt/e09/vo2/mittags.wav",
+  "dur": 0.577,
+  "words": [
+   {
+    "w": "mittags",
+    "s": 0.038,
+    "e": 0.485
+   }
+  ]
+ },
+ {
+  "key": "nachts",
+  "who": "A",
+  "text": "Nachts:",
+  "file": "stadt/e09/vo2/nachts.wav",
+  "dur": 0.515,
+  "words": [
+   {
+    "w": "nachts",
+    "s": 0.038,
+    "e": 0.423
+   }
+  ]
+ },
+ {
+  "key": "oma",
+  "who": "Oma",
+  "text": "Der heißt doch Horst.",
+  "file": "stadt/e09/vo2/oma.wav",
+  "dur": 1.287,
+  "words": [
+   {
+    "w": "der",
+    "s": 0.046,
+    "e": 0.157
+   },
+   {
+    "w": "heißt",
+    "s": 0.213,
+    "e": 0.454
+   },
+   {
+    "w": "doch",
+    "s": 0.472,
+    "e": 0.639
+   },
+   {
+    "w": "horst",
+    "s": 0.713,
+    "e": 1.25
+   }
+  ]
+ },
+ {
+  "key": "ja",
+  "who": "Riese",
+  "text": "Ja?",
+  "file": "stadt/e09/vo2/ja.wav",
+  "dur": 1.155,
+  "words": [
+   {
+    "w": "ja",
+    "s": 0.06,
+    "e": 1.012
+   }
+  ]
+ },
+ {
+  "key": "ich",
+  "who": "Patrick",
+  "text": "Ich.",
+  "file": "stadt/e09/vo2/ich.wav",
+  "dur": 0.472,
+  "words": [
+   {
+    "w": "ich",
+    "s": 0.046,
+    "e": 0.361
+   }
+  ]
+ },
+ {
+  "key": "rief",
+  "who": "A",
+  "text": "Der Bürgermeister rief:",
+  "file": "stadt/e09/vo2/rief.wav",
+  "dur": 0.977,
+  "words": [
+   {
+    "w": "der",
+    "s": 0.038,
+    "e": 0.115
+   },
+   {
+    "w": "bürgermeister",
+    "s": 0.162,
+    "e": 0.654
+   },
+   {
+    "w": "rief",
+    "s": 0.7,
+    "e": 0.885
+   }
+  ]
+ },
+ {
+  "key": "neuen",
+  "who": "A",
+  "text": "Wir haben jetzt einen neuen Bürgermeister.",
+  "file": "stadt/e09/vo2/neuen.wav",
+  "dur": 1.731,
+  "words": [
+   {
+    "w": "wir",
+    "s": 0.038,
+    "e": 0.162
+   },
+   {
+    "w": "haben",
+    "s": 0.192,
+    "e": 0.362
+   },
+   {
+    "w": "jetzt",
+    "s": 0.392,
+    "e": 0.577
+   },
+   {
+    "w": "einen",
+    "s": 0.623,
+    "e": 0.777
+   },
+   {
+    "w": "neuen",
+    "s": 0.823,
+    "e": 1.023
+   },
+   {
+    "w": "bürgermeister",
+    "s": 1.069,
+    "e": 1.638
+   }
+  ]
+ },
+ {
+  "key": "rufamt",
+  "who": "A",
+  "text": "Fürs Rufen haben wir sogar ein Amt:",
+  "file": "stadt/e09/vo2/rufamt.wav",
+  "dur": 1.608,
+  "words": [
+   {
+    "w": "fürs",
+    "s": 0.038,
+    "e": 0.208
+   },
+   {
+    "w": "rufen",
+    "s": 0.254,
+    "e": 0.531
+   },
+   {
+    "w": "haben",
+    "s": 0.577,
+    "e": 0.746
+   },
+   {
+    "w": "wir",
+    "s": 0.777,
+    "e": 0.838
+   },
+   {
+    "w": "sogar",
+    "s": 0.869,
+    "e": 1.069
+   },
+   {
+    "w": "ein",
+    "s": 1.115,
+    "e": 1.238
+   },
+   {
+    "w": "amt",
+    "s": 1.3,
+    "e": 1.515
+   }
+  ]
+ },
+ {
+  "key": "warte",
+  "who": "A",
+  "text": "Da läuft nur Warteschleife.",
+  "file": "stadt/e09/vo2/warte.wav",
+  "dur": 1.223,
+  "words": [
+   {
+    "w": "da",
+    "s": 0.038,
+    "e": 0.115
+   },
+   {
+    "w": "läuft",
+    "s": 0.146,
+    "e": 0.315
+   },
+   {
+    "w": "nur",
+    "s": 0.346,
+    "e": 0.454
+   },
+   {
+    "w": "warteschleife",
+    "s": 0.485,
+    "e": 1.131
+   }
+  ]
+ },
+ {
+  "key": "ass",
+  "who": "A",
+  "text": "Und Patrick aß ihn.",
+  "file": "stadt/e09/vo2/ass.wav",
+  "dur": 1.085,
+  "words": [
+   {
+    "w": "und",
+    "s": 0.038,
+    "e": 0.131
+   },
+   {
+    "w": "patrick",
+    "s": 0.192,
+    "e": 0.531
+   },
+   {
+    "w": "aß",
+    "s": 0.623,
+    "e": 0.777
+   },
+   {
+    "w": "ihn",
+    "s": 0.838,
+    "e": 0.992
+   }
+  ]
+ },
+ {
+  "key": "neuerief",
+  "who": "A",
+  "text": "Der neue Bürgermeister rief:",
+  "file": "stadt/e09/vo2/neuerief.wav",
+  "dur": 1.162,
+  "words": [
+   {
+    "w": "der",
+    "s": 0.038,
+    "e": 0.1
+   },
+   {
+    "w": "neue",
+    "s": 0.146,
+    "e": 0.3
+   },
+   {
+    "w": "bürgermeister",
+    "s": 0.346,
+    "e": 0.823
+   },
+   {
+    "w": "rief",
+    "s": 0.869,
+    "e": 1.069
+   }
+  ]
+ },
+ {
+  "key": "suchen",
+  "who": "A",
+  "text": "Wir suchen wieder einen Bürgermeister.",
+  "file": "stadt/e09/vo2/suchen.wav",
+  "dur": 1.7,
+  "words": [
+   {
+    "w": "wir",
+    "s": 0.038,
+    "e": 0.177
+   },
+   {
+    "w": "suchen",
+    "s": 0.238,
+    "e": 0.485
+   },
+   {
+    "w": "wieder",
+    "s": 0.531,
+    "e": 0.731
+   },
+   {
+    "w": "einen",
+    "s": 0.777,
+    "e": 0.946
+   },
+   {
+    "w": "bürgermeister",
+    "s": 0.977,
+    "e": 1.608
+   }
+  ]
+ },
+ {
+  "key": "horstwort",
+  "who": "A",
+  "text": "Jetzt hört Horst in dieser Stadt aufs Wort.",
+  "file": "stadt/e09/vo2/horstwort.wav",
+  "dur": 1.731,
+  "words": [
+   {
+    "w": "jetzt",
+    "s": 0.038,
+    "e": 0.223
+   },
+   {
+    "w": "hört",
+    "s": 0.254,
+    "e": 0.422
+   },
+   {
+    "w": "horst",
+    "s": 0.454,
+    "e": 0.715
+   },
+   {
+    "w": "in",
+    "s": 0.746,
+    "e": 0.792
+   },
+   {
+    "w": "dieser",
+    "s": 0.823,
+    "e": 0.992
+   },
+   {
+    "w": "stadt",
+    "s": 1.023,
+    "e": 1.208
+   },
+   {
+    "w": "aufs",
+    "s": 1.254,
+    "e": 1.392
+   },
+   {
+    "w": "wort",
+    "s": 1.423,
+    "e": 1.7
+   }
+  ]
+ },
+ {
+  "key": "name",
+  "who": "A",
+  "text": "Er heißt Patrick, und Patrick hört nie.",
+  "file": "stadt/e09/vo2/name.wav",
+  "dur": 1.983,
+  "words": [
+   {
+    "w": "er",
+    "s": 0.031,
+    "e": 0.154
+   },
+   {
+    "w": "heißt",
+    "s": 0.191,
+    "e": 0.554
+   },
+   {
+    "w": "patrick",
+    "s": 0.581,
+    "e": 0.769
+   },
+   {
+    "w": "und",
+    "s": 0.909,
+    "e": 1.001
+   },
+   {
+    "w": "patrick",
+    "s": 1.048,
+    "e": 1.371
+   },
+   {
+    "w": "hört",
+    "s": 1.411,
+    "e": 1.617
+   },
+   {
+    "w": "nie",
+    "s": 1.678,
+    "e": 1.863
+   }
+  ]
+ },
+ {
+  "key": "seitwann",
+  "who": "A",
+  "text": "Oma, seit wann weißt du das?",
+  "file": "stadt/e09/vo2/seitwann.wav",
+  "dur": 1.054,
+  "words": [
+   {
+    "w": "oma",
+    "s": 0.038,
+    "e": 0.238
+   },
+   {
+    "w": "seit",
+    "s": 0.315,
+    "e": 0.438
+   },
+   {
+    "w": "wann",
+    "s": 0.469,
+    "e": 0.577
+   },
+   {
+    "w": "weißt",
+    "s": 0.608,
+    "e": 0.777
+   },
+   {
+    "w": "du",
+    "s": 0.808,
+    "e": 0.869
+   },
+   {
+    "w": "das",
+    "s": 0.9,
+    "e": 1.023
+   }
+  ]
+ },
+ {
+  "key": "immer",
+  "who": "Oma",
+  "text": "Schon immer, ihr habt nie gefragt.",
+  "file": "stadt/e09/vo2/immer.wav",
+  "dur": 2.028,
+  "words": [
+   {
+    "w": "schon",
+    "s": 0.046,
+    "e": 0.324
+   },
+   {
+    "w": "immer",
+    "s": 0.398,
+    "e": 0.676
+   },
+   {
+    "w": "ihr",
+    "s": 0.806,
+    "e": 0.898
+   },
+   {
+    "w": "habt",
+    "s": 0.935,
+    "e": 1.139
+   },
+   {
+    "w": "nie",
+    "s": 1.269,
+    "e": 1.38
+   },
+   {
+    "w": "gefragt",
+    "s": 1.417,
+    "e": 1.991
+   }
+  ]
+ },
+ {
+  "key": "klein",
+  "who": "Patrick",
+  "text": "Ich. Ich sage seit dreißig Jahren Ja.",
+  "file": "stadt/e09/vo2/klein.wav",
+  "dur": 2.083,
+  "words": [
+   {
+    "w": "ich",
+    "s": 0.046,
+    "e": 0.25
+   },
+   {
+    "w": "ich",
+    "s": 0.454,
+    "e": 0.565
+   },
+   {
+    "w": "sage",
+    "s": 0.62,
+    "e": 0.861
+   },
+   {
+    "w": "seit",
+    "s": 0.898,
+    "e": 1.046
+   },
+   {
+    "w": "dreißig",
+    "s": 1.083,
+    "e": 1.472
+   },
+   {
+    "w": "jahren",
+    "s": 1.528,
+    "e": 1.806
+   },
+   {
+    "w": "ja",
+    "s": 1.88,
+    "e": 2.028
+   }
+  ]
+ },
+ {
+  "key": "jaleise",
+  "who": "Patrick",
+  "text": "Ja?",
+  "file": "stadt/e09/vo2/jaleise.wav",
+  "dur": 0.38,
+  "words": [
+   {
+    "w": "ja",
+    "s": 0.046,
+    "e": 0.269
+   }
+  ]
+ }
+]

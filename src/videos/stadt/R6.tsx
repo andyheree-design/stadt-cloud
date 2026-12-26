@@ -32,6 +32,7 @@ export type R6Pose = {
   sit?: number;     // 0..1 siedzi (nogi poziomo; siedzisko na y≈0,3)
   mouth?: number;   // 0..6 otwarcie ust (ruch ust zgrany z dźwiękiem); brak = usta z twarzy
   blink?: boolean;
+  kopf?: [number, number]; // obrót głowy [góra/dół, lewo/prawo] (rad)
   beat?: number;    // faza tańca w beatach (zamiast stałych 2,2 Hz)
   six7?: number;    // 0..1 gest „67” (dłonie przed sobą, na zmianę góra/dół)
 };

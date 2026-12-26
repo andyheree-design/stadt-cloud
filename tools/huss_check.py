@@ -5,7 +5,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import stadt_gate as g
 ep = sys.argv[1]; d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public", "stadt", ep); p = os.path.join(d, "mix.wav")
 # okno = tylko sam refren z timeline, min. 2x "Huss" (samo "Haus" z lektora to falszywe trafienie, E08 x2c:0.3)
-T = json.load(open(os.path.join(d, "timeline.json"), encoding="utf-8")); H = [l for l in T["lines"] if "huss" in l["file"].rsplit("/", 1)[-1]]
+T = json.load(open(os.path.join(d, "timeline.json"), encoding="utf-8")); C = T.get("chant")
+if C:  # odcinek z wlasnym okrzykiem zamiast Huss: tak samo min. 2 trafienia w oknie samego okrzyku, w pierwszych 8 s i w ostatnich 10 s
+    F, wynik = T["fps"], []
+    for nr, slowo, ok in ((0, C["start"], lambda l: l["s"] / F <= 8), (-1, C["final"], lambda l: l["s"] / F >= T["frames"] / F - 10)):
+        L = [l for l in g.chant_linie(T, slowo) if ok(l)]; l = L[nr] if L else None
+        wynik.append(l and g.slychac(p, l["s"] / F, l["e"] / F, g.wzorzec(slowo), 2, ("small", "medium"))); print(f"CHANT {slowo}: {wynik[-1]}")
+    if not all(wynik): print("BŁĄD B-47: okrzyk niesłyszalny w miksie"); sys.exit(1)
+    open(os.path.join(d, "huss_ok.txt"), "w").write(hashlib.sha256(open(p, "rb").read()).hexdigest()); sys.exit(0)
+H = [l for l in T["lines"] if "huss" in l["file"].rsplit("/", 1)[-1]]
 assert len(H) >= 2, "brak dwoch refrenow Huss w timeline"
 def hear(l):
     s, e = l["s"] / T["fps"], l["e"] / T["fps"]

@@ -7,7 +7,7 @@ import { getHead, Face, STUD as S } from "./R6";
 import { face7, tufts, fabric } from "./R7";
 
 export type Mode = "sit" | "stand" | "dance" | "cheer" | "run" | "swim" | "stare" | "phone" | "wave";
-export type Guy = { p: [number, number, number]; r: number; m?: Mode; s?: number };
+export type Guy = { p: [number, number, number]; r: number; m?: Mode; s?: number; /** Leben9.masse: przechył, obrót głowy, własny zegar */ kipp?: number; kopf?: number; zeit?: number };
 const SKIN = ["#f0c39c", "#e0b48a", "#a8744a", "#f5d6b0", "#7d5236", "#d9a066", "#f3cba4"];
 // bez czerwieni: czerwony jest tylko Ben
 const SHIRT = ["#2f7bff", "#3cba54", "#8b5cf6", "#ff8a3d", "#19b5b0", "#f4f4f4", "#ff5fa8", "#26324f", "#7cc3f5", "#a3d93a", "#6b4a8c", "#ffb52e"];
@@ -16,6 +16,18 @@ const HAIR = ["#1c1410", "#3a2416", "#6b4226", "#c9862e", "#dcdce4", "#111111", 
 const h = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 const pick = <T,>(a: T[], i: number, k: number) => a[Math.floor(h(i, k) * a.length) % a.length];
 const box = (w: number, hh: number, d: number, dy = 0) => { const g = new RoundedBoxGeometry(w, hh, d, 2, S * 0.08); g.translate(0, dy, 0); return g; };
+// E09 v2: dodatki tłumu (kapelusz, czapka, szalik, torba, okulary), własne bryły
+const EXTRA = ["hut", "muetze", "schal", "tasche", "brille"] as const;
+const flat = (g: THREE.BufferGeometry, x = 0, y = 0, z = 0, rx = 0, rz = 0) => { const q = (g.index ? g.toNonIndexed() : g.clone()); q.rotateX(rx); q.rotateZ(rz); q.translate(x, y, z); const n = q.attributes.position.count; q.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); for (const k of Object.keys(q.attributes)) if (!["position", "normal", "uv", "color"].includes(k)) q.deleteAttribute(k); return q; };
+const extras = (): Record<string, THREE.BufferGeometry> => { const r = S * 0.62, cy = (a: number, b: number, hh: number, n = 24) => new THREE.CylinderGeometry(a, b, hh, n), to = (R: number, q: number, arc = Math.PI * 2) => new THREE.TorusGeometry(R, q, 8, 24, arc);
+  return {
+    hut: mergeGeometries([flat(cy(r * 1.75, r * 1.8, S * 0.07), 0, S * 0.5), flat(cy(r * 0.88, r * 1.04, S * 0.52), 0, S * 0.76), flat(to(r * 1.02, S * 0.05), 0, S * 0.57, 0, Math.PI / 2)])!,
+    muetze: mergeGeometries([flat(new THREE.SphereGeometry(r * 1.16, 22, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), 0, S * 0.34), flat(to(r * 1.12, S * 0.1), 0, S * 0.36, 0, Math.PI / 2), flat(new THREE.SphereGeometry(S * 0.17, 12, 10), 0, S * 1.12)])!,
+    schal: mergeGeometries([flat(to(S * 0.5, S * 0.17), 0, S * 1.05, 0, Math.PI / 2), flat(new RoundedBoxGeometry(S * 0.34, S * 1.05, S * 0.13, 2, S * 0.05), S * 0.32, S * 0.5, S * 0.58, 0, 0.08)])!,
+    tasche: mergeGeometries([flat(new RoundedBoxGeometry(S * 0.34, S * 0.8, S * 0.95, 2, S * 0.09), S * 1.16, -S * 0.95, S * 0.1), flat(new THREE.BoxGeometry(S * 0.11, S * 2.55, S * 0.05), 0, 0, S * 0.53, 0, 0.72), flat(new THREE.BoxGeometry(S * 0.11, S * 2.55, S * 0.05), 0, 0, -S * 0.53, 0, 0.72)])!,
+    brille: mergeGeometries([-1, 1].map((q) => flat(to(S * 0.19, S * 0.03), q * S * 0.22, S * 0.07, S * 0.66)).concat(flat(new THREE.BoxGeometry(S * 0.1, S * 0.03, S * 0.03), 0, S * 0.08, S * 0.67)))! }; };
+/** co nosi osoba i (deterministycznie): kapelusz i czapka się wykluczają */
+const traegt = (i: number, k: number) => { const q = h(i, 21); return k === 0 ? q < 0.24 : k === 1 ? q >= 0.24 && q < 0.46 : k === 2 ? h(i, 22) < 0.34 : k === 3 ? h(i, 23) < 0.3 : h(i, 24) < 0.22; };
 let G: Record<string, THREE.BufferGeometry> | null = null;
 const geos = () => { if (!G) { const { headGeo, faceGeo } = getHead(), hr = S * 0.62;
   const hair: THREE.BufferGeometry = new THREE.SphereGeometry(hr * 1.09, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.5); hair.scale(1, 0.72, 1); hair.translate(0, S * 0.3, -S * 0.05);
@@ -31,7 +43,7 @@ const geos = () => { if (!G) { const { headGeo, faceGeo } = getHead(), hr = S * 
   const shoe = mergeGeometries([part(R(0.96, 0.1, 1.34), 0, -S * 1.95, S * 0.14, 1.3), part(R(0.9, 0.36, 0.9, 0.14), 0, -S * 1.74, -S * 0.06), part(sp(0.44), 0, -S * 1.88, S * 0.42, 0.95, 0, [1, 0.75, 0.95]), ...[0, 1, 2].map((i) => part(R(0.5, 0.05, 0.05), 0, -S * (1.5 + i * 0.075), S * (0.14 + i * 0.13), 1.5, 0.5))])!;
   const head = mergeGeometries([part(headGeo!), part(cap(0.34, 0.1), 0, -S * 0.66, 0, 0.93), part(sp(0.09), 0, -S * 0.1, S * 0.62, 0.96), ...[-1, 1].map((q) => part(sp(0.17), q * S * 0.64, -S * 0.02, 0, 0.95, 0, [0.42, 1, 0.8]))])!;
   const lock = tufts("combed", "#ffffff").clone(); lock.translate(0, S * 0.29, -S * 0.02);
-  G = { leg, shoe, torso, arm, hand, head, hair: part(hair), lock, back: part(back), face: faceGeo! }; }
+  G = { leg, shoe, torso, arm, hand, head, hair: part(hair), lock, back: part(back), face: faceGeo!, ...extras() }; }
   return G; };
 const FACES: Record<string, Face[]> = { dance: ["happy", "grin", "smile"], cheer: ["happy", "grin", "happy"], wave: ["happy", "smile", "grin"], sit: ["smug", "smile", "sad"], stand: ["smug", "smile", "sad"], phone: ["smug", "smile", "smug"], run: ["happy", "shock", "grin"], swim: ["happy", "grin", "smile"], stare: ["shock", "shock", "smug"] };
 
@@ -42,14 +54,16 @@ export const Crowd: React.FC<{ guys: Guy[]; mode?: Mode; t: number; beat?: numbe
     const mk = (geo: THREE.BufferGeometry, k: number, col: (i: number) => string, cast = true) => { const m = new THREE.InstancedMesh(geo, geo === g.torso || geo === g.arm || geo === g.leg ? cloth() : std(), k); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; for (let i = 0; i < k; i++) m.setColorAt(i, new THREE.Color(col(i))); return m; };
     const sk = (i: number) => pick(SKIN, i, 1), sh = (i: number) => pick(SHIRT, i, 2), pa = (i: number) => pick(PANTS, i, 3), ha = (i: number) => pick(HAIR, i, 4), half = (f: (i: number) => string) => (i: number) => f(i >> 1);
     const face = [0, 1, 2].map(() => { const m = new THREE.InstancedMesh(g.face, new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), n); m.frustumCulled = false; return m; });
-    return { leg: mk(g.leg, n * 2, half(pa)), shoe: mk(g.shoe, n * 2, half((i) => h(i, 6) > 0.5 ? "#f2f2f2" : "#2b2b2b"), false), torso: mk(g.torso, n, sh), arm: mk(g.arm, n * 2, half(sh)), hand: mk(g.hand, n * 2, half(sk), false), head: mk(g.head, n, sk), hair: mk(n <= 60 ? g.lock : g.hair, n, ha), back: mk(g.back, n, ha), face };
+    return { leg: mk(g.leg, n * 2, half(pa)), shoe: mk(g.shoe, n * 2, half((i) => h(i, 6) > 0.5 ? "#f2f2f2" : "#2b2b2b"), false), torso: mk(g.torso, n, sh), arm: mk(g.arm, n * 2, half(sh)), hand: mk(g.hand, n * 2, half(sk), false), head: mk(g.head, n, sk), hair: mk(n <= 60 ? g.lock : g.hair, n, ha), back: mk(g.back, n, ha), face, extra: EXTRA.map((e, k) => mk(g[e], n, (i) => k === 4 ? "#2a2a30" : k === 3 ? pick(["#7a4a26", "#a8703a", "#3f5a46"], i, 25) : pick(["#e8c987", "#2f6f8f", "#f2efe6", "#4a7a4a", "#d9862e", "#6b4a8c"], i, 26 + k))) };
   }, [n]);
   useMemo(() => { M.face.forEach((m, k) => { const mat = m.material as THREE.MeshStandardMaterial; mat.map = face7(fs[k % fs.length], { lvl: mouth, eye: ["#5a3b22", "#3f6fa8", "#3f7a4a"][k] }); mat.needsUpdate = true; }); }, [M, fkey]);
   // macierze liczone w renderze (deterministycznie z t)
   const R = new THREE.Matrix4(), B = new THREE.Matrix4(), L = new THREE.Matrix4(), O = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), Z = new THREE.Matrix4().makeScale(0, 0, 0), one = new THREE.Vector3(1, 1, 1);
   const loc = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) => L.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), one);
   const cnt = [0, 0, 0];
+  const uhr = t;
   guys.forEach((g, i) => {
+    const t = g.zeit ?? uhr;
     const m = g.m ?? mode, d = h(i, 7), ph = beat !== undefined ? beat * Math.PI + (d - 0.5) * 0.45 : (t + d * 0.12) * 13.8, tt = t + d * 7, s = (g.s ?? 1) * (kids ? 0.72 : 0.92 + h(i, 8) * 0.16);
     let y = 0, rz = 0, la = 0, ra = 0, lz = 0, rz2 = 0, leg = 0, sw = 0, hx = 0, hy = 0, lean = 0;
     const st = h(i, 9);
@@ -62,6 +76,7 @@ export const Crowd: React.FC<{ guys: Guy[]; mode?: Mode; t: number; beat?: numbe
     else if (m === "run") { sw = Math.sin(tt * 15) * 0.85; la = ra = -2.7 + Math.sin(tt * 15) * 0.3; y = Math.abs(Math.sin(tt * 15)) * 0.07; lean = 0.16; }
     else if (m === "swim") { y = Math.sin(tt * 3) * 0.05; la = ra = st < 0.6 ? -2.6 + Math.sin(tt * 9) * 0.4 : -1.5 + Math.sin(tt * 6) * 0.5; lz = rz2 = 0.5; }
     else if (m === "stare") { hx = 0.02; }
+    lean += g.kipp ?? 0; hy += g.kopf ?? 0;
     R.compose(P.set(g.p[0], g.p[1] + y * s, g.p[2]), Q.setFromEuler(E.set(0, g.r, rz)), one.setScalar(s)); one.setScalar(1);
     B.copy(R).multiply(loc(0, 0, 0, lean));
     const put = (im: THREE.InstancedMesh, k: number, l: THREE.Matrix4) => { O.multiplyMatrices(B, l); im.setMatrixAt(k, O); };
@@ -72,11 +87,12 @@ export const Crowd: React.FC<{ guys: Guy[]; mode?: Mode; t: number; beat?: numbe
     put(M.torso, i, loc(0, S * 3, 0));
     const hm = loc(0, S * 4.62, 0, hx, hy); put(M.head, i, hm); put(M.hair, i, hm);
     if (h(i, 5) > 0.6) put(M.back, i, hm); else M.back.setMatrixAt(i, Z);
+    M.extra.forEach((im, k) => { if (traegt(i, k)) put(im, i, k === 2 || k === 3 ? loc(0, S * 3, 0) : hm); else im.setMatrixAt(i, Z); });
     const fk = i % 3; put(M.face[fk], cnt[fk]++, hm);
   });
   M.face.forEach((m, k) => { m.count = cnt[k]; });
-  [M.leg, M.shoe, M.torso, M.arm, M.hand, M.head, M.hair, M.back, ...M.face].forEach((m) => { m.instanceMatrix.needsUpdate = true; });
-  return <>{[M.leg, M.shoe, M.torso, M.arm, M.hand, M.head, M.hair, M.back, ...M.face].map((m, k) => <primitive key={k} object={m} />)}</>;
+  [M.leg, M.shoe, M.torso, M.arm, M.hand, M.head, M.hair, M.back, ...M.extra, ...M.face].forEach((m) => { m.instanceMatrix.needsUpdate = true; });
+  return <>{[M.leg, M.shoe, M.torso, M.arm, M.hand, M.head, M.hair, M.back, ...M.extra, ...M.face].map((m, k) => <primitive key={k} object={m} />)}</>;
 };
 /** n osób w prostokącie [x0..x1]×[z0..z1], siatka z rozrzutem; r = kierunek patrzenia */
 export const block = (n: number, x0: number, x1: number, z0: number, z1: number, r: number | ((x: number, z: number) => number), y = 0, m?: Mode): Guy[] => {
