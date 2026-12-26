@@ -11,7 +11,7 @@ import { Caption, Word } from "./Caption";
 import { Crowd } from "./Crowd";
 import { placeCam } from "./kadrAuto";
 import { SHOTS_E10, Spec10, Act10, weltzeit } from "./e10Shots";
-import { Y0, RAUM, Himmel10, Licht10, Platz, Zimmer, Vogel, Schild, Feuerwerk } from "./Welt10";
+import { Y0, RAUM, Himmel10, Licht10, Platz, Zimmer, Vogel, Schild, Feuerwerk, Zaehne, Socken } from "./Welt10";
 import { aktor9, menge9, Staub9 } from "./Leben9";
 import "./StadtE08"; // B-49: podmiana NaN/Inf w opaque_fragment
 import TL from "../../../public/stadt/e10/timeline.json";
@@ -22,8 +22,10 @@ const jit = (f: number) => (Math.floor(f / 4) % 2 ? 6 : 4);
 const sayLvl = (f: number) => { const w = WORDS.find((x) => f >= x.s && f < x.e); return w ? Math.round(1 + 3 * Math.abs(Math.sin(((f - w.s) / Math.max(1, w.e - w.s)) * Math.PI * Math.max(1, (w.t.match(/[aeiouyäöü]+/gi) ?? []).length)))) : 0; };
 const CamRig: React.FC<{ S: Spec10; u: number; f: number }> = ({ S, u, f }) => { const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera, gl = useThree((s) => s.gl); gl.toneMappingExposure = S.raum ? 1.12 : 1.08; cam.near = 0.08; cam.far = 900; placeCam(cam, S.cam as any, u, (S.acts ?? []) as any); const k = (S.cam.shake ?? 0) * Math.exp(-u * 4); if (k) { cam.position.x += Math.sin(f * 1.9) * k; cam.position.y += Math.cos(f * 2.3) * k; cam.updateMatrixWorld(); } return null; };
 const Actor: React.FC<{ a: Act10; k: number; t: number; W: number; u: number; f: number; sek: number }> = ({ a, k, t, W, u, f, sek }) => { const base = CAST[a.c]; if (!base) throw new Error("brak postaci " + a.c); const look: R6Look = { ...base, ...(a.look ?? {}), ...(a.face ? { face: a.face } : {}) }, q = aktor9(a, u, sek, a.frost ? W : t, k);
-  return <><group position={q.p} rotation={[0, q.rotY, q.roll]} scale={q.scale}><R6 look={look} t={q.uhr} pose={{ ...q.pose, kopf: q.kopf ?? q.pose.kopf, mouth: a.yell ? jit(f) : a.say ? sayLvl(f) : undefined, blink: !a.yell && !a.frost && !["angry", "shock", "evil"].includes(look.face ?? "") && (t + k * 1.37) % 2.7 < 0.11 }}>{a.hold}</R6></group><Staub9 p={q.fuss} k={q.staub} /></>; };
+  return <><group position={q.p} rotation={[0, q.rotY, q.roll]} scale={q.scale}><R6 look={look} t={q.uhr} pose={{ ...q.pose, kopf: q.kopf ?? q.pose.kopf, mouth: a.yell ? jit(f) : a.say ? sayLvl(f) : undefined, blink: !a.yell && !a.frost && !["angry", "shock", "evil"].includes(look.face ?? "") && (t + k * 1.37) % 2.7 < 0.11 }}>{a.hold}</R6></group><Staub9 p={q.fuss} k={q.staub} s={0.62} n={16} farbe="#f6f4ff" /></>; };
 const HELL = { k: 0 }, STEHT = { dx: 0, kipp: 0 };
+
+/** gagi zostają na rynku: od końca ujęcia, w którym spadły */ const NACH = (id: string) => (TL.shots as { id: string; e: number }[]).find((s) => s.id === id)!.e;
 
 export const StadtE10: React.FC = () => {
   const f = useCurrentFrame(), t = f / 60, [ok, setOk] = useState(false), [h] = useState(() => delayRender("fonty"));
@@ -37,8 +39,10 @@ export const StadtE10: React.FC = () => {
       <group position={[0, Y0, 0]}>
         <Licht10 c={mitte} R={S.raum ? 5 : S.R ?? 10} L={L} innen={!!S.raum} /><Himmel10 L={L} />
         {S.raum ? <group position={RAUM[S.raum]}><Zimmer art={S.raum} t={t} /></group> : <><Platz W={W} L={L} k={K.k} spin={K.spin} dx={R.dx} kipp={R.kipp} />
-          {!S.ohneVogel && L > 0.3 && <group position={[3.35 + R.dx, 6.2, -6.5]}><Vogel p={[0, 0, 0]} t={W} s={0.62} r={-0.15} kopf={[0.1 * Math.sin(W * 1.7), 0.35 * Math.sin(W * 0.9)]} /><Schild p={[-0.05, 0.42, 0.62]} w={1.15} h={0.42} text="ERST 2027" bg="#fffaf0" fg="#c22a22" rand="#26283a" hell /></group>}
+          {!S.ohneVogel && L > 0.3 && <group position={[2.5 + R.dx, 6.0, -6.2]}><Vogel p={[0, 0, 0]} t={W} s={0.85} r={-0.15} kopf={[0.1 * Math.sin(W * 1.7), 0.35 * Math.sin(W * 0.9)]} /><Schild p={[-0.05, 0.42, 0.85]} w={1.6} h={0.55} text="ERST 2027" bg="#fffaf0" fg="#c22a22" rand="#26283a" hell /></group>}
           {!!S.feuer && L > 0.5 && <Feuerwerk t={W} n={Math.round(6 * S.feuer)} s={0.8 + 0.3 * S.feuer} />}</>}
+        {!S.raum && f >= NACH("zaehneFall") && <Zaehne T={9} n={26} r={1.9} c={[0, 4.4]} />}
+        {!S.raum && f >= NACH("fuenf") && <Socken T={9} n={60} r={3.1} c={[0, 3.7]} />}
         {S.props?.(u, t, f, W)}
       </group>
       <group key={sh.id}>

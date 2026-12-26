@@ -36,6 +36,18 @@ for (const id of [...new Set((TL.shots as { id: string }[]).map((s) => s.id))]) 
     if (hs.some((h) => h.h > 0.05 && Math.abs(h.x) < 0.75 && Math.abs(h.y - (1 - 2 * capY)) < h.h + 0.07)) F(id + "c", `B-21 ${id}: napis (y=${capY}) zasłania twarz`);
   }
 }
+// B-60 (E10+): tabliczki z napisem (Schild) z props() nie mogą być ucięte krawędzią kadru. Liczone rzutem czterech rogów, u = 0,2 / 0,5 / 0,85.
+type Tafel = { text: string; m: THREE.Matrix4; w: number; h: number };
+const tafeln = (e: any, M: THREE.Matrix4, out: Tafel[], tief = 0): Tafel[] => { if (!e || typeof e !== "object" || tief > 12) return out; if (Array.isArray(e)) { e.forEach((x) => tafeln(x, M, out, tief)); return out; } const q = e.props ?? {}, lok = (p: any, r: any) => M.clone().multiply(new THREE.Matrix4().compose(new THREE.Vector3(...((p ?? [0, 0, 0]) as [number, number, number])), new THREE.Quaternion().setFromEuler(new THREE.Euler(...((r ?? [0, 0, 0]) as [number, number, number]))), new THREE.Vector3(1, 1, 1)));
+  if (typeof e.type === "function") { if (/^Schild\d*$/.test(e.type.name)) { if (q.text) out.push({ text: q.text, m: lok(q.p, [q.rx ?? 0, q.r ?? 0, q.rz ?? 0]), w: q.w, h: q.h }); return out; } const err = console.error; console.error = () => {}; try { tafeln(e.type(q), M, out, tief + 1); } catch { /* komponent z hookami: bez tabliczek */ } finally { console.error = err; } return out; }
+  return tafeln(q.children, e.type === "group" ? lok(q.position, q.rotation) : M, out, tief + 1); };
+let nTafeln = 0;
+if (Number(ep.replace(/\D/g, "")) >= 10) for (const s of TL.shots as { id: string; s: number; e: number }[]) { const S = SH[s.id]; if (!S?.props) continue;
+  for (const u of [0.2, 0.5, 0.85]) { const f = Math.round(s.s + u * (s.e - s.s)); placeCam(cam, S.cam, u, typeof S.acts === "function" ? S.acts(u) : S.acts ?? []); cam.updateMatrixWorld();
+    for (const t of tafeln(S.props(u, f / 60, f, f / 60), new THREE.Matrix4().makeTranslation(0, 300, 0), [])) { nTafeln++; const R = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new THREE.Vector3((a * t.w) / 2, (b * t.h) / 2, 0.03).applyMatrix4(t.m)), vorne = R.every((v) => v.clone().applyMatrix4(cam.matrixWorldInverse).z < 0); if (!vorne) continue;
+      const P = R.map((v) => v.clone().project(cam)), innen = P.filter((v) => Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1).length; if (dbg?.test(s.id)) console.log("dbg tabliczka", s.id, u, t.text, P.map((v) => v.x.toFixed(2)).join(" "));
+      if (innen > 0 && innen < 4) F(s.id + "b" + t.text, `B-60 ${s.id}: napis „${t.text}” ucięty krawędzią (u=${u})`); } } }
+if (Number(ep.replace(/\D/g, "")) >= 10 && !nTafeln) F("b60leer", "B-60: strażnik nie znalazł żadnej tabliczki — sprawdź nazwę komponentu (esbuild zmienia nazwy)");
 for (const w of warns.values()) console.log("uwaga:", w);
 for (const f of fails.values()) console.log("  ", f);
 const n = new Set([...fails.keys()].map((k) => k.replace(/[0tsxmcb]$/, ""))).size;
