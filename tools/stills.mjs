@@ -14,7 +14,8 @@ if (Array.isArray(J.comps)) {
 }
 const tl = JSON.parse(fs.readFileSync(`public/stadt/${ep}/timeline.json`, "utf8"));
 // B-50: hook także na początku i końcu (ruch: pasażerowie zostawali przed szybą, środek tego nie pokazał)
-const fr = [tl.shots[0].s + 1, ...tl.shots.map((s) => Math.round((s.s + s.e) / 2)), tl.shots[0].e - 2, ...(J.extra ?? [])].filter((_, i) => i % Number(parts) === Number(part));
+const SH = J.only ? tl.shots.filter((s) => J.only.includes(s.id)) : tl.shots; // only: podgląd części odcinka
+const fr = [tl.shots[0].s + 1, ...SH.map((s) => Math.round((s.s + s.e) / 2)), tl.shots[0].e - 2, ...(J.extra ?? [])].filter((_, i) => i % Number(parts) === Number(part));
 const composition = await selectComposition({ serveUrl, id, chromiumOptions: { gl: "swangle" } });
 fs.mkdirSync("stills", { recursive: true });
 for (const f of fr) {
