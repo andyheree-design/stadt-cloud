@@ -9,12 +9,12 @@ import { ctex } from "./Tex";
 import { surf, rnd, OHR, NACKEN, V3 } from "./Hase9";
 
 const PI = Math.PI, UP = new THREE.Vector3(0, 1, 0);
-type G = THREE.BufferGeometry;
-type Mat = "wand" | "dach" | "det" | "holz" | "glas" | "stoff";
+export type G = THREE.BufferGeometry;
+export type Mat = "wand" | "dach" | "det" | "holz" | "glas" | "stoff";
 export type Ort9 = [number, number] | V3;
 const xz = (c: Ort9): [number, number] => (c.length === 3 ? [c[0], c[2]] : [c[0], c[1]]);
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)), glatt = (v: number) => { const k = clamp(v); return k * k * (3 - 2 * k); };
-const col = (() => { const m = new Map<string, THREE.Color>(); return (c: string) => { let v = m.get(c); if (!v) m.set(c, (v = new THREE.Color(c))); return v; }; })();
+export const col = (() => { const m = new Map<string, THREE.Color>(); return (c: string) => { let v = m.get(c); if (!v) m.set(c, (v = new THREE.Color(c))); return v; }; })();
 /** paleta: krem + terakota + zieleń; czerwieni prawie nie ma (należy do bluzy Bena) */
 const HOLZ = "#8a5a34", HOLZ_D = "#5f3a20", HOLZ_H = "#b98550", CREME = "#fff3dc", STEIN = "#b9ab97", GRUEN = "#4f9a45", GRUEN_H = "#7dbb4a", OCKER = "#e5a63c", TEAL = "#3f8f8c", EISEN = "#5b5650", DUNKEL = "#4a4038";
 const BLUETEN = ["#ffd23f", "#ffffff", "#ff9ec2", "#ffb347", "#c9a2ff"];
@@ -32,7 +32,7 @@ const zettelT = () => ctex("w9zettel", 512, 720, (g) => { g.fillStyle = "#fffbe8
 
 const matC = new Map<string, THREE.Material>();
 const std = (key: string, o: () => THREE.MeshStandardMaterialParameters) => { let m = matC.get(key); if (!m) matC.set(key, (m = new THREE.MeshStandardMaterial(o()))); return m; };
-const MAT = {
+export const MAT = {
   wand: () => std("wand", () => ({ map: putzT(), vertexColors: true, roughness: 0.92 })), dach: () => std("dach", () => ({ map: ziegelT(), vertexColors: true, roughness: 0.78 })), stroh: () => std("stroh", () => ({ map: strohT(), vertexColors: true, roughness: 0.95, side: 2 })),
   det: () => std("det", () => ({ map: kornT(), vertexColors: true, roughness: 0.72 })), holz: () => std("holz", () => ({ map: maserT(), vertexColors: true, roughness: 0.82 })), stoff: () => std("stoff", () => ({ map: kornT(), vertexColors: true, roughness: 0.9, side: 2 })),
   mauer: () => std("mauer", () => ({ map: mauerT(), color: "#e6d5bd", roughness: 0.95 })), stein: () => std("stein", () => ({ map: kornT(), roughness: 0.8 })), brett: () => std("brett", () => ({ map: maserT(), roughness: 0.82 })), rauch: () => std("rauch", () => ({ color: "#fffaf2", roughness: 1, emissive: "#cfc6bc", emissiveIntensity: 0.25 })),
@@ -45,21 +45,21 @@ const MAT = {
 const geoC = new Map<string, G>();
 const memoG = (k: string, f: () => G) => { let g = geoC.get(k); if (!g) geoC.set(k, (g = f())); return g; };
 /** pudełko; nb = bez tylnej ścianki (elementy przyklejone do muru) */
-const kiste = (w: number, h: number, d: number, nb = false) => memoG(`k${w},${h},${d},${nb}`, () => { const g = new THREE.BoxGeometry(w, h, d); if (nb) g.setIndex([...g.index!.array].slice(0, 30)); return g; });
-const quads = (v: V3[], f: number[][]) => { const g = new THREE.BufferGeometry(), p: number[] = []; for (const q of f) for (let i = 1; i < q.length - 1; i++) for (const j of [q[0], q[i], q[i + 1]]) p.push(...v[j]); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; };
+export const kiste = (w: number, h: number, d: number, nb = false) => memoG(`k${w},${h},${d},${nb}`, () => { const g = new THREE.BoxGeometry(w, h, d); if (nb) g.setIndex([...g.index!.array].slice(0, 30)); return g; });
+export const quads = (v: V3[], f: number[][]) => { const g = new THREE.BufferGeometry(), p: number[] = []; for (const q of f) for (let i = 1; i < q.length - 1; i++) for (const j of [q[0], q[i], q[i + 1]]) p.push(...v[j]); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; };
 /** ścięty ostrosłup: dół w1×d1 na y=0, góra w2×d2 na y=h (bruk, dachy namiotowe, deski) */
-const stumpf = (w1: number, d1: number, w2: number, d2: number, h: number) => memoG(`s${w1},${d1},${w2},${d2},${h}`, () => { const a = w1 / 2, b = d1 / 2, c = w2 / 2, e = d2 / 2, g = quads([[-a, 0, b], [a, 0, b], [a, 0, -b], [-a, 0, -b], [-c, h, e], [c, h, e], [c, h, -e], [-c, h, -e]], [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]]); uvBox(g, 0, 1); return g; });
-const zyl = (a: number, b: number, h: number, n = 10, offen = false) => memoG(`z${a},${b},${h},${n},${offen}`, () => new THREE.CylinderGeometry(a, b, h, n, 1, offen));
-const kugel = (d = 1) => memoG("i" + d, () => new THREE.IcosahedronGeometry(1, d)), okta = () => memoG("okta", () => new THREE.OctahedronGeometry(1, 0));
-const ebene = (w: number, h: number) => memoG(`e${w},${h}`, () => new THREE.PlaneGeometry(w, h)), scheibe = (r: number, n = 18, arc = PI * 2, st = 0) => memoG(`c${r},${n},${arc},${st}`, () => new THREE.CircleGeometry(r, n, st, arc)), ring = (r: number, q: number, a = 5, b = 14, arc = PI * 2) => memoG(`t${r},${q},${a},${b},${arc}`, () => new THREE.TorusGeometry(r, q, a, b, arc));
-const haenge = (a: V3, b: V3, sag: number, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - sag * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k];
-const seilG = (a: V3, b: V3, sag: number, r = 0.012) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...Array(9)].map((_, i) => new THREE.Vector3(...haenge(a, b, sag, i / 8)))), 14, r, 4);
+export const stumpf = (w1: number, d1: number, w2: number, d2: number, h: number) => memoG(`s${w1},${d1},${w2},${d2},${h}`, () => { const a = w1 / 2, b = d1 / 2, c = w2 / 2, e = d2 / 2, g = quads([[-a, 0, b], [a, 0, b], [a, 0, -b], [-a, 0, -b], [-c, h, e], [c, h, e], [c, h, -e], [-c, h, -e]], [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]]); uvBox(g, 0, 1); return g; });
+export const zyl = (a: number, b: number, h: number, n = 10, offen = false) => memoG(`z${a},${b},${h},${n},${offen}`, () => new THREE.CylinderGeometry(a, b, h, n, 1, offen));
+export const kugel = (d = 1) => memoG("i" + d, () => new THREE.IcosahedronGeometry(1, d)), okta = () => memoG("okta", () => new THREE.OctahedronGeometry(1, 0));
+export const ebene = (w: number, h: number) => memoG(`e${w},${h}`, () => new THREE.PlaneGeometry(w, h)), scheibe = (r: number, n = 18, arc = PI * 2, st = 0) => memoG(`c${r},${n},${arc},${st}`, () => new THREE.CircleGeometry(r, n, st, arc)), ring = (r: number, q: number, a = 5, b = 14, arc = PI * 2) => memoG(`t${r},${q},${a},${b},${arc}`, () => new THREE.TorusGeometry(r, q, a, b, arc));
+export const haenge = (a: V3, b: V3, sag: number, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - sag * 4 * k * (1 - k), a[2] + (b[2] - a[2]) * k];
+export const seilG = (a: V3, b: V3, sag: number, r = 0.012) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...Array(9)].map((_, i) => new THREE.Vector3(...haenge(a, b, sag, i / 8)))), 14, r, 4);
 /** UV z rzutu pudełkowego (1 j. = 1 kafel), liczone przed obrotem części */
 const uvBox = (g: G, off: number, k: number) => { const p = g.attributes.position, n = g.attributes.normal, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i += 3) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)) + 1e-3, az = Math.abs(n.getZ(i)); for (let j = i; j < i + 3; j++) { const x = p.getX(j), y = p.getY(j), z = p.getZ(j), q = ay >= ax && ay >= az ? [x, z] : ax >= az ? [z, y] : [x, y]; u[j * 2] = q[0] * k + off; u[j * 2 + 1] = q[1] * k + off * 1.7; } } g.setAttribute("uv", new THREE.BufferAttribute(u, 2)); };
 
 export type Teil9 = { m: Mat; g: G; grund: boolean; fein: boolean };
 /** składacz: części z kolorem wierzchołków → jedna geometria na materiał; fein = pomijane z daleka */
-class Bau {
+export class Bau {
   teile: Teil9[] = []; private M = new THREE.Matrix4(); private n = 0; private f = false;
   mit(p: V3, ry: number, f: () => void, rx = 0, rz = 0) { const alt = this.M.clone(); this.M.multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)).setPosition(...p)); f(); this.M = alt; }
   fein(f: () => void) { const a = this.f; this.f = true; f(); this.f = a; }
@@ -71,17 +71,17 @@ class Bau {
 const MATS: Mat[] = ["wand", "dach", "det", "holz", "glas", "stoff"];
 const klebe = (t: Teil9[]) => { const out: Partial<Record<Mat, G>> = {}; for (const m of MATS) { const L = t.filter((x) => x.m === m).map((x) => x.g); if (L.length) out[m] = mergeGeometries(L)!; } return out; };
 /** cała budowla jako jedna geometria (jeden materiał) */
-const teilG = (key: string, f: (b: Bau) => void, grob = false) => memoG("teil:" + key + (grob ? ":grob" : ""), () => { const b = new Bau(); f(b); return mergeGeometries(b.teile.filter((x) => !grob || !x.fein).map((x) => x.g))!; });
+export const teilG = (key: string, f: (b: Bau) => void, grob = false) => memoG("teil:" + key + (grob ? ":grob" : ""), () => { const b = new Bau(); f(b); return mergeGeometries(b.teile.filter((x) => !grob || !x.fein).map((x) => x.g))!; });
 const satzC = new Map<string, Partial<Record<Mat, G>>>();
-const satz = (key: string, f: (b: Bau) => void) => { let s = satzC.get(key); if (!s) { const b = new Bau(); f(b); satzC.set(key, (s = klebe(b.teile))); } return s; };
-const Satz: React.FC<{ g: Partial<Record<Mat, G>> }> = ({ g }) => <>{MATS.filter((m) => g[m]).map((m) => <mesh key={m} geometry={g[m]} material={MAT[m]()} castShadow={m !== "glas"} receiveShadow={m !== "glas"} />)}</>;
+export const satz = (key: string, f: (b: Bau) => void) => { let s = satzC.get(key); if (!s) { const b = new Bau(); f(b); satzC.set(key, (s = klebe(b.teile))); } return s; };
+export const Satz: React.FC<{ g: Partial<Record<Mat, G>> }> = ({ g }) => <>{MATS.filter((m) => g[m]).map((m) => <mesh key={m} geometry={g[m]} material={MAT[m]()} castShadow={m !== "glas"} receiveShadow={m !== "glas"} />)}</>;
 
 const WEISS = new THREE.Color("#ffffff");
 const inst = (g: G, m: THREE.Material, n: number, schatten = true) => { const im = new THREE.InstancedMesh(g, m, Math.max(1, n)); im.castShadow = schatten; im.receiveShadow = schatten; im.frustumCulled = false; for (let i = 0; i < Math.max(1, n); i++) im.setColorAt(i, WEISS); im.count = 0; return im; };
-const fertig = (im: THREE.InstancedMesh, n: number) => { im.count = n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; };
-type Lage = { p: V3; r?: V3; s?: number | V3 } | null;
+export const fertig = (im: THREE.InstancedMesh, n: number) => { im.count = n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; };
+export type Lage = { p: V3; r?: V3; s?: number | V3 } | null;
 /** n kopii jednej geometrii; f(i) = położenie w tej klatce (null = niewidoczna) */
-const Schwarm: React.FC<{ g: G; m: THREE.Material; n: number; f: (i: number) => Lage; farben?: string[]; schatten?: boolean }> = ({ g, m, n, f, farben, schatten = true }) => { const im = useMemo(() => inst(g, m, n, schatten), [g, m, n]); const O = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, "YXZ"), P = new THREE.Vector3(), S = new THREE.Vector3(); let k = 0;
+export const Schwarm: React.FC<{ g: G; m: THREE.Material; n: number; f: (i: number) => Lage; farben?: string[]; schatten?: boolean }> = ({ g, m, n, f, farben, schatten = true }) => { const im = useMemo(() => inst(g, m, n, schatten), [g, m, n]); const O = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, "YXZ"), P = new THREE.Vector3(), S = new THREE.Vector3(); let k = 0;
   for (let i = 0; i < n; i++) { const L = f(i); if (!L) continue; const s = L.s ?? 1; typeof s === "number" ? S.setScalar(s) : S.set(...s); im.setMatrixAt(k, O.compose(P.set(...L.p), Q.setFromEuler(E.set(...(L.r ?? [0, 0, 0]))), S)); if (farben) im.setColorAt(k, col(farben[i % farben.length])); k++; } fertig(im, k); return <primitive object={im} />; };
 
 // ───────── elementy domów (przód = +z) ─────────
@@ -166,7 +166,7 @@ const GLAS_TAG = ["#ffdf9a", "#a9d4e6", "#ffe9b8"].map(col), GLAS_AN = col("#ffc
 const TM: Mat[] = ["wand", "dach", "det", "glas"];
 export const NAH9 = 26;
 /** instancje jednego domu: kolory i macierze dla kompletu siatek typu */
-const hausMats = (k: number, g: Partial<Record<Mat, G>>, n: number) => TM.map((m) => inst(g[m]!, m === "dach" && k === 4 ? MAT.stroh() : MAT[m as "wand"](), n, m !== "glas"));
+export const hausMats = (k: number, g: Partial<Record<Mat, G>>, n: number) => TM.map((m) => inst(g[m]!, m === "dach" && k === 4 ? MAT.stroh() : MAT[m as "wand"](), n, m !== "glas"));
 
 /** Zamiennik Stadt9 (te same hop/ohne). Opcjonalnie: t (domyślnie klatka/60), licht(i) 0..1 = światło w oknach nocą, wind, kam = punkt, od którego liczy się poziom szczegółów (domyślnie kamera), kopf = ten sam obrót głowy co w Patrick */
 export const Haeuser9: React.FC<{ hop?: (i: number) => number; ohne?: (x: number, z: number) => boolean; t?: number; licht?: (i: number) => number; wind?: number; kam?: V3; kopf?: V3 }> = ({ hop, ohne, t: tp, licht, wind = 1, kam, kopf }) => {
@@ -419,7 +419,7 @@ export const rufAmtPlaetze = (): { p: V3; r: number; reihe: number; mega: V3 }[]
 const tischG = () => teilG("amtstisch", (b) => { b.box(0.98, 0.05, 0.52, HOLZ_H, [0, 0.6, 0]); b.box(0.94, 0.4, 0.03, HOLZ, [0, 0.38, 0.2]); for (const q of [-1, 1]) { b.box(0.05, 0.6, 0.48, HOLZ, [q * 0.45, 0.3, 0]); b.box(0.3, 0.24, 0.02, HOLZ_H, [q * 0.22, 0.4, 0.222]); b.add("det", okta(), "#e8b93c", [q * 0.22, 0.4, 0.24], [0, 0, 0], 0.022); } for (let i = 0; i < 5; i++) b.box(0.2, 0.014, 0.27, i % 2 ? "#fffdf2" : "#efe6d0", [-0.32, 0.635 + i * 0.014, 0.02], { r: [0, i * 0.11, 0] }); b.box(0.1, 0.05, 0.05, TEAL, [-0.1, 0.65, 0.12]); b.add("det", zyl(0.05, 0.06, 0.03, 8), "#b98a35", [0.37, 0.64, -0.12]); b.add("det", zyl(0.01, 0.01, 0.2, 5), "#d9a93c", [0.37, 0.74, -0.12]); b.add("det", zyl(0.05, 0.1, 0.08, 8), GRUEN, [0.37, 0.86, -0.12]); });
 const megaG = () => teilG("megafon", (b) => { b.add("det", zyl(0.17, 0.045, 0.34, 12, true), "#e5a63c", [0, 0.3, 0.12], [PI / 2 - 0.25, 0, 0]); b.add("det", ring(0.17, 0.018, 4, 14), CREME, [0, 0.342, 0.285], [-0.25, 0, 0]); b.add("det", zyl(0.03, 0.045, 0.08, 7), DUNKEL, [0, 0.25, -0.08], [PI / 2 - 0.25, 0, 0]); b.add("det", zyl(0.012, 0.012, 0.26, 5), DUNKEL, [0, 0.12, 0.05]); b.add("det", zyl(0.06, 0.075, 0.025, 8), DUNKEL, [0, 0.012, 0.05]); });
 const stuhlG = () => teilG("amtsstuhl", (b) => { b.box(0.4, 0.04, 0.36, HOLZ, [0, 0.3, -0.02]); b.box(0.38, 0.05, 0.34, TEAL, [0, 0.335, -0.02]); b.box(0.4, 0.3, 0.04, HOLZ, [0, 0.6, -0.2], { r: [-0.1, 0, 0] }); for (const x of [-1, 1]) for (const z of [-1, 1]) b.box(0.035, 0.3, 0.035, HOLZ_D, [x * 0.17, 0.15, z * 0.15 - 0.02]); });
-const ziffer = (n: number) => ctex("w9ziffer" + n, 96, 144, (g) => { g.fillStyle = "#2c3a3a"; g.fillRect(0, 0, 96, 144); g.fillStyle = "#223030"; g.fillRect(0, 70, 96, 5); g.fillStyle = "#ffe9a8"; g.font = "900 118px Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(n), 48, 78); }), ziffM = (n: number) => { let m = matC.get("ziff" + n); if (!m) matC.set("ziff" + n, (m = new THREE.MeshBasicMaterial({ map: ziffer(n) }))); return m; };
+export const ziffer = (n: number) => ctex("w9ziffer" + n, 96, 144, (g) => { g.fillStyle = "#2c3a3a"; g.fillRect(0, 0, 96, 144); g.fillStyle = "#223030"; g.fillRect(0, 70, 96, 5); g.fillStyle = "#ffe9a8"; g.font = "900 118px Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(n), 48, 78); }), ziffM = (n: number) => { let m = matC.get("ziff" + n); if (!m) matC.set("ziff" + n, (m = new THREE.MeshBasicMaterial({ map: ziffer(n) }))); return m; };
 const tafelM = () => { let m = matC.get("tafel"); if (!m) matC.set("tafel", (m = new THREE.MeshBasicMaterial({ map: ctex("w9tafel", 1024, 200, (g) => { g.fillStyle = "#35615f"; g.fillRect(0, 0, 1024, 200); g.fillStyle = "#fff3dc"; g.font = "900 104px Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("RUFE BIS HEUTE", 512, 106); }) }))); return m; };
 const amtGeo = () => satz("rufamt", (b) => { const { B, Z0, Z1 } = RA, L = Z0 - Z1, mz = (Z0 + Z1) / 2; for (let i = 0; i < 28; i++) b.box((B * 2) / 28 - 0.012, 0.1, L, ["#b9804a", "#a9713d", "#c28c55"][i % 3], [-B + (i + 0.5) * (B / 14), -0.05, mz], { m: "holz" }); b.box(1.7, 0.012, L - 1, TEAL, [0, 0.006, mz], { m: "stoff" }); for (const q of [-1, 1]) b.box(0.07, 0.014, L - 1, "#e8b93c", [q * 0.76, 0.008, mz], { m: "stoff" });
   for (const q of [-1, 1]) { b.box(0.12, 3.4, L, "#ffe9c4", [q * B, 1.7, mz], { m: "wand" }); b.box(0.06, 1.0, L, HOLZ, [q * (B - 0.08), 0.5, mz], { m: "holz" }); b.box(0.12, 0.08, L, HOLZ_D, [q * (B - 0.1), 1.02, mz], { m: "holz" }); b.box(0.2, 0.14, L, HOLZ_D, [q * (B - 0.1), 3.4, mz], { m: "holz" }); }

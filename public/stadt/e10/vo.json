@@ -1,0 +1,560 @@
+[
+ {
+  "key": "stadt",
+  "who": "A",
+  "text": "In dieser Stadt ist seit sechzehn Jahren zweitausendzehn.",
+  "file": "stadt/e10/vo/stadt.wav",
+  "dur": 2.454,
+  "words": [
+   {
+    "w": "in",
+    "s": 0.038,
+    "e": 0.085
+   },
+   {
+    "w": "dieser",
+    "s": 0.115,
+    "e": 0.285
+   },
+   {
+    "w": "stadt",
+    "s": 0.315,
+    "e": 0.5
+   },
+   {
+    "w": "ist",
+    "s": 0.531,
+    "e": 0.623
+   },
+   {
+    "w": "seit",
+    "s": 0.654,
+    "e": 0.792
+   },
+   {
+    "w": "sechzehn",
+    "s": 0.838,
+    "e": 1.223
+   },
+   {
+    "w": "jahren",
+    "s": 1.254,
+    "e": 1.531
+   },
+   {
+    "w": "zweitausendzehn",
+    "s": 1.592,
+    "e": 2.362
+   }
+  ]
+ },
+ {
+  "key": "haus",
+  "who": "A",
+  "text": "Der Hausmeister stoppt jeden Countdown.",
+  "file": "stadt/e10/vo/haus.wav",
+  "dur": 1.746,
+  "words": [
+   {
+    "w": "der",
+    "s": 0.038,
+    "e": 0.115
+   },
+   {
+    "w": "hausmeister",
+    "s": 0.131,
+    "e": 0.608
+   },
+   {
+    "w": "stoppt",
+    "s": 0.638,
+    "e": 0.854
+   },
+   {
+    "w": "jeden",
+    "s": 0.9,
+    "e": 1.131
+   },
+   {
+    "w": "countdown",
+    "s": 1.162,
+    "e": 1.654
+   }
+  ]
+ },
+ {
+  "key": "zwoelf",
+  "who": "A",
+  "text": "Ich werde schon wieder zwölf und Oma neunundneunzig.",
+  "file": "stadt/e10/vo/zwoelf.wav",
+  "dur": 2.515,
+  "words": [
+   {
+    "w": "ich",
+    "s": 0.038,
+    "e": 0.1
+   },
+   {
+    "w": "werde",
+    "s": 0.131,
+    "e": 0.269
+   },
+   {
+    "w": "schon",
+    "s": 0.3,
+    "e": 0.408
+   },
+   {
+    "w": "wieder",
+    "s": 0.423,
+    "e": 0.592
+   },
+   {
+    "w": "zwölf",
+    "s": 0.654,
+    "e": 0.946
+   },
+   {
+    "w": "und",
+    "s": 1.223,
+    "e": 1.315
+   },
+   {
+    "w": "oma",
+    "s": 1.407,
+    "e": 1.623
+   },
+   {
+    "w": "neunundneunzig",
+    "s": 1.7,
+    "e": 2.423
+   }
+  ]
+ },
+ {
+  "key": "abends",
+  "who": "A",
+  "text": "Eines Abends sagte Oma:",
+  "file": "stadt/e10/vo/abends.wav",
+  "dur": 1.115,
+  "words": [
+   {
+    "w": "eines",
+    "s": 0.038,
+    "e": 0.254
+   },
+   {
+    "w": "abends",
+    "s": 0.331,
+    "e": 0.531
+   },
+   {
+    "w": "sagte",
+    "s": 0.562,
+    "e": 0.762
+   },
+   {
+    "w": "oma",
+    "s": 0.823,
+    "e": 1.023
+   }
+  ]
+ },
+ {
+  "key": "nix",
+  "who": "A",
+  "text": "Der hört nämlich nix.",
+  "file": "stadt/e10/vo/nix.wav",
+  "dur": 1.1,
+  "words": [
+   {
+    "w": "der",
+    "s": 0.038,
+    "e": 0.192
+   },
+   {
+    "w": "hört",
+    "s": 0.238,
+    "e": 0.423
+   },
+   {
+    "w": "nämlich",
+    "s": 0.469,
+    "e": 0.731
+   },
+   {
+    "w": "nix",
+    "s": 0.777,
+    "e": 1.008
+   }
+  ]
+ },
+ {
+  "key": "klar",
+  "who": "A",
+  "text": "Da wurde mir klar: Uns hört er auch nicht.",
+  "file": "stadt/e10/vo/klar.wav",
+  "dur": 2.285,
+  "words": [
+   {
+    "w": "da",
+    "s": 0.038,
+    "e": 0.1
+   },
+   {
+    "w": "wurde",
+    "s": 0.146,
+    "e": 0.285
+   },
+   {
+    "w": "mir",
+    "s": 0.315,
+    "e": 0.423
+   },
+   {
+    "w": "klar",
+    "s": 0.454,
+    "e": 0.669
+   },
+   {
+    "w": "uns",
+    "s": 1.146,
+    "e": 1.362
+   },
+   {
+    "w": "hört",
+    "s": 1.408,
+    "e": 1.592
+   },
+   {
+    "w": "er",
+    "s": 1.623,
+    "e": 1.746
+   },
+   {
+    "w": "auch",
+    "s": 1.822,
+    "e": 1.946
+   },
+   {
+    "w": "nicht",
+    "s": 1.992,
+    "e": 2.192
+   }
+  ]
+ },
+ {
+  "key": "hundert",
+  "who": "A",
+  "text": "Und Oma ist hundert!",
+  "file": "stadt/e10/vo/hundert.wav",
+  "dur": 1.054,
+  "words": [
+   {
+    "w": "und",
+    "s": 0.038,
+    "e": 0.131
+   },
+   {
+    "w": "oma",
+    "s": 0.223,
+    "e": 0.408
+   },
+   {
+    "w": "ist",
+    "s": 0.454,
+    "e": 0.546
+   },
+   {
+    "w": "hundert",
+    "s": 0.592,
+    "e": 0.962
+   }
+  ]
+ },
+ {
+  "key": "vogel",
+  "who": "A",
+  "text": "Da landete der Vogel aus dem Internet.",
+  "file": "stadt/e10/vo/vogel.wav",
+  "dur": 1.608,
+  "words": [
+   {
+    "w": "da",
+    "s": 0.038,
+    "e": 0.115
+   },
+   {
+    "w": "landete",
+    "s": 0.146,
+    "e": 0.438
+   },
+   {
+    "w": "der",
+    "s": 0.469,
+    "e": 0.577
+   },
+   {
+    "w": "vogel",
+    "s": 0.623,
+    "e": 0.854
+   },
+   {
+    "w": "aus",
+    "s": 0.9,
+    "e": 0.977
+   },
+   {
+    "w": "dem",
+    "s": 1.008,
+    "e": 1.115
+   },
+   {
+    "w": "internet",
+    "s": 1.162,
+    "e": 1.515
+   }
+  ]
+ },
+ {
+  "key": "wieder",
+  "who": "A",
+  "text": "In dieser Stadt ist wieder zweitausendzehn.",
+  "file": "stadt/e10/vo/wieder.wav",
+  "dur": 1.715,
+  "words": [
+   {
+    "w": "in",
+    "s": 0.038,
+    "e": 0.1
+   },
+   {
+    "w": "dieser",
+    "s": 0.131,
+    "e": 0.346
+   },
+   {
+    "w": "stadt",
+    "s": 0.377,
+    "e": 0.577
+   },
+   {
+    "w": "ist",
+    "s": 0.623,
+    "e": 0.715
+   },
+   {
+    "w": "wieder",
+    "s": 0.731,
+    "e": 0.915
+   },
+   {
+    "w": "zweitausendzehn",
+    "s": 0.992,
+    "e": 1.685
+   }
+  ]
+ },
+ {
+  "key": "oma",
+  "who": "Oma",
+  "text": "Heute zählt der Busfahrer!",
+  "file": "stadt/e10/vo/oma.wav",
+  "dur": 1.509,
+  "words": [
+   {
+    "w": "heute",
+    "s": 0.046,
+    "e": 0.398
+   },
+   {
+    "w": "zählt",
+    "s": 0.509,
+    "e": 0.713
+   },
+   {
+    "w": "der",
+    "s": 0.713,
+    "e": 0.88
+   },
+   {
+    "w": "busfahrer",
+    "s": 0.917,
+    "e": 1.472
+   }
+  ]
+ },
+ {
+  "key": "f_zaehne",
+  "who": "B",
+  "text": "Zähne?",
+  "file": "stadt/e10/vo/f_zaehne.wav",
+  "dur": 0.845,
+  "words": [
+   {
+    "w": "zähne",
+    "s": 0.05,
+    "e": 0.725
+   }
+  ]
+ },
+ {
+  "key": "f_scheune",
+  "who": "B",
+  "text": "Scheune?",
+  "file": "stadt/e10/vo/f_scheune.wav",
+  "dur": 0.91,
+  "words": [
+   {
+    "w": "scheune",
+    "s": 0.05,
+    "e": 0.79
+   }
+  ]
+ },
+ {
+  "key": "f_nacht",
+  "who": "B",
+  "text": "Nacht?",
+  "file": "stadt/e10/vo/f_nacht.wav",
+  "dur": 0.635,
+  "words": [
+   {
+    "w": "nacht",
+    "s": 0.05,
+    "e": 0.515
+   }
+  ]
+ },
+ {
+  "key": "f_danke",
+  "who": "B",
+  "text": "Danke, gleichfalls!",
+  "file": "stadt/e10/vo/f_danke.wav",
+  "dur": 2.135,
+  "words": [
+   {
+    "w": "danke",
+    "s": 0.05,
+    "e": 0.565
+   },
+   {
+    "w": "gleichfalls",
+    "s": 1.035,
+    "e": 2.015
+   }
+  ]
+ },
+ {
+  "key": "f_schieben",
+  "who": "B",
+  "text": "Schieben?",
+  "file": "stadt/e10/vo/f_schieben.wav",
+  "dur": 0.89,
+  "words": [
+   {
+    "w": "schieben",
+    "s": 0.05,
+    "e": 0.77
+   }
+  ]
+ },
+ {
+  "key": "f_keks",
+  "who": "B",
+  "text": "Keks?",
+  "file": "stadt/e10/vo/f_keks.wav",
+  "dur": 0.465,
+  "words": [
+   {
+    "w": "keks",
+    "s": 0.05,
+    "e": 0.345
+   }
+  ]
+ },
+ {
+  "key": "f_struempfe",
+  "who": "B",
+  "text": "Strümpfe?",
+  "file": "stadt/e10/vo/f_struempfe.wav",
+  "dur": 0.76,
+  "words": [
+   {
+    "w": "strümpfe",
+    "s": 0.05,
+    "e": 0.64
+   }
+  ]
+ },
+ {
+  "key": "f_stier",
+  "who": "B",
+  "text": "Stier?",
+  "file": "stadt/e10/vo/f_stier.wav",
+  "dur": 0.67,
+  "words": [
+   {
+    "w": "stier",
+    "s": 0.05,
+    "e": 0.55
+   }
+  ]
+ },
+ {
+  "key": "f_ei",
+  "who": "B",
+  "text": "Ei?",
+  "file": "stadt/e10/vo/f_ei.wav",
+  "dur": 0.645,
+  "words": [
+   {
+    "w": "ei",
+    "s": 0.05,
+    "e": 0.525
+   }
+  ]
+ },
+ {
+  "key": "f_hai",
+  "who": "B",
+  "text": "Hai?",
+  "file": "stadt/e10/vo/f_hai.wav",
+  "dur": 0.725,
+  "words": [
+   {
+    "w": "hai",
+    "s": 0.05,
+    "e": 0.605
+   }
+  ]
+ },
+ {
+  "key": "f_eis",
+  "who": "B",
+  "text": "Eis?",
+  "file": "stadt/e10/vo/f_eis.wav",
+  "dur": 0.855,
+  "words": [
+   {
+    "w": "eis",
+    "s": 0.05,
+    "e": 0.735
+   }
+  ]
+ },
+ {
+  "key": "f_zaehne2",
+  "who": "B",
+  "text": "Zähne?",
+  "file": "stadt/e10/vo/f_zaehne2.wav",
+  "dur": 0.77,
+  "words": [
+   {
+    "w": "zähne",
+    "s": 0.05,
+    "e": 0.65
+   }
+  ]
+ }
+]

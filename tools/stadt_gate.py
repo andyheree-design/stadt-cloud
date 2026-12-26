@@ -6,13 +6,13 @@ import json, os, re, subprocess, sys
 
 HUSS = re.compile(r"\bh[aouü]+[sß]+h?\b", re.I)
 # Odcinek bez Hussa: timeline.json ma "chant": {"start": "patrick", "final": "horst"} i te słowa sprawdzamy zamiast Huss (E09, decyzja użytkownika 26.12)
-SLOWA = {"huss": HUSS, "patrick": re.compile(r"\bpatri(?:ck|c|k)s?\b", re.I)}
+SLOWA = {"huss": HUSS, "patrick": re.compile(r"\bpatri(?:ck|c|k)s?\b", re.I), "halt stopp": re.compile(r"\bhalt\b|\bstop+\b", re.I)}  # E10: okrzyk dwuwyrazowy, trafienie = Halt albo Stopp, wymagane 2
 def wzorzec(slowo): return SLOWA.get(slowo.lower()) or re.compile(rf"\b{re.escape(slowo)}\b", re.I)
 
 def chant_linie(T, slowo):
     # tylko prawdziwe okrzyki (art "okrzyk", same te słowa): imię wypowiedziane przez lektora się nie liczy
     n = lambda s: re.sub(r"[^\wäöüß]", "", s.lower())
-    return [l for l in sorted(T["lines"], key=lambda l: l["s"]) if l.get("art") == "okrzyk" and l.get("words") and all(n(w["t"]) == slowo.lower() for w in l["words"])]
+    return [l for l in sorted(T["lines"], key=lambda l: l["s"]) if l.get("art") == "okrzyk" and l.get("words") and ([n(w["t"]) for w in l["words"]] == slowo.lower().split() if " " in slowo else all(n(w["t"]) == slowo.lower() for w in l["words"]))]
 
 def slychac(p, s, e, rx, ile, modele):
     # okno = tylko sam okrzyk; ile = minimalna liczba trafień

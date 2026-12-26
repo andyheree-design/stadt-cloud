@@ -1,0 +1,1627 @@
+{
+ "fps": 60,
+ "frames": 2755,
+ "bpm": 128,
+ "audio": "stadt/e10/mix.wav",
+ "chant": {
+  "start": "halt stopp",
+  "final": "halt stopp"
+ },
+ "lines": [
+  {
+   "line": 1,
+   "art": "lektor",
+   "file": "stadt/e10/vo/stadt.wav",
+   "s": 0,
+   "e": 141,
+   "words": [
+    {
+     "t": "In",
+     "s": 2,
+     "e": 5
+    },
+    {
+     "t": "dieser",
+     "s": 6,
+     "e": 17
+    },
+    {
+     "t": "Stadt",
+     "s": 18,
+     "e": 30
+    },
+    {
+     "t": "ist",
+     "s": 31,
+     "e": 37
+    },
+    {
+     "t": "seit",
+     "s": 39,
+     "e": 47
+    },
+    {
+     "t": "sechzehn",
+     "s": 50,
+     "e": 73
+    },
+    {
+     "t": "Jahren",
+     "s": 75,
+     "e": 91
+    },
+    {
+     "t": "zweitausendzehn.",
+     "s": 95,
+     "e": 141
+    }
+   ]
+  },
+  {
+   "line": 2,
+   "art": "okrzyk",
+   "file": "okrzyk",
+   "s": 141,
+   "e": 209,
+   "words": [
+    {
+     "t": "HALT!",
+     "s": 141,
+     "e": 174
+    },
+    {
+     "t": "STOPP!",
+     "s": 175,
+     "e": 209
+    }
+   ]
+  },
+  {
+   "line": 3,
+   "art": "lektor",
+   "file": "stadt/e10/vo/haus.wav",
+   "s": 223,
+   "e": 322,
+   "words": [
+    {
+     "t": "Der",
+     "s": 225,
+     "e": 229
+    },
+    {
+     "t": "Hausmeister",
+     "s": 230,
+     "e": 259
+    },
+    {
+     "t": "stoppt",
+     "s": 261,
+     "e": 274
+    },
+    {
+     "t": "jeden",
+     "s": 276,
+     "e": 290
+    },
+    {
+     "t": "Countdown.",
+     "s": 292,
+     "e": 322
+    }
+   ]
+  },
+  {
+   "line": 4,
+   "art": "lektor",
+   "file": "stadt/e10/vo/zwoelf.wav",
+   "s": 322,
+   "e": 466,
+   "words": [
+    {
+     "t": "Ich",
+     "s": 323,
+     "e": 327
+    },
+    {
+     "t": "werde",
+     "s": 329,
+     "e": 337
+    },
+    {
+     "t": "schon",
+     "s": 339,
+     "e": 346
+    },
+    {
+     "t": "wieder",
+     "s": 346,
+     "e": 357
+    },
+    {
+     "t": "zwölf",
+     "s": 360,
+     "e": 378
+    },
+    {
+     "t": "und",
+     "s": 394,
+     "e": 400
+    },
+    {
+     "t": "Oma",
+     "s": 406,
+     "e": 419
+    },
+    {
+     "t": "neunundneunzig.",
+     "s": 423,
+     "e": 466
+    }
+   ]
+  },
+  {
+   "line": 5,
+   "art": "lektor",
+   "file": "stadt/e10/vo/abends.wav",
+   "s": 466,
+   "e": 527,
+   "words": [
+    {
+     "t": "Eines",
+     "s": 468,
+     "e": 481
+    },
+    {
+     "t": "Abends",
+     "s": 486,
+     "e": 498
+    },
+    {
+     "t": "sagte",
+     "s": 500,
+     "e": 512
+    },
+    {
+     "t": "Oma:",
+     "s": 515,
+     "e": 527
+    }
+   ]
+  },
+  {
+   "line": 6,
+   "art": "figur",
+   "file": "stadt/e10/vo/oma.wav",
+   "s": 527,
+   "e": 615,
+   "words": [
+    {
+     "t": "Heute",
+     "s": 529,
+     "e": 550
+    },
+    {
+     "t": "zählt",
+     "s": 557,
+     "e": 569
+    },
+    {
+     "t": "der",
+     "s": 569,
+     "e": 579
+    },
+    {
+     "t": "Busfahrer!",
+     "s": 581,
+     "e": 615
+    }
+   ]
+  },
+  {
+   "line": 7,
+   "art": "lektor",
+   "file": "stadt/e10/vo/nix.wav",
+   "s": 615,
+   "e": 675,
+   "words": [
+    {
+     "t": "Der",
+     "s": 617,
+     "e": 626
+    },
+    {
+     "t": "hört",
+     "s": 629,
+     "e": 640
+    },
+    {
+     "t": "nämlich",
+     "s": 642,
+     "e": 658
+    },
+    {
+     "t": "nix.",
+     "s": 661,
+     "e": 675
+    }
+   ]
+  },
+  {
+   "line": 8,
+   "art": "chor",
+   "file": "chor",
+   "s": 678,
+   "e": 711,
+   "words": [
+    {
+     "t": "Zehn!",
+     "s": 678,
+     "e": 711
+    }
+   ]
+  },
+  {
+   "line": 9,
+   "art": "figur",
+   "file": "stadt/e10/vo/f_zaehne.wav",
+   "s": 710,
+   "e": 752,
+   "words": [
+    {
+     "t": "Zähne?",
+     "s": 711,
+     "e": 752
+    }
+   ]
+  },
+  {
+   "line": 10,
+   "art": "chor",
+   "file": "chor",
+   "s": 807,
+   "e": 840,
+   "words": [
+    {
+     "t": "Neun!",
+     "s": 807,
+     "e": 840
+    }
+   ]
+  },
+  {
+   "line": 11,
+   "art": "figur",
+   "file": "stadt/e10/vo/f_scheune.wav",
+   "s": 838,
+   "e": 884,
+   "words": [
+    {
+     "t": "Scheune?",
+     "s": 840,
+     "e": 884
+    }
+   ]
+  },
+  {
+   "line": 12,
+   "art": "chor",
+   "file": "chor",
+   "s": 940,
+   "e": 960,
+   "words": [
+    {
+     "t": "Acht!",
+     "s": 940,
+     "e": 960
+    }
+   ]
+  },
+  {
+   "line": 13,
+   "art": "figur",
+   "file": "stadt/e10/vo/f_nacht.wav",
+   "s": 960,
+   "e": 990,
+   "words": [
+    {
+     "t": "Nacht?",
+     "s": 962,
+     "e": 990
+    }
+   ]
+  },
+  {
+   "line": 14,
+   "art": "okrzyk",
+   "file": "okrzyk",
+   "s": 1016,
+   "e": 1081,
+   "words": [
+    {
+     "t": "HALT!",
+     "s": 1016,
+     "e": 1051
+    },
+    {
+     "t": "STOPP!",
+     "s": 1052,
+     "e": 1081
+    }
+   ]
+  },
+  {
+   "line": 15,
+   "art": "figur",
+   "file": "stadt/e10/vo/f_danke.wav",
+   "s": 1083,
+   "e": 1116,
+   "words": [
+    {
+     "t": "Danke,",
+     "s": 1085,
+     "e": 1116
+    }
+   ]
+  },
+  {
+   "line": 16,
+   "art": "figur",
+   "file": "stadt/e10/vo/f_danke.wav",
+   "s": 1119,
+   "e": 1180,
+   "words": [
+    {
+     "t": "gleichfalls!",
+     "s": 1121,
+     "e": 1180
+    }
+   ]
+  },
+  {
+   "line": 17,
+   "art": "chor",
+   "file": "chor",
+   "s": 1183,
+   "e": 1218,
+   "words": [
+    {
+     "t": "Sieben!",
+     "s": 1183,
+     "e": 1218
+    }
+   ]
+  },
+  {
+   "line": 18,
+   "art": "figur",
+   "file": "stadt/e10/vo/f_schieben.wav",
+   "s": 1216,
+   "e": 1261,
+   "words": [
+    {
+     "t": "Schieben?",
+     "s": 1218,
+     "e": 1261
+    }
+   ]
+  },
+  {
+   "line": 19,
+   "art": "chor",
+   "file": "chor",
+   "s": 1283,
+   "e": 1303,
+   "words": [
+    {
+     "t": "Sechs!",
+     "s": 1283,
+     "e": 1303
+    }
+   ]
+  },
+  {
+   "line": 20,
+   "art": "figur",
+   "file": "stadt/e10/vo/f_keks.wav",
+   "s": 1302,
+   "e": 1322,
+   "words": [
+    {
+     "t": "Keks?",
+     "s": 1304,
+     "e": 1322
+    }
+   ]
+  },
+  {
+   "line": 21,
+   "art": "chor",
+   "file": "chor",
+   "s": 1359,
+   "e": 1385,
+   "words": [
+    {
+     "t": "Fünf!",
+     "s": 1359,
+     "e": 1385
+    }
+   ]
+  },
+  {
+   "line": 22,
+   "art": "figur",
+   "file": "stadt/e10/vo/f_struempfe.wav",
+   "s": 1384,
+   "e": 1421,
+   "words": [
+    {
+     "t": "Strümpfe?",
+     "s": 1386,
+     "e": 1421
+    }
+   ]
+  },
+  {
+   "line": 23,
+   "art": "chor",
+   "file": "chor",
+   "s": 1452,
+   "e": 1479,
+   "words": [
+    {
+     "t": "Vier!",
+     "s": 1452,
+     "e": 1479
+    }
+   ]
+  },
+  {
+   "line": 24,
+   "art": "figur",
+   "file": "stadt/e10/vo/f_stier.wav",
+   "s": 1478,
+   "e": 1509,
+   "words": [
+    {
+     "t": "Stier?",
+     "s": 1479,
+     "e": 1509
+    }
+   ]
+  },
+  {
+   "line": 25,
+   "art": "okrzyk",
+   "file": "okrzyk",
+   "s": 1530,
+   "e": 1597,
+   "words": [
+    {
+     "t": "HALT!",
+     "s": 1530,
+     "e": 1562
+    },
+    {
+     "t": "STOPP!",
+     "s": 1563,
+     "e": 1597
+    }
+   ]
+  },
+  {
+   "line": 26,
+   "art": "lektor",
+   "file": "stadt/e10/vo/klar.wav",
+   "s": 1604,
+   "e": 1735,
+   "words": [
+    {
+     "t": "Da",
+     "s": 1606,
+     "e": 1610
+    },
+    {
+     "t": "wurde",
+     "s": 1612,
+     "e": 1621
+    },
+    {
+     "t": "mir",
+     "s": 1623,
+     "e": 1629
+    },
+    {
+     "t": "klar:",
+     "s": 1631,
+     "e": 1644
+    },
+    {
+     "t": "Uns",
+     "s": 1672,
+     "e": 1685
+    },
+    {
+     "t": "hört",
+     "s": 1688,
+     "e": 1699
+    },
+    {
+     "t": "er",
+     "s": 1701,
+     "e": 1708
+    },
+    {
+     "t": "auch",
+     "s": 1713,
+     "e": 1720
+    },
+    {
+     "t": "nicht.",
+     "s": 1723,
+     "e": 1735
+    }
+   ]
+  },
+  {
+   "line": 27,
+   "art": "chor",
+   "file": "chor",
+   "s": 1738,
+   "e": 1764,
+   "words": [
+    {
+     "t": "Drei!",
+     "s": 1738,
+     "e": 1764
+    }
+   ]
+  },
+  {
+   "line": 28,
+   "art": "figur",
+   "file": "stadt/e10/vo/f_ei.wav",
+   "s": 1763,
+   "e": 1793,
+   "words": [
+    {
+     "t": "Ei?",
+     "s": 1765,
+     "e": 1793
+    }
+   ]
+  },
+  {
+   "line": 29,
+   "art": "chor",
+   "file": "chor",
+   "s": 1828,
+   "e": 1855,
+   "words": [
+    {
+     "t": "Zwei!",
+     "s": 1828,
+     "e": 1855
+    }
+   ]
+  },
+  {
+   "line": 30,
+   "art": "figur",
+   "file": "stadt/e10/vo/f_hai.wav",
+   "s": 1853,
+   "e": 1888,
+   "words": [
+    {
+     "t": "Hai?",
+     "s": 1855,
+     "e": 1888
+    }
+   ]
+  },
+  {
+   "line": 31,
+   "art": "chor",
+   "file": "chor",
+   "s": 1923,
+   "e": 1953,
+   "words": [
+    {
+     "t": "Eins!",
+     "s": 1923,
+     "e": 1953
+    }
+   ]
+  },
+  {
+   "line": 32,
+   "art": "figur",
+   "file": "stadt/e10/vo/f_eis.wav",
+   "s": 1952,
+   "e": 1995,
+   "words": [
+    {
+     "t": "Eis?",
+     "s": 1954,
+     "e": 1995
+    }
+   ]
+  },
+  {
+   "line": 33,
+   "art": "chor",
+   "file": "chor",
+   "s": 2025,
+   "e": 2054,
+   "words": [
+    {
+     "t": "Null!",
+     "s": 2025,
+     "e": 2054
+    }
+   ]
+  },
+  {
+   "line": 34,
+   "art": "chor",
+   "file": "chor",
+   "s": 2058,
+   "e": 2126,
+   "words": [
+    {
+     "t": "Frohes",
+     "s": 2058,
+     "e": 2080
+    },
+    {
+     "t": "neues",
+     "s": 2081,
+     "e": 2103
+    },
+    {
+     "t": "Jahr!",
+     "s": 2104,
+     "e": 2126
+    }
+   ]
+  },
+  {
+   "line": 35,
+   "art": "lektor",
+   "file": "stadt/e10/vo/hundert.wav",
+   "s": 2127,
+   "e": 2184,
+   "words": [
+    {
+     "t": "Und",
+     "s": 2128,
+     "e": 2134
+    },
+    {
+     "t": "Oma",
+     "s": 2140,
+     "e": 2151
+    },
+    {
+     "t": "ist",
+     "s": 2153,
+     "e": 2159
+    },
+    {
+     "t": "hundert!",
+     "s": 2162,
+     "e": 2184
+    }
+   ]
+  },
+  {
+   "line": 36,
+   "art": "lektor",
+   "file": "stadt/e10/vo/vogel.wav",
+   "s": 2189,
+   "e": 2279,
+   "words": [
+    {
+     "t": "Da",
+     "s": 2191,
+     "e": 2195
+    },
+    {
+     "t": "landete",
+     "s": 2197,
+     "e": 2215
+    },
+    {
+     "t": "der",
+     "s": 2216,
+     "e": 2223
+    },
+    {
+     "t": "Vogel",
+     "s": 2226,
+     "e": 2240
+    },
+    {
+     "t": "aus",
+     "s": 2242,
+     "e": 2247
+    },
+    {
+     "t": "dem",
+     "s": 2249,
+     "e": 2255
+    },
+    {
+     "t": "Internet.",
+     "s": 2258,
+     "e": 2279
+    }
+   ]
+  },
+  {
+   "line": 37,
+   "art": "okrzyk",
+   "file": "okrzyk",
+   "s": 2307,
+   "e": 2372,
+   "words": [
+    {
+     "t": "HALT!",
+     "s": 2307,
+     "e": 2342
+    },
+    {
+     "t": "STOPP!",
+     "s": 2343,
+     "e": 2372
+    }
+   ]
+  },
+  {
+   "line": 38,
+   "art": "original",
+   "file": "original",
+   "s": 2373,
+   "e": 2432,
+   "words": [
+    {
+     "t": "Jetzt",
+     "s": 2373,
+     "e": 2390
+    },
+    {
+     "t": "reicht",
+     "s": 2391,
+     "e": 2410
+    },
+    {
+     "t": "es!",
+     "s": 2411,
+     "e": 2432
+    }
+   ]
+  },
+  {
+   "line": 39,
+   "art": "original",
+   "file": "original",
+   "s": 2433,
+   "e": 2598,
+   "words": [
+    {
+     "t": "Das",
+     "s": 2433,
+     "e": 2453
+    },
+    {
+     "t": "bleibt",
+     "s": 2454,
+     "e": 2483
+    },
+    {
+     "t": "alles",
+     "s": 2484,
+     "e": 2503
+    },
+    {
+     "t": "so,",
+     "s": 2504,
+     "e": 2522
+    },
+    {
+     "t": "wie",
+     "s": 2523,
+     "e": 2530
+    },
+    {
+     "t": "es",
+     "s": 2531,
+     "e": 2539
+    },
+    {
+     "t": "hier",
+     "s": 2540,
+     "e": 2558
+    },
+    {
+     "t": "ist!",
+     "s": 2559,
+     "e": 2598
+    }
+   ]
+  },
+  {
+   "line": 40,
+   "art": "lektor",
+   "file": "stadt/e10/vo/wieder.wav",
+   "s": 2599,
+   "e": 2700,
+   "words": [
+    {
+     "t": "In",
+     "s": 2601,
+     "e": 2604
+    },
+    {
+     "t": "dieser",
+     "s": 2606,
+     "e": 2619
+    },
+    {
+     "t": "Stadt",
+     "s": 2621,
+     "e": 2633
+    },
+    {
+     "t": "ist",
+     "s": 2636,
+     "e": 2641
+    },
+    {
+     "t": "wieder",
+     "s": 2642,
+     "e": 2653
+    },
+    {
+     "t": "zweitausendzehn.",
+     "s": 2658,
+     "e": 2700
+    }
+   ]
+  },
+  {
+   "line": 41,
+   "art": "figur",
+   "file": "stadt/e10/vo/f_zaehne2.wav",
+   "s": 2701,
+   "e": 2739,
+   "words": [
+    {
+     "t": "Zähne?",
+     "s": 2703,
+     "e": 2739
+    }
+   ]
+  }
+ ],
+ "shots": [
+  {
+   "id": "hookPlatz",
+   "line": 1,
+   "s": 0,
+   "e": 72
+  },
+  {
+   "id": "hookKal",
+   "line": 1,
+   "s": 72,
+   "e": 141
+  },
+  {
+   "id": "halt1",
+   "line": 2,
+   "s": 141,
+   "e": 223
+  },
+  {
+   "id": "haus",
+   "line": 3,
+   "s": 223,
+   "e": 322
+  },
+  {
+   "id": "zwoelf",
+   "line": 4,
+   "s": 322,
+   "e": 392
+  },
+  {
+   "id": "oma99",
+   "line": 4,
+   "s": 392,
+   "e": 466
+  },
+  {
+   "id": "abends",
+   "line": 5,
+   "s": 466,
+   "e": 527
+  },
+  {
+   "id": "bus",
+   "line": 6,
+   "s": 527,
+   "e": 615
+  },
+  {
+   "id": "nix",
+   "line": 7,
+   "s": 615,
+   "e": 678
+  },
+  {
+   "id": "zehn",
+   "line": 8,
+   "s": 678,
+   "e": 752
+  },
+  {
+   "id": "zaehneFall",
+   "line": 10,
+   "s": 752,
+   "e": 807
+  },
+  {
+   "id": "neun",
+   "line": 10,
+   "s": 807,
+   "e": 884
+  },
+  {
+   "id": "scheuneFall",
+   "line": 12,
+   "s": 884,
+   "e": 940
+  },
+  {
+   "id": "acht",
+   "line": 12,
+   "s": 940,
+   "e": 995
+  },
+  {
+   "id": "dunkel",
+   "line": 14,
+   "s": 995,
+   "e": 1082
+  },
+  {
+   "id": "danke",
+   "line": 15,
+   "s": 1082,
+   "e": 1183
+  },
+  {
+   "id": "sieben",
+   "line": 17,
+   "s": 1183,
+   "e": 1283
+  },
+  {
+   "id": "sechs",
+   "line": 19,
+   "s": 1283,
+   "e": 1359
+  },
+  {
+   "id": "fuenf",
+   "line": 21,
+   "s": 1359,
+   "e": 1452
+  },
+  {
+   "id": "vier",
+   "line": 23,
+   "s": 1452,
+   "e": 1509
+  },
+  {
+   "id": "stierSprung",
+   "line": 25,
+   "s": 1509,
+   "e": 1604
+  },
+  {
+   "id": "klar",
+   "line": 26,
+   "s": 1604,
+   "e": 1669
+  },
+  {
+   "id": "uns",
+   "line": 26,
+   "s": 1669,
+   "e": 1738
+  },
+  {
+   "id": "drei",
+   "line": 27,
+   "s": 1738,
+   "e": 1828
+  },
+  {
+   "id": "zwei",
+   "line": 29,
+   "s": 1828,
+   "e": 1923
+  },
+  {
+   "id": "eins",
+   "line": 31,
+   "s": 1923,
+   "e": 2025
+  },
+  {
+   "id": "neujahr",
+   "line": 33,
+   "s": 2025,
+   "e": 2127
+  },
+  {
+   "id": "hundert",
+   "line": 35,
+   "s": 2127,
+   "e": 2189
+  },
+  {
+   "id": "vogel",
+   "line": 36,
+   "s": 2189,
+   "e": 2279
+  },
+  {
+   "id": "vogelNah",
+   "line": 37,
+   "s": 2279,
+   "e": 2373
+  },
+  {
+   "id": "reicht",
+   "line": 38,
+   "s": 2373,
+   "e": 2433
+  },
+  {
+   "id": "bleibt",
+   "line": 39,
+   "s": 2433,
+   "e": 2518
+  },
+  {
+   "id": "wieEsIst",
+   "line": 40,
+   "s": 2518,
+   "e": 2599
+  },
+  {
+   "id": "wieder",
+   "line": 40,
+   "s": 2599,
+   "e": 2700
+  },
+  {
+   "id": "loop",
+   "line": 41,
+   "s": 2700,
+   "e": 2755
+  }
+ ],
+ "shouts": [
+  {
+   "typ": "halt",
+   "s": 141,
+   "e": 210,
+   "who": "Hausmeister",
+   "g": 0.0,
+   "files": [
+    "e10_haltC.wav"
+   ],
+   "dur": 1.14
+  },
+  {
+   "typ": "chor",
+   "s": 678,
+   "e": 712,
+   "who": "Zehn!",
+   "g": 0,
+   "files": [
+    "e10_zehn_Callum.wav",
+    "e10_zehn_Harry.wav",
+    "e10_zehn_Laura.wav",
+    "e10_zehn_Matilda.wav",
+    "e10_zehn_Charlie.wav",
+    "e10_zehn_Lily.wav"
+   ],
+   "dur": 0.56
+  },
+  {
+   "typ": "chor",
+   "s": 807,
+   "e": 841,
+   "who": "Neun!",
+   "g": 0,
+   "files": [
+    "e10_neun_Callum.wav",
+    "e10_neun_Harry.wav",
+    "e10_neun_Laura.wav",
+    "e10_neun_Matilda.wav",
+    "e10_neun_Charlie.wav",
+    "e10_neun_Lily.wav"
+   ],
+   "dur": 0.56
+  },
+  {
+   "typ": "chor",
+   "s": 940,
+   "e": 961,
+   "who": "Acht!",
+   "g": 0,
+   "files": [
+    "e10_acht_Callum.wav",
+    "e10_acht_Harry.wav",
+    "e10_acht_Laura.wav",
+    "e10_acht_Matilda.wav",
+    "e10_acht_Charlie.wav",
+    "e10_acht_Lily.wav"
+   ],
+   "dur": 0.36
+  },
+  {
+   "typ": "halt",
+   "s": 1016,
+   "e": 1082,
+   "who": "Hausmeister im Dunkeln",
+   "g": 0.0,
+   "files": [
+    "e10_haltA.wav"
+   ],
+   "dur": 1.11
+  },
+  {
+   "typ": "chor",
+   "s": 1183,
+   "e": 1219,
+   "who": "Sieben!",
+   "g": 0,
+   "files": [
+    "e10_sieben_Callum.wav",
+    "e10_sieben_Harry.wav",
+    "e10_sieben_Laura.wav",
+    "e10_sieben_Matilda.wav",
+    "e10_sieben_Charlie.wav",
+    "e10_sieben_Lily.wav"
+   ],
+   "dur": 0.6
+  },
+  {
+   "typ": "chor",
+   "s": 1283,
+   "e": 1304,
+   "who": "Sechs!",
+   "g": 0,
+   "files": [
+    "e10_sechs_Callum.wav",
+    "e10_sechs_Harry.wav",
+    "e10_sechs_Laura.wav",
+    "e10_sechs_Matilda.wav",
+    "e10_sechs_Charlie.wav",
+    "e10_sechs_Lily.wav"
+   ],
+   "dur": 0.36
+  },
+  {
+   "typ": "chor",
+   "s": 1359,
+   "e": 1386,
+   "who": "Fünf!",
+   "g": 0,
+   "files": [
+    "e10_fuenf_Callum.wav",
+    "e10_fuenf_Harry.wav",
+    "e10_fuenf_Laura.wav",
+    "e10_fuenf_Matilda.wav",
+    "e10_fuenf_Charlie.wav",
+    "e10_fuenf_Lily.wav"
+   ],
+   "dur": 0.46
+  },
+  {
+   "typ": "chor",
+   "s": 1452,
+   "e": 1480,
+   "who": "Vier!",
+   "g": 0,
+   "files": [
+    "e10_vier_Callum.wav",
+    "e10_vier_Harry.wav",
+    "e10_vier_Laura.wav",
+    "e10_vier_Matilda.wav",
+    "e10_vier_Charlie.wav",
+    "e10_vier_Lily.wav"
+   ],
+   "dur": 0.46
+  },
+  {
+   "typ": "halt",
+   "s": 1530,
+   "e": 1598,
+   "who": "Stier bleibt in der Luft",
+   "g": 0.0,
+   "files": [
+    "e10_haltC.wav"
+   ],
+   "dur": 1.14
+  },
+  {
+   "typ": "chor",
+   "s": 1738,
+   "e": 1765,
+   "who": "Drei!",
+   "g": 0,
+   "files": [
+    "e10_drei_Callum.wav",
+    "e10_drei_Harry.wav",
+    "e10_drei_Laura.wav",
+    "e10_drei_Matilda.wav",
+    "e10_drei_Charlie.wav",
+    "e10_drei_Lily.wav"
+   ],
+   "dur": 0.46
+  },
+  {
+   "typ": "chor",
+   "s": 1828,
+   "e": 1856,
+   "who": "Zwei!",
+   "g": 0,
+   "files": [
+    "e10_zwei_Callum.wav",
+    "e10_zwei_Harry.wav",
+    "e10_zwei_Laura.wav",
+    "e10_zwei_Matilda.wav",
+    "e10_zwei_Charlie.wav",
+    "e10_zwei_Lily.wav"
+   ],
+   "dur": 0.46
+  },
+  {
+   "typ": "chor",
+   "s": 1923,
+   "e": 1954,
+   "who": "Eins!",
+   "g": 0,
+   "files": [
+    "e10_eins_Callum.wav",
+    "e10_eins_Harry.wav",
+    "e10_eins_Laura.wav",
+    "e10_eins_Matilda.wav",
+    "e10_eins_Charlie.wav",
+    "e10_eins_Lily.wav"
+   ],
+   "dur": 0.52
+  },
+  {
+   "typ": "chor",
+   "s": 2025,
+   "e": 2055,
+   "who": "Null!",
+   "g": 0,
+   "files": [
+    "e10_null_Callum.wav",
+    "e10_null_Harry.wav",
+    "e10_null_Laura.wav",
+    "e10_null_Matilda.wav",
+    "e10_null_Charlie.wav",
+    "e10_null_Lily.wav"
+   ],
+   "dur": 0.5
+  },
+  {
+   "typ": "chor",
+   "s": 2058,
+   "e": 2127,
+   "who": "Frohes neues Jahr!",
+   "g": 0,
+   "files": [
+    "e10_neu_Callum.wav",
+    "e10_neu_Harry.wav",
+    "e10_neu_Laura.wav",
+    "e10_neu_Matilda.wav",
+    "e10_neu_Charlie.wav",
+    "e10_neu_Lily.wav"
+   ],
+   "dur": 1.15
+  },
+  {
+   "typ": "halt",
+   "s": 2307,
+   "e": 2373,
+   "who": "der Vogel selbst",
+   "g": 0.6,
+   "files": [
+    "e10_haltA.wav"
+   ],
+   "dur": 1.11
+  },
+  {
+   "typ": "orig",
+   "s": 2373,
+   "e": 2433,
+   "who": "Vogel",
+   "g": 0,
+   "files": [
+    "e10_reicht.wav"
+   ],
+   "dur": 0.99
+  },
+  {
+   "typ": "orig",
+   "s": 2433,
+   "e": 2599,
+   "who": "Vogel",
+   "g": 0,
+   "files": [
+    "e10_bleibt.wav"
+   ],
+   "dur": 2.77
+  }
+ ],
+ "sfx": [
+  {
+   "name": "zaehne",
+   "f": 751,
+   "g": -6,
+   "foley": false
+  },
+  {
+   "name": "scheune",
+   "f": 883,
+   "g": -5,
+   "foley": false
+  },
+  {
+   "name": "nacht",
+   "f": 992,
+   "g": -5,
+   "foley": false
+  },
+  {
+   "name": "KLICK",
+   "f": 1012,
+   "g": -8,
+   "foley": false
+  },
+  {
+   "name": "schieben",
+   "f": 1260,
+   "g": -7,
+   "foley": false
+  },
+  {
+   "name": "keks",
+   "f": 1320,
+   "g": -7,
+   "foley": false
+  },
+  {
+   "name": "struempfe",
+   "f": 1420,
+   "g": -7,
+   "foley": false
+  },
+  {
+   "name": "stier",
+   "f": 1508,
+   "g": -6,
+   "foley": false
+  },
+  {
+   "name": "ei",
+   "f": 1792,
+   "g": -4,
+   "foley": false
+  },
+  {
+   "name": "hai",
+   "f": 1887,
+   "g": -5,
+   "foley": false
+  },
+  {
+   "name": "eis",
+   "f": 1994,
+   "g": -5,
+   "foley": false
+  },
+  {
+   "name": "feuer",
+   "f": 2052,
+   "g": -7,
+   "foley": false
+  },
+  {
+   "name": "jubel",
+   "f": 2127,
+   "g": -13,
+   "foley": true
+  },
+  {
+   "name": "vogel",
+   "f": 2204,
+   "g": -5,
+   "foley": false
+  }
+ ],
+ "marken": {
+  "halt1": 141,
+  "zaehne": 752,
+  "scheune": 884,
+  "nacht": 993,
+  "halt2": 1016,
+  "schieben": 1261,
+  "keks": 1322,
+  "struempfe": 1421,
+  "stier": 1509,
+  "halt3": 1530,
+  "ei": 1793,
+  "hai": 1888,
+  "eis": 1995,
+  "null": 2055,
+  "vogel": 2219,
+  "halt4": 2307,
+  "zurueck": 2433
+ },
+ "counter": [],
+ "beats": [
+  {
+   "k": "musik",
+   "s": 0,
+   "e": 141,
+   "f": [
+    0.0,
+    28.12,
+    56.25,
+    84.38,
+    112.5,
+    140.62
+   ]
+  },
+  {
+   "k": "musik",
+   "s": 223,
+   "e": 615,
+   "f": [
+    222.84,
+    250.97,
+    279.09,
+    307.22,
+    335.34,
+    363.47,
+    391.59,
+    419.72,
+    447.84,
+    475.97,
+    504.09,
+    532.22,
+    560.34,
+    588.47
+   ]
+  },
+  {
+   "k": "musik",
+   "s": 615,
+   "e": 678,
+   "f": [
+    614.76,
+    642.88,
+    671.01
+   ]
+  },
+  {
+   "k": "musik",
+   "s": 678,
+   "e": 995,
+   "f": [
+    678.36,
+    706.49,
+    734.61,
+    762.74,
+    790.86,
+    818.99,
+    847.11,
+    875.24,
+    903.36,
+    931.49,
+    959.61,
+    987.74
+   ]
+  },
+  {
+   "k": "musik",
+   "s": 1183,
+   "e": 1530,
+   "f": [
+    1182.66,
+    1210.79,
+    1238.91,
+    1267.04,
+    1295.16,
+    1323.29,
+    1351.41,
+    1379.54,
+    1407.66,
+    1435.79,
+    1463.91,
+    1492.04,
+    1520.16
+   ]
+  },
+  {
+   "k": "musik",
+   "s": 1604,
+   "e": 1738,
+   "f": [
+    1604.16,
+    1632.29,
+    1660.41,
+    1688.54,
+    1716.66
+   ]
+  },
+  {
+   "k": "musik",
+   "s": 1738,
+   "e": 2025,
+   "f": [
+    1737.6,
+    1765.73,
+    1793.85,
+    1821.98,
+    1850.1,
+    1878.23,
+    1906.35,
+    1934.48,
+    1962.6,
+    1990.73,
+    2018.85
+   ]
+  },
+  {
+   "k": "musik",
+   "s": 2025,
+   "e": 2279,
+   "f": [
+    2024.7,
+    2052.83,
+    2080.95,
+    2109.08,
+    2137.2,
+    2165.33,
+    2193.45,
+    2221.58,
+    2249.7,
+    2277.83
+   ]
+  },
+  {
+   "k": "musik",
+   "s": 2599,
+   "e": 2701,
+   "f": [
+    2598.96,
+    2627.09,
+    2655.21,
+    2683.34
+   ]
+  }
+ ]
+}
