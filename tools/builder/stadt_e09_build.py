@@ -1,4 +1,4 @@
-# E09 v3 „Der heißt doch Horst": okrzyk „Patrick! Patrick!" własnymi głosami (słowa zawsze co pół sekundy), żart co ≤3,2 s. Bez Hussa, bez klaksonu, bez próbek z cudzych filmów. v1: stadt_e09_build_v1.py
+# E09 v3 „Der heißt doch Horst": okrzyk „Patrick!" = ORYGINALNY głos z mema (pat1..5.wav, decyzja użytkownika 25.12 i 26.12), naturalne tempo, żart co ≤3,2 s. Bez Hussa, bez klaksonu. v1: stadt_e09_build_v1.py
 # W chmurze: bash tools/chmura.sh build e09.  Lokalnie: --plan (sam plan) albo --test (wczytanie plików i synteza efektów, bez miksu)
 import json, os, re, subprocess, sys
 import numpy as np
@@ -28,8 +28,14 @@ def say(key, a=0, b=None, cut={}, art="lektor", g=0.0):  # słowa a..b; cut = {n
     clips.append({"key": key, "s0": s0, "s1": s1, "at": t0, "k": k, "art": art, "g": g})
     lines.append({"line": len(lines) + 1, "art": art, "file": x["file"], "s": fr(t0), "e": ws[-1]["e"], "words": ws}); t = t0 + (W[b - 1]["e"] - s0) / k
     return t0
-def chant(who, wort, stimmen, g=0.0, echo=0, n=2):  # zawsze ten sam rytm: słowo co pół sekundy
+PAT = {1: (.045, .64), 2: (.03, .69), 3: (.03, 1.24), 4: (.03, 1.0), 5: (.05, .66)}  # próbka: początek głosu, długość słowa (pomiar obwiedni)
+def chant(who, wort, stimmen, g=0.0, echo=0, n=2, pat=(1, 2), schnitt=None):  # Patrick = oryginał z mema w naturalnym tempie; schnitt = słowo ucięte (kichnięcie)
     global t
+    if wort == "Patrick!":
+        q = pat[:n]; at = [sum(PAT[k][1] - .05 for k in q[:i]) for i in range(n)]; D = schnitt or at[-1] + PAT[q[-1]][1]; en = at[1:] + [D]
+        shouts.append({"s": fr(t), "raus": fr(t), "e": fr(t + D), "slow": n, "who": who, "wort": wort, "n": len(stimmen), "g": g, "echo": echo, "files": [f"pat{k}.wav" for k in q], "pat": list(q), "at": at, "dur": D, "schnitt": bool(schnitt)})
+        lines.append({"line": len(lines) + 1, "art": "okrzyk", "file": "okrzyk", "s": fr(t), "e": fr(t + D) - 1, "words": [{"t": wort, "s": fr(t + a), "e": fr(t + b) - 1} for a, b in zip(at, en)]})
+        pts.append((t, wort + " " + who)); t += D; return
     pre = "ruf" if wort == "Patrick!" else "horst"
     shouts.append({"s": fr(t), "raus": fr(t), "e": fr(t + n * BEAT), "slow": n, "who": who, "wort": wort, "n": len(stimmen), "g": g, "echo": echo, "files": [f"e09_{pre}_{v}.wav" for v in stimmen]})
     lines.append({"line": len(lines) + 1, "art": "okrzyk", "file": "okrzyk", "s": fr(t), "e": fr(t + n * BEAT) - 1, "words": [{"t": wort, "s": fr(t + i * BEAT), "e": fr(t + (i + 1) * BEAT) - 1} for i in range(n)]})
@@ -53,37 +59,37 @@ def ja_leise(d=.06):  # mały Patrick odpowiada po co drugim okrzyku, ledwo sły
 SUPPE = False  # False = 33 ujęcia i ok. 1,5 s krócej (mieści się w limicie 46 s z preflight B-04)
 # B-26: „In dieser Stadt” od klatki 0 (łapa nad przepaścią już w kadrze); końcowe PATRICK! wpada w pętli tuż przed nim
 shot("hookRuf"); fx("GROLLEN", -9); on(HIT1); say("l01"); pt("riesigen Hasen", -.3)
-shot("hookHase"); chant("ganze Stadt", "Patrick!", CHOR, .4, 1); ruhe(.34); fx("SCHRITT", -3); pt("ciężki krok"); pause(.14); on(HIT1 + 4)
+shot("hookHase"); chant("ganze Stadt", "Patrick!", CHOR, .4, 1, pat=(1, 2)); ruhe(.18); fx("SCHRITT", -3); pt("ciężki krok"); pause(.05); on(HIT1 + 4)
 shot("gesicht"); say("name"); pt("Patrick hört nie", -.2)
-shot("mayorRuft"); say("rief"); pause(.04); on(BAR(4)); chant("Bürgermeister 1", "Patrick!", ["mayor"], n=1)
+shot("mayorRuft"); say("rief"); pause(.01); on(BAR(4)); chant("Bürgermeister 1", "Patrick!", ["mayor"], n=1, pat=(5,))
 shot("niesen1"); ja_leise(.02); ruhe(.30); fx("niesen", -3); pause(.48); pt("Nieser 1"); pause(.16)
 shot("mayorNeu"); on(BAR(6), -1.0); say("neuen"); pt("neuer Bürgermeister", -.1)
 if SUPPE: shot("suppe"); say("l05"); pt("Suppe von der Decke", -.2)
 shot("rufAmt"); say("rufamt"); pt("ein Amt", -.1)
-shot("stempel"); on(BAR(8), 1.0); chant("Ruf-Amt, 200 Beamte", "Patrick!", ["amtDaniel", "amtEric", "amtAlice", "amtGeorge", "amtBrian"], 1.0); fx("STEMPEL", -4); pt("Stempel HAT NICHT GEHÖRT"); pause(.09)
+shot("stempel"); on(BAR(8), 1.0); chant("Ruf-Amt, 200 Beamte", "Patrick!", ["amtDaniel", "amtEric", "amtAlice", "amtGeorge", "amtBrian"], 1.0, pat=(2, 1)); fx("STEMPEL", -4); pt("Stempel HAT NICHT GEHÖRT"); pause(.04)
 shot("benOhr"); say("l06"); pt("wohnt im Ohr", -.2)
-shot("warteschleife"); pause(.03); chant("Ben ins Ohr", "Patrick!", ["ben"], n=1); off(); ja_leise(.02); fx("WARTE", -8, .10); pt("Wartemusik", .12); pause(.40); say("warte"); pt("Warteschleife", -.1)
+shot("warteschleife"); pause(.01); chant("Ben ins Ohr", "Patrick!", ["ben"], n=1, pat=(1,)); off(); ja_leise(.02); fx("WARTE", -8, .10); pt("Wartemusik", .12); pause(.18); say("warte"); pt("Warteschleife", -.1)
 shot("omaNase"); on(BAR(9)); say("nase"); pt("Oma lacht nur", -.2)
 shot("klippe"); landung("klippe", -9, .93); fx("schreck", -15, 1.2, True); say("l10", cut={6: "omaAngst"}); pt("Klippe", -.2)
 shot("alleRufen"); say("l11")
-shot("alleNah"); on(HIT2, 1.5); chant("Menschenpyramide + ganze Stadt", "Patrick!", CHOR + ["ben", "mayor"], 1.9, 3); pt("Pyramide kippt", -.2)
+shot("alleNah"); on(HIT2, 1.5); chant("Menschenpyramide + ganze Stadt", "Patrick!", CHOR + ["ben", "mayor"], 1.9, 3, pat=(1, 5)); pt("Pyramide kippt", -.2)
 shot("ticket"); say("l12"); fx("STEMPEL", -8, -.12); pt("Strafzettel", -.2)
 shot("ticketEssen"); pause(.02); say("ass"); fx("kauen", -8, -.10); pt("aß ihn", -.1); pause(.06)
-shot("niesen2"); pause(.04); on(BAR(12)); chant("Bürgermeister 2", "Patrick!", ["Harry"], n=1); ja_leise(.0); ruhe(.12); fx("niesen", -2, -.24); pause(.24); pt("Nieser 2"); pause(.16)
+shot("niesen2"); pause(.01); on(BAR(12)); chant("Bürgermeister 2", "Patrick!", ["Harry"], n=1, pat=(5,), schnitt=.52); ja_leise(.0); ruhe(.12); fx("niesen", -2, -.24); pause(.24); pt("Nieser 2"); pause(.07)
 shot("mayorWeg"); on(BAR(14), -1.0); say("suchen"); pt("wieder kein Bürgermeister", -.1)
 shot("zieht"); say("zog", cut={5: "plopp"}); fx("PLOPP", -4, .04); pt("Plopp", .05); pause(.33)
 shot("benFluestert"); low(); pause(.06); say("fluester", art="figur", g=-3); pause(.12); say("l09"); pt("Nichts", -.1); pause(.10)
 shot("omaLacht"); on(BAR(2), -2.0); say("klar"); lach = t; pt("Oma lacht immer"); pause(.02)
 shot("omaSagt"); ruhe(.13); low(); say("oma", art="figur"); pt("Der heißt doch Horst", -.2)
-shot("guenther"); ruhe(.60); fx("BOOM", -5); say("horst", art="figur", g=3.5); pt("Horst?", -.3)
+shot("guenther"); ruhe(.44); fx("BOOM", -5); say("horst", art="figur", g=3.5); pt("Horst?", -.3)
 shot("bremst"); on(BAR(5), 1.0); fx("BRAKE", -9); pt("Vollbremsung", .3); pause(.90)
 shot("ja"); low(); say("ja", art="figur", g=2.5); pt("Ja?", -.6)
 shot("seitWann"); low(); say("seitwann", art="figur")
 shot("omaGefragt"); say("immer", art="figur"); pt("Schon immer", -1.25); pt("nie gefragt", -.2)
 shot("aufsWort"); on(BAR(9)); say("horstwort"); pt("aufs Wort", -.1)
 shot("werPatrick"); say("wer")
-shot("ich"); ruhe(.40, -30); say("klein", cut={}, art="figur"); pt("Ich", -1.7); pt("seit dreißig Jahren Ja", -.2); pause(.06)
-shot("hopEnde"); on(SCHLUSS - 2 * BEAT, 1.5); chant("alle, aus Gewohnheit", "Patrick!", CHOR + ["ben", "mayor"], 1.4, 1); fx("SCHRITT", -5); pt("PATRICK!"); pause(.12); off()
+shot("ich"); ruhe(.18, -30); say("klein", cut={}, art="figur"); pt("Ich", -1.7); pt("seit dreißig Jahren Ja", -.2); pause(.06)
+shot("hopEnde"); on(SCHLUSS - 2 * BEAT, 1.5); chant("alle, aus Gewohnheit", "Patrick!", CHOR + ["ben", "mayor"], 1.4, 1, pat=(1, 2)); fx("SCHRITT", -5); pt("PATRICK!"); pause(.05); off()
 TOTAL = fr(t); sec = TOTAL / FPS
 for a, b in zip(shots, shots[1:]): a["e"] = b["s"]
 shots[-1]["e"] = TOTAL
@@ -178,15 +184,21 @@ for q in leise_ja: put(vbus, fades(LEISE * db(VL - 13 - lufs(LEISE))), q["s"] / 
 def shift(a, r): b = ff(a, f"asetrate={int(SR * r)},aresample={SR},atempo={1 / r:.5f}"); return np.pad(b, (0, max(0, len(a) - len(b))))[: len(a)]
 SH = []
 for s in shouts:
-    L = int(1.9 * SR); y = np.zeros(L, np.float32)
-    for i, f in enumerate(s["files"]):
+    L = int(2.4 * SR); y = np.zeros(L, np.float32); orig = s["wort"] == "Patrick!"
+    if orig:
+        for k, a in zip(s["pat"], s["at"]):
+            q = RUF[f"pat{k}.wav"][int(PAT[k][0] * SR):]; q = q[: int((s["dur"] if s["schnitt"] else PAT[k][1] + .08) * SR)]; q = fades(q / np.abs(q).max(), .002, .04); d = int(a * SR); y[d:d + len(q)] += q
+            if s["n"] >= 5:
+                for j, ra in enumerate((.94, 1.06, .89)[: 2 if s["n"] < 8 else 3]): q2 = shift(q, ra); e = d + int((.018 + .013 * j) * SR); y[e:e + len(q2)] += q2 * .22
+        y = ff(y / np.abs(y).max() * .7, "acompressor=threshold=0.2:ratio=2.5:attack=3:release=70:makeup=1.6")[:L]; y = np.pad(y, (0, L - len(y))) / np.abs(y).max()
+    for i, f in enumerate([] if orig else s["files"]):
         h = s["wort"] == "Horst!"; q = RUF[f] / np.abs(RUF[f]).max(); d = int((i * 7 % 5) * (.002 if h else .004) * SR)
         if s["slow"] == 1: q = fades(q[: int(BEAT * SR)], .001, .03)
         y[d:d + len(q)] += q * (.45 if h and i else 1)  # przy równych głosach „Horst” był niezrozumiały (pomiar 26.12)
         if s["n"] >= 5 and s["wort"] != "Horst!" and i < 4: q2 = shift(q, (.92, 1.07, .88, 1.12)[i]); d = int((.012 + .006 * i) * SR); y[d:d + len(q2)] += q2 * .45
-    y = dense(y); dry = y.copy()
+    y = y if orig else dense(y); dry = y.copy()
     for d, g in ((.13, .22), (.27, .14), (.42, .09))[: s["echo"]]: n = int(d * SR); y[n:] += filt(dry, "low", 3200)[: L - n] * g
-    SH.append(fades(y * db(VL + 3.9 + s["g"] - lufs(y[: s["slow"] * int(BEAT * SR)])), .003, .2))
+    SH.append(fades(y * db(VL + 3.9 + s["g"] - lufs(y[: int((s["dur"] if orig else s["slow"] * BEAT) * SR)])), .003, .2))
 for s in sfx: put(fxb, FX[s["name"]], s["f"] / FPS, s["g"])
 smooth = lambda m, d: np.convolve(m, np.ones(int(d * SR)) / int(d * SR), "same").astype(np.float32)
 def env(iv, g, pre=.05, post=.08, sm=.07):  # 1 → g w podanych przedziałach (klatki)
