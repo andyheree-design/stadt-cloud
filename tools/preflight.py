@@ -164,7 +164,12 @@ if EPN >= 7:
     elif re.search(r"music_orig|demucs|tiktok_music", b.read_text(encoding="utf-8"), re.I):
         zle("B-34", f"{b.name}: cudza muzyka (music_orig/demucs) — tylko własna")
 # B-18/B-19/B-21: kadr — głowy z zapasem, postać w kadrze, napisy poza twarzami (tools/kadr.sh)
+# B-53/B-54 (od E09): stopy na ziemi i akcja w każdym ujęciu (tools/stopy.sh), równolegle z kadrem
+stopy = subprocess.Popen(f"bash tools/stopy.sh {ep} --test", shell=True, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace") if int(re.sub(r"\D", "", ep) or 0) >= 9 else None
 r = subprocess.run(f"bash tools/kadr.sh {ep}", shell=True, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+if stopy:
+    so = stopy.communicate(timeout=180)[0].strip()
+    if stopy.returncode or f"STOPY {ep}: OK" not in so: zle("B-53/54", "stopy: " + " | ".join(so.splitlines()[-6:])[:600])
 if r.returncode:
     zle("B-18/19/21", "kadr: " + " | ".join((r.stdout + r.stderr).strip().splitlines()[-6:])[:600])
 

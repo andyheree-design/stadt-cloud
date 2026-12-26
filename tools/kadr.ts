@@ -4,7 +4,8 @@
 import * as THREE from "three";
 import fs from "fs";
 import { placeCam, heads, captionY, TOP_MAX } from "../src/videos/stadt/kadrAuto";
-const ep = process.argv[2] ?? "e06", legacy = process.argv.includes("--bez-auto"); // --bez-auto: stary renderer (E05)
+const ep = process.argv[2] ?? "e06", legacy = process.argv.includes("--bez-auto"), ep9 = Number(ep.replace(/\D/g, "")) >= 9; // E09+: napis na S.capY ?? 0.65, nie z captionY
+// // --bez-auto: stary renderer (E05)
 const TL = JSON.parse(fs.readFileSync(`public/stadt/${ep}/timeline.json`, "utf8"));
 const SH: Record<string, any> = (globalThis as any).__SHOTS;
 const WIDE = /wide|all|crowd|street|fly|town|rathaus|tally|flash|outro/i;
@@ -20,7 +21,7 @@ for (const id of [...new Set((TL.shots as { id: string }[]).map((s) => s.id))]) 
     if (Math.abs(x) > 3.2 && y < 17 && z < 21 && z > -117 && !(park && (brama || x > -3.3))) F(id + "b", `B-43 ${id}: kamera w budynku/ogrodzeniu (x ${x.toFixed(1)}, y ${y.toFixed(1)}, z ${z.toFixed(1)})`); }
   const acts = S.acts ?? []; if (!acts.length) { W(id + "p", `B-19 ${id}: ujęcie bez postaci (tylko rekwizyt) — sprawdź na arkuszu, czy pokazuje to, o czym mowa`); continue; }
   const wide = WIDE.test(id) || S.town?.wide || S.kadr === "plan";
-  const capY = legacy ? 0.6 : (placeCam(cam, { ...S.cam }, 0.5, acts), captionY(cam, acts, 0.5));
+  const capY = ep9 ? (S.capY ?? 0.65) : legacy ? 0.6 : (placeCam(cam, { ...S.cam }, 0.5, acts), captionY(cam, acts, 0.5));
   for (const u of [0.1, 0.5, 0.9]) {
     placeCam(cam, legacy ? { ...S.cam, noAuto: true } : S.cam, u, acts);
     const hs = heads(cam, acts, u);
