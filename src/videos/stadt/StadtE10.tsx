@@ -10,7 +10,7 @@ import { Fx } from "./Fx";
 import { Caption, Word } from "./Caption";
 import { Crowd } from "./Crowd";
 import { placeCam } from "./kadrAuto";
-import { SHOTS_E10, Spec10, Act10, weltzeit } from "./e10Shots";
+import { VOGEL_ORT, VOGEL_TAFEL, SHOTS_E10, Spec10, Act10, weltzeit } from "./e10Shots";
 import { Y0, RAUM, Himmel10, Licht10, Platz, Zimmer, Vogel, Schild, Feuerwerk, Zaehne, Socken } from "./Welt10";
 import { aktor9, menge9, Staub9 } from "./Leben9";
 import "./StadtE08"; // B-49: podmiana NaN/Inf w opaque_fragment
@@ -32,14 +32,14 @@ export const StadtE10: React.FC = () => {
   useEffect(() => { fontsReady().then(() => setOk(true)); }, []); useEffect(() => { if (ok) continueRender(h); }, [ok, h]);
   const shots = TL.shots as { id: string; s: number; e: number }[], sh = shots.find((s) => f >= s.s && f < s.e) ?? shots[shots.length - 1], S = SHOTS_E10[sh.id]; if (!S) throw new Error("brak ujęcia " + sh.id);
   const u = Math.min(1, (f - sh.s) / (sh.e - sh.s)), sek = (sh.e - sh.s) / 60, W = weltzeit(f), L = S.L?.(f) ?? 1, K: { k: number; spin?: number } = S.kal?.(f) ?? HELL, R = S.rat?.(f) ?? STEHT;
-  const l = S.cam.l, mitte: [number, number, number] = S.raum ? [RAUM[S.raum][0], 0.6, 0.3] : [l[0], 0.6, Math.max(-3.4, l[2])], foc = S.acts?.[0] && S.kadr !== "plan" ? ([S.acts[0].p[0], S.acts[0].p[1] + 0.9, S.acts[0].p[2]] as [number, number, number]) : null;
+  const ap = S.cam.fn ? S.cam.fn(u).p : S.cam.p, auge: [number, number, number] = [ap[0], ap[1] - Y0, ap[2]], l = S.cam.l, mitte: [number, number, number] = S.raum ? [RAUM[S.raum][0], 0.6, 0.3] : [l[0], 0.6, Math.max(-3.4, l[2])], foc = S.acts?.[0] && S.kadr !== "plan" ? ([S.acts[0].p[0], S.acts[0].p[1] + 0.9, S.acts[0].p[2]] as [number, number, number]) : null;
   return <AbsoluteFill style={{ background: "#141c5e" }}>
     {ok && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }} camera={{ fov: 50, near: 0.08, far: 900 }}>
       <CamRig S={S} u={u} f={f} />
       <group position={[0, Y0, 0]}>
         <Licht10 c={mitte} R={S.raum ? 5 : S.R ?? 10} L={L} innen={!!S.raum} /><Himmel10 L={L} />
-        {S.raum ? <group position={RAUM[S.raum]}><Zimmer art={S.raum} t={t} /></group> : <><Platz W={W} L={L} k={K.k} spin={K.spin} dx={R.dx} kipp={R.kipp} />
-          {!S.ohneVogel && L > 0.3 && <group position={[2.5 + R.dx, 6.0, -6.2]}><Vogel p={[0, 0, 0]} t={W} s={0.85} r={-0.15} kopf={[0.1 * Math.sin(W * 1.7), 0.35 * Math.sin(W * 0.9)]} /><Schild p={[-0.05, 0.42, 0.85]} w={1.6} h={0.55} text="ERST 2027" bg="#fffaf0" fg="#c22a22" rand="#26283a" hell /></group>}
+        {S.raum ? <group position={RAUM[S.raum]}><Zimmer art={S.raum} t={t} /></group> : <><Platz W={W} L={L} k={K.k} spin={K.spin} dx={R.dx} kipp={R.kipp} auge={auge} />
+          {!S.ohneVogel && L > 0.3 && <group position={[VOGEL_ORT[0] + R.dx, VOGEL_ORT[1], VOGEL_ORT[2]]}><Vogel p={[0, 0, 0]} t={W} s={0.85} r={-0.15} kopf={[0.1 * Math.sin(W * 1.7), 0.35 * Math.sin(W * 0.9)]} /><Schild p={VOGEL_TAFEL.p} w={VOGEL_TAFEL.w} h={VOGEL_TAFEL.h} text="ERST 2027" bg="#fffaf0" fg="#c22a22" rand="#26283a" hell /></group>}
           {!!S.feuer && L > 0.5 && <Feuerwerk t={W} n={Math.round(6 * S.feuer)} s={0.8 + 0.3 * S.feuer} />}</>}
         {!S.raum && f >= NACH("zaehneFall") && <Zaehne T={9} n={26} r={1.9} c={[0, 4.4]} />}
         {!S.raum && f >= NACH("fuenf") && <Socken T={9} n={60} r={3.1} c={[0, 3.7]} />}

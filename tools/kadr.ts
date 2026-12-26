@@ -47,6 +47,10 @@ if (Number(ep.replace(/\D/g, "")) >= 10) for (const s of TL.shots as { id: strin
     for (const t of tafeln(S.props(u, f / 60, f, f / 60), new THREE.Matrix4().makeTranslation(0, 300, 0), [])) { nTafeln++; const R = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new THREE.Vector3((a * t.w) / 2, (b * t.h) / 2, 0.03).applyMatrix4(t.m)), vorne = R.every((v) => v.clone().applyMatrix4(cam.matrixWorldInverse).z < 0); if (!vorne) continue;
       const P = R.map((v) => v.clone().project(cam)), innen = P.filter((v) => Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1).length; if (dbg?.test(s.id)) console.log("dbg tabliczka", s.id, u, t.text, P.map((v) => v.x.toFixed(2)).join(" "));
       if (innen > 0 && innen < 4) F(s.id + "b" + t.text, `B-60 ${s.id}: napis „${t.text}” ucięty krawędzią (u=${u})`); } } }
+// B-60b: stała tabliczka świata (np. ptak na ratuszu) rysowana w rendererze, nie w props()
+const FEST = (globalThis as any).__TAFEL_FEST; if (FEST) for (const s of TL.shots as { id: string; s: number; e: number }[]) { const S = SH[s.id]; if (!S || S.raum || S.ohneVogel || S.rat) continue; for (const u of [0, 0.2, 0.5, 0.85, 1]) { placeCam(cam, S.cam, u, S.acts ?? []); cam.updateMatrixWorld();
+  const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => new THREE.Vector3(FEST.p[0] + (a * FEST.w) / 2, 300 + FEST.p[1] + (b * FEST.h) / 2, FEST.p[2])); if (P.some((v) => v.clone().applyMatrix4(cam.matrixWorldInverse).z > 0)) continue;
+  const Q = P.map((v) => v.clone().project(cam)), innen = Q.filter((v) => Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1).length; if (innen > 0 && innen < 4) F(s.id + "b" + FEST.text, `B-60 ${s.id}: stała tabliczka „${FEST.text}” ucięta krawędzią (u=${u}, x ${Q.map((v) => v.x.toFixed(2)).join(" ")}, y ${Q[0].y.toFixed(2)}..${Q[2].y.toFixed(2)})`); } }
 if (Number(ep.replace(/\D/g, "")) >= 10 && !nTafeln) F("b60leer", "B-60: strażnik nie znalazł żadnej tabliczki — sprawdź nazwę komponentu (esbuild zmienia nazwy)");
 for (const w of warns.values()) console.log("uwaga:", w);
 for (const f of fails.values()) console.log("  ", f);
