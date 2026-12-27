@@ -24,8 +24,7 @@ C *= (.42 + .58 * np.clip(a_, 0, 1) ** 1.2)[:, None]
 B[:, 2] -= .02 * ss(AX, .145, .105) * ss(Z, 1.33, 1.38)  # brzeg przy szyi chowa się pod kołnierzem
 def welt(p): q = (p - np.array([0, 0, 1.392])) * K0; q[:, 1] += .017; q[:, 2] += .083; return (q - np.array([0, -.160, .2735])) * 25
 KR = np.load(os.path.join(ROOT, "out", "kragen.npy")); KM = KR.mean(0)
-with bpy.data.libraries.load(os.path.join(ROOT, "out", "riese.blend")) as (a_l, b_l): b_l.objects = [q for q in a_l.objects if q.split(".")[0] == "haut"]
-hk = b_l.objects[0].data; HV = np.empty(len(hk.vertices) * 3); hk.vertices.foreach_get("co", HV); HT = BVHTree.FromPolygons([Vector(q) for q in HV.reshape(-1, 3)], [list(q.vertices) for q in hk.polygons])
+PO = np.load(os.path.join(ROOT, "out", "popiersie.npz")); HT = BVHTree.FromPolygons([Vector(q) for q in PO["v"]], [list(map(int, dict.fromkeys(q))) for q in PO["f"].tolist()])  # nieobcięte popiersie
 def hals(q):  # koszulka przy szyi leży na popiersiu głowy, brzeg siatki schowany pod kołnierzem (27.12: kolce na barkach)
     q = q.copy(); wk = np.arctan2(KR[:, 1] - KM[1], KR[:, 0] - KM[0]); od = np.argsort(wk); dx, dy = q[:, 0] - KM[0], q[:, 1] - KM[1]; r = np.hypot(dx, dy); w0 = np.arctan2(dy, dx); d = r - np.interp(w0, wk[od], np.hypot(KR[:, 0] - KM[0], KR[:, 1] - KM[1])[od], period=2 * math.pi); hoehe = np.interp(w0, wk[od], KR[od, 2], period=2 * math.pi)
     for i in np.where((d < 1.7) & (q[:, 2] > KM[2] - 3) & (np.abs(q[:, 0]) < 5))[0]:

@@ -1,10 +1,10 @@
 # B-74: świat E12+ ma pochodzić z Blendera. Skanuje pliki sceny: bryły liczone kodem (geometrie three, dawne pudełka/kule) tylko z listy wyjątków.
 # python tools/nurblender.py          → 0 = OK, 1 = nowa bryła z kodu
 import re, sys
-D = "src/videos/stadt/"; FILES = ["Stadt12.tsx", "Regal12.tsx", "e12Shots.tsx", "Einwohner12.tsx"]
+D = "src/videos/stadt/"; FILES = ["Stadt12.tsx", "Regal12.tsx", "e12Shots.tsx", "Einwohner12.tsx", "e13Shots.tsx", "Riese13.tsx"]
 MUSTER = re.compile(r"<(boxGeometry|sphereGeometry|cylinderGeometry|coneGeometry|torusGeometry|capsuleGeometry|octahedronGeometry|icosahedronGeometry|RoundedBox|RB|Ball|Box|Satz11|Schwarm|Katze9|Tauben11|Voegel9|Klasse11|Werkstatt11)\b")
 # wyjątki: rzecz jest światłem, cząsteczką, napisem albo zmienia kształt w ruchu; uzasadnienie obowiązkowe
-AUSN = {"Lichterkette12": "kabel wyginany w filmie, żarówki z Blendera", "Staub12": "cząstki kurzu", "Splitter12": "lecące odłamki", "Spaene12": "wióry spod wiertła", "Noten12": "nuty (napisy)", "Wort12": "napis", "Preis12": "napis", "Ortsschild12": "tablica z żywym tekstem", "Verbot12": "tablica z żywym tekstem", "Tag12": "imię", "Funken12": "iskry", "Haken12": "dawna bryła, nieużywana w E12", "Mutter12": "dawna bryła tylko do porównania", "RegalAlt12": "dawna bryła tylko do porównania", "Megafon12": "dawna bryła tylko do porównania", "Schrauber12": "dawna bryła tylko do porównania", "Tisch12": "dawna bryła tylko do porównania"}
+AUSN = {"Himmel13": "niebo (światło)", "Lichterkette12": "kabel wyginany w filmie, żarówki z Blendera", "Staub12": "cząstki kurzu", "Splitter12": "lecące odłamki", "Spaene12": "wióry spod wiertła", "Noten12": "nuty (napisy)", "Wort12": "napis", "Preis12": "napis", "Ortsschild12": "tablica z żywym tekstem", "Verbot12": "tablica z żywym tekstem", "Tag12": "imię", "Funken12": "iskry", "Haken12": "dawna bryła, nieużywana w E12", "Mutter12": "dawna bryła tylko do porównania", "RegalAlt12": "dawna bryła tylko do porównania", "Megafon12": "dawna bryła tylko do porównania", "Schrauber12": "dawna bryła tylko do porównania", "Tisch12": "dawna bryła tylko do porównania"}
 bad = 0
 for f in FILES:
     s = open(D + f, encoding="utf-8").read(); K = [(m.start(), m[1]) for m in re.finditer(r"^(?:export )?(?:const|let) (\w+)", s, re.M)]

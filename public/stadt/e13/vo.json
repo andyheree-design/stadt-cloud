@@ -1,0 +1,656 @@
+[
+ {
+  "key": "stadt",
+  "who": "A",
+  "text": "In dieser Stadt wohnen wir auf der Nase von Ronaldo.",
+  "file": "stadt/e13/vo/stadt.wav",
+  "dur": 2.16,
+  "words": [
+   {
+    "w": "in",
+    "s": 0.036,
+    "e": 0.095
+   },
+   {
+    "w": "dieser",
+    "s": 0.124,
+    "e": 0.314
+   },
+   {
+    "w": "stadt",
+    "s": 0.358,
+    "e": 0.606
+   },
+   {
+    "w": "wohnen",
+    "s": 0.65,
+    "e": 0.854
+   },
+   {
+    "w": "wir",
+    "s": 0.883,
+    "e": 0.971
+   },
+   {
+    "w": "auf",
+    "s": 1.0,
+    "e": 1.073
+   },
+   {
+    "w": "der",
+    "s": 1.102,
+    "e": 1.19
+   },
+   {
+    "w": "nase",
+    "s": 1.219,
+    "e": 1.467
+   },
+   {
+    "w": "von",
+    "s": 1.526,
+    "e": 1.628
+   },
+   {
+    "w": "ronaldo",
+    "s": 1.672,
+    "e": 2.109
+   }
+  ]
+ },
+ {
+  "key": "trifft",
+  "who": "A",
+  "text": "Trifft er, fliegen alle.",
+  "file": "stadt/e13/vo/trifft.wav",
+  "dur": 0.995,
+  "words": [
+   {
+    "w": "trifft",
+    "s": 0.031,
+    "e": 0.25
+   },
+   {
+    "w": "er",
+    "s": 0.28,
+    "e": 0.382
+   },
+   {
+    "w": "fliegen",
+    "s": 0.454,
+    "e": 0.688
+   },
+   {
+    "w": "alle",
+    "s": 0.776,
+    "e": 0.937
+   }
+  ]
+ },
+ {
+  "key": "doener",
+  "who": "A",
+  "text": "Der Dönermann ist jetzt in Portugal.",
+  "file": "stadt/e13/vo/doener.wav",
+  "dur": 1.47,
+  "words": [
+   {
+    "w": "der",
+    "s": 0.021,
+    "e": 0.124
+   },
+   {
+    "w": "dönermann",
+    "s": 0.153,
+    "e": 0.503
+   },
+   {
+    "w": "ist",
+    "s": 0.547,
+    "e": 0.635
+   },
+   {
+    "w": "jetzt",
+    "s": 0.678,
+    "e": 0.824
+   },
+   {
+    "w": "in",
+    "s": 0.854,
+    "e": 0.927
+   },
+   {
+    "w": "portugal",
+    "s": 0.97,
+    "e": 1.452
+   }
+  ]
+ },
+ {
+  "key": "bus",
+  "who": "A",
+  "text": "Der Bus fährt durchs linke Nasenloch.",
+  "file": "stadt/e13/vo/bus.wav",
+  "dur": 1.555,
+  "words": [
+   {
+    "w": "der",
+    "s": 0.036,
+    "e": 0.109
+   },
+   {
+    "w": "bus",
+    "s": 0.153,
+    "e": 0.328
+   },
+   {
+    "w": "fährt",
+    "s": 0.372,
+    "e": 0.518
+   },
+   {
+    "w": "durchs",
+    "s": 0.547,
+    "e": 0.723
+   },
+   {
+    "w": "linke",
+    "s": 0.766,
+    "e": 0.971
+   },
+   {
+    "w": "nasenloch",
+    "s": 1.015,
+    "e": 1.511
+   }
+  ]
+ },
+ {
+  "key": "lehrer",
+  "who": "A",
+  "text": "Im rechten wohnt mein Lehrer.",
+  "file": "stadt/e13/vo/lehrer.wav",
+  "dur": 1.215,
+  "words": [
+   {
+    "w": "im",
+    "s": 0.036,
+    "e": 0.109
+   },
+   {
+    "w": "rechten",
+    "s": 0.139,
+    "e": 0.445
+   },
+   {
+    "w": "wohnt",
+    "s": 0.489,
+    "e": 0.65
+   },
+   {
+    "w": "mein",
+    "s": 0.693,
+    "e": 0.81
+   },
+   {
+    "w": "lehrer",
+    "s": 0.854,
+    "e": 1.146
+   }
+  ]
+ },
+ {
+  "key": "ski",
+  "who": "A",
+  "text": "Oma fährt Ski. Auf dem Nasenrücken.",
+  "file": "stadt/e13/vo/ski.wav",
+  "dur": 1.535,
+  "words": [
+   {
+    "w": "oma",
+    "s": 0.036,
+    "e": 0.212
+   },
+   {
+    "w": "fährt",
+    "s": 0.255,
+    "e": 0.416
+   },
+   {
+    "w": "ski",
+    "s": 0.445,
+    "e": 0.65
+   },
+   {
+    "w": "auf",
+    "s": 0.78,
+    "e": 0.853
+   },
+   {
+    "w": "dem",
+    "s": 0.882,
+    "e": 0.969
+   },
+   {
+    "w": "nasenrücken",
+    "s": 0.999,
+    "e": 1.495
+   }
+  ]
+ },
+ {
+  "key": "cola",
+  "who": "A",
+  "text": "Der Bürgermeister trinkt eine Cola. Großer Fehler.",
+  "file": "stadt/e13/vo/cola.wav",
+  "dur": 2.265,
+  "words": [
+   {
+    "w": "der",
+    "s": 0.021,
+    "e": 0.109
+   },
+   {
+    "w": "bürgermeister",
+    "s": 0.138,
+    "e": 0.62
+   },
+   {
+    "w": "trinkt",
+    "s": 0.664,
+    "e": 0.854
+   },
+   {
+    "w": "eine",
+    "s": 0.897,
+    "e": 1.043
+   },
+   {
+    "w": "cola",
+    "s": 1.102,
+    "e": 1.423
+   },
+   {
+    "w": "großer",
+    "s": 1.553,
+    "e": 1.859
+   },
+   {
+    "w": "fehler",
+    "s": 1.933,
+    "e": 2.195
+   }
+  ]
+ },
+ {
+  "key": "elfer",
+  "who": "A",
+  "text": "Elfmeter! Der Ball liegt. Alle festhalten!",
+  "file": "stadt/e13/vo/elfer.wav",
+  "dur": 2.025,
+  "words": [
+   {
+    "w": "elfmeter",
+    "s": 0.036,
+    "e": 0.504
+   },
+   {
+    "w": "der",
+    "s": 0.634,
+    "e": 0.721
+   },
+   {
+    "w": "ball",
+    "s": 0.75,
+    "e": 0.896
+   },
+   {
+    "w": "liegt",
+    "s": 0.94,
+    "e": 1.188
+   },
+   {
+    "w": "alle",
+    "s": 1.318,
+    "e": 1.45
+   },
+   {
+    "w": "festhalten",
+    "s": 1.494,
+    "e": 1.975
+   }
+  ]
+ },
+ {
+  "key": "schnupfen",
+  "who": "A",
+  "text": "Bis eines Tages Ronaldo Schnupfen bekam.",
+  "file": "stadt/e13/vo/schnupfen.wav",
+  "dur": 1.745,
+  "words": [
+   {
+    "w": "bis",
+    "s": 0.036,
+    "e": 0.139
+   },
+   {
+    "w": "eines",
+    "s": 0.182,
+    "e": 0.358
+   },
+   {
+    "w": "tages",
+    "s": 0.387,
+    "e": 0.62
+   },
+   {
+    "w": "ronaldo",
+    "s": 0.664,
+    "e": 1.015
+   },
+   {
+    "w": "schnupfen",
+    "s": 1.058,
+    "e": 1.35
+   },
+   {
+    "w": "bekam",
+    "s": 1.38,
+    "e": 1.715
+   }
+  ]
+ },
+ {
+  "key": "niest",
+  "who": "A",
+  "text": "Niest er, ist die Stadt weg.",
+  "file": "stadt/e13/vo/niest.wav",
+  "dur": 1.18,
+  "words": [
+   {
+    "w": "niest",
+    "s": 0.036,
+    "e": 0.27
+   },
+   {
+    "w": "er",
+    "s": 0.328,
+    "e": 0.445
+   },
+   {
+    "w": "ist",
+    "s": 0.575,
+    "e": 0.634
+   },
+   {
+    "w": "die",
+    "s": 0.663,
+    "e": 0.736
+   },
+   {
+    "w": "stadt",
+    "s": 0.75,
+    "e": 0.94
+   },
+   {
+    "w": "weg",
+    "s": 0.984,
+    "e": 1.145
+   }
+  ]
+ },
+ {
+  "key": "mama",
+  "who": "A",
+  "text": "Mama packt schon die Koffer.",
+  "file": "stadt/e13/vo/mama.wav",
+  "dur": 0.955,
+  "words": [
+   {
+    "w": "mama",
+    "s": 0.036,
+    "e": 0.241
+   },
+   {
+    "w": "packt",
+    "s": 0.285,
+    "e": 0.401
+   },
+   {
+    "w": "schon",
+    "s": 0.431,
+    "e": 0.533
+   },
+   {
+    "w": "die",
+    "s": 0.547,
+    "e": 0.62
+   },
+   {
+    "w": "koffer",
+    "s": 0.65,
+    "e": 0.898
+   }
+  ]
+ },
+ {
+  "key": "klar",
+  "who": "A",
+  "text": "Er muss nicht niesen. Er muss jubeln!",
+  "file": "stadt/e13/vo/klar.wav",
+  "dur": 1.79,
+  "words": [
+   {
+    "w": "er",
+    "s": 0.036,
+    "e": 0.109
+   },
+   {
+    "w": "muss",
+    "s": 0.153,
+    "e": 0.285
+   },
+   {
+    "w": "nicht",
+    "s": 0.328,
+    "e": 0.504
+   },
+   {
+    "w": "niesen",
+    "s": 0.547,
+    "e": 0.882
+   },
+   {
+    "w": "er",
+    "s": 1.012,
+    "e": 1.085
+   },
+   {
+    "w": "muss",
+    "s": 1.129,
+    "e": 1.29
+   },
+   {
+    "w": "jubeln",
+    "s": 1.348,
+    "e": 1.728
+   }
+  ]
+ },
+ {
+  "key": "ball",
+  "who": "A",
+  "text": "Ich nahm den Ball. Vom Nasenflügel. Direkt in den Winkel.",
+  "file": "stadt/e13/vo/ball.wav",
+  "dur": 2.515,
+  "words": [
+   {
+    "w": "ich",
+    "s": 0.036,
+    "e": 0.109
+   },
+   {
+    "w": "nahm",
+    "s": 0.153,
+    "e": 0.285
+   },
+   {
+    "w": "den",
+    "s": 0.314,
+    "e": 0.416
+   },
+   {
+    "w": "ball",
+    "s": 0.46,
+    "e": 0.65
+   },
+   {
+    "w": "vom",
+    "s": 0.78,
+    "e": 0.882
+   },
+   {
+    "w": "nasenflügel",
+    "s": 0.911,
+    "e": 1.51
+   },
+   {
+    "w": "direkt",
+    "s": 1.64,
+    "e": 1.931
+   },
+   {
+    "w": "in",
+    "s": 1.961,
+    "e": 2.005
+   },
+   {
+    "w": "den",
+    "s": 2.034,
+    "e": 2.136
+   },
+   {
+    "w": "winkel",
+    "s": 2.18,
+    "e": 2.457
+   }
+  ]
+ },
+ {
+  "key": "weg",
+  "who": "A",
+  "text": "Schnupfen weg. Stadt gerettet!",
+  "file": "stadt/e13/vo/weg.wav",
+  "dur": 1.39,
+  "words": [
+   {
+    "w": "schnupfen",
+    "s": 0.036,
+    "e": 0.387
+   },
+   {
+    "w": "weg",
+    "s": 0.431,
+    "e": 0.591
+   },
+   {
+    "w": "stadt",
+    "s": 0.721,
+    "e": 0.926
+   },
+   {
+    "w": "gerettet",
+    "s": 0.969,
+    "e": 1.334
+   }
+  ]
+ },
+ {
+  "key": "oma",
+  "who": "A",
+  "text": "Nur Oma ist falsch gelandet.",
+  "file": "stadt/e13/vo/oma.wav",
+  "dur": 1.21,
+  "words": [
+   {
+    "w": "nur",
+    "s": 0.036,
+    "e": 0.168
+   },
+   {
+    "w": "oma",
+    "s": 0.241,
+    "e": 0.431
+   },
+   {
+    "w": "ist",
+    "s": 0.489,
+    "e": 0.577
+   },
+   {
+    "w": "falsch",
+    "s": 0.62,
+    "e": 0.796
+   },
+   {
+    "w": "gelandet",
+    "s": 0.81,
+    "e": 1.161
+   }
+  ]
+ },
+ {
+  "key": "messi",
+  "who": "A",
+  "text": "Jetzt wohnt Oma bei Messi. Da ist weniger Platz.",
+  "file": "stadt/e13/vo/messi.wav",
+  "dur": 2.095,
+  "words": [
+   {
+    "w": "jetzt",
+    "s": 0.036,
+    "e": 0.226
+   },
+   {
+    "w": "wohnt",
+    "s": 0.255,
+    "e": 0.431
+   },
+   {
+    "w": "oma",
+    "s": 0.504,
+    "e": 0.65
+   },
+   {
+    "w": "bei",
+    "s": 0.679,
+    "e": 0.796
+   },
+   {
+    "w": "messi",
+    "s": 0.839,
+    "e": 1.102
+   },
+   {
+    "w": "da",
+    "s": 1.232,
+    "e": 1.305
+   },
+   {
+    "w": "ist",
+    "s": 1.349,
+    "e": 1.437
+   },
+   {
+    "w": "weniger",
+    "s": 1.48,
+    "e": 1.743
+   },
+   {
+    "w": "platz",
+    "s": 1.772,
+    "e": 2.05
+   }
+  ]
+ }
+]

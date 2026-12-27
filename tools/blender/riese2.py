@@ -111,7 +111,7 @@ def straehnen(W, name):  # [(korzeń, kierunek, wygięcie, długość, grubość
 idx = np.where((kopfh > .6) & (Z > .235))[0]; oben_ = idx[(Z[idx] > haarl[idx]) & (AX[idx] < .06) & (Y[idx] < .055)]; sei = np.setdiff1d(idx, oben_); W = []; T1 = ["#1a100b", "#24160f", "#33210f", "#120b08", "#3d2817"]
 for i in RNG.choice(oben_, 4200): vorn = float(ss(np.array([-Y[i]]), .02, .1)[0]); l = .0115 + .0075 * vorn + RR.random() * .004; kl_ = noise.noise(Vector((X[i] * 95, Y[i] * 95, 3))) * 2.4; W.append((B[i] + NO[i] * -.001, (X[i] * 3 + kl_ * .55 + (RR.random() - .5) * .12, .35 - .75 * vorn + .3 * kl_, .8 + .15 * vorn), (-kl_ * .75, .55 - .2 * kl_, -.35), l, .00062, lin(RR.choice(T1))))
 sei = sei[RNG.random(len(sei)) < ver[sei] ** 1.6]
-for i in RNG.choice(sei, 9000): W.append((B[i], NO[i] * .7 + np.array([0, .35, -.75]), (0, 0, -.2), .0046 + RR.random() * .0024, .0003, lin(RR.choice(T1))))
+for i in RNG.choice(sei, 9000): W.append((B[i], NO[i] * .32 + np.array([0, .4, -.85]), (0, 0, -.2), .0046 + RR.random() * .0024, .0003, lin(RR.choice(T1))))
 haar = straehnen(W, "haar")
 def locken(anz):  # loki: krótkie sprężynki, każda w swoją stronę
     P, F, K = [], [], []; W_ = []
@@ -141,7 +141,7 @@ W = []
 for e in (-1, 1):
     for i in range(30):
         x = EX - .0125 + .025 * i / 29; q = np.where((np.abs(X * e - x) < .0012) & (Z > EZ - .001) & (Z < EZ + .012) & (Y < -.095))[0]
-        if len(q): j = q[np.argmin(Z[q])]; W.append((B[j] + np.array([0, -.0006, 0]), (e * (i / 29 - .4) * .9, -1, .3), (0, .1, .7), .005, .00028, lin("#120b08")))
+        if len(q): j = q[np.argmin(Z[q])]; W.append((B[j] + np.array([0, -.0006, 0]), (e * (i / 29 - .4) * .9, -1, .3), (0, .1, .7), .0027, .00026, lin("#120b08")))
 straehnen(W, "wimpern")
 L = []
 for e in (-1, 1): q = np.where((X * e > .072) & (Z < .262) & (Z > .235) & (Y > -.03) & (Y < .03))[0]; j = q[np.argmin(Z[q] - .6 * AX[q])]; L.append((tuple(O[j] + np.array([e * .0014, -.001, .002])), (.0034, .0034, .0034), "#ffffff", 0, .78, .8))
@@ -162,7 +162,7 @@ for i in range(NA):
     for j in range(8): b_ = 2 * PI * j / 8; P.append(m_ + aus * (.0035 + .0042 * math.cos(b_)) + np.array([0, 0, 1]) * .0062 * math.sin(b_)); K.append(lin("#0f7a3c" if j % 4 else "#f2c230"))
 F = [[i * 8 + j, i * 8 + (j + 1) % 8, ((i + 1) % NA) * 8 + (j + 1) % 8, ((i + 1) % NA) * 8 + j] for i in range(NA) for j in range(8)]; netz("stoff", np.array(P), F, np.array(K))
 import bmesh
-KRZ = (kr_ - NULL) * 25; KM = KRZ.mean(0); np.save(os.path.join(os.path.dirname(os.path.dirname(OUT)), "..", "out", "kragen.npy"), KRZ); wn = np.arctan2(KRZ[:, 1] - KM[1], KRZ[:, 0] - KM[0]); od = np.argsort(wn); rk = np.hypot(KRZ[:, 0] - KM[0], KRZ[:, 1] - KM[1])[od]; b_ = bmesh.new(); b_.from_mesh(kopf.data); hz_ = lambda q: np.interp(math.atan2(q.co.y - KM[1], q.co.x - KM[0]), wn[od], KRZ[od, 2], period=2 * PI); weg = [q for q in b_.verts if q.co.z < hz_(q) - 1.1 or q.co.z < hz_(q) + .2 and math.hypot(q.co.x - KM[0], q.co.y - KM[1]) > np.interp(math.atan2(q.co.y - KM[1], q.co.x - KM[0]), wn[od], rk, period=2 * PI) + .45]; print("popiersie: usunięte", len(weg)); bmesh.ops.delete(b_, geom=weg, context="VERTS"); b_.to_mesh(kopf.data); b_.free()
+KRZ = (kr_ - NULL) * 25; KM = KRZ.mean(0); np.save(os.path.join(os.path.dirname(os.path.dirname(OUT)), "..", "out", "kragen.npy"), KRZ); wn = np.arctan2(KRZ[:, 1] - KM[1], KRZ[:, 0] - KM[0]); od = np.argsort(wn); rk = np.hypot(KRZ[:, 0] - KM[0], KRZ[:, 1] - KM[1])[od]; b_ = bmesh.new(); b_.from_mesh(kopf.data); hz_ = lambda q: np.interp(math.atan2(q.co.y - KM[1], q.co.x - KM[0]), wn[od], KRZ[od, 2], period=2 * PI); weg = [q for q in b_.verts if q.co.z < hz_(q) - 1.1 or q.co.z < hz_(q) + .2 and math.hypot(q.co.x - KM[0], q.co.y - KM[1]) > np.interp(math.atan2(q.co.y - KM[1], q.co.x - KM[0]), wn[od], rk, period=2 * PI) + .45]; print("popiersie: usunięte", len(weg)); np.savez(os.path.join(os.path.dirname(os.path.dirname(OUT)), "..", "out", "popiersie.npz"), v=np.array([tuple(q.co) for q in b_.verts]), f=np.array([[q.index for q in p_.verts][:3] + [p_.verts[-1].index] for p_ in b_.faces])); bmesh.ops.delete(b_, geom=weg, context="VERTS"); b_.to_mesh(kopf.data); b_.free()
 P, F, K = augapfel(); augen = netz("auge", P + NULL, F, K)
 o_ = [o for o in S.collection.objects]; print("TEILE", [(o.name, len(o.data.vertices)) for o in o_], f"{time.time() - T0:.0f} s")
 for o in o_:  # UV dla faktury skóry

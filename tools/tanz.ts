@@ -3,7 +3,8 @@
 import fs from "node:fs";
 import { rig } from "../src/videos/stadt/R6";
 import { personen, kopfPunkt } from "./personen";
-import { pose12, tanzFenster } from "../src/videos/stadt/takt12";
+import * as T12 from "../src/videos/stadt/takt12"; import * as T13 from "../src/videos/stadt/takt13";
+const { tanzFenster } = process.argv[2] === "e13" ? T13 : T12, pose12 = process.argv[2] === "e13" ? T13.pose13 : T12.pose12;
 const ep = process.argv[2] ?? "e12", TL = JSON.parse(fs.readFileSync(`public/stadt/${ep}/timeline.json`, "utf8")), SH = (globalThis as any).__SHOTS as Record<string, any>, fails: string[] = [];
 let okna = 0;
 for (const q of TL.shouts) for (const sh of TL.shots) { const a = Math.max(q.s + 4, sh.s), b = Math.min(q.e, sh.e); if (b - a < 24) continue; const S = SH[sh.id]; if (!S) continue; const A = (S.acts ?? []) as any[], PR = [...Array(b - a)].map((_, i) => personen(S, (a + i - sh.s) / (sh.e - sh.s), a + i)), np = Math.min(...PR.map((x) => x.length)); if (!A.length && !np) { fails.push(`${sh.id}: mem bez tancerzy`); continue; } okna++;

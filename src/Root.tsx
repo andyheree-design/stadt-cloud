@@ -19,6 +19,7 @@ import { StadtE09, STADT_E09_FRAMES } from "./videos/stadt/StadtE09";
 import { StadtE10, STADT_E10_FRAMES } from "./videos/stadt/StadtE10";
 import { StadtE11, STADT_E11_FRAMES } from "./videos/stadt/StadtE11";
 import { StadtE12, STADT_E12_FRAMES } from "./videos/stadt/StadtE12";
+import { StadtE13, STADT_E13_FRAMES } from "./videos/stadt/StadtE13";
 import { StadtE07, STADT_E07_FRAMES } from "./videos/stadt/StadtE07";
 import { StadtAvatar } from "./videos/stadt/Avatar";
 import { MODELLE } from "./videos/stadt/Modelle";
@@ -53,6 +54,7 @@ export const RemotionRoot: React.FC = () => (
       <Composition id="StadtE09" component={StadtE09} durationInFrames={STADT_E09_FRAMES} fps={60} width={1080} height={1920} />
       <Composition id="StadtE10" component={StadtE10} durationInFrames={STADT_E10_FRAMES} fps={60} width={1080} height={1920} />
       <Composition id="StadtE11" component={StadtE11} durationInFrames={STADT_E11_FRAMES} fps={60} width={1080} height={1920} />
+      <Composition id="StadtE13" component={StadtE13} durationInFrames={STADT_E13_FRAMES} fps={60} width={1080} height={1920} />
       <Composition id="StadtE12" component={StadtE12} durationInFrames={STADT_E12_FRAMES} fps={60} width={1080} height={1920} />
     {MODELLE.map((c, i) => <Composition key={i} id={"Modelle" + (i + 1)} component={c} durationInFrames={1} fps={60} width={1080} height={1920} />)}
     {RIESE_PROBE.map((c, i) => <Composition key={i} id={"Riese" + (i + 1)} component={c} durationInFrames={1} fps={60} width={1080} height={1920} />)}
