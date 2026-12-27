@@ -407,7 +407,7 @@ export const HairUnder: React.FC<{ color: string }> = ({ color }) => {
   </group>;
 };
 
-const postHorn = () => canvasTex("posthorn", 128, 64, (g) => { g.fillStyle = "#ffd21f"; g.fillRect(0, 0, 128, 64); g.strokeStyle = "#111"; g.lineWidth = 7;
+export const postHorn = () => canvasTex("posthorn", 128, 64, (g) => { g.fillStyle = "#ffd21f"; g.fillRect(0, 0, 128, 64); g.strokeStyle = "#111"; g.lineWidth = 7;
   g.beginPath(); g.arc(70, 32, 16, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.moveTo(54, 32); g.lineTo(22, 20); g.lineTo(22, 44); g.closePath(); g.fillStyle = "#111"; g.fill(); });
 
 const Accessory: React.FC<{ a: Acc; color: string }> = ({ a, color }) => {

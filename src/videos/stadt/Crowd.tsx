@@ -4,7 +4,8 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { getHead, Face, STUD as S } from "./R6";
-import { face7, tufts, fabric } from "./R7";
+import { face7, fabric } from "./R7";
+import { haarG } from "./Haar12";
 
 export type Mode = "sit" | "stand" | "dance" | "cheer" | "run" | "swim" | "stare" | "phone" | "wave";
 export type Guy = { p: [number, number, number]; r: number; m?: Mode; s?: number; /** Leben9.masse: przechył, obrót głowy, własny zegar */ kipp?: number; kopf?: number; zeit?: number };
@@ -42,7 +43,7 @@ const geos = () => { if (!G) { const { headGeo, faceGeo } = getHead(), hr = S * 
   const leg = mergeGeometries([part(R(0.92, 1.72, 0.92, 0.16), 0, -S * 0.88, 0), part(R(0.98, 0.16, 0.98), 0, -S * 1.6, 0, 0.8), part(R(0.03, 1.3, 0.95), S * 0.46, -S * 0.8, 0, 0.66)])!;
   const shoe = mergeGeometries([part(R(0.96, 0.1, 1.34), 0, -S * 1.95, S * 0.14, 1.3), part(R(0.9, 0.36, 0.9, 0.14), 0, -S * 1.74, -S * 0.06), part(sp(0.44), 0, -S * 1.88, S * 0.42, 0.95, 0, [1, 0.75, 0.95]), ...[0, 1, 2].map((i) => part(R(0.5, 0.05, 0.05), 0, -S * (1.5 + i * 0.075), S * (0.14 + i * 0.13), 1.5, 0.5))])!;
   const head = mergeGeometries([part(headGeo!), part(cap(0.34, 0.1), 0, -S * 0.66, 0, 0.93), part(sp(0.09), 0, -S * 0.1, S * 0.62, 0.96), ...[-1, 1].map((q) => part(sp(0.17), q * S * 0.64, -S * 0.02, 0, 0.95, 0, [0.42, 1, 0.8]))])!;
-  const lock = tufts("combed", "#ffffff").clone(); lock.translate(0, S * 0.29, -S * 0.02);
+  const lock = haarG("combed", "#ffffff", 0.45).clone();
   G = { leg, shoe, torso, arm, hand, head, hair: part(hair), lock, back: part(back), face: faceGeo!, ...extras() }; }
   return G; };
 /** policja: czapka z daszkiem i gwiazdą, przezroczysto-niebieska tarcza z białym pasem (kolor w wierzchołkach) */
