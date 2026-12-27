@@ -12,10 +12,10 @@ if [ "$2" = build ]; then
   cp $J/mix.wav $J/timeline.json $P/; [ -f $J/huss_ok.txt ] && cp $J/huss_ok.txt $P/
   czas "miks: $(find out/job -name 'log_0*' -exec grep -aE '^I -' {} \; | cut -c1-260)"
 fi
-python -c "import json,time; json.dump({'composition':'$C','ep':'$EP','try':int(time.time())},open('stills.json','w'))"
-M="arkusz przed podgladem 10 s"; zapisz stills.json src/videos/stadt tools/podglad10.sh $P/mix.wav $P/timeline.json $P/huss_ok.txt
+python -c "import json,time; json.dump({'composition':'$C','ep':'$EP','only':[s['id'] for s in json.load(open('$P/timeline.json',encoding='utf-8'))['shots'] if s['s']<600],'try':int(time.time())},open('stills.json','w'))"
+M="arkusz przed podgladem 10 s"; zapisz stills.json src/videos/stadt public/stadt/w12 public/stadt/f12 tools $P/mix.wav $P/timeline.json $P/huss_ok.txt
 bash tools/czekaj_stills.sh "$EP" 2>&1 | tail -1; czas arkusz
-python tools/preflight.py "$C" 2>&1 | grep -v "^uwaga" | tail -5 | cut -c1-220 | tee out/pre.txt
+python tools/preflight.py "$C" --bis 600 2>&1 | grep -v "^uwaga" | tail -5 | cut -c1-220 | tee out/pre.txt
 grep -q "PREFLIGHT $C: OK" out/pre.txt || { echo "STOP: preflight, render nie wyslany"; exit 2; }
 python -c "import json,time; json.dump({'composition':'$C','chunks':20,'limit':600,'start':0,'try':int(time.time())},open('render.json','w'))"
 M="podglad pierwszych 10 s"; zapisz render.json; SHA=$(git rev-parse HEAD); czas "render wyslany"
