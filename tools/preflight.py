@@ -118,6 +118,9 @@ else:
     sek = re.search(r"^##[^\n]*ulepsze[^\n]*\n(.*?)(?=^## |\Z)", t, re.M | re.S | re.I)
     pkt = len(re.findall(r"^\s*(?:[-*]|\d+\.)\s+\S", sek.group(1), re.M)) if sek else 0
     if pkt < 3: zle("B-11", f"{docs[0].name}: sekcja „Ulepszenia vs poprzedni” ma {pkt} punktów (min. 3)")
+    # B-76 (E12+): użytkownik zaakceptował pomysł w jednym zdaniu, zanim powstał głos i sceny
+    zg = re.search(r"^## Zgoda na pomysł[^\n]*\n(.*?)(?=^## |\Z)", t, re.M | re.S)
+    if EPN >= 12 and not (zg and re.search(r"\d{1,2}\.\d{1,2}", zg.group(1)) and "„" in zg.group(1)): zle("B-76", f"{docs[0].name}: brak sekcji „## Zgoda na pomysł” (data + cytat użytkownika)")
     # B-27 (E07+): szablon historii z PLAN-100 (analiza hitów 29.11) — bez tego nie renderujemy
     if EPN >= 7:
         brak = [k for k in ("Zasada:", "Licznik:", "Bohater:", "Eskalacje:", "Kryzys:", "Twist:") if k not in t]
