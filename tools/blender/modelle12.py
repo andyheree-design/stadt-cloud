@@ -8,6 +8,7 @@ C3 = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))  # three 
 BUNT = ["#ff4d3d", "#2f8bff", "#ffc021", "#41c257", "#a05cf6", "#ff7a2d", "#ff5f9a", "#17b5b0"]
 def lin(h):
     q = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]; return tuple(c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in q) + (1,)
+OHNE_BODEN = False
 TEILE, STAPEL = [], [Matrix.Identity(4)]
 class mit:  # przesunięcie i obrót grupy części
     def __init__(s, p=(0, 0, 0), r=(0, 0, 0), k=1.0): s.m = Matrix.Translation(p) @ Euler(r, "XYZ").to_matrix().to_4x4() @ Matrix.Scale(k, 4)
@@ -277,22 +278,25 @@ def backe(name):
     for o in fertig:
         if o.name in ("glas", "leucht"): continue
         b = len(V); V += [v.co.copy() for v in o.data.vertices]; F += [[b + i for i in p.vertices] for p in o.data.polygons]
-    G = max(max(abs(v.x) for v in V), max(abs(v.z) for v in V)); boden = name not in ("mutter", "schrauber", "futter", "megafon", "haken", "membran", "disko")
+    G = max(max(abs(v.x) for v in V), max(abs(v.z) for v in V)); boden = name not in ("mutter", "schrauber", "futter", "megafon", "haken", "membran", "disko", "schraube", "zeppelin", "riesenrad", "gondel", "lampion", "lampe", "uhr") and not name.startswith(("wolke", "ballon")) and not OHNE_BODEN
     if boden: b = len(V); V += [Vector((x * 9, y * 9, -.002)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; F.append([b, b + 1, b + 2, b + 3])
     if name.startswith("in_"):  # ściany i sufit przegródki rzucają cień na zawartość
         x, t, h = FB / 2, FT / 2, FH
         for q in ([(-x, t, 0), (-x, -t, 0), (-x, -t, h), (-x, t, h)], [(x, t, 0), (x, -t, 0), (x, -t, h), (x, t, h)], [(-x, t, h), (x, t, h), (x, -t, h), (-x, -t, h)]): b = len(V); V += [Vector(v) for v in q]; F.append([b, b + 1, b + 2, b + 3])
-    T = BVHTree.FromPolygons(V, F); D = min(.5, .3 * G); R = []; N = 26
+    T = BVHTree.FromPolygons(V, F); D = min(.5, .3 * G); R = []; N = 26 if len(V) < 30000 else 14  # duże modele: mniej promieni, wierzchołki i tak gęste
     for i in range(N): z = 1 - (i + .5) / N; q = math.sqrt(1 - z * z); a = i * 2.39996; R.append(Vector((q * math.cos(a), q * math.sin(a), z)))
+    WERT = {}
     for o in fertig:
-        if o.name in ("glas", "leucht"): continue
+        if o.name in ("glas", "leucht", "wolke", "scheibe", "scheibe2"): continue
         at = o.data.color_attributes["Col"].data; me = o.data
         for v in me.vertices:
-            n = v.normal; w = n.to_track_quat("Z", "Y"); s = 0; p = v.co + n * .004
+            n = v.normal; key = (round(v.co.x, 3), round(v.co.y, 3), round(v.co.z, 3), round(n.x, 1), round(n.y, 1), round(n.z, 1)); k = WERT.get(key)
+            if k is not None: c = at[v.index].color; at[v.index].color = (c[0] * k, c[1] * k * (.985 + .015 * k), c[2] * k, 1); continue
+            w = n.to_track_quat("Z", "Y"); s = 0; p = v.co + n * .004
             for r in R:
                 h = T.ray_cast(p, w @ r, D)
                 if h[0] is not None: s += 1 - h[3] / D
-            st = .62 if name.startswith("in_") else 1.15; k = max(.28, 1 - st * s / N); k = k ** 1.1; c = at[v.index].color; at[v.index].color = (c[0] * k, c[1] * k * (.985 + .015 * k), c[2] * k, 1)
+            st = .62 if name.startswith("in_") else 1.15; k = max(.28, 1 - st * s / N); k = k ** 1.1; WERT[key] = k; c = at[v.index].color; at[v.index].color = (c[0] * k, c[1] * k * (.985 + .015 * k), c[2] * k, 1)
     for o in fertig: o.data.color_attributes.active_color = o.data.color_attributes["Col"]; o.data.color_attributes.render_color_index = 0
     os.makedirs(OUT, exist_ok=True); p = os.path.join(OUT, name + ".glb"); bpy.ops.export_scene.gltf(filepath=p, export_format="GLB", export_yup=True, export_materials="EXPORT", export_vertex_color="ACTIVE", export_animations=False, export_apply=True)
     print(f"MODELL {name}: {sum(len(o.data.polygons) for o in fertig)} ścian, {os.path.getsize(p) // 1024} kB, materiały {sorted(mats)}, {time.time() - t0:.1f} s", flush=True)

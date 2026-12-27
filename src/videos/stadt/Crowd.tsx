@@ -7,6 +7,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { getHead, Face, STUD as S } from "./R6";
 import { face7, fabric } from "./R7";
 import { haarG } from "./Haar12";
+import { figurDa, form12 } from "./Modell12";
 
 export type Mode = "sit" | "stand" | "dance" | "cheer" | "run" | "swim" | "stare" | "phone" | "wave";
 export type Guy = { p: [number, number, number]; r: number; m?: Mode; s?: number; /** Leben9.masse: przechył, obrót głowy, własny zegar */ kipp?: number; kopf?: number; zeit?: number };
@@ -31,7 +32,10 @@ const extras = (): Record<string, THREE.BufferGeometry> => { const r = S * 0.62,
 /** co nosi osoba i (deterministycznie): kapelusz i czapka się wykluczają */
 const traegt = (i: number, k: number) => { const q = h(i, 21); return k === 0 ? q < 0.24 : k === 1 ? q >= 0.24 && q < 0.46 : k === 2 ? h(i, 22) < 0.34 : k === 3 ? h(i, 23) < 0.3 : h(i, 24) < 0.22; };
 let G: Record<string, THREE.BufferGeometry> | null = null;
-const geos = () => { if (!G) { const { headGeo, faceGeo } = getHead(), hr = S * 0.62;
+/** E12+: te same części z Blendera (tools/blender/figur12.py, c_*), po jednej bryle na część */
+let G12: Record<string, THREE.BufferGeometry> | null = null;
+const geos12 = () => (G12 ??= { ...Object.fromEntries(["leg", "shoe", "torso", "arm", "hand", "head", "hair2", "back", ...EXTRA, "kappe", "schild"].map((n) => [n, form12("c_" + n)])), hair: form12("c_hair2"), lock: form12("c_hair"), face: getHead().faceGeo });
+const geos = () => { if (figurDa()) return geos12(); if (!G) { const { headGeo, faceGeo } = getHead(), hr = S * 0.62;
   const hair: THREE.BufferGeometry = new THREE.SphereGeometry(hr * 1.09, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.5); hair.scale(1, 0.72, 1); hair.translate(0, S * 0.3, -S * 0.05);
   const back = new RoundedBoxGeometry(hr * 1.9, S * 1.1, S * 0.3, 2, S * 0.1); back.translate(0, -S * 0.05, -hr * 0.85);
   // v2: scalone detale (kolor wierzchołka × kolor osoby): kołnierz, kieszenie, ściągacze, palce, uszy, nos, sznurówki
@@ -61,7 +65,7 @@ export const Crowd: React.FC<{ guys: Guy[]; mode?: Mode; t: number; beat?: numbe
     const mk = (geo: THREE.BufferGeometry, k: number, col: (i: number) => string, cast = true) => { const m = new THREE.InstancedMesh(geo, geo === g.torso || geo === g.arm || geo === g.leg ? cloth() : std(), k); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; for (let i = 0; i < k; i++) m.setColorAt(i, new THREE.Color(col(i))); return m; };
     const sk = (i: number) => pick(SKIN, i, 1), sh = (i: number) => (uni ? "#2b4a86" : pick(SHIRT, i, 2)), pa = (i: number) => (uni ? "#1d2a4c" : pick(PANTS, i, 3)), ha = (i: number) => pick(HAIR, i, 4), half = (f: (i: number) => string) => (i: number) => f(i >> 1);
     const face = [0, 1, 2].map(() => { const m = new THREE.InstancedMesh(g.face, new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), n); m.frustumCulled = false; return m; });
-    const U = uni ? uniG() : null, pol = U ? [mk(U.kappe, n, () => "#ffffff"), mk(U.schild, n, () => "#ffffff")] : [];
+    const U = !uni ? null : figurDa() ? { kappe: g.kappe, schild: g.schild } : uniG(), pol = U ? [mk(U.kappe, n, () => "#ffffff"), mk(U.schild, n, () => "#ffffff")] : [];
     return { pol, leg: mk(g.leg, n * 2, half(pa)), shoe: mk(g.shoe, n * 2, half((i) => h(i, 6) > 0.5 ? "#f2f2f2" : "#2b2b2b"), false), torso: mk(g.torso, n, sh), arm: mk(g.arm, n * 2, half(sh)), hand: mk(g.hand, n * 2, half(sk), false), head: mk(g.head, n, sk), hair: mk(n <= 60 ? g.lock : g.hair, n, ha), back: mk(g.back, n, ha), face, extra: EXTRA.map((e, k) => mk(g[e], n, (i) => k === 4 ? "#2a2a30" : k === 3 ? pick(["#7a4a26", "#a8703a", "#3f5a46"], i, 25) : pick(["#e8c987", "#2f6f8f", "#f2efe6", "#4a7a4a", "#d9862e", "#6b4a8c"], i, 26 + k))) };
   }, [n, !!uni]);
   useMemo(() => { M.face.forEach((m, k) => { const mat = m.material as THREE.MeshStandardMaterial; mat.map = face7(fs[k % fs.length], { lvl: mouth, eye: ["#5a3b22", "#3f6fa8", "#3f7a4a"][k] }); mat.needsUpdate = true; }); }, [M, fkey]);

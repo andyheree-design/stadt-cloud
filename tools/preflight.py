@@ -192,7 +192,7 @@ if int(re.sub(r"\D", "", E) or 0) >= 8:
 
 # B-65: arkusz modeli z 4 stron obejrzany dla bieżących plików modeli
 if int(re.sub(r"\D", "", E) or 0) >= 12:
-    mod = [ROOT / "src/videos/stadt" / f"{n}.tsx" for n in ("R6", "R7", "Haar12", "Biene11", "Mama11", "Modelle")]; okm = ROOT / "tools/modelle_ok.txt"
+    mod = [ROOT / "src/videos/stadt" / f"{n}.tsx" for n in ("R6", "R7", "Haar12", "Biene11", "Mama11", "Modelle")] + [ROOT / "tools/blender/figur12.py"]; okm = ROOT / "tools/modelle_ok.txt"
     skrot = hashlib.sha256(b"".join(f.read_bytes() for f in mod).replace(b"\r", b"")).hexdigest()
     if not (okm.exists() and okm.read_text().strip() == skrot): zle("B-65", "modele zmienione od ostatniego obejrzenia arkusza z 4 stron — tools/modelle.sh, obejrzeć każdą komórkę, potem --ok")
 

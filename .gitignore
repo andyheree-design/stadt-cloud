@@ -2,4 +2,4 @@
 build/
 node_modules/
 out/
-cloud/__pycache__/
+__pycache__/

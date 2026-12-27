@@ -2,13 +2,14 @@
 import { renderStill, selectComposition } from "@remotion/renderer";
 import fs from "node:fs";
 const [serveUrl, id, ep, part, parts] = process.argv.slice(2);
-// grafiki kanału: stills.json {"comps":["KanalBanner",…]} → klatka 0 każdej kompozycji w pełnej rozdzielczości
+// grafiki kanału: stills.json {"comps":["KanalBanner","StadtE12@120",…]} → klatka 0 (albo @klatka) każdej kompozycji w pełnej rozdzielczości
 const J = JSON.parse(fs.readFileSync("stills.json", "utf8"));
 if (Array.isArray(J.comps)) {
   fs.mkdirSync("stills", { recursive: true });
-  for (const c of J.comps.filter((_, i) => i % Number(parts) === Number(part))) {
+  for (const e of J.comps.filter((_, i) => i % Number(parts) === Number(part))) {
+    const [c, f = "0"] = e.split("@");
     const composition = await selectComposition({ serveUrl, id: c, chromiumOptions: { gl: "swangle" } });
-    await renderStill({ serveUrl, composition, frame: 0, output: `stills/${c}.png`, chromiumOptions: { gl: "swangle" }, timeoutInMilliseconds: 300000 }); console.log(c, "OK");
+    await renderStill({ serveUrl, composition, frame: Number(f), output: `stills/${e.replace("@", "_")}.png`, chromiumOptions: { gl: "swangle" }, timeoutInMilliseconds: 300000 }); console.log(c, "OK");
   }
   process.exit(0);
 }
