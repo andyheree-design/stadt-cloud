@@ -1,6 +1,7 @@
 // Postać w stylu Roblox R6 (v2, poziom detali jak u wzoru): zaokrąglone klocki na pivotach, głowa-walec jak w Roblox,
 // ubrania z tekstur (bluza ze sznurkami/kieszenią/nadrukiem, garnitur, fartuch, mundur…), buty, twarze 512 px, akcesoria.
 // Animacja to czysta funkcja czasu t (sekundy) → deterministyczna przy każdym fps.
+import { tanz12, BEAT12 } from "./Tanz12";
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { RoundedBox } from "@react-three/drei";
@@ -34,6 +35,9 @@ export type R6Pose = {
   blink?: boolean;
   kopf?: [number, number]; // obrót głowy [góra/dół, lewo/prawo] (rad)
   beat?: number;    // faza tańca w beatach (zamiast stałych 2,2 Hz)
+  tanz?: number;    // 0..1 taniec całym ciałem (Tanz12), takt = beat
+  stil?: number;    // rodzaj kroku 0..7
+  zug?: [number, number, number]; // różnica pozy sprzed 0,07 s: przedramiona i głowa ciągną się za ruchem
   six7?: number;    // 0..1 gest „67” (dłonie przed sobą, na zmianę góra/dół)
 };
 
@@ -449,7 +453,9 @@ export const rig = (pose: R6Pose, t: number, buff = 0) => {
   const pu = pose.pushup ?? 0, puY = (Math.sin(t * 5) * 0.5 + 0.5);
   const bodyPitch = pu * (Math.PI / 2 - 0.12 - puY * 0.1) + (pose.lean ?? 0);
   if (pu) { rArmX = rArmX * (1 - pu) - (Math.PI / 2 + 0.1) * pu - puY * 0.4 * pu; lArmX = rArmX; rArmZ *= 1 - pu; lArmZ *= 1 - pu; }
-  return { w, ph, swing, dance, dph, sit, buff, bob, shake, talk, rArmX, rArmZ, lArmX, lArmZ, pu, puY, bodyPitch };
+  const tz = pose.tanz ? { k: pose.tanz, ...tanz12(pose.beat ?? t / BEAT12, pose.stil ?? 0) } : null;
+  if (tz) { const k = tz.k; rArmX += (tz.r[0] - rArmX) * k; rArmZ += (tz.r[1] - rArmZ) * k; lArmX += (tz.l[0] - lArmX) * k; lArmZ += (-tz.l[1] - lArmZ) * k; }
+  return { w, ph, swing, dance, dph, sit, buff, bob, shake, talk, rArmX, rArmZ, lArmX, lArmZ, pu, puY, bodyPitch, tz };
 };
 
 const R6Base: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: [number, number, number]; rotY?: number; scale?: number; children?: React.ReactNode }> =

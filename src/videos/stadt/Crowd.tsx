@@ -1,4 +1,5 @@
 // E08: tłum instancjonowany (≥200 osób): ta sama bryła i twarz co R6, 9 siatek zamiast 200× kilkadziesiąt. Czysta funkcja czasu.
+import { tanz12 } from "./Tanz12";
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -53,7 +54,7 @@ const uniG = () => (UG ??= (() => { const f = (g: THREE.BufferGeometry, c: strin
     schild: mergeGeometries([f(new RoundedBoxGeometry(S * 2.1, S * 3.1, S * 0.12, 2, S * 0.05), "#24344e", 0, -S * 0.3, S * 1.25), f(new RoundedBoxGeometry(S * 1.86, S * 2.86, S * 0.14, 2, S * 0.05), "#8fc4e8", 0, -S * 0.3, S * 1.26), f(new THREE.BoxGeometry(S * 1.86, S * 0.5, S * 0.16), "#ffffff", 0, -S * 0.2, S * 1.26), f(new THREE.BoxGeometry(S * 1.3, S * 0.16, S * 0.18), "#1f5fc4", 0, -S * 0.2, S * 1.26)])! }; })());
 const FACES: Record<string, Face[]> = { dance: ["happy", "grin", "smile"], cheer: ["happy", "grin", "happy"], wave: ["happy", "smile", "grin"], sit: ["smug", "smile", "sad"], stand: ["smug", "smile", "sad"], phone: ["smug", "smile", "smug"], run: ["happy", "shock", "grin"], swim: ["happy", "grin", "smile"], stare: ["shock", "shock", "smug"] };
 
-export const Crowd: React.FC<{ guys: Guy[]; mode?: Mode; t: number; beat?: number; faces?: Face[]; mouth?: number; kids?: boolean; /** E11: wszyscy ogoleni na łyso */ glatze?: boolean; /** E11: policja z czapką i tarczą */ uni?: boolean }> = ({ guys, mode = "stand", t, beat, faces, mouth, kids, glatze, uni }) => {
+export const Crowd: React.FC<{ guys: Guy[]; mode?: Mode; t: number; beat?: number; faces?: Face[]; mouth?: number; kids?: boolean; /** E11: wszyscy ogoleni na łyso */ glatze?: boolean; /** E11: policja z czapką i tarczą */ uni?: boolean; /** E12: waga tańca 0..1, numer uderzenia, podskok */ tanz?: number; takt?: number; hop?: number }> = ({ tanz = 0, takt = 0, hop = 0, guys, mode = "stand", t, beat, faces, mouth, kids, glatze, uni }) => {
   const n = guys.length, fs = faces ?? FACES[mode], fkey = fs.join() + ":" + (mouth ?? "");
   const M = useMemo(() => {
     const g = geos(), std = () => new THREE.MeshStandardMaterial({ roughness: 0.6, vertexColors: true }), cloth = () => new THREE.MeshStandardMaterial({ roughness: 0.75, vertexColors: true, bumpMap: n <= 60 ? fabric("weave", 7) : null, bumpScale: 0.7 });
@@ -83,8 +84,9 @@ export const Crowd: React.FC<{ guys: Guy[]; mode?: Mode; t: number; beat?: numbe
     else if (m === "run") { sw = Math.sin(tt * 15) * 0.85; la = ra = -2.7 + Math.sin(tt * 15) * 0.3; y = Math.abs(Math.sin(tt * 15)) * 0.07; lean = 0.16; }
     else if (m === "swim") { y = Math.sin(tt * 3) * 0.05; la = ra = st < 0.6 ? -2.6 + Math.sin(tt * 9) * 0.4 : -1.5 + Math.sin(tt * 6) * 0.5; lz = rz2 = 0.5; }
     else if (m === "stare") { hx = 0.02; }
+    let dreh = 0; if (tanz > 0) { const z = tanz12(takt + (d - 0.5) * 0.12, (i * 5 + 1) % 8), k = tanz, L = (a: number, b: number) => a + (b - a) * k; la = L(la, z.l[0]); ra = L(ra, z.r[0]); lz = L(lz, z.l[1]); rz2 = L(rz2, z.r[1]); rz = L(rz, z.tw[2] * 0.9); y = L(y, 0.05 * (0.5 - 0.5 * Math.cos(2 * Math.PI * takt)) + hop); hx = L(hx, z.kopf[0]); hy = L(hy, z.kopf[1]); sw = L(sw, Math.sin(Math.PI * takt) * 0.16); lean = L(lean, z.tw[0] * 0.7); dreh = z.tw[1] * k * 0.8; }
     lean += g.kipp ?? 0; hy += g.kopf ?? 0;
-    R.compose(P.set(g.p[0], g.p[1] + y * s, g.p[2]), Q.setFromEuler(E.set(0, g.r, rz)), one.setScalar(s)); one.setScalar(1);
+    R.compose(P.set(g.p[0], g.p[1] + y * s, g.p[2]), Q.setFromEuler(E.set(0, g.r + dreh, rz)), one.setScalar(s)); one.setScalar(1);
     B.copy(R).multiply(loc(0, 0, 0, lean));
     const put = (im: THREE.InstancedMesh, k: number, l: THREE.Matrix4) => { O.multiplyMatrices(B, l); im.setMatrixAt(k, O); };
     [-1, 1].forEach((sx, k) => {
