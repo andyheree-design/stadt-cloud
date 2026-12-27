@@ -2,7 +2,7 @@
 import os, sys, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import million12 as Q
-from modelle12 import neu
+from modelle12 import neu, TEILE
 from million12 import M, box, dreh, zyl, ball, torus, rohr, mit, PI, GOLD, ROT, sin, cos
 B5 = ["#e8404a", "#3a86f2", "#ffc83a", "#45bf62", "#a566ee"]; HAUT = ["#e09a6c", "#d98d60", "#cf7f55"]; W = "#ffffff"
 def tor():  # bramka 3,6 × 1,9 m
@@ -65,8 +65,16 @@ def koffer():  # otwarta, przepełniona
     [box(.05, .28, .57, "#8a3a1c", (e * .28, .13, .002), m="stoff", rad=.01) for e in (-1, 1)]; rohr([(-.12, .15, .28), (-.1, .15, .36), (.1, .15, .36), (.12, .15, .28)], .018, "#8a3a1c", m="stoff", k=8); R = random.Random(2)
     [box(.26, .07, .2, B5[i % 5], (-.28 + (i % 3) * .28, .31 + (i // 3) * .07, -.08 + (i % 2) * .14), (R.random() * .3, R.random() * 2, R.random() * .3), m="stoff", rad=.03) for i in range(9)]; [ball(.06, B5[i], (.36 - i * .1, .5, .1), m="fell", sub=2) for i in range(2)]
 def tropfen(): dreh([(0, -.5), (.2, -.46), (.38, -.3), (.42, -.12), (.36, .08), (.2, .34), (.08, .6), (.03, .8), (0, .82)], "#bfe86a", m="lack", n=48, winkel=80); ball(.07, W, (-.17, -.08, .34), m="lack", s=(1, 1.5, .5), sub=3)
-def tuch():  # chusteczka z pudełka
-    box(.9, .4, .5, "#58b7ff", (0, .2, 0), m="lackholz", rad=.03); [box(.12, .3, .01, W, (-.32 + i * .16, .2, .253), (0, 0, .3), m="stoff", rad=.004) for i in range(5)]; dreh([(.05, .38), (.16, .5), (.3, .74), (.24, .8), (.1, .62), (0, .5)], W, m="stoff", n=7, winkel=10)
+def tuch():  # pudełko chusteczek z serduszkiem i miękką, pofałdowaną chusteczką (27.12: kanciasta miska)
+    import bmesh, math
+    box(.95, .42, .55, "#3aa0ff", (0, .21, 0), m="lackholz", rad=.07, seg=5); box(.97, .1, .57, "#ffd23a", (0, .1, 0), m="lackholz", rad=.04, seg=4); zyl(.2, .012, "#1c5fb0", (0, .422, 0), m="plastik", n=36); [ball(.06, "#ff4d6d", (e * .042, .27, .277), m="lack", s=(1, 1, .3)) for e in (-1, 1)]; ball(.075, "#ff4d6d", (0, .235, .277), (0, 0, PI / 4), m="lack", s=(.85, .85, .28))
+    bm = bmesh.new(); nu, nv = 96, 22; R_ = []
+    for v in range(nv + 1):
+        t = v / nv; q = []
+        for u in range(nu): a = 2 * PI * u / nu; f = math.sin(a * 5 + .6) * .5 + math.sin(a * 8 + 2) * .28; rr = .055 + .3 * t ** 1.25 + f * .085 * t; q.append(bm.verts.new((rr * math.cos(a), .4 + .5 * t ** .8 + .1 * t * math.sin(a * 2 + 1) - .07 * f * t * t, rr * .8 * math.sin(a))))
+        R_.append(q)
+    [bm.faces.new((R_[v][u], R_[v][(u + 1) % nu], R_[v + 1][(u + 1) % nu], R_[v + 1][u])) for v in range(nv) for u in range(nu)]
+    d = bmesh.ops.duplicate(bm, geom=list(bm.faces)); fn = [g for g in d["geom"] if isinstance(g, bmesh.types.BMFace)]; bmesh.ops.scale(bm, vec=(.965, .995, .965), verts=list({w for g in fn for w in g.verts})); neu(bm, "stoff", W, winkel=80); TEILE[-1].data.flip_normals() if 0 else None
 def fahne(): zyl(.035, 2.6, "#c9d2de", (0, 1.3, 0), m="metall", n=12); ball(.06, GOLD, (0, 2.63, 0), m="metall", sub=3); [box(.13, .72, .02, ("#1f8a46" if i < 4 else "#e0202c"), (.1 + i * .125, 2.2 + .02 * sin(i), .05 * sin(i * .9)), (0, .4 * cos(i * .9), 0), m="stoff", rad=.004, seg=1) for i in range(10)]; zyl(.13, .03, GOLD, (.56, 2.2, .05), (PI / 2, 0, 0), m="metall", n=24)
 def nest():  # dywanik Omy: lampa, telewizor, pranie
     zyl(.62, .035, "#b03a5a", (0, 0, 0), m="stoff", n=48); torus(.62, .03, "#ffd98a", (0, .005, 0), (PI / 2, 0, 0), m="stoff", n=48, k=8); zyl(.02, .95, GOLD, (-.46, .47, -.16), m="metall", n=10); dreh([(.2, .85), (.1, 1.1), (0, 1.1)], "#ffe0a0", (-.46, 0, -.16), m="stoff", n=26)
