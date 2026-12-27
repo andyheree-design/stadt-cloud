@@ -42,14 +42,20 @@ def kiefer(p, grad, unten=None):
     if unten is not None: w = unten
     w = w * (1 - .62 * ss(ax, .007, .0275) * ss(ax, .055, .036) * ss(z, LIP - .036, LIP - .006))  # kąciki zostają wyżej: usta w krzyku okrągłe, nie kwadratowe
     a = math.radians(grad); dy, dz = y - .012, z - .232; ny, nz = dy * math.cos(a) - dz * math.sin(a), dy * math.sin(a) + dz * math.cos(a); d = np.zeros_like(p); d[:, 1] = (ny - dy) * w; d[:, 2] = (nz - dz) * w; return d
-def oben(p, k): d = np.zeros_like(p); f_ = (1 - UNTEN) if len(p) == n else 0; d[:, 2] = k * np.exp(-((p[:, 0] / .026) ** 2 + ((p[:, 2] - .2112) / .0095) ** 2)) * (p[:, 2] >= LIP) * ss(-p[:, 1], .09, .11); d[:, 2] += .9 * k * f_ * np.exp(-(p[:, 0] / .0085) ** 2) * ss(p[:, 2], .2165, .2085) * (p[:, 2] > .199) * ss(-p[:, 1], .085, .1); return d
+def oben(p, k):  # cała górna warga (też środek i spód) jednym łukiem, bez progu na wysokości: próg dawał wiszący płatek (27.12)
+    x, y, z = p.T; f_ = (1 - UNTEN) if len(p) == n else np.zeros(len(p)); d = np.zeros_like(p); d[:, 2] = k * f_ * np.exp(-(x / .027) ** 2) * np.exp(-(np.maximum(z - .2112, 0) / .0105) ** 2) * ss(-y, .082, .104) * (z > .185); return d
+def glatt(d, rund=14):  # wygładza przesunięcie na siatce wokół ust: bez schodków między sąsiednimi punktami
+    if "KA" not in globals(): globals()["KA"] = np.array([e.vertices[:] for e in me.edges]); globals()["KN"] = np.bincount(KA.ravel(), minlength=n)[:, None] + 1e-9
+    x, y, z = O.T; w = (ss(-y, .055, .085) * ss(np.abs(x), .046, .036) * ss(z, .235, .226) * ss(z, .165, .178))[:, None]; q = d.copy()
+    for _ in range(rund): m = np.zeros_like(q); np.add.at(m, KA[:, 0], q[KA[:, 1]]); np.add.at(m, KA[:, 1], q[KA[:, 0]]); q = q + w * .6 * (m / KN - q)
+    return q
 def ecken(p, dx, dz): x = p[:, 0]; w = np.exp(-(((np.abs(x) - .025) / .012) ** 2 + ((p[:, 2] - LIP) / .012) ** 2)) * ss(-p[:, 1], .08, .105); d = np.zeros_like(p); d[:, 0] = np.sign(x) * dx * w; d[:, 2] = dz * w; ww = np.exp(-(((np.abs(x) - .045) / .015) ** 2 + ((p[:, 2] - .24) / .013) ** 2)) * ss(-p[:, 1], .06, .09); d[:, 2] += abs(dz) * .5 * ww; d[:, 1] -= abs(dz) * .5 * ww; return d
 BRZ = .2888  # wysokość brwi (27.12: były za wysoko)
 RUHE = .4  # powieki przymknięte już w spoczynku
 def lid(p, k): x, y, z = p.T; w = np.exp(-((np.abs(x) - EX) / .0175) ** 4) * ss(-y, .088, .1) * (z > EZ - .0012) * ss(z, EZ + .017, EZ + .0045); d = np.zeros_like(p); d[:, 2] = -(z - (EZ - .0025)) * w * k; d[:, 1] = -.0022 * w * k; return d
 def braue(p, innen, aussen): x, z = np.abs(p[:, 0]), p[:, 2]; w = np.exp(-((z - .301) / .011) ** 2) * ss(-p[:, 1], .08, .1); d = np.zeros_like(p); d[:, 2] = w * (innen * np.exp(-((x - .012) / .014) ** 2) + aussen * np.exp(-((x - .045) / .018) ** 2)); return d
 ruhe = lambda p: p + lid(p, RUHE)
-KEYS = {"siu": lambda p, u=None: kiefer(p, 20, u) + oben(p, .0085) + ecken(p, .004, .003) + braue(p, .003, .006), "froh": lambda p, u=None: ecken(p, .006, .008) + braue(p, .001, .003) + lid(p, .25), "zu": lambda p, u=None: lid(p, 1), "boese": lambda p, u=None: braue(p, -.0075, .0035) + lid(p, .3) + ecken(p, -.001, -.003), "hatschi": lambda p, u=None: kiefer(p, 9, u) + oben(p, .003) + braue(p, .0075, -.002) + lid(p, .7)}
+KEYS = {"siu": lambda p, u=None: kiefer(p, 20, u) + oben(p, .0075) + ecken(p, .004, .003) + braue(p, .003, .006), "froh": lambda p, u=None: ecken(p, .006, .008) + braue(p, .001, .003) + lid(p, .25), "zu": lambda p, u=None: lid(p, 1), "boese": lambda p, u=None: braue(p, -.0075, .0035) + lid(p, .3) + ecken(p, -.001, -.003), "hatschi": lambda p, u=None: kiefer(p, 9, u) + oben(p, .003) + braue(p, .0075, -.002) + lid(p, .7)}
 # ── kolor skóry
 B = alles(ruhe(v)); f = [list(p.vertices) for p in me.polygons]; tree = BVHTree.FromPolygons([Vector(p) for p in B], f); me.vertices.foreach_set("co", B.ravel()); me.update(); NO = np.empty(n * 3); me.vertices.foreach_get("normal", NO); NO = NO.reshape(-1, 3)
 rays = [Vector((math.sqrt(1 - z * z) * math.cos(i * 2.39996), math.sqrt(1 - z * z) * math.sin(i * 2.39996), z)) for i in range(12) for z in [1 - (i + .5) / 12]]; ao = np.ones(n); sichtbar = O[:, 2] > .05
@@ -72,7 +78,7 @@ def netz(name, pts, faces, col, keys=None, glatt=True):
         o.shape_key_add(name="Basis")
         for k, q in keys.items(): sk = o.shape_key_add(name=k); sk.data.foreach_set("co", ((q - NULL) * 25).ravel())
     return o
-NULL = np.array([0, -.160, .2735]); uv = None; keys = {k: alles(O + g(O) + lid(O, max(0, min(RUHE if k not in ("siu", "zu") else .1 if k == "siu" else 0, RUHE)))) for k, g in KEYS.items()}; HE = hemd > .5; rand = NO * (hemd * .0045)[:, None]; col = C.copy(); col[HE] = lin("#d01f2e") * (.55 + .45 * ao[HE][:, None]); kr = HE & (hemd < .999) | (HE & (ss(Z, .1, .112) > .05) & (AX < .05)); kopf = netz("haut", B + rand, f, col, {k: q + rand for k, q in keys.items()})
+NULL = np.array([0, -.160, .2735]); uv = None; keys = {k: alles(O + (glatt(g(O)) if k in ("siu", "hatschi") else g(O)) + lid(O, max(0, min(RUHE if k not in ("siu", "zu") else .1 if k == "siu" else 0, RUHE)))) for k, g in KEYS.items()}; HE = hemd > .5; rand = NO * (hemd * .0045)[:, None]; col = C.copy(); col[HE] = lin("#d01f2e") * (.55 + .45 * ao[HE][:, None]); kr = HE & (hemd < .999) | (HE & (ss(Z, .1, .112) > .05) & (AX < .05)); kopf = netz("haut", B + rand, f, col, {k: q + rand for k, q in keys.items()})
 # ── zęby, język: idą z żuchwą
 def kugeln(L):  # [(środek, promienie, kolor, dół?)] w układzie rzeźby
     P, F, K, U = [], [], [], []
@@ -175,7 +181,7 @@ for _ in range(4): kr_ = (np.roll(kr_, 1, 0) + 2 * kr_ + np.roll(kr_, -1, 0)) / 
 kr_ = form(kr_)
 for i in range(NA):
     m_ = kr_[i]; aus = np.array([m_[0], m_[1], 0]); aus /= np.linalg.norm(aus) + 1e-9
-    for j in range(8): b_ = 2 * PI * j / 8; P.append(m_ + aus * (.0035 + .0042 * math.cos(b_)) + np.array([0, 0, 1]) * .0062 * math.sin(b_)); K.append(lin("#0f7a3c" if j % 4 else "#f2c230"))
+    for j in range(8): b_ = 2 * PI * j / 8; P.append(m_ + aus * (.0046 + .0058 * math.cos(b_)) + np.array([0, 0, 1]) * .0074 * math.sin(b_)); K.append(lin("#0f7a3c" if j % 4 else "#f2c230"))
 F = [[i * 8 + j, i * 8 + (j + 1) % 8, ((i + 1) % NA) * 8 + (j + 1) % 8, ((i + 1) % NA) * 8 + j] for i in range(NA) for j in range(8)]; netz("stoff", np.array(P), F, np.array(K))
 import bmesh
 KRZ = (kr_ - NULL) * 25; KM = KRZ.mean(0); np.save(os.path.join(os.path.dirname(os.path.dirname(OUT)), "..", "out", "kragen.npy"), KRZ); wn = np.arctan2(KRZ[:, 1] - KM[1], KRZ[:, 0] - KM[0]); od = np.argsort(wn); rk = np.hypot(KRZ[:, 0] - KM[0], KRZ[:, 1] - KM[1])[od]; b_ = bmesh.new(); b_.from_mesh(kopf.data); hz_ = lambda q: np.interp(math.atan2(q.co.y - KM[1], q.co.x - KM[0]), wn[od], KRZ[od, 2], period=2 * PI); weg = [q for q in b_.verts if q.co.z < hz_(q) - 1.1 or q.co.z < hz_(q) + .2 and math.hypot(q.co.x - KM[0], q.co.y - KM[1]) > np.interp(math.atan2(q.co.y - KM[1], q.co.x - KM[0]), wn[od], rk, period=2 * PI) + .45]; print("popiersie: usunięte", len(weg)); np.savez(os.path.join(os.path.dirname(os.path.dirname(OUT)), "..", "out", "popiersie.npz"), v=np.array([tuple(q.co) for q in b_.verts]), f=np.array([[q.index for q in p_.verts][:3] + [p_.verts[-1].index] for p_ in b_.faces])); bmesh.ops.delete(b_, geom=weg, context="VERTS"); b_.to_mesh(kopf.data); b_.free()
