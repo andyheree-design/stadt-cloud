@@ -14,15 +14,15 @@ n = len(me.vertices); v = np.empty(n * 3); me.vertices.foreach_get("co", v); v =
 bre = 1.0
 def form(p):  # stała karykatura; p = punkty w układzie rzeźby
     p = p.copy(); x, y, z = p.T.copy(); ax = np.abs(x); vorn = ss(-y, .02, .09)
-    w = np.exp(-((x / .026) ** 2 + ((z - .247) / .024) ** 2) ** 1.6) * ss(-y, .108, .126); p[:, 0] = x * (1 + .58 * w); p[:, 1] = y + (y + .117) * 1.45 * w; p[:, 2] = z + (z - .25) * .42 * w  # nos
-    q = np.exp(-(((ax - EX) / .024) ** 2 + ((z - EZ) / .017) ** 2) ** 2) * vorn; p[:, 0] += np.sign(x) * (ax - EX) * .26 * q; p[:, 2] += (z - EZ) * .16 * q  # oczy
-    p[:, 1] -= .0085 * np.exp(-((z - .299) / .008) ** 2) * ss(ax, .072, .035) * vorn  # łuk brwiowy
-    k = np.exp(-((z - .185) / .022) ** 2) * ss(y, .06, -.02); p[:, 0] *= 1 + .15 * k * ss(ax, .02, .05)  # szczęka
-    p[:, 0] -= np.sign(x) * .0085 * np.exp(-(((ax - .052) / .016) ** 2 + ((z - .22) / .018) ** 2)) * vorn; p[:, 0] += np.sign(x) * .0065 * np.exp(-(((ax - .06) / .014) ** 2 + ((z - .252) / .01) ** 2)) * vorn  # policzki
-    b = np.exp(-((x / .017) ** 2 + ((z - .17) / .014) ** 2)) * vorn; p[:, 1] -= .008 * b; p[:, 2] -= .005 * b; p[:, 1] += .0034 * np.exp(-((x / .0032) ** 2 + ((z - .171) / .006) ** 2)) * vorn  # broda z dołkiem
+    w = np.exp(-((x / .026) ** 2 + ((z - .247) / .024) ** 2) ** 1.6) * ss(-y, .108, .126); p[:, 0] = x * (1 + .46 * w); p[:, 1] = y + (y + .117) * 1.4 * w; p[:, 2] = z + (z - .25) * .42 * w  # nos
+    q = np.exp(-(((ax - EX) / .024) ** 2 + ((z - EZ) / .017) ** 2) ** 2) * vorn; p[:, 0] += np.sign(x) * (ax - EX) * .2 * q; p[:, 2] += (z - EZ) * .2 * q  # oczy
+    p[:, 1] -= .0064 * np.exp(-((z - .297) / .008) ** 2) * ss(ax, .072, .035) * ss(ax, .007, .017) * vorn  # łuk brwiowy
+    k = np.exp(-((z - .185) / .022) ** 2) * ss(y, .06, -.02); p[:, 0] *= 1 + .085 * k * ss(ax, .02, .05); p[:, 0] *= 1 - .02 * ss(z, .2, .165) * vorn  # szczęka: smukły owal (zdjęcie 27.12)
+    p[:, 0] -= np.sign(x) * .0066 * np.exp(-(((ax - .052) / .016) ** 2 + ((z - .22) / .018) ** 2)) * vorn; p[:, 0] += np.sign(x) * .0082 * np.exp(-(((ax - .06) / .014) ** 2 + ((z - .252) / .01) ** 2)) * vorn  # policzki
+    b = np.exp(-((x / .017) ** 2 + ((z - .17) / .014) ** 2)) * vorn; p[:, 1] -= .0075 * b; p[:, 2] -= .003 * b; p[:, 1] += .0018 * np.exp(-((x / .0032) ** 2 + ((z - .171) / .006) ** 2)) * vorn  # broda z dołkiem
     o_ = ss(ax, .073, .082) * ss(z, .22, .24) * ss(z, .32, .3); p[:, 0] += np.sign(x) * .007 * o_; p[:, 1] -= .003 * o_  # uszy odstają
-    mu = np.exp(-((x / .03) ** 2 + ((z - .207) / .012) ** 2)) * ss(-y, .09, .115); p[:, 0] *= 1 + .22 * mu
-    z = p[:, 2].copy(); p[:, 2] = np.where(z < .262, .262 - (.262 - z) * 1.16, np.where(z > .31, .31 + (z - .31) * 1.1, z)); return p
+    mu = np.exp(-((x / .03) ** 2 + ((z - .207) / .012) ** 2)) * ss(-y, .09, .115); p[:, 0] *= 1 + .15 * mu; p[:, 1] -= .0042 * mu
+    z = p[:, 2].copy(); p[:, 2] = np.where(z < .262, .262 - (.262 - z) * 1.11, np.where(z > .31, .31 + (z - .31) * 1.1, z)); return p
 def plattform(p):
     zp = .2575; w = ss(-p[:, 1], .128, .143) * ss(np.abs(p[:, 0]), .044, .031); t = ss(p[:, 2], .2385, .2455); p = p.copy(); p[:, 2] = p[:, 2] * (1 - w * t) + zp * w * t; return p
 def plattform_alt(p):  # grzbiet nosa ścięty na poziomo: tu stoi miasto
@@ -40,27 +40,28 @@ print("SPALT", [round(float(z), 4) for z in GZ]); GZ = [z if x < .0165 else .206
 def kiefer(p, grad, unten=None):
     x, y, z = p.T; ax = np.abs(x); innen = ax < .0275; mi_ = np.maximum(ss(ax, .019, .029), ss(y, -.075, -.05)); w = (1 - mi_) * (UNTEN if len(p) == n else (z < LIP).astype(float)) + mi_ * ss(z, LIP + .016 * ss(ax, .02, .05) + .002, LIP - .02 * ss(ax, .02, .05) - .002); w = w * ss(y, .03, -.03) * ss(z, .128, .158)
     if unten is not None: w = unten
+    w = w * (1 - .62 * ss(ax, .007, .0275) * ss(ax, .055, .036) * ss(z, LIP - .036, LIP - .006))  # kąciki zostają wyżej: usta w krzyku okrągłe, nie kwadratowe
     a = math.radians(grad); dy, dz = y - .012, z - .232; ny, nz = dy * math.cos(a) - dz * math.sin(a), dy * math.sin(a) + dz * math.cos(a); d = np.zeros_like(p); d[:, 1] = (ny - dy) * w; d[:, 2] = (nz - dz) * w; return d
-def oben(p, k): d = np.zeros_like(p); d[:, 2] = k * np.exp(-((p[:, 0] / .026) ** 2 + ((p[:, 2] - .2145) / .008) ** 2)) * (p[:, 2] >= LIP) * ss(-p[:, 1], .09, .11); return d
+def oben(p, k): d = np.zeros_like(p); f_ = (1 - UNTEN) if len(p) == n else 0; d[:, 2] = k * np.exp(-((p[:, 0] / .026) ** 2 + ((p[:, 2] - .2112) / .0095) ** 2)) * (p[:, 2] >= LIP) * ss(-p[:, 1], .09, .11); d[:, 2] += .9 * k * f_ * np.exp(-(p[:, 0] / .0085) ** 2) * ss(p[:, 2], .2165, .2085) * (p[:, 2] > .199) * ss(-p[:, 1], .085, .1); return d
 def ecken(p, dx, dz): x = p[:, 0]; w = np.exp(-(((np.abs(x) - .025) / .012) ** 2 + ((p[:, 2] - LIP) / .012) ** 2)) * ss(-p[:, 1], .08, .105); d = np.zeros_like(p); d[:, 0] = np.sign(x) * dx * w; d[:, 2] = dz * w; ww = np.exp(-(((np.abs(x) - .045) / .015) ** 2 + ((p[:, 2] - .24) / .013) ** 2)) * ss(-p[:, 1], .06, .09); d[:, 2] += abs(dz) * .5 * ww; d[:, 1] -= abs(dz) * .5 * ww; return d
-BRZ = .2895  # wysokość brwi (27.12: były za wysoko)
-RUHE = .42  # powieki przymknięte już w spoczynku
+BRZ = .2888  # wysokość brwi (27.12: były za wysoko)
+RUHE = .4  # powieki przymknięte już w spoczynku
 def lid(p, k): x, y, z = p.T; w = np.exp(-((np.abs(x) - EX) / .0175) ** 4) * ss(-y, .088, .1) * (z > EZ - .0012) * ss(z, EZ + .017, EZ + .0045); d = np.zeros_like(p); d[:, 2] = -(z - (EZ - .0025)) * w * k; d[:, 1] = -.0022 * w * k; return d
 def braue(p, innen, aussen): x, z = np.abs(p[:, 0]), p[:, 2]; w = np.exp(-((z - .301) / .011) ** 2) * ss(-p[:, 1], .08, .1); d = np.zeros_like(p); d[:, 2] = w * (innen * np.exp(-((x - .012) / .014) ** 2) + aussen * np.exp(-((x - .045) / .018) ** 2)); return d
 ruhe = lambda p: p + lid(p, RUHE)
-KEYS = {"siu": lambda p, u=None: kiefer(p, 20, u) + oben(p, .0035) + ecken(p, .004, .003) + braue(p, .003, .006), "froh": lambda p, u=None: ecken(p, .006, .008) + braue(p, .001, .003) + lid(p, .25), "zu": lambda p, u=None: lid(p, 1), "boese": lambda p, u=None: braue(p, -.0075, .0035) + lid(p, .3) + ecken(p, -.001, -.003), "hatschi": lambda p, u=None: kiefer(p, 9, u) + oben(p, .003) + braue(p, .0075, -.002) + lid(p, .7)}
+KEYS = {"siu": lambda p, u=None: kiefer(p, 20, u) + oben(p, .0085) + ecken(p, .004, .003) + braue(p, .003, .006), "froh": lambda p, u=None: ecken(p, .006, .008) + braue(p, .001, .003) + lid(p, .25), "zu": lambda p, u=None: lid(p, 1), "boese": lambda p, u=None: braue(p, -.0075, .0035) + lid(p, .3) + ecken(p, -.001, -.003), "hatschi": lambda p, u=None: kiefer(p, 9, u) + oben(p, .003) + braue(p, .0075, -.002) + lid(p, .7)}
 # ── kolor skóry
 B = alles(ruhe(v)); f = [list(p.vertices) for p in me.polygons]; tree = BVHTree.FromPolygons([Vector(p) for p in B], f); me.vertices.foreach_set("co", B.ravel()); me.update(); NO = np.empty(n * 3); me.vertices.foreach_get("normal", NO); NO = NO.reshape(-1, 3)
 rays = [Vector((math.sqrt(1 - z * z) * math.cos(i * 2.39996), math.sqrt(1 - z * z) * math.sin(i * 2.39996), z)) for i in range(12) for z in [1 - (i + .5) / 12]]; ao = np.ones(n); sichtbar = O[:, 2] > .05
 for i in np.where(sichtbar)[0]: q = Vector(NO[i]); w = q.to_track_quat("Z", "Y"); p = Vector(B[i]) + q * .0004; ao[i] = 1 - sum(1 - h[3] / .03 for r in rays for h in [tree.ray_cast(p, w @ r, .03)] if h[0] is not None) / 12
 fein = np.array([noise.noise(Vector(p) * 900) for p in O]); mitt = np.array([noise.noise(Vector(p) * 190) for p in O]); grob = np.array([noise.noise(Vector(p) * 55) for p in O])
-C = np.tile(lin("#dba574"), (n, 1)); mi = lambda f, k: C.__setitem__(slice(None), C * (1 - np.clip(k, 0, 1)[:, None]) + lin(f) * np.clip(k, 0, 1)[:, None])
+C = np.tile(lin("#d99f78"), (n, 1)); mi = lambda f, k: C.__setitem__(slice(None), C * (1 - np.clip(k, 0, 1)[:, None]) + lin(f) * np.clip(k, 0, 1)[:, None])
 wa = np.exp(-(((AX - .047) / .02) ** 2 + ((Z - .245) / .017) ** 2)) * ss(-Y, .05, .08); na = np.exp(-((X / .02) ** 2 + ((Z - .243) / .013) ** 2)) * ss(-Y, .118, .13); oh = ss(AX, .076, .084) * ss(-Z, -.32, -.3) * ss(Z, .225, .24)
-mi("#c4603f", .34 * wa * (.75 + .8 * mitt)); mi("#c0583c", .55 * na * (.8 + .7 * mitt)); mi("#c25f45", .45 * oh); mi("#e2ab78", .45 * np.exp(-((X / .03) ** 2 + ((Z - .325) / .016) ** 2)) * ss(-Y, .09, .11)); mi("#8f5434", .32 * np.clip(grob * 1.4 + .15, 0, 1)); mi("#7e4a2f", .16 * np.clip((fein - .4) * 4, 0, 1) * (Z > .2)); mi("#e9b98c", .3 * np.clip((-fein - .4) * 4, 0, 1))
-mi("#7d4a3a", .42 * np.exp(-(((AX - EX) / .017) ** 2 + ((Z - .268) / .006) ** 2)) * ss(-Y, .09, .1)); bart = ss(Z, .222, .205) * ss(Z, .15, .165) * ss(-Y, -.005, .03) * (1 - np.exp(-((X / .027) ** 2 + ((Z - .207) / .008) ** 2))); mi("#5b4236", bart * (.36 + .3 * np.clip(fein, -.5, 1)))
-li = np.exp(-(((AX / .0255) ** 2 + ((Z - .2068) / np.where(Z > LIP, .0068, .0082)) ** 2) ** 3)) * ss(-Y, .112, .118); mi("#b4594c", li * .85); mund = (AX < .03) & (np.abs(Z - LIP) < .03) & (Y > -.1105 - .008 * (1 - (X / .03) ** 2)) & (Y < -.03) & (ao < .55); mi("#5a1218", (mund | INNEN) * 1.0)
-haarl = .341 - .006 * np.cos(X / .055 * PI) + ss(AX, .04, .06) * -.012; seite = ss(AX, .052, .066); kopfh = np.maximum(ss(Z, haarl - .003, haarl + .003), seite * ss(Y, -.062, -.045) * ss(Z, .262, .285)) * (1 - oh) * ss(Z + np.maximum(0, Y) * .6, .235, .262); kopfh = np.maximum(kopfh, ss(Y, .02, .035) * ss(Z, .222, .245)); ver = np.where((Z > haarl) & (AX < .062) & (Y < .055), 1, .3 + .7 * ss(Z, .285, .335)); mi("#1d120d", kopfh * .93 * ver)
-bt = np.clip((AX - .0095) / .0465, 0, 1); bz = BRZ + .0062 * np.minimum(1, bt * 1.5) - .0065 * np.maximum(0, bt - .66) * 2.6; bh = .0056 * (1 - .72 * bt ** 2); mi("#1a110d", .9 * ss(np.abs(Z - bz), bh + .0012, bh - .0008) * ss(AX, .0085, .0115) * ss(AX, .058, .054) * ss(-Y, .06, .075))
+mi("#c4603f", .34 * wa * (.75 + .8 * mitt)); mi("#c0583c", .55 * na * (.8 + .7 * mitt)); mi("#c25f45", .45 * oh); mi("#e2ab78", .45 * np.exp(-((X / .03) ** 2 + ((Z - .325) / .016) ** 2)) * ss(-Y, .09, .11)); mi("#a8694a", .26 * np.clip(grob * 1.4 + .15, 0, 1)); mi("#7e4a2f", .16 * np.clip((fein - .4) * 4, 0, 1) * (Z > .2)); mi("#e9b98c", .3 * np.clip((-fein - .4) * 4, 0, 1))
+mi("#7d4a3a", .42 * np.exp(-(((AX - EX) / .017) ** 2 + ((Z - .268) / .006) ** 2)) * ss(-Y, .09, .1)); bart = ss(Z, .222, .205) * ss(Z, .15, .165) * ss(-Y, -.005, .03) * (1 - np.exp(-((X / .027) ** 2 + ((Z - .207) / .008) ** 2))); mi("#5b4236", bart * (.32 + .26 * np.clip(fein, -.5, 1)))
+li = np.exp(-(((AX / .0255) ** 2 + ((Z - .2068) / np.where(Z > LIP, .0068, .0082)) ** 2) ** 3)) * ss(-Y, .112, .118); mi("#bd6a5e", li * .9); mund = (AX < .03) & (np.abs(Z - LIP) < .03) & (Y > -.1105 - .008 * (1 - (X / .03) ** 2)) & (Y < -.03) & (ao < .55); mi("#5a1218", (mund | INNEN) * 1.0)
+haarl = .341 - .006 * np.cos(X / .055 * PI) + ss(AX, .04, .06) * -.012; seite = ss(AX, .047, .06); kopfh = np.maximum(ss(Z, haarl - .003, haarl + .003), seite * ss(Y, -.062, -.045) * ss(Z, .262, .285)) * (1 - oh) * ss(Z + np.maximum(0, Y) * .6, .235, .262); kopfh = np.maximum(kopfh, ss(Y, .02, .035) * ss(Z, .222, .245)); ver = np.where((Z > haarl) & (AX < .062) & (Y < .055), 1, .62 + .38 * ss(Z, .275, .315)); mi("#1d120d", kopfh * .93 * ver)
+bt = np.clip((AX - .0095) / .0465, 0, 1); bz = BRZ + .0034 * np.minimum(1, bt * 1.5) - .0046 * np.maximum(0, bt - .62) * 2.6; bh = .0030 * (1 - .72 * bt ** 2); mi("#4a3326", .6 * ss(np.abs(Z - bz), bh + .0012, bh - .0008) * ss(AX, .0125, .017) * ss(AX, .058, .054) * ss(-Y, .06, .075))
 hemd = ss(Z, .118 + .02 * ss(-Y, -.03, .04) * 0 - .03 * np.exp(-((X / .035) ** 2)) * (Y < 0), .1135 - .03 * np.exp(-((X / .035) ** 2)) * (Y < 0)); C *= (.38 + .62 * np.clip(ao, 0, 1) ** 1.25)[:, None]
 # ── siatka z mimiką
 def netz(name, pts, faces, col, keys=None, glatt=True):
@@ -86,7 +87,7 @@ for u in (0, 1):
     for i in range(12 if not u else 10): m_ = (11 if not u else 9) / 2; a = (i - m_) / m_; x = a * .0245; y = -.1125 + .021 * a * a; L.append(((x, y, LIP + (.0032 if not u else -.0042)), (.00235, .0019, .0046 if not u else .0038), "#ffffff", u, a * .75, .55))
     L.append(((0, -.099, LIP + (.0088 if not u else -.0095)), (.024, .0125, .0035), "#c9606a", u, 0, 1))
 L.append(((0, -.093, LIP - .0055), (.0145, .017, .0042), "#d9626c", 1, 0, 1)); 
-P, F, K, U = kugeln(L); breit = lambda q: q * np.array([1.12, 1, 1]); tz = lambda q: alles(breit(q)); LS = [((0, -.07, LIP), (.027, .012, .02), "#7a1f28", 0, 0, 1), ((0, -.08, LIP - .004), (.02, .01, .009), "#7a1f28", 1, 0, 1)]; Ps, Fs, Ks, Us = kugeln(LS); netz("schlund", tz(Ps), Fs, Ks, {k: tz(Ps + kiefer(Ps, {"siu": 20, "hatschi": 9}.get(k, 0), Us)) for k in KEYS})
+P, F, K, U = kugeln(L); breit = lambda q: q * np.array([1.12, 1, 1]); tz = lambda q: alles(breit(q)); LS = [((0, -.07, LIP), (.027, .012, .0135), "#7a1f28", 0, 0, 1), ((0, -.08, LIP - .004), (.02, .01, .009), "#7a1f28", 1, 0, 1)]; Ps, Fs, Ks, Us = kugeln(LS); netz("schlund", tz(Ps), Fs, Ks, {k: tz(Ps + kiefer(Ps, {"siu": 20, "hatschi": 9}.get(k, 0), Us)) for k in KEYS})
 zk = {k: tz(P + kiefer(P, {"siu": 20, "hatschi": 9}.get(k, 0), U) * 1.0) for k in KEYS}; netz("zahn", tz(P), F, K, zk)
 # ── gałki oczne (osobno: obrót w filmie), środek w pliku
 auge = [form(np.array([[e * EX, EY, EZ]]))[0] for e in (-1, 1)]; print("AUGE", [((a - NULL) * 25).round(4).tolist() for a in auge])
@@ -96,7 +97,7 @@ def augapfel():
         th = PI * i / nv
         for j in range(nu):
             ph = 2 * PI * j / nu; d = th * r; P.append((r * math.sin(th) * math.cos(ph), -r * math.cos(th) * (1.0 + (.05 if d < .0075 else 0)), r * math.sin(th) * math.sin(ph))); g = noise.noise(Vector((math.cos(ph) * 9, math.sin(ph) * 9, d * 900)))
-            K.append(lin("#050304") if d < .0031 else lin("#7a4720") * (.75 + .5 * g + 60 * (d - .0031)) if d < .0068 else lin("#2a160c") if d < .0076 else lin("#fbf4ee") * (1 - .1 * max(0, g)))
+            K.append(lin("#050304") if d < .0031 else lin("#828c74") * (.75 + .5 * g + 60 * (d - .0031)) if d < .0068 else lin("#39463a") if d < .0076 else lin("#fbf4ee") * (1 - .1 * max(0, g)))
     F = [[i * nu + j, i * nu + (j + 1) % nu, (i + 1) * nu + (j + 1) % nu, (i + 1) * nu + j] for i in range(nv) for j in range(nu)]; return np.array(P), F, np.clip(np.array(K), 0, 1)
 # ── włosy: pasma
 def straehnen(W, name):  # [(korzeń, kierunek, wygięcie, długość, grubość, kolor)] w układzie po karykaturze
@@ -108,8 +109,8 @@ def straehnen(W, name):  # [(korzeń, kierunek, wygięcie, długość, grubość
             for j in range(4): a = j * PI / 2; P.append(m_ + (q * math.cos(a) + w * math.sin(a)) * r); K.append(np.array(c_) * (.62 + .55 * t))
         F += [[b0 + i * 4 + j, b0 + i * 4 + (j + 1) % 4, b0 + (i + 1) * 4 + (j + 1) % 4, b0 + (i + 1) * 4 + j] for i in range(seg) for j in range(4)]
     return netz(name, np.array([tuple(p) for p in P]), F, np.array(K)) if P else None
-idx = np.where((kopfh > .6) & (Z > .235))[0]; oben_ = idx[(Z[idx] > haarl[idx]) & (AX[idx] < .06) & (Y[idx] < .055)]; sei = np.setdiff1d(idx, oben_); W = []; T1 = ["#1a100b", "#24160f", "#33210f", "#120b08", "#3d2817"]
-for i in RNG.choice(oben_, 4200): vorn = float(ss(np.array([-Y[i]]), .02, .1)[0]); l = .0115 + .0075 * vorn + RR.random() * .004; kl_ = noise.noise(Vector((X[i] * 95, Y[i] * 95, 3))) * 2.4; W.append((B[i] + NO[i] * -.001, (X[i] * 3 + kl_ * .55 + (RR.random() - .5) * .12, .35 - .75 * vorn + .3 * kl_, .8 + .15 * vorn), (-kl_ * .75, .55 - .2 * kl_, -.35), l, .00062, lin(RR.choice(T1))))
+idx = np.where((kopfh > .6) & (Z > .235))[0]; oben_ = idx[(Z[idx] > haarl[idx]) & (AX[idx] < .067) & (Y[idx] < .06)]; sei = np.setdiff1d(idx, oben_); W = []; T1 = ["#1c130e", "#271a12", "#33231a", "#140d0a", "#3f2c20"]
+for i in RNG.choice(oben_, 4200): vorn = float(ss(np.array([-Y[i]]), .02, .1)[0]); l = .0115 + .0075 * vorn + RR.random() * .004; kl_ = noise.noise(Vector((X[i] * 95, Y[i] * 95, 3))) * 2.4; W.append((B[i] + NO[i] * -.001, (X[i] * 3 + kl_ * .55 + (RR.random() - .5) * .12, .35 - .2 * vorn + .3 * kl_, .9), (-kl_ * .75, .55 - .2 * kl_, -.25), l, .00062, lin(RR.choice(T1))))
 sei = sei[RNG.random(len(sei)) < ver[sei] ** 1.6]
 for i in RNG.choice(sei, 9000): W.append((B[i], NO[i] * .32 + np.array([0, .4, -.85]), (0, 0, -.2), .0046 + RR.random() * .0024, .0003, lin(RR.choice(T1))))
 haar = straehnen(W, "haar")
@@ -128,11 +129,26 @@ def locken(anz):  # loki: krótkie sprężynki, każda w swoją stronę
                 for j in range(5): b_ = 2 * PI * j / 5; P.append(tuple(pts[k] + (u * math.cos(b_) + w * math.sin(b_)) * g)); K.append(col * (.7 + .6 * RR.random() * (j % 2) + .35 * math.sin(k / seg * PI)))
             F.extend([[b0 + k * 5 + j, b0 + k * 5 + (j + 1) % 5, b0 + (k + 1) * 5 + (j + 1) % 5, b0 + (k + 1) * 5 + j] for k in range(seg) for j in range(5)])
     print("LOKI", len(W_)); return netz("locken", np.array(P), F, np.array(K))
-locken(620)
+def bueschel(anz):  # krótkie proste kosmyki postawione do góry i na bok, zbiegające się w czubku (zdjęcie 27.12)
+    W_, P, F, K = [], [], [], []; baum = KDTree(len(oben_)); [baum.insert(B[i], int(i)) for i in oben_]; baum.balance()
+    for i in RNG.permutation(oben_):
+        if all(((B[i] - B[j]) ** 2).sum() > .0056 ** 2 for j in W_): W_.append(i)
+        if len(W_) >= anz: break
+    for i in W_:
+        vo = float(ss(np.array([-Y[i]]), .0, .09)[0]); r1 = noise.noise(Vector((X[i] * 70, Y[i] * 70, 5))); r2 = noise.noise(Vector((X[i] * 70, Y[i] * 70, 15))); n_ = Vector(NO[i])
+        d = (n_ * .95 + Vector((-.38 + .8 * r1, -.12 * vo + .4 * (1 - vo) + .45 * r2, .55))).normalized(); L_ = (.0098 + .0098 * vo) * (.82 + .4 * RR.random()); ziel = Vector(B[i]) + d * L_; fall = Vector((-.55 + r1, .1 * vo + .4 * (1 - vo), -.3)) * L_ * .34; col = lin(RR.choice(T1))
+        for (co, j, _) in baum.find_n(B[i], 60)[::4]:
+            a0 = Vector(B[j]) - Vector(NO[j]) * .001; sp = ziel + Vector((RR.gauss(0, 1), RR.gauss(0, 1), RR.gauss(0, 1))) * .0016 - d * L_ * .28 * RR.random(); b0 = len(P); seg = 5; pts = [a0.lerp(sp, t) + d * L_ * .16 * math.sin(PI * t) + fall * t * t for t in (k / seg for k in range(seg + 1))]
+            for k in range(seg + 1):
+                t_ = (pts[min(seg, k + 1)] - pts[max(0, k - 1)]).normalized(); u = t_.orthogonal().normalized(); w = t_.cross(u); g = .00092 * (1 - .86 * (k / seg) ** 1.7)
+                for q in range(4): b_ = q * PI / 2; P.append(tuple(pts[k] + (u * math.cos(b_) + w * math.sin(b_)) * g)); K.append(col * (.6 + .7 * k / seg + .12 * (q % 2)))
+            F.extend([[b0 + k * 4 + q, b0 + k * 4 + (q + 1) % 4, b0 + (k + 1) * 4 + (q + 1) % 4, b0 + (k + 1) * 4 + q] for k in range(seg) for q in range(4)])
+    print("KOSMYKI", len(W_), len(P)); return netz("locken", np.array(P), F, np.array(K))
+bueschel(460)
 def brauen(e):
     W = []
-    for i in range(1900):
-        t = RR.random(); u = (RR.random() - .5); x = .0095 + t * .0465; z = BRZ + .0062 * min(1, t * 1.5) - .0065 * max(0, t - .66) * 2.6 + u * .0112 * (1 - .72 * t ** 2); j = KD.find((e * x, -.12, z))[1]; q_ = np.array([e * (.5 + t * .6), -.18, .75 - 1.15 * t - u]); q_ = q_ - NO[j] * float(q_ @ NO[j]); q_ = q_ / np.linalg.norm(q_) + NO[j] * .16; W.append((B[j] + (np.array([e * x, 0, z]) - np.array([X[j], 0, Z[j]])) * np.array([1.05, 0, 1]) + NO[j] * .0002, q_, tuple(NO[j] * -.2 + np.array([0, 0, -.12])), .0062 + RR.random() * .0024, .00038, lin(RR.choice(T1[:4]))))
+    for i in range(1500):
+        t = RR.random(); u = (RR.random() - .5); x = .0135 + t * .0415; z = BRZ + .0034 * min(1, t * 1.5) - .0046 * max(0, t - .62) * 2.6 + u * .0058 * (.72 + .5 * t - 1.0 * t ** 2.4); j = KD.find((e * x, -.12, z))[1]; q_ = np.array([e * (.5 + t * .6), -.18, .75 - 1.15 * t - u]); q_ = q_ - NO[j] * float(q_ @ NO[j]); q_ = q_ / np.linalg.norm(q_) + NO[j] * .16; W.append((B[j] + (np.array([e * x, 0, z]) - np.array([X[j], 0, Z[j]])) * np.array([1.05, 0, 1]) + NO[j] * .0002, q_, tuple(NO[j] * -.2 + np.array([0, 0, -.12])), (.0046 + RR.random() * .0016) * (1 - .45 * t), .0003, lin(RR.choice(("#33231a", "#3f2c20", "#4a3426", "#2a1c14")))))
     return W
 KD = KDTree(n)
 for i in range(n): KD.insert((X[i], -.12 if Y[i] < -.07 else 9, Z[i]), i)

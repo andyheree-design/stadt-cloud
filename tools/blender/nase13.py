@@ -2,6 +2,7 @@
 import os, sys, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import million12 as Q
+from modelle12 import neu
 from million12 import M, box, dreh, zyl, ball, torus, rohr, mit, PI, GOLD, ROT, sin, cos
 B5 = ["#e8404a", "#3a86f2", "#ffc83a", "#45bf62", "#a566ee"]; HAUT = ["#e09a6c", "#d98d60", "#cf7f55"]; W = "#ffffff"
 def tor():  # bramka 3,6 × 1,9 m
@@ -41,8 +42,14 @@ def strasse13():  # rampa z wargi do dziurki: początek (0,0,6), koniec (0,2.6,0
         if i % 5 == 2 and m[1] > .3: zyl(.07, m[1], "#c9b08a", (m[0], m[1] / 2, m[2]), m="holz", n=12)
 def piste():  # stok: szczyt (0,3.4,-7), dół (0,0,0) i skocznia
     import math; f = lambda u: (0, 3.4 * (1 - u) ** 1.6 + .5 * max(0, (u - .86) / .14) ** 2, -7 + 7 * u); N = 22; R = random.Random(4)
+    import bmesh; bm = bmesh.new(); nu, nv = 30, 90; R_ = []  # jedna gładka tafla śniegu z zaokrąglonym brzegiem i śladami nart (27.12: schodki z desek)
+    for v in range(nv + 1):
+        _, y, z = f(v / nv); Q_ = []
+        for u in range(nu + 1): x = (u / nu - .5) * 2; k = abs(x); m_ = .6 * math.sin(v / nv * 11) * (1 - max(0, min(1, (v / nv - .7) / .2))); spur = sum(.03 * math.exp(-((x * 1.85 - m_ - e * .11) / .045) ** 2) for e in (-1, 1)); Q_.append(bm.verts.new((x * 1.85, y - .02 - spur + .16 * max(0, k - .8) / .2 * (1 - max(0, k - .93) / .07 * 2.2) + .015 * math.sin(x * 9 + z * 2.3) * math.sin(z * 5.1), z)))
+        R_.append(Q_)
+    [bm.faces.new((R_[v][u], R_[v + 1][u], R_[v + 1][u + 1], R_[v][u + 1])) for v in range(nv) for u in range(nu)]; neu(bm, "putz", W, winkel=80)
     for i in range(N):
-        a, b = f(i / N), f((i + 1) / N); L = math.hypot(b[1] - a[1], b[2] - a[2]); box(3.6, .5, L * 1.25, ("#ffffff", "#eef6ff")[i % 2], (0, (a[1] + b[1]) / 2 - .25, (a[2] + b[2]) / 2), (-math.atan2(b[1] - a[1], b[2] - a[2]), 0, 0), m="putz", rad=.08); [ball(.3 + R.random() * .16, W, (e * (1.75 + R.random() * .1), (a[1] + b[1]) / 2 - .08, (a[2] + b[2]) / 2), m="putz", s=(1, .7, 1.1), sub=3) for e in (-1, 1)]
+        a = f(i / N); b = f((i + 1) / N); L = math.hypot(b[1] - a[1], b[2] - a[2]); box(3.5, .4, L * 1.05, "#eaf4ff", (0, (a[1] + b[1]) / 2 - .32, (a[2] + b[2]) / 2), (-math.atan2(b[1] - a[1], b[2] - a[2]), 0, 0), m="putz", rad=.02); [ball(.2 + R.random() * .22, W, (e * (1.8 + R.random() * .25), (a[1] + b[1]) / 2 - .1, (a[2] + b[2]) / 2 + R.random() * .2), m="putz", s=(1.2, .6, 1.2), sub=3, rau=.12, seed=i) for e in (-1, 1)]
         if i in (5, 9, 13, 17): c = (ROT, "#2f7df0")[i // 4 % 2]; e = (-1) ** (i // 4); [rohr([(e * x, a[1], a[2]), (e * x, a[1] + .8, a[2])], .022, c, m="lack", k=8) for x in (.55, 1.1)]; box(.55, .3, .02, c, (e * .825, a[1] + .62, a[2]), m="stoff", rad=.005)
     for i, (x, u) in enumerate(((-2.0, .1), (2.05, .2), (-2.15, .42), (2.1, .52), (-2.1, .72), (2.2, .82))):
         y, z = f(u)[1:]; zyl(.06, .4, "#7a4a2a", (x, y + .1, z), m="rinde", n=10); [dreh([(.42 - k * .1, 0), (.03, .42), (0, .42)], "#2f7d46", (x, y + .22 + k * .26, z), m="blatt", n=18) for k in range(3)]; [dreh([(.2 - k * .05, 0), (.02, .1), (0, .1)], W, (x, y + .46 + k * .26, z), m="putz", n=16) for k in range(3)]

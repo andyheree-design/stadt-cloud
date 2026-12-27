@@ -10,10 +10,10 @@ for o in list(S.collection.objects):
 M = [nm["haut"].matrix_world @ Vector(p) for p in S["auge"]]; a = nm["auge"]; a.location = M[0]; b = a.copy(); S.collection.objects.link(b); b.location = M[1]
 w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.45, .62, .95, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .8; S.world = w
 for e_, r_, c_ in ((4.2, (.85, 0, -.6), (1, .9, .75)), (1.2, (1.1, 0, 2.4), (.7, .85, 1))): l = bpy.data.objects.new("l", bpy.data.lights.new("l", "SUN")); l.data.energy = e_; l.data.color = c_; l.data.angle = .1; l.rotation_euler = r_; S.collection.objects.link(l)
-S.view_settings.view_transform = "Khronos PBR Neutral"; S.render.engine = "CYCLES"; S.cycles.samples = 7; S.cycles.use_denoising = True; S.render.resolution_x, S.render.resolution_y = 320, 470; S.render.threads_mode = "FIXED"; S.render.threads = 2
-V = (((0, -17, .2), (0, 0, -.35), {"froh": .55}), ((-9.5, -14, 1), (0, 1, -.4), {"boese": .8}), ((0, -14, -3.5), (0, 0, -.7), {"siu": 1}), ((0, -14, 5), (0, 0, -.1), {"zu": 1, "hatschi": .5}))
+S.view_settings.view_transform = "Khronos PBR Neutral"; S.render.engine = "CYCLES"; S.cycles.samples = 7; S.cycles.use_denoising = True; S.render.resolution_x, S.render.resolution_y = 400, 560; S.render.threads_mode = "FIXED"; S.render.threads = 2
+V = (((0, -17, .2), (0, 0, -.35), {"froh": .25}), ((-9.5, -14, 1), (0, 1, -.4), {}), ((0, -14, -3.5), (0, 0, -.7), {"siu": 1}), ((0, -14, 5), (0, 0, -.1), {"zu": 1, "hatschi": .5}))
 for i in map(int, nr):
     loc, ziel, ke = V[i]
-    for t in ("haut", "zahn"):
+    for t in ("haut", "zahn", "schlund"):
         for k in MIM: nm[t].data.shape_keys.key_blocks[k].value = ke.get(k, 0)
     k = bpy.data.objects.new("c", bpy.data.cameras.new("c")); k.data.angle = math.radians(33); S.collection.objects.link(k); k.location = loc; k.rotation_euler = (Vector(ziel) - Vector(loc)).to_track_quat("-Z", "Y").to_euler(); S.camera = k; S.render.filepath = bild.replace(".png", f"{i}.png"); bpy.ops.render.render(write_still=True); print("BILD", i, flush=True)
