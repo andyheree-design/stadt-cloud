@@ -14,6 +14,7 @@ import { StadtE08, STADT_E08_FRAMES } from "../src/videos/stadt/StadtE08";
 import { StadtE09, STADT_E09_FRAMES } from "../src/videos/stadt/StadtE09";
 import { StadtE10, STADT_E10_FRAMES } from "../src/videos/stadt/StadtE10";
 import { StadtE11, STADT_E11_FRAMES } from "../src/videos/stadt/StadtE11";
+import { StadtE12, STADT_E12_FRAMES } from "../src/videos/stadt/StadtE12";
 import { MODELLE } from "../src/videos/stadt/Modelle";
 import { VERGLEICH } from "../src/videos/stadt/Vergleich12";
 import { StadtE07, STADT_E07_FRAMES } from "../src/videos/stadt/StadtE07";
@@ -39,6 +40,7 @@ export const RemotionRoot: React.FC = () => (
       {MODELLE.map((c, i) => <Composition key={i} id={"Modelle" + (i + 1)} component={c} durationInFrames={1} fps={60} width={1080} height={1920} />)}
       {VERGLEICH.map((c, i) => <Composition key={i} id={"Vergleich" + (i + 1)} component={c} durationInFrames={1} fps={60} width={1080} height={1920} />)}
     <Composition id="StadtE11" component={StadtE11} durationInFrames={STADT_E11_FRAMES} fps={60} width={1080} height={1920} />
+    <Composition id="StadtE12" component={StadtE12} durationInFrames={STADT_E12_FRAMES} fps={60} width={1080} height={1920} />
     <Composition id="StadtAvatar" component={StadtAvatar} durationInFrames={1} fps={60} width={1080} height={1080} />
     <Composition id="StadtBanner" component={StadtBanner} durationInFrames={1} fps={60} width={2560} height={1440} />
     <Composition id="KanalAvatarStrauss" component={KanalAvatarStrauss} durationInFrames={1} fps={60} width={1080} height={1080} />

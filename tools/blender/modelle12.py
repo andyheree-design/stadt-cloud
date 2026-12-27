@@ -132,7 +132,7 @@ def regal(sp, re, leer, k, f="#edc083", dk="#c98f4c"):
 def mutter():
     bm = bmesh.new(); a = [bm.verts.new((math.cos(i * PI / 3 + PI / 6), math.sin(i * PI / 3 + PI / 6), -.36)) for i in range(6)]; f = bm.faces.new(a); g = bmesh.ops.extrude_face_region(bm, geom=[f]); bmesh.ops.translate(bm, vec=(0, 0, .72), verts=[v for v in g["geom"] if isinstance(v, bmesh.types.BMVert)]); bmesh.ops.bevel(bm, geom=list(bm.edges), offset=.07, segments=5, profile=.5, affect="EDGES")
     ob = neu(bm, "chrom", "#dfe6f2"); schnitt(ob, lambda: zyl(.56, 2, "#dfe6f2", r=(PI / 2, 0, 0), n=64, fase=0))
-    for q in (-1, 1): dreh([(.56, 0), (.66, .05), (.88, .055), (.9, .0)], "#eef3fb", (0, 0, q * .35), (q * PI / 2, 0, 0), m="chrom", n=64)
+    for q in (-1, 1): dreh([(.56, 0), (.66, .05), (.82, .055), (.845, .0)], "#eef3fb", (0, 0, q * .35), (q * PI / 2, 0, 0), m="chrom", n=64)
     pts = [(.545 * math.cos(t * .3), .545 * math.sin(t * .3), -.34 + t * .3 / (2 * PI) * .1) for t in range(143)]; rohr(pts, .034, "#aab6cc", m="chrom", k=8)
 def schrauber():
     O, K = "#ff7a1a", "#23252f"
@@ -164,7 +164,7 @@ def auto():
     loft([[((a + b) / 2 + u * (b - a) / 2, y, v) for u, v in se(1, w, 6, 48)] for y, a, b, w in g], "#8fd6ff", m="scheibe")
     loft([[((a + b) / 2 + u * (b - a) / 2, y, v) for u, v in se(1, w, 6, 48)] for y, a, b, w in ((.915, -.55, .17, .325), (.945, -.53, .15, .325), (.975, -.46, .07, .28), (.985, -.36, -.03, .2))], W, m="lack")
     for q in (-1, 1):
-        rohr([(.47, .6, q * .395), (.3, .8, q * .36), (.15, .93, q * .315)], .024, W, m="lack", k=8); rohr([(-.75, .6, q * .395), (-.64, .82, q * .35), (-.53, .93, q * .315)], .034, W, m="lack", k=8); rohr([(-.1, .62, q * .41), (-.14, .93, q * .32)], .024, "#20222c", k=8); rohr([(-.7, .655, q * .43), (.45, .645, q * .43)], .01, "#e6ebf4", m="chrom", k=8)
+        rohr([(.455, .61, q * .375), (.29, .8, q * .342), (.15, .925, q * .3)], .026, W, m="lack", k=8); rohr([(-.735, .61, q * .372), (-.63, .82, q * .334), (-.53, .925, q * .3)], .036, W, m="lack", k=8); rohr([(-.1, .62, q * .41), (-.14, .93, q * .32)], .024, "#20222c", k=8); rohr([(-.7, .655, q * .43), (.45, .645, q * .43)], .01, "#e6ebf4", m="chrom", k=8)
         loft([[(.4 + z, .7 + b, q * (.43 + a_ * .5) + q * a) for a, b in se(.045, .035, 3, 20)] for z, a_ in ((-.04, .1), (.0, .1), (.04, .1))], W, m="lack"); box(.13, .022, .022, "#e6ebf4", (.02, .5, q * .447), m="chrom", rad=.009); box(.13, .022, .022, "#e6ebf4", (-.5, .52, q * .447), m="chrom", rad=.009)
         for x in (.24, -.12, -.6): rohr([(x, .22, q * .447), (x + .01, .4, q * .452), (x, .62, q * .44)], .0035, "#3a3e4e", m="gummi", k=5)
         dreh([(0, 0), (.075, 0), (.08, .02), (.06, .035), (0, .045)], "#fff8d8", (.955, .43, q * .25), (0, 0, -PI / 2), m="leucht"); torus(.08, .012, "#e6ebf4", (.968, .43, q * .25), (0, PI / 2, 0), m="chrom"); box(.03, .15, .09, "#ff2a35", (-.965, .5, q * .27), m="leucht", rad=.012); ball(.02, "#ffa53a", (.955, .33, q * .3), m="leucht", sub=2)
@@ -198,7 +198,7 @@ def haken():  # hak dźwigu: ucho na y = 0,5, wygięcie ku y = -0,2
     pts = [(0, .16, 0), (0, .06, 0)] + [(math.sin(a) * .15 + 0, -.09 + math.cos(a) * .15, 0) for a in [i * .235 for i in range(0, 20)]]
     rohr([(x + (.0 if i < 2 else 0), y, z) for i, (x, y, z) in enumerate(pts)], [.042, .046] + [.05 - .0016 * i for i in range(20)], "#c8d0de", m="chrom", k=16); box(.3, .3, .2, "#ffc021", (0, .33, 0), m="lack", rad=.05, seg=5)
     for q in (-1, 1): zyl(.1, .03, "#e8a51c", (0, .33, q * .11), (PI / 2, 0, 0), m="metall", n=32); zyl(.035, .05, "#3a3e4e", (0, .33, q * .12), (PI / 2, 0, 0), m="metall", n=6)
-    [box(.05, .3, .004, "#23252f", (-.1 + i * .1, .33, .101), (0, 0, -.6), m="lack", rad=.001, seg=1) for i in (0, 2)]; rohr([(.0, .02, .03), (.09, -.03, .03), (.13, -.09, .02)], .012, "#ff4d3d", m="metall")
+    [box(.045, .2, .004, "#23252f", (-.085 + i * .085, .33, .101), (0, 0, -.5), m="lack", rad=.001, seg=1) for i in (0, 2)]; rohr([(.0, .02, .03), (.09, -.03, .03), (.13, -.09, .02)], .012, "#ff4d3d", m="metall")
 def hydrant():
     R = "#ff2f3a"; dreh([(0, 0), (.2, 0), (.2, .03), (.14, .05), (.13, .07), (.125, .36), (.16, .37), (.16, .4), (.13, .41), (.125, .46), (.09, .53), (.03, .57), (0, .57)], R, m="lack", n=40); [zyl(.016, .02, "#e6ebf4", (math.cos(i * PI / 4) * .172, .04, math.sin(i * PI / 4) * .172), m="chrom", n=6) for i in range(8)]; zyl(.035, .05, "#ffc021", (0, .59, 0), m="metall", n=5)
     for q in (-1, 1): zyl(.06, .07, R, (q * .15, .28, 0), (0, 0, PI / 2), m="lack"); zyl(.07, .035, "#ffc021", (q * .19, .28, 0), (0, 0, PI / 2), m="metall", n=8); zyl(.02, .03, "#e6ebf4", (q * .215, .28, 0), (0, 0, PI / 2), m="chrom", n=5)
@@ -257,7 +257,7 @@ def tisch():
     with mit((.64, 0, .04), (0, -.3, .06)): loft([[(a, y, b) for a, b in se(w, d, 3.4, 32)] for y, w, d in ((.0, .15, .08), (.03, .17, .1), (.26, .165, .1), (.36, .12, .075), (.385, .05, .035))], "#17b5b0", m="stoff"); loft([[(a, y, b + .1) for a, b in se(w, .035, 3.4, 28)] for y, w in ((.05, .1), (.07, .12), (.18, .12), (.2, .1))], "#0f8f8b", m="stoff"); rohr([(-.04, .38, 0), (-.03, .43, 0), (.03, .43, 0), (.04, .38, 0)], .01, "#26283a", m="stoff"); zyl(.03, .008, "#ffe03a", (.06, .27, .1), (PI / 2, 0, 0), m="papier")
 # moduły: rama (puste przegródki) i zawartość jednej przegródki z plecami (stoi na y = 0, środek x = 0) → Regal12 składa dowolny układ
 def fach(art, k):
-    box(FB, FH, .018, "#fbe2b4", (0, FH / 2, -FT / 2 + .02), m="holz", rad=.003, seg=1)
+    box(FB, FH, .018, "#ffeecb", (0, FH / 2, -FT / 2 + .02), m="holz", rad=.003, seg=1)
     with mit((0, 0, .02)): INH[art](k)
 MOD = {**{f"rahmen{a}{b}": (lambda a=a, b=b: regal(a, b, {(i, j) for i in range(a) for j in range(b)}, 0)) for a, b in ((3, 2), (2, 2), (2, 3), (1, 1), (4, 3))}, **{"in_" + n: (lambda n=n, i=i: fach(n, i * 7 + 3)) for i, n in enumerate(INH)}, "haken": haken, "hydrant": hydrant, "board": board, "bank": bank, "tonne": tonne, "kuebel": kuebel, "kasten": kasten, "boombox": box12, "membran": membran, "disko": disko, "mutter": mutter, "schrauber": schrauber, "futter": futter, "glas": glas, "megafon": megafon, "auto": auto, "roller": roller, "laterne": laterne, "baum": baum, "tisch": tisch, "teddy": lambda: teddy(0), "pflanze": lambda: topfpflanze(0, 1, 4)}
 
@@ -292,7 +292,7 @@ def backe(name):
             for r in R:
                 h = T.ray_cast(p, w @ r, D)
                 if h[0] is not None: s += 1 - h[3] / D
-            k = max(.28, 1 - 1.15 * s / N); k = k ** 1.1; c = at[v.index].color; at[v.index].color = (c[0] * k, c[1] * k * (.985 + .015 * k), c[2] * k, 1)
+            st = .62 if name.startswith("in_") else 1.15; k = max(.28, 1 - st * s / N); k = k ** 1.1; c = at[v.index].color; at[v.index].color = (c[0] * k, c[1] * k * (.985 + .015 * k), c[2] * k, 1)
     for o in fertig: o.data.color_attributes.active_color = o.data.color_attributes["Col"]; o.data.color_attributes.render_color_index = 0
     os.makedirs(OUT, exist_ok=True); p = os.path.join(OUT, name + ".glb"); bpy.ops.export_scene.gltf(filepath=p, export_format="GLB", export_yup=True, export_materials="EXPORT", export_vertex_color="ACTIVE", export_animations=False, export_apply=True)
     print(f"MODELL {name}: {sum(len(o.data.polygons) for o in fertig)} ścian, {os.path.getsize(p) // 1024} kB, materiały {sorted(mats)}, {time.time() - t0:.1f} s", flush=True)
