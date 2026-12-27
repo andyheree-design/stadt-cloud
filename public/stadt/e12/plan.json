@@ -1,1 +1,253 @@
-{"bpm": 119, "dauer": 44.3697, "musik": "e08", "plan": [{"art": "lektor", "key": "stadt", "s": 0.0, "e": 1.082, "tempo": 1.0}, {"art": "mem", "key": "e3", "s": 1.3082, "e": 2.6882, "egal": 2.0168}, {"art": "lektor", "key": "sagen", "s": 2.6882, "e": 3.0582, "tempo": 1.0}, {"art": "lektor", "key": "haus", "s": 3.0782, "e": 4.2982, "tempo": 1.0}, {"art": "mem", "key": "e2", "s": 4.3792, "e": 5.7592, "egal": 5.042}, {"art": "bumm", "key": "bumm", "s": 6.0504, "e": 6.3004}, {"art": "lektor", "key": "zwei", "s": 6.1904, "e": 7.6558, "tempo": 1.01}, {"art": "lektor", "key": "schlecht", "s": 7.6758, "e": 8.6609, "tempo": 1.01}, {"art": "lektor", "key": "immer", "s": 8.6809, "e": 9.5869, "tempo": 1.01}, {"art": "lektor", "key": "mutter", "s": 9.6069, "e": 10.592, "tempo": 1.01}, {"art": "mem", "key": "trink", "s": 10.6212, "e": 13.0912, "egal": 12.605}, {"art": "bumm", "key": "bumm", "s": 13.1092, "e": 13.3592}, {"art": "lektor", "key": "doener", "s": 13.2492, "e": 15.0242, "tempo": 1.0}, {"art": "lektor", "key": "schule", "s": 15.0442, "e": 15.9592, "tempo": 1.0}, {"art": "mem", "key": "geld", "s": 16.1015, "e": 18.6615, "egal": 18.1513}, {"art": "bumm", "key": "bumm", "s": 18.6555, "e": 18.9055}, {"art": "lektor", "key": "prozent", "s": 18.7955, "e": 20.0873, "tempo": 1.045}, {"art": "lektor", "key": "kuchen", "s": 20.1073, "e": 21.9667, "tempo": 1.045}, {"art": "mem", "key": "e6", "s": 21.9975, "e": 23.3375, "egal": 22.6891}, {"art": "bumm", "key": "bumm", "s": 23.1933, "e": 23.4433}, {"art": "lektor", "key": "antik", "s": 23.3375, "e": 25.2875, "tempo": 1.0}, {"art": "mem", "key": "e8", "s": 25.5347, "e": 26.8547, "egal": 26.2185}, {"art": "lektor", "key": "gekauft", "s": 26.8547, "e": 28.8147, "tempo": 1.0}, {"art": "lektor", "key": "klar", "s": 28.8347, "e": 29.8197, "tempo": 1.0}, {"art": "lektor", "key": "heiraten", "s": 29.8397, "e": 32.3897, "tempo": 1.0}, {"art": "mem", "key": "e4", "s": 32.571, "e": 33.891, "egal": 33.2773}, {"art": "bumm", "key": "bumm", "s": 33.7815, "e": 34.0315}, {"art": "lektor", "key": "seitdem", "s": 33.9215, "e": 35.2765, "tempo": 1.0}, {"art": "lektor", "key": "ring", "s": 35.2965, "e": 36.3715, "tempo": 1.0}, {"art": "lektor", "key": "will", "s": 36.3915, "e": 37.5115, "tempo": 1.0}, {"art": "lektor", "key": "grill", "s": 37.5315, "e": 38.4115, "tempo": 1.0}, {"art": "bumm", "key": "bumm", "s": 38.3193, "e": 38.5693}, {"art": "mem", "key": "dop1", "s": 38.6194, "e": 39.8994, "egal": 39.3277}, {"art": "mem", "key": "dop2", "s": 40.1367, "e": 41.4167, "egal": 40.8403}, {"art": "lektor", "key": "ende", "s": 41.5167, "e": 43.2217, "tempo": 1.0}, {"art": "lektor", "key": "du", "s": 43.2917, "e": 43.9817, "tempo": 1.0}]}
+{
+ "bpm": 119,
+ "dauer": 44.3697,
+ "musik": "e08",
+ "plan": [
+  {
+   "art": "lektor",
+   "key": "stadt",
+   "s": 0.0,
+   "e": 1.082,
+   "tempo": 1.0
+  },
+  {
+   "art": "mem",
+   "key": "hook",
+   "s": 1.3105,
+   "e": 2.6305,
+   "egal": 2.0168
+  },
+  {
+   "art": "lektor",
+   "key": "sagen",
+   "s": 2.6882,
+   "e": 3.0582,
+   "tempo": 1.0
+  },
+  {
+   "art": "lektor",
+   "key": "haus",
+   "s": 3.0782,
+   "e": 4.2982,
+   "tempo": 1.0
+  },
+  {
+   "art": "mem",
+   "key": "e2",
+   "s": 4.3792,
+   "e": 5.7592,
+   "egal": 5.042
+  },
+  {
+   "art": "bumm",
+   "key": "bumm",
+   "s": 6.0504,
+   "e": 6.3004
+  },
+  {
+   "art": "lektor",
+   "key": "zwei",
+   "s": 6.1904,
+   "e": 7.6558,
+   "tempo": 1.01
+  },
+  {
+   "art": "lektor",
+   "key": "schlecht",
+   "s": 7.6758,
+   "e": 8.6609,
+   "tempo": 1.01
+  },
+  {
+   "art": "lektor",
+   "key": "immer",
+   "s": 8.6809,
+   "e": 9.5869,
+   "tempo": 1.01
+  },
+  {
+   "art": "lektor",
+   "key": "mutter",
+   "s": 9.6069,
+   "e": 10.592,
+   "tempo": 1.01
+  },
+  {
+   "art": "mem",
+   "key": "trink",
+   "s": 10.6212,
+   "e": 13.0912,
+   "egal": 12.605
+  },
+  {
+   "art": "bumm",
+   "key": "bumm",
+   "s": 13.1092,
+   "e": 13.3592
+  },
+  {
+   "art": "lektor",
+   "key": "doener",
+   "s": 13.2492,
+   "e": 15.0242,
+   "tempo": 1.0
+  },
+  {
+   "art": "lektor",
+   "key": "schule",
+   "s": 15.0442,
+   "e": 15.9592,
+   "tempo": 1.0
+  },
+  {
+   "art": "mem",
+   "key": "geld",
+   "s": 16.1015,
+   "e": 18.6615,
+   "egal": 18.1513
+  },
+  {
+   "art": "bumm",
+   "key": "bumm",
+   "s": 18.6555,
+   "e": 18.9055
+  },
+  {
+   "art": "lektor",
+   "key": "prozent",
+   "s": 18.7955,
+   "e": 20.0873,
+   "tempo": 1.045
+  },
+  {
+   "art": "lektor",
+   "key": "kuchen",
+   "s": 20.1073,
+   "e": 21.9667,
+   "tempo": 1.045
+  },
+  {
+   "art": "mem",
+   "key": "e6",
+   "s": 21.9975,
+   "e": 23.3375,
+   "egal": 22.6891
+  },
+  {
+   "art": "bumm",
+   "key": "bumm",
+   "s": 23.1933,
+   "e": 23.4433
+  },
+  {
+   "art": "lektor",
+   "key": "antik",
+   "s": 23.3375,
+   "e": 25.2875,
+   "tempo": 1.0
+  },
+  {
+   "art": "mem",
+   "key": "e8",
+   "s": 25.5347,
+   "e": 26.8547,
+   "egal": 26.2185
+  },
+  {
+   "art": "lektor",
+   "key": "gekauft",
+   "s": 26.8547,
+   "e": 28.8147,
+   "tempo": 1.0
+  },
+  {
+   "art": "lektor",
+   "key": "klar",
+   "s": 28.8347,
+   "e": 29.8197,
+   "tempo": 1.0
+  },
+  {
+   "art": "lektor",
+   "key": "heiraten",
+   "s": 29.8397,
+   "e": 32.3897,
+   "tempo": 1.0
+  },
+  {
+   "art": "mem",
+   "key": "e4",
+   "s": 32.571,
+   "e": 33.891,
+   "egal": 33.2773
+  },
+  {
+   "art": "bumm",
+   "key": "bumm",
+   "s": 33.7815,
+   "e": 34.0315
+  },
+  {
+   "art": "lektor",
+   "key": "seitdem",
+   "s": 33.9215,
+   "e": 35.2765,
+   "tempo": 1.0
+  },
+  {
+   "art": "lektor",
+   "key": "ring",
+   "s": 35.2965,
+   "e": 36.3715,
+   "tempo": 1.0
+  },
+  {
+   "art": "lektor",
+   "key": "will",
+   "s": 36.3915,
+   "e": 37.5115,
+   "tempo": 1.0
+  },
+  {
+   "art": "lektor",
+   "key": "grill",
+   "s": 37.5315,
+   "e": 38.4115,
+   "tempo": 1.0
+  },
+  {
+   "art": "bumm",
+   "key": "bumm",
+   "s": 38.3193,
+   "e": 38.5693
+  },
+  {
+   "art": "mem",
+   "key": "dop1",
+   "s": 38.6194,
+   "e": 39.8994,
+   "egal": 39.3277
+  },
+  {
+   "art": "mem",
+   "key": "dop2",
+   "s": 40.1367,
+   "e": 41.4167,
+   "egal": 40.8403
+  },
+  {
+   "art": "lektor",
+   "key": "ende",
+   "s": 41.5167,
+   "e": 43.2217,
+   "tempo": 1.0
+  },
+  {
+   "art": "lektor",
+   "key": "du",
+   "s": 43.2917,
+   "e": 43.9817,
+   "tempo": 1.0
+  }
+ ]
+}

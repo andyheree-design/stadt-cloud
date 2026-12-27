@@ -5,7 +5,7 @@ import { AbsoluteFill, Audio, continueRender, delayRender, staticFile, useCurren
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { fontsReady } from "./fonts";
-import { R6, CAST, R6Look, R6Pose, rig } from "./R6";
+import { R6, CAST, R6Look, rig } from "./R6";
 import { Fx } from "./Fx";
 import { CaptionVorbild, gruppen } from "./Caption";
 import { Crowd } from "./Crowd";
@@ -17,16 +17,14 @@ import { ladePbr, Umgebung } from "./Pbr11";
 import { ladeModelle } from "./Modell12";
 import { RAUM12, Klasse12, Werkstatt12 } from "./Regal12";
 import { Stadt12, Tag12 } from "./Stadt12";
-import { aktor9, menge9, Staub9, tiefpunkt } from "./Leben9";
-import { tanzFenster, mundMem } from "./takt12";
+import { menge9, Staub9, tiefpunkt } from "./Leben9";
+import { tanzFenster, mundMem, pose12 } from "./takt12";
 import "./StadtE08"; // B-49: podmiana NaN/Inf w opaque_fragment
 import TL from "../../../public/stadt/e12/timeline.json";
 
 export const STADT_E12_FRAMES = TL.frames;
 const GRUPPEN = gruppen(TL.lines as any);
 const CamRig: React.FC<{ S: Spec12; u: number; f: number }> = ({ S, u, f }) => { const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera, gl = useThree((s) => s.gl); gl.toneMappingExposure = S.raum ? 1.0 : 1.05; cam.near = 0.08; cam.far = 900; placeCam(cam, S.cam as any, u, (S.acts ?? []) as any); const T = S.stoss !== undefined ? (f - S.stoss) / 60 : -1, k = T >= 0 ? 0.075 * Math.exp(-T * 9) : 0, z = tanzFenster(f), p = z.k * 0.006 * Math.cos(2 * Math.PI * z.beat); if (k || p) { cam.position.x += Math.sin(f * 1.9) * k; cam.position.y += Math.cos(f * 2.3) * k + p; cam.updateMatrixWorld(); } return null; };
-/** poza aktora w klatce f razem z tańcem i podskokiem na „egal” (tego samego używa strażnik ruchu) */
-export const pose12 = (a: Act12, k: number, f: number, sh: { s: number; e: number }) => { const sek = (sh.e - sh.s) / 60, u = Math.min(1, (f - sh.s) / (sh.e - sh.s)), t = f / 60, q = aktor9(a, u, sek, t, k), z = tanzFenster(f), w = a.tanz === false ? 0 : z.k, pose: R6Pose = w > 0 ? { ...q.pose, tanz: w, stil: a.stil ?? k * 3, beat: z.beat } : q.pose; return { q, z, w, pose }; };
 const Actor: React.FC<{ a: Act12; k: number; f: number; sh: { s: number; e: number } }> = ({ a, k, f, sh }) => { const base = CAST[a.c]; if (!base) throw new Error("brak postaci " + a.c); const T = (f - sh.s) / 60, t = f / 60;
   const { q, z, w, pose } = pose12(a, k, f, sh), vor = pose12(a, k, Math.max(sh.s, f - 4), sh), A = rig(pose, q.uhr), B = rig(vor.pose, vor.q.uhr), zug: [number, number, number] = [A.rArmX - B.rArmX, A.lArmX - B.lArmX, A.bodyPitch - B.bodyPitch];
   const look: R6Look = { ...base, ...(a.look ?? {}), ...(a.face ? { face: a.face } : {}), ...(w > 0.5 && a.tanzFace !== null ? { face: a.tanzFace ?? "happy" } : {}), ...(a.dann && T >= a.dann[0] ? a.dann[1] : {}) }, m = w > 0 && a.singt !== false ? mundMem(f) : 0;

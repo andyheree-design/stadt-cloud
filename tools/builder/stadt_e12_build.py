@@ -26,7 +26,7 @@ L = {l["key"]: l for l in lines}
 wort = lambda key, i: L[key]["words"][i]["s"] / FPS - .05  # cięcie tuż przed słowem
 an = lambda key: L[key]["s"] / FPS
 KRACH = 5 * BEAT  # hook: regał spada na uderzenie po „egal!”
-S = [("himmel", 0), ("egal", an("e3") - .02), ("haus", an("haus") - .02), ("klasse", an("e2") - .02), ("vinted", bumm[0] - .07), ("fahrer", an("schlecht") - .02), ("regal", an("immer") - .02), ("mutter", an("mutter") - .02),
+S = [("himmel", 0), ("egal", an("hook") - .02), ("haus", an("haus") - .02), ("klasse", an("e2") - .02), ("vinted", bumm[0] - .07), ("fahrer", an("schlecht") - .02), ("regal", an("immer") - .02), ("mutter", an("mutter") - .02),
      ("glas", an("trink") - .02), ("doener", an("trink") + 1.25), ("scharf", bumm[1] - .06), ("schule", an("schule") - .02), ("balkon", an("geld") - .06), ("beamte", an("geld") + 1.27), ("schenken", bumm[2] - .06),
      ("kuchen", an("kuchen") - .02), ("kohle", wort("kuchen", 4) - .06), ("tisch", an("e6") - .02), ("antik", bumm[3] - .06), ("preis", wort("antik", 2)), ("muenzen", an("e8") - .1), ("gekauft", an("gekauft") - .02), ("aura", an("klar") - .92), ("klar", an("klar") - .02),
      ("frueher", an("heiraten") - .02), ("knie", wort("heiraten", 6)), ("nein", an("e4") - .08), ("seitdem", bumm[4] - .06), ("ring", an("ring") - .02), ("will", an("will") - .02), ("grill", an("grill") - .02), ("chor", bumm[5] + .2), ("chor2", an("dop2") - .1), ("wohnt", an("ende") - .02), ("frei", an("du") - .04)]
