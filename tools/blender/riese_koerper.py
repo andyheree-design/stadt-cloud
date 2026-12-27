@@ -10,9 +10,9 @@ for m in c.modifiers: m.levels = m.render_levels = 2
 bpy.context.window.scene = S; me = bpy.data.meshes.new_from_object(c.evaluated_get(bpy.context.evaluated_depsgraph_get())); R3 = np.array(c.matrix_world.to_3x3()); S.collection.objects.unlink(c); n = len(me.vertices); v = np.empty(n * 3); me.vertices.foreach_get("co", v); v = v.reshape(-1, 3) @ R3.T; NO = np.empty(n * 3); me.vertices.foreach_get("normal", NO); NO = NO.reshape(-1, 3) @ R3.T; X, Y, Z = v.T; AX = np.abs(X)
 arm = AX > np.interp(Z, [.7, .8, .95, 1.1, 1.2, 1.4], [.3, .27, .23, .19, .18, .21]); da = np.hypot(AX - .2, Z - 1.38); aermel = ss(da, .262, .256); hemd = np.where(arm, aermel, ss(Z, .902, .908)); hose = np.where(arm, 0, ss(Z, .598, .604) * (1 - hemd)); schuh = ss(Z, .088, .084); stutz = np.where(arm, 0, ss(Z, .43, .425)) * (1 - schuh)
 f1 = np.array([noise.noise(Vector((p[0] * 13, p[1] * 13, p[2] * 5))) for p in v]); f2 = np.array([noise.noise(Vector((p[0] * 32 + p[2] * 14, p[1] * 30, p[2] * 9))) for p in v])
-saum = np.where(arm, ss(da, .16, .26), ss(Z, 1.12, .91)); d = hemd * (.009 + .017 * saum + .0065 * f1 + .004 * f2) + hose * (.012 + .03 * ss(Z, .86, .6) + .008 * f1 + .004 * f2) + stutz * (.004 + .002 * np.sin(Z * 700)) + schuh * .009; B = v + NO * d[:, None]
-pw = hose * (Y < 0) * ss(AX, .135, .085) * ss(Z, .69, .74) * ss(Z, .93, .88); B[:, 1] = B[:, 1] * (1 - pw) + (-.108 - .012 * ss(Z, .9, .7) + .004 * f1) * pw  # przód spodenek: gładki materiał
-C = np.tile(lin("#cc8f5c"), (n, 1)); mi = lambda f, k: C.__setitem__(slice(None), C * (1 - np.clip(k, 0, 1)[:, None]) + lin(f) * np.clip(k, 0, 1)[:, None])
+saum = np.where(arm, ss(da, .16, .26), ss(Z, 1.12, .91)); d = hemd * (.009 + .017 * saum + .0065 * f1 + .004 * f2) + hose * (.012 + .013 * ss(Z, .86, .6) + .008 * f1 + .004 * f2) + stutz * (.004 + .002 * np.sin(Z * 700)) + schuh * .009; B = v + NO * d[:, None]
+pw = hose * (Y < 0) * ss(AX, .135, .085) * ss(Z, .785, .83) * ss(Z, .93, .88); B[:, 1] = B[:, 1] * (1 - pw) + (-.108 - .012 * ss(Z, .9, .7) + .004 * f1) * pw  # przód spodenek: gładki materiał
+C = np.tile(lin("#dba574"), (n, 1)); mi = lambda f, k: C.__setitem__(slice(None), C * (1 - np.clip(k, 0, 1)[:, None]) + lin(f) * np.clip(k, 0, 1)[:, None])
 mi("#8f5434", .3 * np.clip(f1 + .2, 0, 1)); mi("#d01f2e", hemd); mi("#0f7a3c", hose); mi("#d01f2e", stutz); mi("#f2c230", hemd * np.where(arm, ss(da, .243, .246), ss(Z, .924, .921)) + hose * ss(Z, .616, .613) + stutz * ss(Z, .405, .408)); mi("#ffffff", schuh); mi("#f2c230", schuh * ss(Z, .022, .018)); mi("#1a1a22", schuh * (np.sin(Y * 90) > .72) * (Z > .03))
 F = [list(p.vertices) for p in me.polygons]; tree = BVHTree.FromPolygons([Vector(p) for p in B], F); K0 = .86
 rays = [Vector((math.sqrt(1 - z * z) * math.cos(i * 2.39996), math.sqrt(1 - z * z) * math.sin(i * 2.39996), z)) for i in range(7) for z in [1 - (i + .5) / 7]]; stufe = 3; ao = np.ones(n)  # AO na co trzecim wierzchołku, reszta z sąsiada
@@ -20,10 +20,11 @@ for i in range(0, n, stufe): q = Vector(NO[i]); w = q.to_track_quat("Z", "Y"); p
 E = np.array([list(e.vertices) for e in me.edges]); ok = np.zeros(n); ok[::stufe] = 1; a_ = ao * ok
 for _ in range(5): s_ = a_.copy(); g_ = ok.copy(); np.add.at(s_, E[:, 0], a_[E[:, 1]]); np.add.at(s_, E[:, 1], a_[E[:, 0]]); np.add.at(g_, E[:, 0], ok[E[:, 1]]); np.add.at(g_, E[:, 1], ok[E[:, 0]]); a_, ok = s_ / np.maximum(g_, 1e-9), (g_ > 0).astype(float)
 C *= (.42 + .58 * np.clip(a_, 0, 1) ** 1.2)[:, None]
+B[:, 2] -= .02 * ss(AX, .145, .105) * ss(Z, 1.33, 1.38)  # brzeg przy szyi chowa się pod kołnierzem
 def welt(p): q = (p - np.array([0, 0, 1.392])) * K0; q[:, 1] += .017; q[:, 2] += .083; return (q - np.array([0, -.160, .2735])) * 25
 def pose(p, warm, wa, bein):  # ramiona wokół barku, nogi wokół biodra; wa = waga ramienia
     p = p.copy(); sg = np.sign(p[:, 0]); x, z = np.abs(p[:, 0]) - .2, p[:, 2] - 1.37; a = math.radians(warm) * wa; p[:, 0] = sg * (.2 + x * np.cos(a) - z * np.sin(a)); p[:, 2] = 1.37 + x * np.sin(a) + z * np.cos(a)
-    wb = ss(Z, .95, .78) * (~arm); x, z = np.abs(p[:, 0]) - .09, p[:, 2] - .9; a = math.radians(bein) * wb; q = p.copy(); q[:, 0] = sg * (.09 + x * np.cos(a) - z * np.sin(a)); q[:, 2] = .9 + x * np.sin(a) + z * np.cos(a); return q
+    wb = ss(Z, .9, .8) * (~arm); x, z = np.abs(p[:, 0]) - .09, p[:, 2] - .9; a = math.radians(bein) * wb; q = p.copy(); q[:, 0] = sg * (.09 + x * np.cos(a) - z * np.sin(a)); q[:, 2] = .9 + x * np.sin(a) + z * np.cos(a); return q
 WA = ss(AX, .15, .235) * np.where(arm | (Z > 1.2), 1, 0); keep = (Z < 1.392 - (Y < 0) * .03 * np.exp(-(X / .05) ** 2) + .002) | (AX > .13); keep &= Z < 1.45
 idx = -np.ones(n, int); idx[keep] = np.arange(keep.sum()); FF = [[idx[i] for i in f] for f in F if all(keep[i] for i in f)]; mw = np.where(schuh > .5, 2, np.where((hemd + hose + stutz) > .5, 1, 0)); FM = [int(np.median([mw[i] for i in f])) for f in F if all(keep[i] for i in f)]
 def netz(name, P, faces, col, mats, fm, keys={}):

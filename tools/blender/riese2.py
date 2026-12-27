@@ -24,7 +24,7 @@ def form(p):  # stała karykatura; p = punkty w układzie rzeźby
     mu = np.exp(-((x / .03) ** 2 + ((z - .207) / .012) ** 2)) * ss(-y, .09, .115); p[:, 0] *= 1 + .22 * mu
     z = p[:, 2].copy(); p[:, 2] = np.where(z < .262, .262 - (.262 - z) * 1.16, np.where(z > .31, .31 + (z - .31) * 1.1, z)); return p
 def plattform(p):
-    zp = .2715; w = ss(-p[:, 1], .132, .146) * ss(np.abs(p[:, 0]), .042, .03); t = ss(p[:, 2], .2445, .2545); p = p.copy(); p[:, 2] = p[:, 2] * (1 - w * t) + zp * w * t; return p
+    zp = .2575; w = ss(-p[:, 1], .128, .143) * ss(np.abs(p[:, 0]), .044, .031); t = ss(p[:, 2], .2385, .2455); p = p.copy(); p[:, 2] = p[:, 2] * (1 - w * t) + zp * w * t; return p
 def plattform_alt(p):  # grzbiet nosa ścięty na poziomo: tu stoi miasto
     zp = .2735; w = ss(-p[:, 1], .134, .143) * ss(np.abs(p[:, 0]), .045, .036); p = p.copy(); p[:, 2] = np.where(p[:, 2] > zp - .002, p[:, 2] * (1 - w) + (zp - .002 + (p[:, 2] - zp + .002) * .06) * w, p[:, 2]); return p
 alles = lambda p: plattform(form(p))
@@ -53,7 +53,7 @@ B = alles(ruhe(v)); f = [list(p.vertices) for p in me.polygons]; tree = BVHTree.
 rays = [Vector((math.sqrt(1 - z * z) * math.cos(i * 2.39996), math.sqrt(1 - z * z) * math.sin(i * 2.39996), z)) for i in range(12) for z in [1 - (i + .5) / 12]]; ao = np.ones(n); sichtbar = O[:, 2] > .05
 for i in np.where(sichtbar)[0]: q = Vector(NO[i]); w = q.to_track_quat("Z", "Y"); p = Vector(B[i]) + q * .0004; ao[i] = 1 - sum(1 - h[3] / .03 for r in rays for h in [tree.ray_cast(p, w @ r, .03)] if h[0] is not None) / 12
 fein = np.array([noise.noise(Vector(p) * 900) for p in O]); mitt = np.array([noise.noise(Vector(p) * 190) for p in O]); grob = np.array([noise.noise(Vector(p) * 55) for p in O])
-C = np.tile(lin("#cc8f5c"), (n, 1)); mi = lambda f, k: C.__setitem__(slice(None), C * (1 - np.clip(k, 0, 1)[:, None]) + lin(f) * np.clip(k, 0, 1)[:, None])
+C = np.tile(lin("#dba574"), (n, 1)); mi = lambda f, k: C.__setitem__(slice(None), C * (1 - np.clip(k, 0, 1)[:, None]) + lin(f) * np.clip(k, 0, 1)[:, None])
 wa = np.exp(-(((AX - .047) / .02) ** 2 + ((Z - .245) / .017) ** 2)) * ss(-Y, .05, .08); na = np.exp(-((X / .02) ** 2 + ((Z - .243) / .013) ** 2)) * ss(-Y, .118, .13); oh = ss(AX, .076, .084) * ss(-Z, -.32, -.3) * ss(Z, .225, .24)
 mi("#c4603f", .34 * wa * (.75 + .8 * mitt)); mi("#c0583c", .55 * na * (.8 + .7 * mitt)); mi("#c25f45", .45 * oh); mi("#e2ab78", .45 * np.exp(-((X / .03) ** 2 + ((Z - .325) / .016) ** 2)) * ss(-Y, .09, .11)); mi("#8f5434", .32 * np.clip(grob * 1.4 + .15, 0, 1)); mi("#7e4a2f", .16 * np.clip((fein - .4) * 4, 0, 1) * (Z > .2)); mi("#e9b98c", .3 * np.clip((-fein - .4) * 4, 0, 1))
 mi("#7d4a3a", .42 * np.exp(-(((AX - EX) / .017) ** 2 + ((Z - .268) / .006) ** 2)) * ss(-Y, .09, .1)); bart = ss(Z, .222, .205) * ss(Z, .15, .165) * ss(-Y, -.005, .03) * (1 - np.exp(-((X / .027) ** 2 + ((Z - .207) / .008) ** 2))); mi("#5b4236", bart * (.36 + .3 * np.clip(fein, -.5, 1)))
@@ -129,8 +129,8 @@ def locken(anz):  # loki: krótkie sprężynki, każda w swoją stronę
 locken(620)
 def brauen(e):
     W = []
-    for i in range(1000):
-        t = RR.random(); u = (RR.random() - .5); x = .0095 + t * .0465; z = .2925 + .0062 * min(1, t * 1.5) - .0065 * max(0, t - .66) * 2.6 + u * .0112 * (1 - .72 * t ** 2); j = KD.find((e * x, -.12, z))[1]; W.append((B[j] + (np.array([e * x, 0, z]) - np.array([X[j], 0, Z[j]])) * np.array([1.05, 0, 1]) + NO[j] * .0002, (e * (.5 + t * .6), -.18, .75 - 1.15 * t - u), (e * .25, .05, -.25), .0066 + RR.random() * .0026, .00046, lin(RR.choice(T1[:4]))))
+    for i in range(1900):
+        t = RR.random(); u = (RR.random() - .5); x = .0095 + t * .0465; z = .2925 + .0062 * min(1, t * 1.5) - .0065 * max(0, t - .66) * 2.6 + u * .0112 * (1 - .72 * t ** 2); j = KD.find((e * x, -.12, z))[1]; W.append((B[j] + (np.array([e * x, 0, z]) - np.array([X[j], 0, Z[j]])) * np.array([1.05, 0, 1]) + NO[j] * .0002, (e * (.5 + t * .6), -.18, .75 - 1.15 * t - u), (e * .25, .05, -.25), .0062 + RR.random() * .0024, .00038, lin(RR.choice(T1[:4]))))
     return W
 KD = KDTree(n)
 for i in range(n): KD.insert((X[i], -.12 if Y[i] < -.07 else 9, Z[i]), i)
