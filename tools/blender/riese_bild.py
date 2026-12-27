@@ -1,7 +1,7 @@
 # podgląd olbrzyma: blender -b out/riese.blend -P tools/blender/riese_bild.py -- out/riese.png 0 2   (numery ujęć)
 import bpy, sys, math
 from mathutils import Vector
-bild, *nr = sys.argv[sys.argv.index("--") + 1:]; S = bpy.data.scenes["N"]; bpy.context.window.scene = S; nm = {o.name.split(".")[0]: o for o in S.collection.objects}; MIM = [k.name for k in nm["haut"].data.shape_keys.key_blocks][1:]
+import os; bild, *nr = sys.argv[sys.argv.index("--") + 1:]; bild = os.path.abspath(bild); S = bpy.data.scenes["N"]; bpy.context.window.scene = S; nm = {o.name.split(".")[0]: o for o in S.collection.objects}; MIM = [k.name for k in nm["haut"].data.shape_keys.key_blocks][1:]
 for o in list(S.collection.objects):
     mt = o.data.materials[0]; mt.use_nodes = True; N, L = mt.node_tree.nodes, mt.node_tree.links; b = next(q for q in N if q.type == "BSDF_PRINCIPLED"); a = N.new("ShaderNodeVertexColor"); a.layer_name = "Col"; L.new(a.outputs[0], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = {"haut": .46, "auge": .06, "zahn": .2, "haar": .38, "locken": .3, "chrom": .05}.get(mt.name, .5)
     if mt.name == "chrom": b.inputs["Metallic"].default_value = .9
