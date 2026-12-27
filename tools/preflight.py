@@ -196,6 +196,13 @@ if int(re.sub(r"\D", "", E) or 0) >= 12:
     skrot = hashlib.sha256(b"".join(f.read_bytes() for f in mod).replace(b"\r", b"")).hexdigest()
     if not (okm.exists() and okm.read_text().strip() == skrot): zle("B-65", "modele zmienione od ostatniego obejrzenia arkusza z 4 stron — tools/modelle.sh, obejrzeć każdą komórkę, potem --ok")
 
+# B-67: od E12 w każdym odcinku mieszkają osoby z komentarzy, spis najwyżej 48 h stary
+if int(re.sub(r"\D", "", E) or 0) >= 12:
+    import time
+    ew = ROOT / "public/stadt/einwohner.json"; code_ = "".join(f.read_text(encoding="utf-8") for f in (ROOT / "src/videos/stadt").glob(f"*{E.upper()[-2:]}.tsx")) + (shots_src.read_text(encoding="utf-8") if shots_src.exists() else "")
+    if not ew.exists() or time.time() - ew.stat().st_mtime > 48 * 3600: zle("B-67", "spis mieszkańców starszy niż 48 h — python tools/einwohner.py")
+    if "Einwohner" not in code_: zle("B-67", "w ujęciach nie ma mieszkańców z komentarzy (komponent Einwohner)")
+
 # B-24: emoji w komentarzach (CommentJail) renderuje się jako krzaczek
 if shots_src.exists():
     em = re.findall(r'text="([^"]*[🀀-🿿][^"]*)"', shots_src.read_text(encoding="utf-8"))

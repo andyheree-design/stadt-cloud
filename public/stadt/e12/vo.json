@@ -1,0 +1,805 @@
+[
+ {
+  "key": "stadt",
+  "who": "A",
+  "text": "In dieser Stadt darfst du nie,",
+  "file": "stadt/e12/vo/stadt.wav",
+  "dur": 1.336,
+  "words": [
+   {
+    "w": "in",
+    "s": 0.035,
+    "e": 0.12
+   },
+   {
+    "w": "dieser",
+    "s": 0.162,
+    "e": 0.359
+   },
+   {
+    "w": "stadt",
+    "s": 0.387,
+    "e": 0.599
+   },
+   {
+    "w": "darfst",
+    "s": 0.641,
+    "e": 0.852
+   },
+   {
+    "w": "du",
+    "s": 0.88,
+    "e": 0.965
+   },
+   {
+    "w": "nie",
+    "s": 1.092,
+    "e": 1.261
+   }
+  ]
+ },
+ {
+  "key": "sagen",
+  "who": "A",
+  "text": "sagen.",
+  "file": "stadt/e12/vo/sagen.wav",
+  "dur": 0.335,
+  "words": [
+   {
+    "w": "sagen",
+    "s": 0.035,
+    "e": 0.289
+   }
+  ]
+ },
+ {
+  "key": "zwei_a",
+  "who": "A",
+  "text": "Mein Lehrer kostet",
+  "file": "stadt/e12/vo/zwei_a.wav",
+  "dur": 0.702,
+  "words": [
+   {
+    "w": "mein",
+    "s": 0.035,
+    "e": 0.134
+   },
+   {
+    "w": "lehrer",
+    "s": 0.162,
+    "e": 0.359
+   },
+   {
+    "w": "kostet",
+    "s": 0.401,
+    "e": 0.627
+   }
+  ]
+ },
+ {
+  "key": "zwei_b",
+  "who": "A",
+  "text": "zwei Euro.",
+  "file": "stadt/e12/vo/zwei_b.wav",
+  "dur": 0.605,
+  "words": [
+   {
+    "w": "zwei",
+    "s": 0.035,
+    "e": 0.246
+   },
+   {
+    "w": "euro",
+    "s": 0.317,
+    "e": 0.556
+   }
+  ]
+ },
+ {
+  "key": "schlecht",
+  "who": "A",
+  "text": "Der Busfahrer hört schlecht.",
+  "file": "stadt/e12/vo/schlecht.wav",
+  "dur": 1.05,
+  "words": [
+   {
+    "w": "der",
+    "s": 0.02,
+    "e": 0.105
+   },
+   {
+    "w": "busfahrer",
+    "s": 0.147,
+    "e": 0.527
+   },
+   {
+    "w": "hört",
+    "s": 0.555,
+    "e": 0.696
+   },
+   {
+    "w": "schlecht",
+    "s": 0.724,
+    "e": 0.992
+   }
+  ]
+ },
+ {
+  "key": "angebot",
+  "who": "A",
+  "text": "Bürgermeister. Im Angebot.",
+  "file": "stadt/e12/vo/angebot.wav",
+  "dur": 1.29,
+  "words": [
+   {
+    "w": "bürgermeister",
+    "s": 0.035,
+    "e": 0.613
+   },
+   {
+    "w": "im",
+    "s": 0.743,
+    "e": 0.813
+   },
+   {
+    "w": "angebot",
+    "s": 0.855,
+    "e": 1.25
+   }
+  ]
+ },
+ {
+  "key": "tages",
+  "who": "A",
+  "text": "Eines Tages fragte Oma:",
+  "file": "stadt/e12/vo/tages.wav",
+  "dur": 1.002,
+  "words": [
+   {
+    "w": "eines",
+    "s": 0.035,
+    "e": 0.176
+   },
+   {
+    "w": "tages",
+    "s": 0.204,
+    "e": 0.43
+   },
+   {
+    "w": "fragte",
+    "s": 0.458,
+    "e": 0.669
+   },
+   {
+    "w": "oma",
+    "s": 0.739,
+    "e": 0.923
+   }
+  ]
+ },
+ {
+  "key": "antik",
+  "who": "A",
+  "text": "Oma. Antiquität. Neunhundert Euro.",
+  "file": "stadt/e12/vo/antik.wav",
+  "dur": 1.875,
+  "words": [
+   {
+    "w": "oma",
+    "s": 0.035,
+    "e": 0.275
+   },
+   {
+    "w": "antiquität",
+    "s": 0.405,
+    "e": 0.94
+   },
+   {
+    "w": "neunhundert",
+    "s": 1.07,
+    "e": 1.506
+   },
+   {
+    "w": "euro",
+    "s": 1.591,
+    "e": 1.83
+   }
+  ]
+ },
+ {
+  "key": "gekauft",
+  "who": "A",
+  "text": "Und dann hat sie jemand gekauft.",
+  "file": "stadt/e12/vo/gekauft.wav",
+  "dur": 1.105,
+  "words": [
+   {
+    "w": "und",
+    "s": 0.035,
+    "e": 0.092
+   },
+   {
+    "w": "dann",
+    "s": 0.134,
+    "e": 0.246
+   },
+   {
+    "w": "hat",
+    "s": 0.275,
+    "e": 0.345
+   },
+   {
+    "w": "sie",
+    "s": 0.373,
+    "e": 0.43
+   },
+   {
+    "w": "jemand",
+    "s": 0.458,
+    "e": 0.641
+   },
+   {
+    "w": "gekauft",
+    "s": 0.669,
+    "e": 1.063
+   }
+  ]
+ },
+ {
+  "key": "klar",
+  "who": "A",
+  "text": "Da wurde mir klar:",
+  "file": "stadt/e12/vo/klar.wav",
+  "dur": 0.7,
+  "words": [
+   {
+    "w": "da",
+    "s": 0.03,
+    "e": 0.101
+   },
+   {
+    "w": "wurde",
+    "s": 0.129,
+    "e": 0.256
+   },
+   {
+    "w": "mir",
+    "s": 0.284,
+    "e": 0.382
+   },
+   {
+    "w": "klar",
+    "s": 0.425,
+    "e": 0.636
+   }
+  ]
+ },
+ {
+  "key": "fuenfzig",
+  "who": "A",
+  "text": "Vor fünfzig Jahren",
+  "file": "stadt/e12/vo/fuenfzig.wav",
+  "dur": 0.824,
+  "words": [
+   {
+    "w": "vor",
+    "s": 0.035,
+    "e": 0.12
+   },
+   {
+    "w": "fünfzig",
+    "s": 0.162,
+    "e": 0.472
+   },
+   {
+    "w": "jahren",
+    "s": 0.5,
+    "e": 0.739
+   }
+  ]
+ },
+ {
+  "key": "seitdem",
+  "who": "A",
+  "text": "Seitdem baut er ihr Regale.",
+  "file": "stadt/e12/vo/seitdem.wav",
+  "dur": 1.22,
+  "words": [
+   {
+    "w": "seitdem",
+    "s": 0.035,
+    "e": 0.345
+   },
+   {
+    "w": "baut",
+    "s": 0.387,
+    "e": 0.556
+   },
+   {
+    "w": "er",
+    "s": 0.585,
+    "e": 0.655
+   },
+   {
+    "w": "ihr",
+    "s": 0.697,
+    "e": 0.768
+   },
+   {
+    "w": "regale",
+    "s": 0.81,
+    "e": 1.176
+   }
+  ]
+ },
+ {
+  "key": "ende",
+  "who": "A",
+  "text": "In dieser Stadt wohnt jeder, der kommentiert.",
+  "file": "stadt/e12/vo/ende.wav",
+  "dur": 1.73,
+  "words": [
+   {
+    "w": "in",
+    "s": 0.037,
+    "e": 0.096
+   },
+   {
+    "w": "dieser",
+    "s": 0.125,
+    "e": 0.301
+   },
+   {
+    "w": "stadt",
+    "s": 0.331,
+    "e": 0.522
+   },
+   {
+    "w": "wohnt",
+    "s": 0.551,
+    "e": 0.743
+   },
+   {
+    "w": "jeder",
+    "s": 0.801,
+    "e": 0.993
+   },
+   {
+    "w": "der",
+    "s": 1.051,
+    "e": 1.14
+   },
+   {
+    "w": "kommentiert",
+    "s": 1.169,
+    "e": 1.684
+   }
+  ]
+ },
+ {
+  "key": "du",
+  "who": "A",
+  "text": "Jetzt auch du.",
+  "file": "stadt/e12/vo/du.wav",
+  "dur": 0.605,
+  "words": [
+   {
+    "w": "jetzt",
+    "s": 0.037,
+    "e": 0.213
+   },
+   {
+    "w": "auch",
+    "s": 0.257,
+    "e": 0.36
+   },
+   {
+    "w": "du",
+    "s": 0.404,
+    "e": 0.551
+   }
+  ]
+ },
+ {
+  "key": "f_regal",
+  "who": "B",
+  "text": "Ein Regal! Bitte schön.",
+  "file": "stadt/e12/vo/f_regal.wav",
+  "dur": 1.57,
+  "words": [
+   {
+    "w": "ein",
+    "s": 0.036,
+    "e": 0.164
+   },
+   {
+    "w": "regal",
+    "s": 0.193,
+    "e": 0.707
+   },
+   {
+    "w": "bitte",
+    "s": 0.837,
+    "e": 1.037
+   },
+   {
+    "w": "schön",
+    "s": 1.123,
+    "e": 1.494
+   }
+  ]
+ },
+ {
+  "key": "f_mutter",
+  "who": "B",
+  "text": "Eine Mutter übrig.",
+  "file": "stadt/e12/vo/f_mutter.wav",
+  "dur": 1.015,
+  "words": [
+   {
+    "w": "eine",
+    "s": 0.036,
+    "e": 0.193
+   },
+   {
+    "w": "mutter",
+    "s": 0.236,
+    "e": 0.479
+   },
+   {
+    "w": "übrig",
+    "s": 0.607,
+    "e": 0.95
+   }
+  ]
+ },
+ {
+  "key": "f_normal",
+  "who": "B",
+  "text": "Normal.",
+  "file": "stadt/e12/vo/f_normal.wav",
+  "dur": 0.54,
+  "words": [
+   {
+    "w": "normal",
+    "s": 0.036,
+    "e": 0.464
+   }
+  ]
+ },
+ {
+  "key": "f_oma",
+  "who": "B",
+  "text": "Auch deine Oma?",
+  "file": "stadt/e12/vo/f_oma.wav",
+  "dur": 0.714,
+  "words": [
+   {
+    "w": "auch",
+    "s": 0.036,
+    "e": 0.136
+   },
+   {
+    "w": "deine",
+    "s": 0.179,
+    "e": 0.364
+   },
+   {
+    "w": "oma",
+    "s": 0.421,
+    "e": 0.65
+   }
+  ]
+ },
+ {
+  "key": "f_heiraten",
+  "who": "B",
+  "text": "Willst du mich heiraten?",
+  "file": "stadt/e12/vo/f_heiraten.wav",
+  "dur": 0.97,
+  "words": [
+   {
+    "w": "willst",
+    "s": 0.036,
+    "e": 0.193
+   },
+   {
+    "w": "du",
+    "s": 0.221,
+    "e": 0.264
+   },
+   {
+    "w": "mich",
+    "s": 0.293,
+    "e": 0.393
+   },
+   {
+    "w": "heiraten",
+    "s": 0.421,
+    "e": 0.907
+   }
+  ]
+ },
+ {
+  "key": "f_gerne",
+  "who": "B",
+  "text": "Ein Regal? Gerne!",
+  "file": "stadt/e12/vo/f_gerne.wav",
+  "dur": 1.125,
+  "words": [
+   {
+    "w": "ein",
+    "s": 0.036,
+    "e": 0.121
+   },
+   {
+    "w": "regal",
+    "s": 0.164,
+    "e": 0.579
+   },
+   {
+    "w": "gerne",
+    "s": 0.709,
+    "e": 1.051
+   }
+  ]
+ },
+ {
+  "key": "f_grill",
+  "who": "B",
+  "text": "Ein Grill? Gerne!",
+  "file": "stadt/e12/vo/f_grill.wav",
+  "dur": 0.949,
+  "words": [
+   {
+    "w": "ein",
+    "s": 0.036,
+    "e": 0.15
+   },
+   {
+    "w": "grill",
+    "s": 0.193,
+    "e": 0.407
+   },
+   {
+    "w": "gerne",
+    "s": 0.537,
+    "e": 0.88
+   }
+  ]
+ },
+ {
+  "key": "f_klavier",
+  "who": "B",
+  "text": "Ein Klavier? Gerne!",
+  "file": "stadt/e12/vo/f_klavier.wav",
+  "dur": 1.142,
+  "words": [
+   {
+    "w": "ein",
+    "s": 0.036,
+    "e": 0.136
+   },
+   {
+    "w": "klavier",
+    "s": 0.179,
+    "e": 0.521
+   },
+   {
+    "w": "gerne",
+    "s": 0.651,
+    "e": 1.066
+   }
+  ]
+ },
+ {
+  "key": "o_kuchen",
+  "who": "Oma",
+  "text": "Schmeckt mein Kuchen?",
+  "file": "stadt/e12/vo/o_kuchen.wav",
+  "dur": 1.12,
+  "words": [
+   {
+    "w": "schmeckt",
+    "s": 0.042,
+    "e": 0.408
+   },
+   {
+    "w": "mein",
+    "s": 0.442,
+    "e": 0.625
+   },
+   {
+    "w": "kuchen",
+    "s": 0.675,
+    "e": 1.092
+   }
+  ]
+ },
+ {
+  "key": "o_ja",
+  "who": "Oma",
+  "text": "Ja, ich will!",
+  "file": "stadt/e12/vo/o_ja.wav",
+  "dur": 1.091,
+  "words": [
+   {
+    "w": "ja",
+    "s": 0.042,
+    "e": 0.225
+   },
+   {
+    "w": "ich",
+    "s": 0.355,
+    "e": 0.472
+   },
+   {
+    "w": "will",
+    "s": 0.622,
+    "e": 1.005
+   }
+  ]
+ },
+ {
+  "key": "o_nur",
+  "who": "Oma",
+  "text": "Nur neunhundert?",
+  "file": "stadt/e12/vo/o_nur.wav",
+  "dur": 1.453,
+  "words": [
+   {
+    "w": "nur",
+    "s": 0.042,
+    "e": 0.242
+   },
+   {
+    "w": "neunhundert",
+    "s": 0.375,
+    "e": 1.358
+   }
+  ]
+ },
+ {
+  "key": "l_haus",
+  "who": "Lehrer",
+  "text": "Hausaufgaben?",
+  "file": "stadt/e12/vo/l_haus.wav",
+  "dur": 0.645,
+  "words": [
+   {
+    "w": "hausaufgaben",
+    "s": 0.04,
+    "e": 0.6
+   }
+  ]
+ },
+ {
+  "key": "d_alles",
+  "who": "Doener",
+  "text": "Mit alles?",
+  "file": "stadt/e12/vo/d_alles.wav",
+  "dur": 0.818,
+  "words": [
+   {
+    "w": "mit",
+    "s": 0.042,
+    "e": 0.158
+   },
+   {
+    "w": "alles",
+    "s": 0.275,
+    "e": 0.725
+   }
+  ]
+ },
+ {
+  "key": "d_scharf",
+  "who": "Doener",
+  "text": "Mit scharf?",
+  "file": "stadt/e12/vo/d_scharf.wav",
+  "dur": 0.746,
+  "words": [
+   {
+    "w": "mit",
+    "s": 0.042,
+    "e": 0.158
+   },
+   {
+    "w": "scharf",
+    "s": 0.225,
+    "e": 0.658
+   }
+  ]
+ },
+ {
+  "key": "m_mir",
+  "who": "Mayor",
+  "text": "Ihr seid mir… wichtig!",
+  "file": "stadt/e12/vo/m_mir.wav",
+  "dur": 1.542,
+  "words": [
+   {
+    "w": "ihr",
+    "s": 0.043,
+    "e": 0.235
+   },
+   {
+    "w": "seid",
+    "s": 0.322,
+    "e": 0.6
+   },
+   {
+    "w": "mir",
+    "s": 0.67,
+    "e": 0.965
+   },
+   {
+    "w": "wichtig",
+    "s": 1.095,
+    "e": 1.513
+   }
+  ]
+ },
+ {
+  "key": "k_schule",
+  "who": "Kind",
+  "text": "Und die Schule?",
+  "file": "stadt/e12/vo/k_schule.wav",
+  "dur": 0.886,
+  "words": [
+   {
+    "w": "und",
+    "s": 0.046,
+    "e": 0.231
+   },
+   {
+    "w": "die",
+    "s": 0.343,
+    "e": 0.472
+   },
+   {
+    "w": "schule",
+    "s": 0.546,
+    "e": 0.843
+   }
+  ]
+ },
+ {
+  "key": "b_die",
+  "who": "Ben",
+  "text": "Die sagen",
+  "file": "stadt/e12/vo/b_die.wav",
+  "dur": 0.788,
+  "words": [
+   {
+    "w": "die",
+    "s": 0.04,
+    "e": 0.312
+   },
+   {
+    "w": "sagen",
+    "s": 0.36,
+    "e": 0.696
+   }
+  ]
+ },
+ {
+  "key": "b_nicht",
+  "who": "Ben",
+  "text": "Nicht Regal!",
+  "file": "stadt/e12/vo/b_nicht.wav",
+  "dur": 1.03,
+  "words": [
+   {
+    "w": "nicht",
+    "s": 0.04,
+    "e": 0.328
+   },
+   {
+    "w": "regal",
+    "s": 0.376,
+    "e": 0.952
+   }
+  ]
+ }
+]
