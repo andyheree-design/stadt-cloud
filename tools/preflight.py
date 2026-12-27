@@ -13,6 +13,9 @@ DOCS = Path.home() / "JARVIS-STUDIO/docs/NOWY-FORMAT/odcinki"
 REPO = "andyheree-design/stadt-cloud"
 comp = sys.argv[1] if len(sys.argv) > 1 else ""
 szybko = "--szybko" in sys.argv
+# --bis N: podgląd pierwszych N klatek; tylko ujęcia zaczynające się później mogą być nienapisane (pełny render: bez tej opcji)
+BIS = int(sys.argv[sys.argv.index("--bis") + 1]) if "--bis" in sys.argv else 0
+import os; os.environ["STADT_BIS"] = str(BIS or "")
 m = re.fullmatch(r"StadtE(\d\d)", comp)
 bledy, uwagi = [], []
 def zle(bid, msg): bledy.append(f"[{bid}] {msg}")
@@ -141,9 +144,10 @@ if EPN >= 9:
         src9 = shots_src.read_text(encoding="utf-8"); sh9 = json.loads(tl_p.read_text(encoding="utf-8"))["shots"]; ort, art, tot = {}, {}, sum(x["e"] - x["s"] for x in sh9)
         for x in sh9:
             q = re.search(rf"^\s*{re.escape(x['id'])}:\s*\{{\s*ort:\s*\"([^\"]+)\",\s*art:\s*\"([^\"]+)\"", src9, re.M)
+            if not q and BIS and x["s"] >= BIS: continue
             if not q: zle("B-52", f"ujęcie {x['id']} bez ort/art na początku definicji"); continue
             ort[q.group(1)] = ort.get(q.group(1), 0) + x["e"] - x["s"]; art[q.group(2)] = art.get(q.group(2), 0) + 1
-        if len(ort) < 10: zle("B-52", f"tylko {len(ort)} miejsc (min. 10)")
+        if len(ort) < 10 and not BIS: zle("B-52", f"tylko {len(ort)} miejsc (min. 10)")
         for k, v in ort.items():
             if v > 0.2 * tot: zle("B-52", f"miejsce „{k}” zajmuje {100 * v / tot:.0f} % czasu (max 20)")
         if len(art) < 4 or max(art.values(), default=0) > 0.5 * len(sh9): zle("B-52", f"monotonna kamera: {art}")

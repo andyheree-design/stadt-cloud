@@ -31,7 +31,7 @@ const stan = (S: any, u: number, sek: number, t: number, M: Modus): P[] => {
 const propsPostacie = (e: any): number => (Array.isArray(e) ? e.reduce((s, x) => s + propsPostacie(x), 0) : e?.props ? (e.type === Crowd || e.type === R6 ? 1 : 0) + propsPostacie(e.props.children) : 0);
 export const pruefe = (SH: Record<string, any>, shots: { id: string; s: number; e: number }[], M: Modus, dbg: RegExp | null = null) => {
   const fails: { id: string; code: string; m: string }[] = [], warns: string[] = [];
-  for (const sh of shots) { const S = SH[sh.id], n = sh.e - sh.s, sek = n / FPS; if (!S) { fails.push({ id: sh.id, code: "B-53", m: "brak specyfikacji ujęcia" }); continue; }
+  for (const sh of shots) { const S = SH[sh.id], n = sh.e - sh.s, sek = n / FPS; if (!S && Number(process.env.STADT_BIS || 0) && sh.s >= Number(process.env.STADT_BIS)) continue; if (!S) { fails.push({ id: sh.id, code: "B-53", m: "brak specyfikacji ujęcia" }); continue; }
     const B = (code: string, m: string) => fails.push({ id: sh.id, code, m }), kl = [...Array(n)].map((_, i) => stan(S, i / n, sek, (sh.s + i) / FPS, M)), ile = kl[0].length;
     const bled = new Map<string, { n: number; max: number; kto: string }>(), zg = (typ: string, w: number, kto: string) => { const q = bled.get(typ) ?? { n: 0, max: 0, kto }; q.n++; if (Math.abs(w) >= Math.abs(q.max)) { q.max = w; q.kto = kto; } bled.set(typ, q); };
     for (let k = 0; k < ile; k++) { const tor = kl.map((q) => q[k]), kto = tor[0].n, dev = tor.map((q) => q.y - q.boden);

@@ -14,7 +14,7 @@ const fails = new Map<string, string>(), warns = new Map<string, string>();
 const F = (k: string, m: string) => { if (!fails.has(k)) fails.set(k, m); }, W = (k: string, m: string) => { if (!warns.has(k)) warns.set(k, m); };
 const dbg = process.env.KDBG ? new RegExp(process.env.KDBG) : null;
 for (const id of [...new Set((TL.shots as { id: string }[]).map((s) => s.id))]) {
-  const S = SH[id]; if (!S) { F(id, `${id}: brak specyfikacji`); continue; }
+  const S = SH[id]; if (!S && Number(process.env.STADT_BIS || 0) && (TL.shots as any[]).find((s) => s.id === id).s >= Number(process.env.STADT_BIS)) continue; if (!S) { F(id, `${id}: brak specyfikacji`); continue; }
   // B-43: kamera ulicy nie może stać w ścianie (budynki |x|>3,2 po obu stronach, dach < 17 m; park po lewej z −33,5…−51 jest otwarty przez bramę −43,6…−40,4)
   if (S.town?.dz !== undefined || S.noCars8) for (const u of [0, 0.5, 1]) { const c = S.cam.fn ? S.cam.fn(u) : S.cam, x = c.p[0], z = c.p[2] + (S.town?.dz ?? 0), y = c.p[1];
     const park = x < 0 && z < -33.5 && z > -51, brama = z < -40.6 && z > -43.4;

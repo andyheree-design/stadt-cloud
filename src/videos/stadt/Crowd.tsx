@@ -98,7 +98,7 @@ export const Crowd: React.FC<{ guys: Guy[]; mode?: Mode; t: number; beat?: numbe
       const am = loc(sx * S * 1.5, S * 3.75, 0, k ? la : ra, 0, sx * (k ? lz : rz2)); put(M.arm, i * 2 + k, am); put(M.hand, i * 2 + k, am);
     });
     put(M.torso, i, loc(0, S * 3, 0));
-    const hm = loc(0, S * 4.62, 0, hx, hy); put(M.head, i, hm); if (glatze) M.hair.setMatrixAt(i, Z); else put(M.hair, i, hm); if (uni) { put(M.pol[0], i, hm); put(M.pol[1], i, loc(0, S * 3, 0)); }
+    /* kopia: loc() zwraca wspólną macierz, szalik/torba/tarcza nadpisywały ją i twarz lądowała na brzuchu */ const hm = loc(0, S * 4.62, 0, hx, hy).clone(); put(M.head, i, hm); if (glatze) M.hair.setMatrixAt(i, Z); else put(M.hair, i, hm); if (uni) { put(M.pol[0], i, hm); put(M.pol[1], i, loc(0, S * 3, 0)); }
     if (h(i, 5) > 0.6 && !glatze && !uni) put(M.back, i, hm); else M.back.setMatrixAt(i, Z);
     M.extra.forEach((im, k) => { if (traegt(i, k) && !uni && !(glatze && k < 2)) put(im, i, k === 2 || k === 3 ? loc(0, S * 3, 0) : hm); else im.setMatrixAt(i, Z); });
     const fk = i % 3; put(M.face[fk], cnt[fk]++, hm);
