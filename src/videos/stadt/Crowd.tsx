@@ -45,17 +45,23 @@ const geos = () => { if (!G) { const { headGeo, faceGeo } = getHead(), hr = S * 
   const lock = tufts("combed", "#ffffff").clone(); lock.translate(0, S * 0.29, -S * 0.02);
   G = { leg, shoe, torso, arm, hand, head, hair: part(hair), lock, back: part(back), face: faceGeo!, ...extras() }; }
   return G; };
+/** policja: czapka z daszkiem i gwiazdą, przezroczysto-niebieska tarcza z białym pasem (kolor w wierzchołkach) */
+let UG: { kappe: THREE.BufferGeometry; schild: THREE.BufferGeometry } | null = null;
+const uniG = () => (UG ??= (() => { const f = (g: THREE.BufferGeometry, c: string, x = 0, y = 0, z = 0, rx = 0) => { const q = flat(g, x, y, z, rx), k = new THREE.Color(c), a = q.attributes.color as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) a.setXYZ(i, k.r, k.g, k.b); return q; }, r = S * 0.62;
+  return { kappe: mergeGeometries([f(new THREE.CylinderGeometry(r * 1.32, r * 1.1, S * 0.36, 24), "#1d2a4c", 0, S * 0.72, 0), f(new THREE.CylinderGeometry(r * 1.12, r * 1.1, S * 0.24, 24), "#10182e", 0, S * 0.48, 0), f(new THREE.CylinderGeometry(r * 0.95, r * 0.95, S * 0.06, 20), "#0d0f16", 0, S * 0.4, r * 0.55, 0.28), f(new THREE.OctahedronGeometry(S * 0.14, 0), "#ffd23f", 0, S * 0.66, r * 1.16)])!,
+    schild: mergeGeometries([f(new RoundedBoxGeometry(S * 2.1, S * 3.1, S * 0.12, 2, S * 0.05), "#24344e", 0, -S * 0.3, S * 1.25), f(new RoundedBoxGeometry(S * 1.86, S * 2.86, S * 0.14, 2, S * 0.05), "#8fc4e8", 0, -S * 0.3, S * 1.26), f(new THREE.BoxGeometry(S * 1.86, S * 0.5, S * 0.16), "#ffffff", 0, -S * 0.2, S * 1.26), f(new THREE.BoxGeometry(S * 1.3, S * 0.16, S * 0.18), "#1f5fc4", 0, -S * 0.2, S * 1.26)])! }; })());
 const FACES: Record<string, Face[]> = { dance: ["happy", "grin", "smile"], cheer: ["happy", "grin", "happy"], wave: ["happy", "smile", "grin"], sit: ["smug", "smile", "sad"], stand: ["smug", "smile", "sad"], phone: ["smug", "smile", "smug"], run: ["happy", "shock", "grin"], swim: ["happy", "grin", "smile"], stare: ["shock", "shock", "smug"] };
 
-export const Crowd: React.FC<{ guys: Guy[]; mode?: Mode; t: number; beat?: number; faces?: Face[]; mouth?: number; kids?: boolean }> = ({ guys, mode = "stand", t, beat, faces, mouth, kids }) => {
+export const Crowd: React.FC<{ guys: Guy[]; mode?: Mode; t: number; beat?: number; faces?: Face[]; mouth?: number; kids?: boolean; /** E11: wszyscy ogoleni na łyso */ glatze?: boolean; /** E11: policja z czapką i tarczą */ uni?: boolean }> = ({ guys, mode = "stand", t, beat, faces, mouth, kids, glatze, uni }) => {
   const n = guys.length, fs = faces ?? FACES[mode], fkey = fs.join() + ":" + (mouth ?? "");
   const M = useMemo(() => {
     const g = geos(), std = () => new THREE.MeshStandardMaterial({ roughness: 0.6, vertexColors: true }), cloth = () => new THREE.MeshStandardMaterial({ roughness: 0.75, vertexColors: true, bumpMap: n <= 60 ? fabric("weave", 7) : null, bumpScale: 0.7 });
     const mk = (geo: THREE.BufferGeometry, k: number, col: (i: number) => string, cast = true) => { const m = new THREE.InstancedMesh(geo, geo === g.torso || geo === g.arm || geo === g.leg ? cloth() : std(), k); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; for (let i = 0; i < k; i++) m.setColorAt(i, new THREE.Color(col(i))); return m; };
-    const sk = (i: number) => pick(SKIN, i, 1), sh = (i: number) => pick(SHIRT, i, 2), pa = (i: number) => pick(PANTS, i, 3), ha = (i: number) => pick(HAIR, i, 4), half = (f: (i: number) => string) => (i: number) => f(i >> 1);
+    const sk = (i: number) => pick(SKIN, i, 1), sh = (i: number) => (uni ? "#2b4a86" : pick(SHIRT, i, 2)), pa = (i: number) => (uni ? "#1d2a4c" : pick(PANTS, i, 3)), ha = (i: number) => pick(HAIR, i, 4), half = (f: (i: number) => string) => (i: number) => f(i >> 1);
     const face = [0, 1, 2].map(() => { const m = new THREE.InstancedMesh(g.face, new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), n); m.frustumCulled = false; return m; });
-    return { leg: mk(g.leg, n * 2, half(pa)), shoe: mk(g.shoe, n * 2, half((i) => h(i, 6) > 0.5 ? "#f2f2f2" : "#2b2b2b"), false), torso: mk(g.torso, n, sh), arm: mk(g.arm, n * 2, half(sh)), hand: mk(g.hand, n * 2, half(sk), false), head: mk(g.head, n, sk), hair: mk(n <= 60 ? g.lock : g.hair, n, ha), back: mk(g.back, n, ha), face, extra: EXTRA.map((e, k) => mk(g[e], n, (i) => k === 4 ? "#2a2a30" : k === 3 ? pick(["#7a4a26", "#a8703a", "#3f5a46"], i, 25) : pick(["#e8c987", "#2f6f8f", "#f2efe6", "#4a7a4a", "#d9862e", "#6b4a8c"], i, 26 + k))) };
-  }, [n]);
+    const U = uni ? uniG() : null, pol = U ? [mk(U.kappe, n, () => "#ffffff"), mk(U.schild, n, () => "#ffffff")] : [];
+    return { pol, leg: mk(g.leg, n * 2, half(pa)), shoe: mk(g.shoe, n * 2, half((i) => h(i, 6) > 0.5 ? "#f2f2f2" : "#2b2b2b"), false), torso: mk(g.torso, n, sh), arm: mk(g.arm, n * 2, half(sh)), hand: mk(g.hand, n * 2, half(sk), false), head: mk(g.head, n, sk), hair: mk(n <= 60 ? g.lock : g.hair, n, ha), back: mk(g.back, n, ha), face, extra: EXTRA.map((e, k) => mk(g[e], n, (i) => k === 4 ? "#2a2a30" : k === 3 ? pick(["#7a4a26", "#a8703a", "#3f5a46"], i, 25) : pick(["#e8c987", "#2f6f8f", "#f2efe6", "#4a7a4a", "#d9862e", "#6b4a8c"], i, 26 + k))) };
+  }, [n, !!uni]);
   useMemo(() => { M.face.forEach((m, k) => { const mat = m.material as THREE.MeshStandardMaterial; mat.map = face7(fs[k % fs.length], { lvl: mouth, eye: ["#5a3b22", "#3f6fa8", "#3f7a4a"][k] }); mat.needsUpdate = true; }); }, [M, fkey]);
   // macierze liczone w renderze (deterministycznie z t)
   const R = new THREE.Matrix4(), B = new THREE.Matrix4(), L = new THREE.Matrix4(), O = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), Z = new THREE.Matrix4().makeScale(0, 0, 0), one = new THREE.Vector3(1, 1, 1);
@@ -85,14 +91,14 @@ export const Crowd: React.FC<{ guys: Guy[]; mode?: Mode; t: number; beat?: numbe
       const am = loc(sx * S * 1.5, S * 3.75, 0, k ? la : ra, 0, sx * (k ? lz : rz2)); put(M.arm, i * 2 + k, am); put(M.hand, i * 2 + k, am);
     });
     put(M.torso, i, loc(0, S * 3, 0));
-    const hm = loc(0, S * 4.62, 0, hx, hy); put(M.head, i, hm); put(M.hair, i, hm);
-    if (h(i, 5) > 0.6) put(M.back, i, hm); else M.back.setMatrixAt(i, Z);
-    M.extra.forEach((im, k) => { if (traegt(i, k)) put(im, i, k === 2 || k === 3 ? loc(0, S * 3, 0) : hm); else im.setMatrixAt(i, Z); });
+    const hm = loc(0, S * 4.62, 0, hx, hy); put(M.head, i, hm); if (glatze) M.hair.setMatrixAt(i, Z); else put(M.hair, i, hm); if (uni) { put(M.pol[0], i, hm); put(M.pol[1], i, loc(0, S * 3, 0)); }
+    if (h(i, 5) > 0.6 && !glatze && !uni) put(M.back, i, hm); else M.back.setMatrixAt(i, Z);
+    M.extra.forEach((im, k) => { if (traegt(i, k) && !uni && !(glatze && k < 2)) put(im, i, k === 2 || k === 3 ? loc(0, S * 3, 0) : hm); else im.setMatrixAt(i, Z); });
     const fk = i % 3; put(M.face[fk], cnt[fk]++, hm);
   });
   M.face.forEach((m, k) => { m.count = cnt[k]; });
-  [M.leg, M.shoe, M.torso, M.arm, M.hand, M.head, M.hair, M.back, ...M.extra, ...M.face].forEach((m) => { m.instanceMatrix.needsUpdate = true; });
-  return <>{[M.leg, M.shoe, M.torso, M.arm, M.hand, M.head, M.hair, M.back, ...M.extra, ...M.face].map((m, k) => <primitive key={k} object={m} />)}</>;
+  [M.leg, M.shoe, M.torso, M.arm, M.hand, M.head, M.hair, M.back, ...M.extra, ...M.pol, ...M.face].forEach((m) => { m.instanceMatrix.needsUpdate = true; });
+  return <>{[M.leg, M.shoe, M.torso, M.arm, M.hand, M.head, M.hair, M.back, ...M.extra, ...M.pol, ...M.face].map((m, k) => <primitive key={k} object={m} />)}</>;
 };
 /** n osób w prostokącie [x0..x1]×[z0..z1], siatka z rozrzutem; r = kierunek patrzenia */
 export const block = (n: number, x0: number, x1: number, z0: number, z1: number, r: number | ((x: number, z: number) => number), y = 0, m?: Mode): Guy[] => {
