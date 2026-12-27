@@ -121,6 +121,9 @@ else:
     # B-76 (E12+): użytkownik zaakceptował pomysł w jednym zdaniu, zanim powstał głos i sceny
     zg = re.search(r"^## Zgoda na pomysł[^\n]*\n(.*?)(?=^## |\Z)", t, re.M | re.S)
     if EPN >= 12 and not (zg and re.search(r"\d{1,2}\.\d{1,2}", zg.group(1)) and "„" in zg.group(1)): zle("B-76", f"{docs[0].name}: brak sekcji „## Zgoda na pomysł” (data + cytat użytkownika)")
+    # B-77 (E12+): stawka i rola mema w jednym zdaniu, nie luźne gagi
+    for w in ("Stawka:", "Mem działa:"):
+        if EPN >= 12 and not re.search("^" + w + r" *\S.{15,}", t, re.M): zle("B-77", f"{docs[0].name}: brak linii „{w}”")
     # B-27 (E07+): szablon historii z PLAN-100 (analiza hitów 29.11) — bez tego nie renderujemy
     if EPN >= 7:
         brak = [k for k in ("Zasada:", "Licznik:", "Bohater:", "Eskalacje:", "Kryzys:", "Twist:") if k not in t]
