@@ -28,7 +28,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: { v: ["cycles 24", "cycles 96", "eevee 32"] }
+      matrix: { v: ["cycles 16", "cycles 64", "cycles 24 67"] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -39,7 +39,7 @@ jobs:
           mkdir -p b && curl -sSL https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz | tar xJ -C b --strip-components=1
       - run: |
           nproc; set -- ${{ matrix.v }}; mkdir -p bild
-          b/blender -b --factory-startup -P tools/blender/szene_render.py -- szene/szene.glb $1 $2 "$PWD/bild/$1_$2.png" > log.txt 2>&1 || true
-          grep -E "WYNIK|Error|error" log.txt | head -20; test -f "bild/$1_$2.png" || { tail -30 log.txt; exit 1; }
+          b/blender -b --factory-startup -P tools/blender/szene_render.py -- szene/szene.glb $1 $2 "$PWD/bild/$1_$2$3.png" ${3:-100} > log.txt 2>&1 || true
+          grep -E "WYNIK|Error|error" log.txt | head -20; test -f "bild/$1_$2$3.png" || { tail -30 log.txt; exit 1; }
       - uses: actions/upload-artifact@v4
         with: { name: "bild_${{ strategy.job-index }}", path: bild, retention-days: 3 }
