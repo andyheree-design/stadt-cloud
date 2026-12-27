@@ -193,6 +193,60 @@ def baum():
             u = rd.random() * 2 - 1; t = rd.random() * 2 * PI; s = math.sqrt(1 - u * u); n = Vector((s * math.cos(t), u, s * math.sin(t))); c = Vector((x, y, z)) + n * q * (.88 + rd.random() * .2); a = (n.orthogonal().normalized() * math.cos(t * 7) + n.cross(n.orthogonal().normalized()) * math.sin(t * 7)); b = n.cross(a); L, Wd = .085 + rd.random() * .05, .04 + rd.random() * .02; up = n * .035
             v = [bm.verts.new(c - a * L), bm.verts.new(c + b * Wd + up), bm.verts.new(c + a * L), bm.verts.new(c - b * Wd + up)]; bm.faces.new(v); f = lin(["#3fae45", "#58cc4e", "#86e05a", "#2f9a40", "#b4ee6a"][rd.randrange(5)]); cols += [f] * 4
     ob = neu(bm, "blatt", "#ffffff", glatt=False); ob.data.color_attributes["Col"].data.foreach_set("color", [x for c in cols for x in c])
+# ───────── druga partia: detale ulicy ─────────
+def haken():  # hak dźwigu: ucho na y = 0,5, wygięcie ku y = -0,2
+    pts = [(0, .16, 0), (0, .06, 0)] + [(math.sin(a) * .15 + 0, -.09 + math.cos(a) * .15, 0) for a in [i * .235 for i in range(0, 20)]]
+    rohr([(x + (.0 if i < 2 else 0), y, z) for i, (x, y, z) in enumerate(pts)], [.042, .046] + [.05 - .0016 * i for i in range(20)], "#c8d0de", m="chrom", k=16); box(.3, .3, .2, "#ffc021", (0, .33, 0), m="lack", rad=.05, seg=5)
+    for q in (-1, 1): zyl(.1, .03, "#e8a51c", (0, .33, q * .11), (PI / 2, 0, 0), m="metall", n=32); zyl(.035, .05, "#3a3e4e", (0, .33, q * .12), (PI / 2, 0, 0), m="metall", n=6)
+    [box(.05, .3, .004, "#23252f", (-.1 + i * .1, .33, .101), (0, 0, -.6), m="lack", rad=.001, seg=1) for i in (0, 2)]; rohr([(.0, .02, .03), (.09, -.03, .03), (.13, -.09, .02)], .012, "#ff4d3d", m="metall")
+def hydrant():
+    R = "#ff2f3a"; dreh([(0, 0), (.2, 0), (.2, .03), (.14, .05), (.13, .07), (.125, .36), (.16, .37), (.16, .4), (.13, .41), (.125, .46), (.09, .53), (.03, .57), (0, .57)], R, m="lack", n=40); [zyl(.016, .02, "#e6ebf4", (math.cos(i * PI / 4) * .172, .04, math.sin(i * PI / 4) * .172), m="chrom", n=6) for i in range(8)]; zyl(.035, .05, "#ffc021", (0, .59, 0), m="metall", n=5)
+    for q in (-1, 1): zyl(.06, .07, R, (q * .15, .28, 0), (0, 0, PI / 2), m="lack"); zyl(.07, .035, "#ffc021", (q * .19, .28, 0), (0, 0, PI / 2), m="metall", n=8); zyl(.02, .03, "#e6ebf4", (q * .215, .28, 0), (0, 0, PI / 2), m="chrom", n=5)
+    zyl(.075, .06, R, (0, .26, .14), (PI / 2, 0, 0), m="lack"); zyl(.085, .035, "#ffc021", (0, .26, .18), (PI / 2, 0, 0), m="metall", n=8); rohr([(.2, .3, .02), (.19, .2, .1), (.12, .17, .19), (.05, .2, .21)], .008, "#8d96a6", m="chrom", k=6)
+def board():
+    loft([[(x, .115 + h + b, a) for a, b in se(w, .011, 3, 32)] for x, w, h in ((-.44, .04, .075), (-.42, .075, .062), (-.36, .1, .025), (-.28, .105, 0), (.28, .105, 0), (.36, .1, .025), (.42, .075, .062), (.44, .04, .075))], "#a05cf6", m="lack"); box(.54, .004, .19, "#23252f", (0, .128, 0), m="gummi", rad=.001, seg=1); box(.2, .003, .03, "#7dff6a", (0, .1308, 0), (0, .5, 0), m="lack", rad=.001, seg=1); box(.2, .003, .03, "#7dff6a", (.04, .1312, 0), (0, -.5, 0), m="lack", rad=.001, seg=1)
+    for x in (-.25, .25):
+        box(.09, .018, .06, "#c8ccd8", (x, .096, 0), m="metall"); zyl(.011, .2, "#c8ccd8", (x, .05, 0), (PI / 2, 0, 0), m="chrom", n=12); box(.04, .04, .1, "#c8ccd8", (x, .07, 0), m="metall")
+        for q in (-1, 1): dreh([(0, -.022), (.036, -.022), (.043, -.012), (.043, .012), (.036, .022), (0, .022)], "#ffc021", (x, .046, q * .095), (PI / 2, 0, 0), m="gummi"); zyl(.016, .05, "#23252f", (x, .046, q * .095), (PI / 2, 0, 0), m="metall")
+def bank():
+    for i in range(4): box(1.5, .035, .085, "#d9924c", (0, .44, -.16 + i * .1), m="holz", rad=.012)
+    for i in range(3): box(1.5, .085, .032, "#d9924c", (0, .56 + i * .11, -.24 - i * .028), (-.22, 0, 0), m="holz", rad=.012)
+    for q in (-1, 1):
+        rohr([(q * .62, 0, .2), (q * .62, .16, .17), (q * .62, .4, .2), (q * .62, .42, -.18), (q * .62, .6, -.25), (q * .62, .86, -.31)], .022, "#24405c", m="lack", k=10); rohr([(q * .62, 0, -.26), (q * .62, .2, -.16), (q * .62, .41, -.12)], .022, "#24405c", m="lack", k=10); rohr([(q * .62, .42, .2), (q * .62, .6, .22), (q * .62, .66, .14), (q * .62, .64, -.26)], .018, "#24405c", m="lack", k=10)
+        for z in (-.14, .16): zyl(.013, .01, "#e6ebf4", (q * .62, .462, z), m="chrom", n=10)
+    box(.3, .006, .22, "#ffffff", (-.32, .462, .02), (0, .3, 0), m="papier", rad=.002); box(.12, .007, .1, "#6fd3ff", (-.36, .464, .0), (0, .3, 0), m="papier", rad=.002)
+def tonne():
+    dreh([(0, .03), (.2, .03), (.215, .06), (.255, .62), (.25, .64), (.23, .64), (.2, .3), (0, .3)], "#ff7a2d", m="plastik", n=44); torus(.258, .018, "#e0621a", (0, .63, 0), (PI / 2, 0, 0)); torus(.235, .01, "#ffffff", (0, .42, 0), (PI / 2, 0, 0), m="papier"); torus(.232, .01, "#ffffff", (0, .36, 0), (PI / 2, 0, 0), m="papier")
+    rd = random.Random(4)
+    for i in range(16): a = i * 2.4; q = .19 * math.sqrt(i / 16); (ball(.06, ["#ffffff", "#ffe08a", "#6fd3ff"][i % 3], (math.cos(a) * q, .6 + rd.random() * .1, math.sin(a) * q), sub=2, rau=.5, seed=i, m="papier") if i % 3 else dreh([(0, 0), (.035, 0), (.045, .12), (.041, .12), (.03, .01)], "#ff4d3d", (math.cos(a) * q, .62, math.sin(a) * q), (rd.random(), 0, rd.random()), m="papier", n=20))
+    rohr([(.03, .64, .1), (.06, .8, .13), (.12, .84, .16)], .007, "#ff5f9a", k=6); blatt(.14, .05, "#ffd23f", (.2, .66, .06), (.9, 1.2, 0)); blatt(.14, .05, "#ffd23f", (.2, .66, .06), (.9, 2.4, 0))
+def kuebel():
+    box(.92, .34, .44, "#d9924c", (0, .2, 0), m="holz", rad=.02); [box(.95, .035, .47, "#8a5a34", (0, y, 0), m="holz", rad=.01) for y in (.06, .36)]; box(.84, .02, .36, "#4a2f1c", (0, .375, 0), m="ton"); [box(.05, .06, .05, "#8a5a34", (x, .03, z), m="holz") for x in (-.4, .4) for z in (-.17, .17)]
+    rd = random.Random(9)
+    for i in range(70): x = (rd.random() - .5) * .8; z = (rd.random() - .5) * .34; blatt(.13 + rd.random() * .08, .028, ["#2fae4a", "#58cc4e", "#8be05a"][i % 3], (x, .38, z), (-(.5 + rd.random() * .9), rd.random() * 6.28, 0))
+    for i in range(17):
+        x = -.4 + i * .05; z = (rd.random() - .5) * .26; h = .54 + rd.random() * .16; c = BUNT[(i * 3) % 8]; rohr([(x, .38, z), (x + .01, h, z + .01)], .006, "#2f9a40", m="blatt", k=5); [ball(.03, c, (x + .01 + math.cos(k * 1.257) * .038, h + .01, z + .01 + math.sin(k * 1.257) * .038), s=(1, .45, 1), sub=2, m="blatt") for k in range(5)]; ball(.022, "#ffd23f", (x + .01, h + .02, z + .01), sub=2, m="blatt")
+def kasten():  # skrzynka z butelkami na kaucję
+    G = "#ff4d3d"; [box(.44, .05, .02, G, (0, y, q * .15), rad=.008) for y in (.03, .12, .25) for q in (-1, 1)]; [box(.02, .05, .3, G, (q * .21, y, 0), rad=.008) for y in (.03, .12, .25) for q in (-1, 1)]; box(.42, .02, .3, G, (0, .012, 0)); [box(.025, .27, .025, G, (x, .14, z), rad=.006) for x in (-.21, -.07, .07, .21) for z in (-.15, .15)]; box(.2, .07, .004, "#ffffff", (0, .185, .162), m="papier", rad=.001, seg=1)
+    for i in range(6):
+        x, z = (i % 3 - 1) * .13, (i // 3 - .5) * .13; c = ["#2f9a40", "#8a5a34", "#8fd6ff"][i % 3]; dreh([(0, .02), (.045, .02), (.05, .03), (.05, .2), (.044, .24), (.02, .3), (.018, .36), (.021, .365), (.021, .375), (0, .375)], c, (x, 0, z), m="keramik", n=24); dreh([(.0505, .09), (.0508, .17)], "#ffffff", (x, 0, z), m="papier", n=24); zyl(.023, .016, "#ffc93c", (x, .378, z), m="metall", n=16)
+def box12():  # boombox: głośniki na z+, membrany osobno (membran)
+    box(.86, .46, .24, "#23252f", (0, .27, 0), rad=.05, seg=5); box(.8, .4, .01, "#ff5f9a", (0, .27, .118), m="lack", rad=.004)
+    for q in (-1, 1): torus(.145, .02, "#e6ebf4", (q * .25, .25, .125), m="chrom"); zyl(.14, .012, "#17181f", (q * .25, .25, .121), (PI / 2, 0, 0)); [zyl(.01, .012, "#e6ebf4", (q * .25 + math.cos(a) * .165, .25 + math.sin(a) * .165, .124), (PI / 2, 0, 0), m="chrom", n=6) for a in (.785, 2.356, 3.927, 5.498)]; torus(.045, .008, "#e6ebf4", (q * .33, .43, .125), m="chrom", n=24); zyl(.04, .01, "#ffc021", (q * .33, .43, .122), (PI / 2, 0, 0))
+    box(.2, .1, .012, "#17181f", (0, .22, .124), rad=.008); [torus(.024, .006, "#ffffff", (x, .22, .131), n=16, k=6) for x in (-.05, .05)]; box(.3, .05, .01, "#7dff6a", (0, .42, .124), m="leucht", rad=.004); [box(.03, .016, .02, BUNT[i], (-.075 + i * .03, .34, .125), rad=.005) for i in range(6)]
+    rohr([(-.36, .48, 0), (-.34, .62, 0), (-.28, .65, 0), (.28, .65, 0), (.34, .62, 0), (.36, .48, 0)], .02, "#e6ebf4", m="chrom"); rohr([(.3, .5, -.08), (.44, .95, -.1)], .005, "#e6ebf4", m="chrom", k=6); ball(.014, "#e6ebf4", (.44, .95, -.1), m="chrom", sub=2); [box(.07, .03, .2, "#17181f", (q * .3, .025, 0), m="gummi") for q in (-1, 1)]
+def membran():  # środek w 0, porusza się w takt wzdłuż z
+    dreh([(0, .03), (.03, .028), (.045, .01), (.05, 0), (.115, .022), (.128, .03), (.135, .016)], "#3a3e4e", r=(PI / 2, 0, 0), m="gummi", n=44); ball(.042, "#ffc021", (0, 0, .012), s=(1, 1, .5), m="metall")
+def disko():
+    q = .5; n = 22; ball(q * .97, "#8d96a6", m="metall", sub=4)
+    for i in range(1, n):
+        th = PI * i / n; m = max(3, int(2 * n * math.sin(th)))
+        for j in range(m): a = 2 * PI * j / m; k = .82 + .18 * ((i * 7 + j * 5) % 5) / 4; h = "#%02x%02x%02x" % tuple(int(255 * v * k) for v in (.95, .97, 1)); box(q * PI / n * .9, q * PI / n * .9, .012, h, (q * math.sin(th) * math.sin(a), q * math.cos(th), q * math.sin(th) * math.cos(a)), (0, 0, 0), m="chrom", rad=.002, seg=1) if False else tafel_(q, th, a, PI / n * .45, h)
+    zyl(.07, .08, "#e6ebf4", (0, q + .03, 0), m="chrom"); torus(.045, .012, "#e6ebf4", (0, q + .1, 0), m="chrom")
+def tafel_(q, th, a, w, h):  # lusterko dyskotekowej kuli, płaskie, odstaje od rdzenia
+    bm = bmesh.new(); n = Vector((math.sin(th) * math.sin(a), math.cos(th), math.sin(th) * math.cos(a))); o = Vector((math.cos(a), 0, -math.sin(a))); u = n.cross(o); w *= q; V = []
+    for t, z in ((1, .975), (.9, 1.0)): V.append([bm.verts.new(n * q * z + o * x * w * t + u * y * w * t) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+    [bm.faces.new([V[0][i], V[0][(i + 1) % 4], V[1][(i + 1) % 4], V[1][i]]) for i in range(4)]; bm.faces.new(V[1]); neu(bm, "chrom", h, glatt=False)
 def tisch():
     box(1.0, .045, .56, "#f0bd78", (0, .4775, 0), m="holz", rad=.02, seg=4); box(.92, .02, .48, "#2f8bff", (0, .445, 0), m="lack", rad=.008); box(.9, .1, .42, "#2f6fd8", (0, .385, -.01), m="lack", rad=.012)
     for q in (-1, 1): rohr([(q * .45, .43, -.2), (q * .46, .2, -.21), (q * .47, .03, -.23), (q * .47, .02, .23), (q * .46, .2, .21), (q * .45, .43, .2)], .021, "#ff7a2d", m="lack", k=12); [zyl(.03, .02, "#26283a", (q * .47, .01, z), m="gummi") for z in (-.22, .22)]
@@ -201,7 +255,11 @@ def tisch():
     for i in range(3): rohr([(.02 + i * .05, .508, .02), (.06 + i * .05, .508, .2)], .0085, BUNT[i * 3 % 8], m="lack", k=6); dreh([(0, 0), (.0085, 0), (.002, .024), (0, .026)], "#f4d9a8", (.06 + i * .05, .508, .2), (PI / 2, .2, 0), m="holz", n=6)
     dreh([(0, .012), (.03, .0), (.05, .02), (.056, .055), (.045, .088), (.022, .094), (.008, .08), (0, .08)], "#ff2f3a", (.4, .5, -.12), m="keramik", n=32); rohr([(.4, .58, -.12), (.408, .612, -.118)], .004, "#6a4326", k=5); blatt(.06, .016, "#58cc4e", (.405, .6, -.12), (0, 1.2, 0))
     with mit((.64, 0, .04), (0, -.3, .06)): loft([[(a, y, b) for a, b in se(w, d, 3.4, 32)] for y, w, d in ((.0, .15, .08), (.03, .17, .1), (.26, .165, .1), (.36, .12, .075), (.385, .05, .035))], "#17b5b0", m="stoff"); loft([[(a, y, b + .1) for a, b in se(w, .035, 3.4, 28)] for y, w in ((.05, .1), (.07, .12), (.18, .12), (.2, .1))], "#0f8f8b", m="stoff"); rohr([(-.04, .38, 0), (-.03, .43, 0), (.03, .43, 0), (.04, .38, 0)], .01, "#26283a", m="stoff"); zyl(.03, .008, "#ffe03a", (.06, .27, .1), (PI / 2, 0, 0), m="papier")
-MOD = {"regal32": lambda: regal(3, 2, {(1, 0)}, 0), "regal22": lambda: regal(2, 2, set(), 4), "regal23": lambda: regal(2, 3, set(), 2), "mutter": mutter, "schrauber": schrauber, "futter": futter, "glas": glas, "megafon": megafon, "auto": auto, "roller": roller, "laterne": laterne, "baum": baum, "tisch": tisch, "teddy": lambda: teddy(0), "pflanze": lambda: topfpflanze(0, 1, 4)}
+# moduły: rama (puste przegródki) i zawartość jednej przegródki z plecami (stoi na y = 0, środek x = 0) → Regal12 składa dowolny układ
+def fach(art, k):
+    box(FB, FH, .018, "#fbe2b4", (0, FH / 2, -FT / 2 + .02), m="holz", rad=.003, seg=1)
+    with mit((0, 0, .02)): INH[art](k)
+MOD = {**{f"rahmen{a}{b}": (lambda a=a, b=b: regal(a, b, {(i, j) for i in range(a) for j in range(b)}, 0)) for a, b in ((3, 2), (2, 2), (2, 3), (1, 1), (4, 3))}, **{"in_" + n: (lambda n=n, i=i: fach(n, i * 7 + 3)) for i, n in enumerate(INH)}, "haken": haken, "hydrant": hydrant, "board": board, "bank": bank, "tonne": tonne, "kuebel": kuebel, "kasten": kasten, "boombox": box12, "membran": membran, "disko": disko, "mutter": mutter, "schrauber": schrauber, "futter": futter, "glas": glas, "megafon": megafon, "auto": auto, "roller": roller, "laterne": laterne, "baum": baum, "tisch": tisch, "teddy": lambda: teddy(0), "pflanze": lambda: topfpflanze(0, 1, 4)}
 
 def backe(name):
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
@@ -219,8 +277,11 @@ def backe(name):
     for o in fertig:
         if o.name in ("glas", "leucht"): continue
         b = len(V); V += [v.co.copy() for v in o.data.vertices]; F += [[b + i for i in p.vertices] for p in o.data.polygons]
-    G = max(max(abs(v.x) for v in V), max(abs(v.z) for v in V)); boden = name not in ("mutter", "schrauber", "futter", "megafon")
+    G = max(max(abs(v.x) for v in V), max(abs(v.z) for v in V)); boden = name not in ("mutter", "schrauber", "futter", "megafon", "haken", "membran", "disko")
     if boden: b = len(V); V += [Vector((x * 9, y * 9, -.002)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; F.append([b, b + 1, b + 2, b + 3])
+    if name.startswith("in_"):  # ściany i sufit przegródki rzucają cień na zawartość
+        x, t, h = FB / 2, FT / 2, FH
+        for q in ([(-x, t, 0), (-x, -t, 0), (-x, -t, h), (-x, t, h)], [(x, t, 0), (x, -t, 0), (x, -t, h), (x, t, h)], [(-x, t, h), (x, t, h), (x, -t, h), (-x, -t, h)]): b = len(V); V += [Vector(v) for v in q]; F.append([b, b + 1, b + 2, b + 3])
     T = BVHTree.FromPolygons(V, F); D = min(.5, .3 * G); R = []; N = 26
     for i in range(N): z = 1 - (i + .5) / N; q = math.sqrt(1 - z * z); a = i * 2.39996; R.append(Vector((q * math.cos(a), q * math.sin(a), z)))
     for o in fertig:
@@ -236,4 +297,4 @@ def backe(name):
     os.makedirs(OUT, exist_ok=True); p = os.path.join(OUT, name + ".glb"); bpy.ops.export_scene.gltf(filepath=p, export_format="GLB", export_yup=True, export_materials="EXPORT", export_vertex_color="ACTIVE", export_animations=False, export_apply=True)
     print(f"MODELL {name}: {sum(len(o.data.polygons) for o in fertig)} ścian, {os.path.getsize(p) // 1024} kB, materiały {sorted(mats)}, {time.time() - t0:.1f} s", flush=True)
 wahl = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-for n in wahl or MOD: backe(n)
+for n in [m for w in wahl for m in MOD if m == w or (w.endswith("*") and m.startswith(w[:-1]))] or MOD: backe(n)
