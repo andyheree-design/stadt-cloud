@@ -38,7 +38,7 @@ export const StadtE11: React.FC = () => {
       <CamRig S={S} u={u} f={f} /><Umgebung k={innen ? 0.32 : L < 0.5 ? 0.2 : 0.38} />
       <group position={[0, Y0, 0]}>
         <Licht11 c={mitte} R={innen ? 5 : S.R ?? 9} L={L} innen={innen} /><Himmel11 L={L} t={t} />
-        {S.raum ? <group position={RAUM11[S.raum]}>{S.raum === "doener" ? <Doenerladen t={t} kasse={sh.id !== "okay"} /> : S.raum === "klasse" ? <Klasse11 t={t} tafel={!/klar|tafel/.test(sh.id)} /> : S.raum === "rathaus" ? <Rathaus11 t={t} /> : S.raum === "kueche" ? <Kueche11 t={t} /> : S.raum === "friedhof" ? <Friedhof11 t={t} /> : S.raum === "markt" ? <Markt11 t={t} L={L} kahl={f - (TL.marken as any).markt >= 0} /> : <Halt11 t={t} />}</group> : <Strasse11 L={L} t={t} />}
+        {S.raum ? <group position={RAUM11[S.raum]}>{S.raum === "doener" ? <Doenerladen t={t} kasse={sh.id !== "okay"} /> : S.raum === "klasse" ? <Klasse11 t={t} tafel={!/klar|tafel/.test(sh.id)} /> : S.raum === "rathaus" ? <Rathaus11 t={t} /> : S.raum === "kueche" ? <Kueche11 t={t} /> : S.raum === "friedhof" ? <Friedhof11 t={t} /> : S.raum === "markt" ? <Markt11 t={t} L={L} kahl={f - (TL.marken as any).markt >= 0} /> : <Halt11 t={t} />}</group> : <Strasse11 L={L} t={t} frei={S.frei} />}
         <React.Fragment key={sh.id}>{S.props?.(u, t, f)}</React.Fragment>
       </group>
       <group key={sh.id}>
