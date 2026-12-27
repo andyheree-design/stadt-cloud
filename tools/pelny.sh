@@ -14,4 +14,8 @@ curl -s -m 25 -H "Authorization: Bearer $K" "$A/runs/$ID/jobs?per_page=60" | pyt
 import json,sys; from datetime import datetime as D; t=lambda s:D.fromisoformat(s.replace('Z','+00:00')); J=[j for j in json.load(sys.stdin)['jobs'] if j['completed_at']]
 r=sorted(round((t(j['completed_at'])-t(j['started_at'])).total_seconds()/60,1) for j in J if j['name'].startswith('render ('))
 print('kawalki',len(r),'min',r[:1],'max',r[-1:],'suma',round(sum(r)),'min; zle:',[j['name'] for j in J if j['conclusion'] not in ('success','skipped')])"
+# B-63 i B-55: gotowy film ma wyglądać jak wzór; blokada = nie wysyłać użytkownikowi bez powiedzenia o tym
+if [ $W = 0 ]; then D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$O" | tr -d '\r')
+python tools/kolor.py "$O" > out/s_kolor.txt 2>&1 & A1=$!; python -I ~/JARVIS-STUDIO/docs/NOWY-FORMAT/ref-pomiar/mierz2.py "$EP" "$O" "$D" --bramka > out/s_wzor.txt 2>&1 & A2=$!
+wait $A1 || W=7; wait $A2 || W=7; grep -v "po kolei" out/s_kolor.txt; cat out/s_wzor.txt; fi
 exit $W

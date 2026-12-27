@@ -45,7 +45,7 @@ export const StadtE11: React.FC = () => {
         {(S.crowd ?? []).map((c, k) => <Crowd key={k} {...c} glatze={c.glatzeAb !== undefined && u * sek >= c.glatzeAb} guys={menge9(c, u, sek, t)} t={t} />)}
         {(S.acts ?? []).map((a, k) => <Actor key={k} a={a} k={k} t={t} u={u} f={f} sek={sek} innen={innen} />)}
       </group>
-      <Fx focus={foc} bokeh={foc ? S.bokeh ?? 1.1 : 0} aoRadius={0.8} ao={1.5} bright={-0.02} contrast={0.1} sat={0.32} vignette={0} grain={0} ca={0} bloom={0.4} bloomThr={0.88} />
+      <Fx focus={foc} bokeh={foc ? S.bokeh ?? 1.1 : 0} aoRadius={0.8} ao={1.5} bright={-0.02} contrast={0.1} sat={0.22} vignette={0} grain={0} ca={0} bloom={0.4} bloomThr={0.88} />
     </ThreeCanvas>}
     <Caption words={WORDS} y={S.capY ?? 0.65} size={96} color="#f3ff2e" font={fredoka} stroke={14} big={/^(abstechen|shampoo)/i} />
     {f >= (TL.marken as any).aus && <AbsoluteFill style={{ background: "#07060f" }} />}
