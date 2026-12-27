@@ -23,7 +23,7 @@ export const STADT_E11_FRAMES = TL.frames;
 const WORDS: Word[] = TL.lines.flatMap((l: any) => l.words.map((w: any) => ({ t: w.t, s: w.s, e: w.e, ...(l.art === "okrzyk" ? { c: "#ff4a3d" } : l.art === "original" ? { c: "#ffae1f" } : {}) })));
 const jit = (f: number) => (Math.floor(f / 4) % 2 ? 6 : 4);
 const sayLvl = (f: number) => { const w = WORDS.find((x) => f >= x.s && f < x.e); return w ? Math.round(1 + 3 * Math.abs(Math.sin(((f - w.s) / Math.max(1, w.e - w.s)) * Math.PI * Math.max(1, (w.t.match(/[aeiouyäöü]+/gi) ?? []).length)))) : 0; };
-const CamRig: React.FC<{ S: Spec11; u: number; f: number }> = ({ S, u, f }) => { const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera, gl = useThree((s) => s.gl); gl.toneMappingExposure = S.raum && !AUSSEN11.has(S.raum) ? 1.1 : (S.L ?? 1) < 0.5 ? 1.35 : 1.05; cam.near = 0.08; cam.far = 900; placeCam(cam, S.cam as any, u, (S.acts ?? []) as any); const k = (S.cam.shake ?? 0) * Math.exp(-u * 4); if (k) { cam.position.x += Math.sin(f * 1.9) * k; cam.position.y += Math.cos(f * 2.3) * k; cam.updateMatrixWorld(); } return null; };
+const CamRig: React.FC<{ S: Spec11; u: number; f: number }> = ({ S, u, f }) => { const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera, gl = useThree((s) => s.gl); gl.toneMappingExposure = S.raum && !AUSSEN11.has(S.raum) ? 1.0 : (S.L ?? 1) < 0.5 ? 1.75 : 1.05; cam.near = 0.08; cam.far = 900; placeCam(cam, S.cam as any, u, (S.acts ?? []) as any); const k = (S.cam.shake ?? 0) * Math.exp(-u * 4); if (k) { cam.position.x += Math.sin(f * 1.9) * k; cam.position.y += Math.cos(f * 2.3) * k; cam.updateMatrixWorld(); } return null; };
 const Actor: React.FC<{ a: Act11; k: number; t: number; u: number; f: number; sek: number; innen?: boolean }> = ({ a, k, t, u, f, sek, innen }) => { const base = CAST[a.c]; if (!base) throw new Error("brak postaci " + a.c); const look: R6Look = { ...base, ...(a.look ?? {}), ...(a.face ? { face: a.face } : {}), ...(a.dann && u * sek >= a.dann[0] ? a.dann[1] : {}) }, q = aktor9(a, u, sek, t, k);
   return <><group position={q.p} rotation={[0, q.rotY, q.roll]} scale={q.scale}><R6 look={look} t={q.uhr} pose={{ ...q.pose, kopf: q.kopf ?? q.pose.kopf, mouth: a.yell ? jit(f) : a.say !== undefined && a.say !== false && u * sek >= Number(a.say === true ? 0 : a.say) ? sayLvl(f) : undefined, blink: !a.yell && !["angry", "shock", "evil"].includes(look.face ?? "") && (t + k * 1.37) % 2.7 < 0.11 }}>{a.hold}</R6></group><Staub9 p={q.fuss} k={q.staub} s={innen ? 0.3 : 0.62} n={16} farbe="#e6cfae" /></>; };
 
@@ -45,7 +45,7 @@ export const StadtE11: React.FC = () => {
         {(S.crowd ?? []).map((c, k) => <Crowd key={k} {...c} glatze={c.glatzeAb !== undefined && u * sek >= c.glatzeAb} guys={menge9(c, u, sek, t)} t={t} />)}
         {(S.acts ?? []).map((a, k) => <Actor key={k} a={a} k={k} t={t} u={u} f={f} sek={sek} innen={innen} />)}
       </group>
-      <Fx focus={foc} bokeh={foc ? S.bokeh ?? 1.1 : 0} aoRadius={0.8} ao={1.5} bright={0.02} contrast={0.03} sat={0.12} vignette={0} grain={0} ca={0} bloom={0.4} bloomThr={0.88} />
+      <Fx focus={foc} bokeh={foc ? S.bokeh ?? 1.1 : 0} aoRadius={0.8} ao={1.5} bright={-0.02} contrast={0.1} sat={0.32} vignette={0} grain={0} ca={0} bloom={0.4} bloomThr={0.88} />
     </ThreeCanvas>}
     <Caption words={WORDS} y={S.capY ?? 0.65} size={96} color="#f3ff2e" font={fredoka} stroke={14} big={/^(abstechen|shampoo)/i} />
     {f >= (TL.marken as any).aus && <AbsoluteFill style={{ background: "#07060f" }} />}
