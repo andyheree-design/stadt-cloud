@@ -5,11 +5,12 @@
  "phase": 0.1722,
  "audio": "stadt/e13/mix.wav",
  "chant": {
-  "start": "siu",
-  "final": "siu"
+  "start": "siuuu",
+  "final": "esto es para vosotros siuuu"
  },
  "klang": {
-  "siu": 1,
+  "siuuu": 1,
+  "esto es para vosotros siuuu": 1,
   "siu1": "tools/builder/sfx/e13_siu1.wav",
   "siu2": "tools/builder/sfx/e13_siu2.wav",
   "siu3": "tools/builder/sfx/e13_siu3.wav",

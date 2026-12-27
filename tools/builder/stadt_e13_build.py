@@ -52,7 +52,7 @@ for s in shouts:
 mg = [(y["s"] - x["e"]) / FPS for x, y in zip(shouts, shouts[1:])]
 if shouts[0]["s"] / FPS > 2.4 or max(mg) > 6.0: err.append(f"B-61: mem za rzadko ({max(mg):.1f} s)")
 if err: print("BŁĘDY PLANU: " + "; ".join(err)); sys.exit(1)
-TL = {"fps": FPS, "frames": TOTAL, "bpm": BPM, "phase": PH, "audio": "stadt/e13/mix.wav", "chant": {"start": "siu", "final": "siu"}, "klang": {"siu": 1, **{f"siu{i}": f"tools/builder/sfx/e13_siu{i}.wav" for i in range(1, 6)}}, "lines": lines, "shots": shots, "shouts": shouts, "sfx": sfx, "marken": marken, "counter": [], "beats": [{"k": "musik", "s": 0, "e": TOTAL, "f": [round((i * BEAT + PH) * FPS, 2) for i in range(int((sec - PH) / BEAT) + 1)]}]}
+TL = {"fps": FPS, "frames": TOTAL, "bpm": BPM, "phase": PH, "audio": "stadt/e13/mix.wav", "chant": {"start": "siuuu", "final": "esto es para vosotros siuuu"}, "klang": {"siuuu": 1, "esto es para vosotros siuuu": 1, **{f"siu{i}": f"tools/builder/sfx/e13_siu{i}.wav" for i in range(1, 6)}}, "lines": lines, "shots": shots, "shouts": shouts, "sfx": sfx, "marken": marken, "counter": [], "beats": [{"k": "musik", "s": 0, "e": TOTAL, "f": [round((i * BEAT + PH) * FPS, 2) for i in range(int((sec - PH) / BEAT) + 1)]}]}
 json.dump(TL, open(os.path.join(E, "timeline.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 if "--plan" in sys.argv: print("PLAN OK"); sys.exit()
 
