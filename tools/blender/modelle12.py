@@ -296,5 +296,7 @@ def backe(name):
     for o in fertig: o.data.color_attributes.active_color = o.data.color_attributes["Col"]; o.data.color_attributes.render_color_index = 0
     os.makedirs(OUT, exist_ok=True); p = os.path.join(OUT, name + ".glb"); bpy.ops.export_scene.gltf(filepath=p, export_format="GLB", export_yup=True, export_materials="EXPORT", export_vertex_color="ACTIVE", export_animations=False, export_apply=True)
     print(f"MODELL {name}: {sum(len(o.data.polygons) for o in fertig)} ścian, {os.path.getsize(p) // 1024} kB, materiały {sorted(mats)}, {time.time() - t0:.1f} s", flush=True)
-wahl = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-for n in [m for w in wahl for m in MOD if m == w or (w.endswith("*") and m.startswith(w[:-1]))] or MOD: backe(n)
+def alle():
+    wahl = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    for n in [m for w in wahl for m in MOD if m == w or (w.endswith("*") and m.startswith(w[:-1]))] or MOD: backe(n)
+if __name__ == "__main__": alle()

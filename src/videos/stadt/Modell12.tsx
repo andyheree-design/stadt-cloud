@@ -11,10 +11,12 @@ import { pbr } from "./Pbr11";
 export const INHALT12 = ["buecher", "pflanze", "globus", "kiste", "vasen", "akten", "topf", "pokal", "teddy"] as const;
 export const RAHMEN12 = ["32", "22", "23", "11", "43"] as const;
 export const NAMEN12 = ["mutter", "schrauber", "futter", "glas", "megafon", "auto", "roller", "laterne", "baum", "tisch", "teddy", "pflanze", "haken", "hydrant", "board", "bank", "tonne", "kuebel", "kasten", "boombox", "membran", "disko", ...RAHMEN12.map((n) => "rahmen" + n), ...INHALT12.map((n) => "in_" + n)] as string[];
+/** cały świat z Blendera (tools/blender/welt12.py → public/stadt/w12) */
+export const WELT12 = ["turm", "strasse0", "strasse1", "stand0", "stand1", "stand2", "cafe", "fahrrad", "briefkasten", "saeule", "kegel", "balkon0", "balkon1", "balkon2", "balkon3", ...["spaeti", "baecker", "nagel", "blumen", "handy", "barber", "gym", "fahrschule", "wohn1", "wohn2", "wohn3", "wohn4"].map((n) => "haus_" + n)];
 type Teil = { m: string; g: THREE.BufferGeometry };
 const M = new Map<string, Teil[]>();
 let P: Promise<void> | null = null;
-export const ladeModelle = () => (P ??= Promise.all(NAMEN12.map(async (n) => { const q = await new GLTFLoader().loadAsync(staticFile(`stadt/m12/${n}.glb`)), T: Teil[] = []; q.scene.updateMatrixWorld(true); q.scene.traverse((o) => { const e = o as THREE.Mesh; if (!e.isMesh) return; const g = e.geometry.clone().applyMatrix4(e.matrixWorld); if (!g.attributes.color) throw new Error(`${n}: brak kolorów wierzchołków`); T.push({ m: (e.material as THREE.Material).name, g }); }); if (!T.length) throw new Error("pusty model " + n); M.set(n, T); })).then(() => undefined));
+export const ladeModelle = () => (P ??= Promise.all([...NAMEN12, ...WELT12].map(async (n) => { const q = await new GLTFLoader().loadAsync(staticFile(`stadt/${WELT12.includes(n) ? "w12" : "m12"}/${n}.glb`)), T: Teil[] = []; q.scene.updateMatrixWorld(true); q.scene.traverse((o) => { const e = o as THREE.Mesh; if (!e.isMesh) return; const g = e.geometry.clone().applyMatrix4(e.matrixWorld); if (!g.attributes.color) throw new Error(`${n}: brak kolorów wierzchołków`); T.push({ m: (e.material as THREE.Material).name, g }); }); if (!T.length) throw new Error("pusty model " + n); M.set(n, T); })).then(() => undefined));
 
 const C = new Map<string, THREE.Material>();
 const S = THREE.MeshStandardMaterial, F = THREE.MeshPhysicalMaterial, relief = (rep: number, tief: number) => { const { normalMap } = pbr("plastered_wall", rep, rep, { farbe: false }); return { normalMap, normalScale: new THREE.Vector2(tief, tief) }; }, stoffR = (rep: number, tief: number) => { const { normalMap } = pbr("fabric_leather_02", rep, rep, { farbe: false }); return { normalMap, normalScale: new THREE.Vector2(tief, tief) }; };
@@ -26,6 +28,13 @@ const MATERIAL: Record<string, (c: string) => THREE.Material> = {
   holz: () => new S({ vertexColors: true, map: (MAT.holz() as THREE.MeshStandardMaterial).map, ...pbr("brown_planks_03", 0.8, 0.8, { farbe: false, tief: 0.8 }) }),
   glas: () => new F({ vertexColors: true, transparent: true, opacity: 0.3, roughness: 0.04, clearcoat: 1, depthWrite: false, side: THREE.DoubleSide }),
   scheibe: () => new F({ vertexColors: true, transparent: true, opacity: 0.62, roughness: 0.05, clearcoat: 1 }),
+  putz: () => new S({ vertexColors: true, roughness: 0.94, ...relief(0.45, 1.1) }),
+  backstein: () => new S({ vertexColors: true, ...pbr("red_brick_03", 0.55, 0.55, { farbe: false, tief: 1.6 }) }),
+  ziegel: () => new S({ vertexColors: true, roughness: 0.78, ...relief(1.6, 0.5) }),
+  stein: () => new S({ vertexColors: true, roughness: 0.88, ...relief(0.9, 0.9) }),
+  lackholz: () => new F({ vertexColors: true, roughness: 0.45, clearcoat: 0.35, clearcoatRoughness: 0.3 }),
+  markise: () => new S({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide, ...stoffR(4, 0.5) }),
+  scheibe2: () => new F({ vertexColors: true, transparent: true, opacity: 0.16, roughness: 0.03, clearcoat: 1, depthWrite: false }),
   leucht: () => new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
   blatt: () => new S({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide }),
   stoff: () => new S({ vertexColors: true, roughness: 0.92, ...stoffR(5, 0.8) }),
@@ -39,4 +48,4 @@ const MATERIAL: Record<string, (c: string) => THREE.Material> = {
   plastik: () => new S({ vertexColors: true, roughness: 0.42 }) };
 export const material12 = (m: string, farbe = "#ffffff") => { const k = m + (m === "lack" ? farbe : ""); let x = C.get(k); if (!x) { if (!MATERIAL[m]) throw new Error("nieznane wykończenie " + m); C.set(k, (x = MATERIAL[m](farbe))); } return x; };
 /** model stoi na y = 0, przód +z (auto i hulajnoga: przód +x) */
-export const Modell12: React.FC<{ n: string; p?: V3; r?: V3 | number; s?: number | V3; farbe?: string }> = ({ n, p = [0, 0, 0], r = 0, s = 1, farbe }) => <group position={p} rotation={typeof r === "number" ? [0, r, 0] : r} scale={s}>{(M.get(n) ?? []).map((q, i) => { const durch = q.m === "glas" || q.m === "scheibe" || q.m === "leucht"; return <mesh key={i} geometry={q.g} material={material12(q.m, farbe)} castShadow={!durch} receiveShadow={!durch} renderOrder={q.m === "glas" ? 2 : 0} />; })}</group>;
+export const Modell12: React.FC<{ n: string; p?: V3; r?: V3 | number; s?: number | V3; farbe?: string }> = ({ n, p = [0, 0, 0], r = 0, s = 1, farbe }) => <group position={p} rotation={typeof r === "number" ? [0, r, 0] : r} scale={s}>{(M.get(n) ?? []).map((q, i) => { const durch = q.m === "glas" || q.m.startsWith("scheibe") || q.m === "leucht"; return <mesh key={i} geometry={q.g} material={material12(q.m, farbe)} castShadow={!durch} receiveShadow={!durch} renderOrder={q.m === "glas" ? 2 : 0} />; })}</group>;
