@@ -158,7 +158,7 @@ export const SHOTS_E11: Record<string, Spec11> = {
     props: (_, t, f) => { const T = ab(f, "zwei"), auf = glatt((T - 0.12) / 0.4), zu = klemm((T - 0.93) / 0.15), q = zu * zu; return <group position={RAUM11.halt}><group position={[mix(0.28, 0.0, q), mix(mix(0.9, 2.25, auf), 0.95, q), mix(1.4, 4.0, q)]} rotation={[mix(-0.75, -PI / 2 + 0.2, q), 0, 0.06 * Math.sin(t * 9) * (1 - q)]}><Stempel11 p={[0, 0, 0]} s={mix(2.0, 2.6, q)} /></group><Biene p={[0.5, 0.78 + 0.03 * Math.sin(t * 40), 2.2]} r={PI * 0.82} s={0.36} t={t} klinge={0} zorn={0} kopf={[-0.4, 0]} /></group>; } },
 };
 
-/** B-64: postacie za małe. Kamera podjeżdża o część k drogi do punktu, na który patrzy. */
-const nah = (c: CamF, k: number): CamF => { const fn = (u: number) => { const q = c.fn ? c.fn(u) : c; return { p: lerp(q.p, q.l, k), l: q.l, fov: q.fov }; }; return { ...c, fn, ...fn(0.5) }; };
-const NAH: Record<string, number> = { polizei: 0.3, messer: 0.24, doener: 0.38, okay: 0.28, lehrer: 0.38, mayor: 0.24, shampoo: 0.28, honig: 0.38, machen: 0.2, gingen: 0.25, nur: 0.28, droht: 0.18, ab: 0.4, stempel: 0.16, schmerz: 0.24, oma: 0.32, stille: 0.13, klar: 0.24, tafel: 0.28, vergiss: 0.36, sarg: 0.32, lachte: 0.26, body: 0.28, jetzt: 0.35, ende: 0.37 };
-for (const id of Object.keys(NAH)) SHOTS_E11[id].cam = nah(SHOTS_E11[id].cam, NAH[id]);
+/** B-64: postacie za małe. Kamera podjeżdża o część k drogi do punktu, na który patrzy, i przesuwa się o dx w bok (dy w górę), żeby para stała na środku. */
+const nah = (c: CamF, k: number, dx = 0, dy = 0): CamF => { const fn = (u: number) => { const q = c.fn ? c.fn(u) : c, p = lerp(q.p, q.l, k); return { p: [p[0] + dx, p[1] + dy, p[2]] as V3, l: [q.l[0] + dx, q.l[1] + dy, q.l[2]] as V3, fov: q.fov }; }; return { ...c, fn, ...fn(0.5) }; };
+const NAH: Record<string, [number, number?, number?]> = { polizei: [0.3], messer: [0.2, -0.1], doener: [0.32, 0.12], okay: [0.26, 0.12], lehrer: [0.32, 0.14], mayor: [0.22, 0.1], shampoo: [0.22, 0.12], honig: [0.32, 0.2], machen: [0.12], gingen: [0.2], nur: [0.26], droht: [0.16, 0.08], ab: [0.36, 0.08], stempel: [0.12], schmerz: [0.22, 0.04], oma: [0.3, 0.14], stille: [0.1, 0.04], klar: [0.24], tafel: [0.1], vergiss: [0.3], sarg: [0.3], lachte: [0.2], body: [0.2], jetzt: [0.33, 0.2], ende: [0.34, 0.22] };
+for (const id of Object.keys(NAH)) SHOTS_E11[id].cam = nah(SHOTS_E11[id].cam, ...NAH[id]);

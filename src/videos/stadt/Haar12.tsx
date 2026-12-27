@@ -3,9 +3,9 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { STUD as S, HEAD_R, HEAD_H, shade, canvasTex } from "./R6";
+import { STUD as S, shade, canvasTex } from "./R6";
 export type Frisur = "messy" | "combed" | "tail" | "bun" | "under" | "kahl";
-type V = [number, number, number]; const PI = Math.PI, R0 = (HEAD_R / S) * 1.02, TOP = HEAD_H / S / 2, C = new Map<string, THREE.BufferGeometry>();
+type V = [number, number, number]; const PI = Math.PI, /* stałe wpisane na sztywno: R6 ↔ R7 ↔ Haar12 importują się w kółko, więc na poziomie modułu HEAD_R jeszcze nie istnieje */ R0 = 0.62 * 1.02, TOP = 0.61, C = new Map<string, THREE.BufferGeometry>();
 const h = (i: number, k: number) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); }, gl = (x: number) => { const q = Math.max(0, Math.min(1, x)); return q * q * (3 - 2 * q); };
 /** wysokość linii włosów: czoło → bak przed uchem → nad uchem → kark */
 const linie = (a: number, stirn: number, nacken: number, kot: number) => { const w = Math.abs(a); return w < 0.95 ? stirn - 0.05 * gl(w / 0.95) : w < 1.32 ? stirn - 0.05 + (kot - stirn + 0.05) * gl((w - 0.95) / 0.16) : w < 1.78 ? kot + (0.2 - kot) * gl((w - 1.32) / 0.1) : 0.2 + (nacken - 0.2) * gl((w - 1.78) / 0.22); };
