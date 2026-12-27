@@ -138,6 +138,8 @@ export type Akteur9 = { p: V3; r: number; pose?: R6Pose; mv?: [number, number]; 
 const SUM = ["lean", "armsUp", "point", "wave", "phone", "headScratch", "facepalm", "cross", "walk"];
 /** składa pozy: kąty i gesty się dodają, reszta nadpisuje */
 export const mischPose = (...ps: (R6Pose | undefined)[]): R6Pose => { const o: any = {}; ps.forEach((p) => { if (p) for (const [k, v] of Object.entries(p)) if (v !== undefined) o[k] = typeof v === "number" && SUM.includes(k) ? (o[k] ?? 0) + v : v; }); for (const k of ["armsUp", "wave", "phone", "headScratch", "facepalm", "cross"]) if (o[k] !== undefined) o[k] = klemm(o[k], -0.3, 1.1); return o; };
+/** gest wchodzi w ujęcie z zamachem i przestrzałem ok. 14 % (skill stadt-ruch) */
+export const einsatz = (s: number) => kf(s, [0, 0.55], [0.07, 0.42], [0.2, 1.14], [0.31, 0.95], [0.42, 1]);
 const drehe = (a: number, b: number, k: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 /** u = postęp ujęcia, sek = jego długość, t = czas filmu, k = numer postaci. Renderer: <group position={q.p} rotation={[0, q.rotY, q.roll]} scale={q.scale}><R6 pose={q.pose} t={q.uhr} …/></group> */
 export const aktor9 = (a: Akteur9, u: number, sek: number, t: number, k: number) => {
@@ -147,7 +149,7 @@ export const aktor9 = (a: Akteur9, u: number, sek: number, t: number, k: number)
     x = w.p[0]; z = w.p[2]; gehen = w.pose; if (a.geh) r = drehe(r, w.rotY, glatt(T / 0.16)); if (a.geh?.r !== undefined) r = drehe(r, a.geh.r, glatt((T - w.dauer) / 0.25)); }
   const ru = a.rutsch ? rutsch(u, k, { ...(a.rutsch === true ? {} : a.rutsch), p: [x, 0, z] }) : null; if (ru) { x = ru.p[0]; z = ru.p[2]; }
   const A = typeof a.aktion === "string" ? { name: a.aktion } : a.aktion, ab = A?.ab ?? 0, bis = A?.bis ?? 1, ua = klemm((u - ab) / Math.max(0.01, bis - ab)), e = A ? aktion(A.name, ua, uhr, k, { ...A, sek: sek * (bis - ab), s }) : null, j = a.sprung || a.luft ? sprung(u, { h: a.luft, ...a.sprung, sek }) : null, pk = a.rufe ? patrickKlein(u * sek, a.rufe) : null;
-  const w0 = e || ru ? 1 - glatt((ru ? u : ua) / 0.17) : 1, basis: R6Pose = { ...a.pose }; for (const n of ["lean", "armsUp", "point", "wave", "phone", "headScratch", "facepalm", "cross", "dance"] as const) if (basis[n] !== undefined) basis[n] = basis[n]! * w0; // akcja przejmuje ręce i tułów
+  const w0 = e || ru ? 1 - glatt((ru ? u : ua) / 0.17) : 1, basis: R6Pose = { ...a.pose }; for (const n of ["lean", "armsUp", "point", "wave", "phone", "headScratch", "facepalm", "cross", "dance"] as const) if (basis[n] !== undefined) basis[n] = basis[n]! * w0 * (n === "lean" || n === "dance" || a.still ? 1 : einsatz(u * sek - (k % 3) * 0.05)); // akcja przejmuje ręce i tułów
   const pose = mischPose(basis, L === 1 ? l.pose : { lean: (l.pose.lean ?? 0) * L }, gehen, e?.pose, ru?.pose, pk?.pose, j ? { armsUp: j.arms * (a.pose?.armsUp ? 0 : 1) } : undefined), rotY = r + l.dr * L + (e?.dr ?? 0), roll = l.roll * L + (e?.roll ?? 0);
   if (e) { const c = Math.cos(r), n = Math.sin(r); x += (e.dp[0] * c + e.dp[2] * n) * s; z += (-e.dp[0] * n + e.dp[2] * c) * s; }
   const sj = j ? skala(j) : [1, 1, 1], sc = [0, 1, 2].map((i) => s * sj[i] * (e?.scale[i] ?? 1) * (pk?.scale[i] ?? 1) * (i === 1 ? mix(1, l.atem, L) : 1)) as V3, auf0 = f ? f(x, z) : a.p[1], auf = auf0 > -60 ? auf0 : a.p[1], hoch = ((e?.dp[1] ?? 0) + (j?.y ?? 0)) * s;

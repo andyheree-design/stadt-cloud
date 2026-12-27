@@ -190,6 +190,12 @@ if int(re.sub(r"\D", "", E) or 0) >= 8:
     dm = ROOT / "public/stadt" / E.lower(); ok_ = dm / "huss_ok.txt"; mx = dm / "mix.wav"
     if not (ok_.exists() and mx.exists() and ok_.read_text().strip() == hashlib.sha256(mx.read_bytes()).hexdigest()): zle("B-47", "Huss/okrzyk niesprawdzony dla tego mix.wav — bash tools/chmura.sh build " + E.lower())
 
+# B-65: arkusz modeli z 4 stron obejrzany dla bieżących plików modeli
+if int(re.sub(r"\D", "", E) or 0) >= 12:
+    mod = [ROOT / "src/videos/stadt" / f"{n}.tsx" for n in ("R6", "R7", "Haar12", "Biene11", "Mama11", "Modelle")]; okm = ROOT / "tools/modelle_ok.txt"
+    skrot = hashlib.sha256(b"".join(f.read_bytes() for f in mod).replace(b"\r", b"")).hexdigest()
+    if not (okm.exists() and okm.read_text().strip() == skrot): zle("B-65", "modele zmienione od ostatniego obejrzenia arkusza z 4 stron — tools/modelle.sh, obejrzeć każdą komórkę, potem --ok")
+
 # B-24: emoji w komentarzach (CommentJail) renderuje się jako krzaczek
 if shots_src.exists():
     em = re.findall(r'text="([^"]*[🀀-🿿][^"]*)"', shots_src.read_text(encoding="utf-8"))

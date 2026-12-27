@@ -338,8 +338,8 @@ export const HatMesh: React.FC<{ hat: Hat; color: string; accent: string }> = ({
       <mesh castShadow><coneGeometry args={[S * 0.38, S * 0.95, 32, 1, true]} /><meshStandardMaterial map={stripeTex(color, accent)} side={THREE.DoubleSide} roughness={0.5} /></mesh>
       <mesh position={[0, S * 0.5, 0]}><sphereGeometry args={[S * 0.1, 12, 10]} /><Mat color="#fff" rough={0.9} /></mesh></group>;
     case "chef": return <group position={[0, top + S * 0.05, 0]}>
-      <mesh castShadow><cylinderGeometry args={[r * 0.95, r * 0.95, S * 0.4, 32]} /><Mat color="#fafafa" /></mesh>
-      {[0, 1, 2, 3, 4].map((i) => <mesh key={i} castShadow position={[Math.cos(i * 1.256) * r * 0.5, S * 0.35, Math.sin(i * 1.256) * r * 0.5]}><sphereGeometry args={[r * 0.55, 16, 12]} /><Mat color="#fafafa" /></mesh>)}</group>;
+      <mesh castShadow position={[0, -S * 0.06, 0]}><cylinderGeometry args={[r * 1.14, r * 1.13, S * 0.46, 40]} /><Mat color="#fafafa" /></mesh>
+      {[0, 1, 2, 3, 4].map((i) => <mesh key={i} castShadow position={[Math.cos(i * 1.256) * r * 0.6, S * 0.36, Math.sin(i * 1.256) * r * 0.6]}><sphereGeometry args={[r * 0.66, 24, 16]} /><Mat color="#fafafa" /></mesh>)}</group>;
     case "postcap": return <group position={[0, top - S * 0.05, 0]}>
       <mesh castShadow><cylinderGeometry args={[r * 1.1, r * 1.05, S * 0.3, 32]} /><Mat color={color} /></mesh>
       <mesh castShadow position={[0, -S * 0.12, r * 0.95]} rotation={[0.25, 0, 0]}><cylinderGeometry args={[r * 0.7, r * 0.7, S * 0.03, 32, 1, false, -Math.PI / 2, Math.PI]} /><Mat color="#151515" /></mesh>
@@ -438,7 +438,7 @@ export const rig = (pose: R6Pose, t: number, buff = 0) => {
   const up = pose.armsUp ?? 0;
   let rArmX = -swing - up * 2.8, rArmZ = up * 0.25, lArmX = swing - up * 2.8, lArmZ = -up * 0.25;
   if (dance) { rArmX = rArmX * (1 - dance) - (1.6 + Math.sin(dph) * 1.2) * dance; lArmX = lArmX * (1 - dance) - (1.6 - Math.sin(dph) * 1.2) * dance; rArmZ += 0.3 * dance; lArmZ -= 0.3 * dance; }
-  if (pose.point) { rArmX = rArmX * (1 - pose.point) - 1.5 * pose.point; }
+  if (pose.point) { rArmX = rArmX * (1 - pose.point) - (1.5 + 0.2 * Math.max(0, Math.sin(t * 7.5)) ** 3) * pose.point; }
   if (pose.wave) { rArmX = rArmX * (1 - pose.wave) - 2.9 * pose.wave; rArmZ = rArmZ * (1 - pose.wave) + (0.35 + Math.sin(t * 12) * 0.35) * pose.wave; }
   if (pose.phone) { rArmX = rArmX * (1 - pose.phone) - 2.2 * pose.phone; rArmZ = rArmZ * (1 - pose.phone) - 0.55 * pose.phone; }
   if (pose.facepalm) { rArmX = rArmX * (1 - pose.facepalm) - 2.5 * pose.facepalm; rArmZ = rArmZ * (1 - pose.facepalm) - 0.85 * pose.facepalm; }
