@@ -436,9 +436,38 @@
  {
   "key": "klar",
   "who": "A",
-  "text": "Er muss nicht niesen. Er muss jubeln!",
+  "text": "Da wurde mir klar:",
   "file": "stadt/e13/vo/klar.wav",
-  "dur": 1.79,
+  "dur": 0.689,
+  "words": [
+   {
+    "w": "da",
+    "s": 0.021,
+    "e": 0.094
+   },
+   {
+    "w": "wurde",
+    "s": 0.124,
+    "e": 0.255
+   },
+   {
+    "w": "mir",
+    "s": 0.284,
+    "e": 0.386
+   },
+   {
+    "w": "klar",
+    "s": 0.43,
+    "e": 0.635
+   }
+  ]
+ },
+ {
+  "key": "jubeln",
+  "who": "A",
+  "text": "Er muss jubeln!",
+  "file": "stadt/e13/vo/jubeln.wav",
+  "dur": 0.813,
   "words": [
    {
     "w": "er",
@@ -448,32 +477,12 @@
    {
     "w": "muss",
     "s": 0.153,
-    "e": 0.285
-   },
-   {
-    "w": "nicht",
-    "s": 0.328,
-    "e": 0.504
-   },
-   {
-    "w": "niesen",
-    "s": 0.547,
-    "e": 0.882
-   },
-   {
-    "w": "er",
-    "s": 1.012,
-    "e": 1.085
-   },
-   {
-    "w": "muss",
-    "s": 1.129,
-    "e": 1.29
+    "e": 0.314
    },
    {
     "w": "jubeln",
-    "s": 1.348,
-    "e": 1.728
+    "s": 0.372,
+    "e": 0.752
    }
   ]
  },
