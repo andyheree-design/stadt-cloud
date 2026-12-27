@@ -132,7 +132,11 @@ else:
         dw = re.search(r"^##[^\n]*Dowody[^\n]*\n(.*?)(?=^## |\Z)", t, re.M | re.S)
         nd = len(re.findall(r"^\s*[-*]\s+.*\d", dw.group(1), re.M)) if dw else 0
         if nd < 3: zle("B-28", f"{docs[0].name}: sekcja „## Dowody” ma {nd} referencji z liczbami (min. 3)")
-        scr = Path.home() / f"JARVIS-STUDIO/output/stadt/{ep}/script.txt"
+        scr = Path.home() / f"JARVIS-STUDIO/output/stadt/{ep}/script.txt"; scc = scr.with_name("script_check.txt")
+        if scr.exists() and scc.exists():  # wersja z PLANT/TWIST/LOVED: ocena na niej, ale tylko gdy słowa są te same co w nagraniu (mem może przecinać zdanie)
+            wl = lambda q: sorted(re.findall(r"\w+", " ".join(l for l in q.read_text(encoding="utf-8").splitlines() if not re.match(r"[A-Z_]+:", l)).lower()))
+            if wl(scr) != wl(scc): zle("B-28", "script_check.txt ma inne słowa niż script.txt")
+            else: scr = scc
         if not scr.exists(): zle("B-28", f"brak {scr} (scenariusz dla story_check.py)")
         else:
             r28 = subprocess.run([sys.executable, str(ROOT / "tools/story_check.py"), str(scr)], capture_output=True, text=True, encoding="utf-8", errors="replace")

@@ -99,8 +99,13 @@ def wz_decke():  # sufit z belkami i ściany boczne salonu
     box(5.4, .1, 6.2, "#fff4dc", (0, 3.05, .95), m="putz", rad=.01); [box(.2, .2, 6.0, "#8a5a34", (-2.0 + i, 2.93, .95), m="lackholz", rad=.02) for i in range(5)]
     for e in (-1, 1):
         box(.1, 3.0, 6.0, "#f7dfae", (e * 2.62, 1.5, 1), m="putz", rad=.01); box(.06, .62, 6.0, "#8a5a34", (e * 2.55, .31, 1), m="lackholz", rad=.012); box(.1, .06, 6.0, "#a56f42", (e * 2.55, .64, 1), m="lackholz", rad=.015); [box(.012, 2.2, .1, "#efc98a", (e * 2.565, 1.78, -1.7 + i * .35), m="papier", rad=.003, seg=1) for i in range(14)]
+def schein(): box(.26, .006, .13, "#63c678", m="papier", rad=.002, seg=1); box(.05, .008, .132, "#fff3cf", m="papier", rad=.001, seg=1); zyl(.032, .009, "#d9f5dc", (.075, 0, 0), m="papier", n=18, fase=.001); zyl(.032, .009, "#d9f5dc", (-.075, 0, 0), m="papier", n=18, fase=.001)
+def traene(): dreh([(0, -.2), (.12, -.16), (.17, -.04), (.13, .08), (.05, .22), (0, .32)], "#7fd0ff", m="lack", n=24)
+def scholle():  # wyrwana ziemia pod lecącym stadionem
+    R = random.Random(3); dreh([(23.6, 0), (22.8, -1.0), (17, -2.0), (9, -2.9), (3, -3.6), (0, -3.8)][::-1], "#8a5a3a", m="stein", n=60)
+    for i in range(150): a = R.random() * 6.28; r = 3 + 19.5 * math.sqrt(R.random()); ball(.7 + R.random() * 1.2, R.choice(["#7c4f32", "#96653f", "#6b4229", "#a3907c"]), (cos(a) * r, -.6 - 2.8 * (1 - r / 23.6), sin(a) * r), (i, i, 0), m="stein", s=(1, .7, 1), sub=2, rau=.12, seed=i)
 def truemmer():  # krater po domu: gruz, cegły, belki
     R = random.Random(8); dreh([(0, .0), (1.5, .015), (2.0, .16), (2.5, .1), (3.0, 0), (0, -.02)], "#7a6a5c", m="stein", n=48)
     for i in range(90): a = R.random() * 2 * PI; r = 1.7 + R.random() * 1.3; q = R.random(); box(.24, .11, .12, R.choice(["#c4573c", "#b04a32", "#d8694a"]), (sin(a) * r, .1 + q * .12, cos(a) * r), (R.random() * 2, R.random() * 3, R.random()), m="stein", rad=.012, seg=1) if i % 4 else box(.09, .09, .5 + q * .5, "#8a5a34", (sin(a) * r, .14 + q * .1, cos(a) * r), (R.random() * .8, R.random() * 3, 0), m="holz", rad=.01, seg=1)
-M.MOD.clear(); M.MOD.update({n: globals()[n] for n in "stadion anzeige lafette kanonenrohr geldberg hai haikiefer doener handy sessel strick schal wolle mikro alarm stueck wz_decke wz_boden wz_wand wz_schrank wz_lampe truemmer".split()})
+M.MOD.clear(); M.MOD.update({n: globals()[n] for n in "stadion anzeige lafette kanonenrohr geldberg hai haikiefer doener handy sessel strick schal wolle mikro alarm stueck schein traene scholle wz_decke wz_boden wz_wand wz_schrank wz_lampe truemmer".split()})
 if __name__ == "__main__": M.alle()

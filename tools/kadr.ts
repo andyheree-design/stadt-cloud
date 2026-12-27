@@ -4,6 +4,10 @@
 import * as THREE from "three";
 import fs from "fs";
 import { placeCam, heads, captionY, TOP_MAX } from "../src/videos/stadt/kadrAuto";
+import { personen, groesse, Person } from "./personen";
+const HB = new THREE.Vector3();
+/** głowa osoby z props(): te same miary co heads(), ale z pełnym przekształceniem (siedzi, leci, obraca się) */
+const kopfP = (P: Person) => { const c = HB.set(0, 0.924, 0).applyMatrix4(P.m).clone(), k = groesse(P), y = (q: number) => new THREE.Vector3(c.x, c.y + q * k, c.z).project(cam).y, vorne = c.clone().applyMatrix4(cam.matrixWorldInverse).z < 0, v = c.clone().project(cam); return { c: P.c + "*", x: v.x, y: v.y, top: y(0.236), h: (y(0.236) - y(-0.124)) / 2, front: vorne }; };
 const ep = process.argv[2] ?? "e06", legacy = process.argv.includes("--bez-auto"), ep9 = Number(ep.replace(/\D/g, "")) >= 9; // E09+: napis na S.capY ?? 0.65, nie z captionY
 // // --bez-auto: stary renderer (E05)
 const TL = JSON.parse(fs.readFileSync(`public/stadt/${ep}/timeline.json`, "utf8"));
@@ -19,16 +23,16 @@ for (const id of [...new Set((TL.shots as { id: string }[]).map((s) => s.id))]) 
   if (S.town?.dz !== undefined || S.noCars8) for (const u of [0, 0.5, 1]) { const c = S.cam.fn ? S.cam.fn(u) : S.cam, x = c.p[0], z = c.p[2] + (S.town?.dz ?? 0), y = c.p[1];
     const park = x < 0 && z < -33.5 && z > -51, brama = z < -40.6 && z > -43.4;
     if (Math.abs(x) > 3.2 && y < 17 && z < 21 && z > -117 && !(park && (brama || x > -3.3))) F(id + "b", `B-43 ${id}: kamera w budynku/ogrodzeniu (x ${x.toFixed(1)}, y ${y.toFixed(1)}, z ${z.toFixed(1)})`); }
-  const acts = S.acts ?? []; if (!acts.length) { W(id + "p", `B-19 ${id}: ujęcie bez postaci (tylko rekwizyt) — sprawdź na arkuszu, czy pokazuje to, o czym mowa`); continue; }
+  const acts = S.acts ?? [], shT = (TL.shots as any[]).find((s) => s.id === id), pf = (u: number) => personen(S, u, Math.round(shT.s + u * (shT.e - shT.s))); if (!acts.length && ![0.1, 0.5, 0.9].some((u) => pf(u).length)) { W(id + "p", `B-19 ${id}: ujęcie bez postaci (tylko rekwizyt) — sprawdź na arkuszu, czy pokazuje to, o czym mowa`); continue; }
   const wide = WIDE.test(id) || S.town?.wide || S.kadr === "plan";
   const capY = ep9 ? (S.capY ?? 0.65) : legacy ? 0.6 : (placeCam(cam, { ...S.cam }, 0.5, acts), captionY(cam, acts, 0.5));
   for (const u of [0.1, 0.5, 0.9]) {
     placeCam(cam, legacy ? { ...S.cam, noAuto: true } : S.cam, u, acts);
-    const hs = heads(cam, acts, u);
+    const hs = [...heads(cam, acts, u), ...pf(u).map(kopfP).filter((h) => h.front && Math.abs(h.x) <= 1 && Math.abs(h.y) <= 1)];
     if (dbg?.test(id)) hs.forEach((h) => console.log("dbg", id, u, h.c, "x", h.x.toFixed(2), "y", h.y.toFixed(2), "top", h.top.toFixed(2), "h", h.h.toFixed(3), "fov", cam.fov.toFixed(1), "cap", capY));
     if (!hs.length) { F(id + "0", `B-19 ${id}: żadna postać nie jest w kadrze`); continue; }
     const main = hs.reduce((a, b) => (b.h > a.h ? b : a));
-    for (const h of hs) if (h.h > 0.03 && h.top > TOP_MAX + 0.02) F(id + "t", `B-18 ${id}: ${h.c} — brak zapasu nad głową / ucięta (top ${h.top.toFixed(2)})`);
+    for (const h of hs) if (!h.c.endsWith("*") && h.h > 0.03 && h.top > TOP_MAX + 0.02) F(id + "t", `B-18 ${id}: ${h.c} — brak zapasu nad głową / ucięta (top ${h.top.toFixed(2)})`);
     if (main.h > 0.32) F(id + "s", `B-18 ${id}: twarz ${main.c} za duża (${(main.h * 100).toFixed(0)}% kadru) — ucięta`);
     if (!wide && Math.abs(main.x) > 0.8 && main.h > 0.03) F(id + "x", `B-19 ${id}: główna postać ${main.c} na krawędzi (x ${main.x.toFixed(2)})`);
     if (main.h < 0.022 && !wide) F(id + "m", `B-19 ${id}: postacie za małe (głowa ${(main.h * 100).toFixed(1)}% kadru)`);
@@ -57,7 +61,7 @@ const bienen = (e: any, M: THREE.Matrix4, out: { m: THREE.Matrix4; s: number }[]
   return bienen(q.children, e.type === "group" ? M.clone().multiply(new THREE.Matrix4().makeTranslation(v(q.position))) : M, out); };
 if (Number(ep.replace(/\D/g, "")) >= 11) { const alle: string[] = []; for (const s of TL.shots as { id: string; s: number; e: number }[]) { const S = SH[s.id]; if (!S || S.kadr === "plan" || WIDE.test(s.id)) continue; const f = Math.round((s.s + s.e) / 2), acts = typeof S.acts === "function" ? S.acts(0.5) : S.acts ?? []; placeCam(cam, S.cam, 0.5, acts); cam.updateMatrixWorld();
   const h = (p: THREE.Vector3, H: number) => { const d = -p.clone().applyMatrix4(cam.matrixWorldInverse).z; return d > 0 ? H / (2 * d * Math.tan((cam.fov * Math.PI) / 360)) : 0; };
-  const B = (S.props ? bienen(S.props(0.5, f / 60, f, f / 60), new THREE.Matrix4().makeTranslation(0, 300, 0), []) : []).map((b) => h(new THREE.Vector3().setFromMatrixPosition(b.m), 1.65 * b.s)), A = acts.map((a: any) => h(new THREE.Vector3(...(a.p as [number, number, number])), 1.16));
+  const B = (S.props ? bienen(S.props(0.5, f / 60, f, f / 60), new THREE.Matrix4().makeTranslation(0, 300, 0), []) : []).map((b) => h(new THREE.Vector3().setFromMatrixPosition(b.m), 1.65 * b.s)), A = [...acts.map((a: any) => h(new THREE.Vector3(...(a.p as [number, number, number])), 1.16)), ...personen(S, 0.5, f).map((P) => h(new THREE.Vector3().setFromMatrixPosition(P.m), 1.16 * groesse(P)))];
   if (S.props) for (const u of [0.35, 0.7]) { const fu = Math.round(s.s + u * (s.e - s.s)); placeCam(cam, S.cam, u, acts); cam.updateMatrixWorld(); for (const b of bienen(S.props(u, fu / 60, fu, fu / 60), new THREE.Matrix4().makeTranslation(0, 300, 0), [])) { const c = new THREE.Vector3().setFromMatrixPosition(b.m), d = -c.clone().applyMatrix4(cam.matrixWorldInverse).z, x = c.project(cam).x, halb = (0.32 * b.s) / (d * Math.tan((cam.fov * Math.PI) / 360) * cam.aspect); if (d > 0 && Math.abs(x) + halb > 1) F(s.id + "65", `B-19 ${s.id}: pszczoła ucięta krawędzią (x ${x.toFixed(2)}, u=${u})`); } }
   const g = Math.max(0, ...B, ...A); alle.push(`${s.id} ${(g * 100).toFixed(0)}`); if (g < 0.45) F(s.id + "64", `B-64 ${s.id}: postacie za małe (największa ${(g * 100).toFixed(0)} % kadru, ma być ≥ 45 %)`); }
   if (process.env.KDBG) console.log("B-64 wielkość:", alle.join(", ")); }

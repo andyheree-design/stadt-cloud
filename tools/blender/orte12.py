@@ -11,10 +11,10 @@ def palme(x, z, h, a):
     for i in range(9):
         w = i * 2 * PI / 9 + x; P = [(t[0] + cos(w) * 1.5 * s, t[1] + .5 * s - 1.25 * s * s, t[2] + sin(w) * 1.5 * s) for s in (0, .25, .5, .75, 1)]; rohr(P, .025, "#3a8f3c", m="blatt", k=6)
         for j in range(1, 9):
-            s = j / 8; q = (t[0] + cos(w) * 1.5 * s, t[1] + .5 * s - 1.25 * s * s, t[2] + sin(w) * 1.5 * s); [box(.05, .015, .42 * (1.1 - s * .7), ("#4bb04a", "#5cc454")[j % 2], (q[0] - sin(w) * e * .16, q[1] - .06, q[2] + cos(w) * e * .16), (e * .4, -w, 0), m="blatt", rad=.004, seg=1) for e in (-1, 1)]
+            s = j / 8; q = (t[0] + cos(w) * 1.5 * s, t[1] + .5 * s - 1.25 * s * s, t[2] + sin(w) * 1.5 * s); [box(.15, .02, .62 * (1.12 - s * .6), ("#4bb04a", "#5cc454")[j % 2], (q[0] - sin(w) * e * .24, q[1] - .08, q[2] + cos(w) * e * .24), (e * .4, -w, 0), m="blatt", rad=.004, seg=1) for e in (-1, 1)]
     [ball(.1, "#7a4a24", (t[0] + .13 * cos(i * 2.1), t[1] - .08, t[2] + .13 * sin(i * 2.1)), m="keramik", sub=3) for i in range(3)]
 def ort_strand():
-    R = random.Random(5); dreh([(0, -.02), (9, -.02), (12, -.25), (0, -.25)], "#f4d795", m="putz", n=60); box(80, .05, 60, "#22a7dc", (0, -.09, -34), m="glas", rad=.01, seg=1); [box(16 + i * 3, .03, .16 + .03 * i, "#f4fdff", ((i % 2) * 1.5, -.045 + .004 * i, -4.2 - i * 1.5), (0, .03 * (-1) ** i, 0), m="putz", rad=.014, seg=1) for i in range(6)]
+    R = random.Random(5); dreh([(0, -.02), (9, -.02), (12, -.25), (0, -.25)], "#ffeab8", m="putz", n=60); box(80, .05, 60, "#22a7dc", (0, -.09, -34), m="glas", rad=.01, seg=1); [box(16 + i * 3, .03, .16 + .03 * i, "#f4fdff", ((i % 2) * 1.5, -.045 + .004 * i, -4.2 - i * 1.5), (0, .03 * (-1) ** i, 0), m="putz", rad=.014, seg=1) for i in range(6)]
     palme(-2.7, -1.6, 4.4, .7); palme(2.9, -2.3, 5.0, -.8); palme(-4.6, -3.0, 3.7, -.6)
     for x, z, c in ((-1.95, -.6, 0), (2.15, -.9, 1)):  # parasol i leżak
         zyl(.03, 2.0, "#ffffff", (x, 1.0, z), m="metall", n=12)
