@@ -10,6 +10,8 @@ if C:  # odcinek z wlasnym okrzykiem zamiast Huss: tak samo min. 2 trafienia w o
     F, wynik = T["fps"], []
     for nr, slowo, ok in ((0, C["start"], lambda l: l["s"] / F <= 8), (-1, C["final"], lambda l: l["s"] / F >= T["frames"] / F - 10)):
         L = [l for l in g.chant_linie(T, slowo) if ok(l)]; l = L[nr] if L else None
+        if l and slowo in T.get("klang", {}):  # E13: „SIUUU” to okrzyk, nie słowo: zamiast Whispera zgodność fali z oryginalną próbką, kontrola na wszystkich kwestiach lektora
+            r = g.klang(p, T, l); print(f"KLANG {slowo} @{l['s'] / F:.2f} s: zgodność {r[0]:.2f} (min. {g.KLANG_MIN}), lektor najwyżej {r[1]:.2f}"); wynik.append(g.klang_ok(r)); continue
         wynik.append(l and g.slychac(p, l["s"] / F, l["e"] / F, g.wzorzec(slowo), 1 if " " in slowo else 2, ("small", "medium"))); print(f"CHANT {slowo}: {wynik[-1]}")
         if " " in slowo:  # kontrola: w kwestii lektora słowo-klucz NIE może zostać wykryte, inaczej test nic nie znaczy
             k = next(x for x in T["lines"] if x["art"] == "lektor" and x["s"] / F > 3); falsz = g.slychac(p, k["s"] / F, k["e"] / F, g.wzorzec(slowo), 1, ("small",)); print(f"  kontrola @{k['s'] / F:.2f} s: {falsz}"); wynik.append(not falsz)

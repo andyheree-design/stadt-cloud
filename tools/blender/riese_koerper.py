@@ -30,12 +30,14 @@ def hals(q):  # koszulka przy szyi leży na popiersiu głowy, brzeg siatki schow
     for i in np.where((d < 1.7) & (q[:, 2] > KM[2] - 3) & (np.abs(q[:, 0]) < 5))[0]:
         h = HT.find_nearest(Vector(q[i]))
         if h[0] is None: continue
-        n_ = h[1]; n_ = n_ if n_.dot(h[0] - Vector((0, KM[1], KM[2] - 2))) > 0 else -n_; z = np.array(h[0] + n_ * (.07 if d[i] > .12 else .07 - min(.35, (.12 - d[i]) * 1.2))); g = float(ss(d[i], 1.7, .5)) * float(ss(q[i, 2], hoehe[i] - 2.6, hoehe[i] - 1.2)); q[i] = q[i] * (1 - g) + z * g
+        n_ = h[1]; n_ = n_ if n_.dot(h[0] - Vector((0, KM[1], KM[2] - 2))) > 0 else -n_; z = np.array(h[0] + n_ * (.07 if d[i] > .32 else .07 - min(.4, (.32 - d[i]) * .9))); g = float(ss(d[i], 1.7, .5)) * float(ss(q[i, 2], hoehe[i] - 2.6, hoehe[i] - 1.2)); q[i] = q[i] * (1 - g) + z * g
     return q
 def pose(p, warm, wa, bein):  # ramiona wokół barku, nogi wokół biodra; wa = waga ramienia
     p = p.copy(); sg = np.sign(p[:, 0]); x, z = np.abs(p[:, 0]) - .2, p[:, 2] - 1.37; a = math.radians(warm) * wa; p[:, 0] = sg * (.2 + x * np.cos(a) - z * np.sin(a)); p[:, 2] = 1.37 + x * np.sin(a) + z * np.cos(a)
     wb = ss(Z, .9, .8) * (~arm); x, z = np.abs(p[:, 0]) - .09, p[:, 2] - .9; a = math.radians(bein) * wb; q = p.copy(); q[:, 0] = sg * (.09 + x * np.cos(a) - z * np.sin(a)); q[:, 2] = .9 + x * np.sin(a) + z * np.cos(a); return q
 WA = ss(AX, .15, .235) * np.where(arm | (Z > 1.2), 1, 0); keep = (Z < 1.392 - (Y < 0) * .03 * np.exp(-(X / .05) ** 2) + .002) | (AX > .13); keep &= Z < 1.45
+_w = welt(B); _w0 = np.arctan2(_w[:, 1] - KM[1], _w[:, 0] - KM[0]); _wk = np.arctan2(KR[:, 1] - KM[1], KR[:, 0] - KM[0]); _od = np.argsort(_wk); RAND = np.hypot(_w[:, 0] - KM[0], _w[:, 1] - KM[1]) - np.interp(_w0, _wk[_od], np.hypot(KR[:, 0] - KM[0], KR[:, 1] - KM[1])[_od], period=2 * math.pi)
+RH = np.interp(_w0, _wk[_od], KR[_od, 2], period=2 * math.pi); keep |= (RAND > -.2) & (_w[:, 2] < RH + .1) & (Z > 1.3) & (Z < 1.5) & ~arm; keep &= ~((_w[:, 2] > RH + .25) & (RAND < .6) & (Z > 1.3))
 idx = -np.ones(n, int); idx[keep] = np.arange(keep.sum()); FF = [[idx[i] for i in f] for f in F if all(keep[i] for i in f)]; mw = np.where(schuh > .5, 2, np.where((hemd + hose + stutz) > .5, 1, 0)); FM = [int(np.median([mw[i] for i in f])) for f in F if all(keep[i] for i in f)]
 def netz(name, P, faces, col, mats, fm, keys={}):
     m = bpy.data.meshes.new(name); m.from_pydata(P.tolist(), [], [list(map(int, f)) for f in faces]); a = m.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); a.data.foreach_set("color", np.c_[np.clip(col, 0, 1), np.ones(len(P))].ravel()); m.color_attributes.active_color = a; [m.materials.append(bpy.data.materials.get(k) or bpy.data.materials.new(k)) for k in mats]; m.polygons.foreach_set("material_index", fm); m.polygons.foreach_set("use_smooth", [True] * len(faces)); u = m.uv_layers.new(name="UV"); lo = np.empty(len(m.loops), int); m.loops.foreach_get("vertex_index", lo); u.data.foreach_set("uv", np.c_[P[:, 0] * .35 + P[:, 1] * .2, P[:, 2] * .35][lo].ravel()); o = bpy.data.objects.new(name, m); S.collection.objects.link(o)
@@ -55,7 +57,12 @@ def sieben(seite, gr, z0):  # cyfra na materiale: siatka punktów wewnątrz „7
                 q.append(idx_[k])
             fa.append(q)
     P = np.array(P); return netz("n7" + ("v" if seite < 0 else "h"), welt(P), fa, np.tile(lin("#f2c230"), (len(P), 1)), ["k_stoff"], [0] * len(fa))
-o7 = [sieben(-1, .15, 1.19), sieben(1, .24, 1.17)]; bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in [kp] + o7]; bpy.context.view_layer.objects.active = kp
+def unterlage():  # podkład koszulki z nieobciętego popiersia: zamyka każdą szczelinę między szyją a barkiem (B-78)
+    V, G = PO["v"], PO["f"]; w0 = np.arctan2(V[:, 1] - KM[1], V[:, 0] - KM[0]); d = np.hypot(V[:, 0] - KM[0], V[:, 1] - KM[1]) - np.interp(w0, _wk[_od], np.hypot(KR[:, 0] - KM[0], KR[:, 1] - KM[1])[_od], period=2 * math.pi); hz = np.interp(w0, _wk[_od], KR[_od, 2], period=2 * math.pi)
+    g = (d > np.where(np.abs(V[:, 0]) > .85, .1, .26)) & (d < 1.6) & (V[:, 2] < hz + np.where(np.abs(V[:, 0]) > .95, .5, -.02)) & (V[:, 2] > KM[2] - 3); fa = [list(dict.fromkeys(q)) for q in G.tolist() if g[q].all()]; nr = sorted({i for q in fa for i in q}); um = {k: i for i, k in enumerate(nr)}; N = np.zeros_like(V)
+    for q in fa: n = np.cross(V[q[1]] - V[q[0]], V[q[2]] - V[q[0]]); N[q] += n
+    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; print("PODKLAD", len(nr), "punktów"); return netz("podklad", V[nr] + N[nr] * .035, [[um[i] for i in q] for q in fa], np.tile(lin("#b81a28"), (len(nr), 1)), ["k_stoff"], [0] * len(fa))
+o7 = [unterlage(), sieben(-1, .15, 1.19), sieben(1, .24, 1.17)]; bpy.ops.object.select_all(action="DESELECT"); [o.select_set(True) for o in [kp] + o7]; bpy.context.view_layer.objects.active = kp
 bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, "riese_koerper.glb"), export_format="GLB", use_selection=True, export_yup=True, export_vertex_color="ACTIVE", export_animations=False, export_morph=True, export_morph_normal=True); print("MODELL", len(kp.data.vertices), os.path.getsize(os.path.join(OUT, "riese_koerper.glb")) // 1024, "kB", f"{time.time() - T0:.0f} s", flush=True)
 if ARG:
     with bpy.data.libraries.load(os.path.join(ROOT, "out", "riese.blend")) as (a, b): b.objects = [x for x in a.objects if x.split(".")[0] in ("haut", "schlund", "haar", "locken", "zahn", "braue0", "braue1", "stoff", "auge")]

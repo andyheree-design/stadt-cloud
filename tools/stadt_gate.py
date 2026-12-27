@@ -17,6 +17,18 @@ def chant_linie(T, slowo):
     n = lambda s: re.sub(r"[^\wäöüß]", "", s.lower())
     return [l for l in sorted(T["lines"], key=lambda l: l["s"]) if l.get("art") == "okrzyk" and l.get("words") and ([n(w["t"]) for w in l["words"]] == slowo.lower().split() if " " in slowo else all(n(w["t"]) == slowo.lower() for w in l["words"]))]
 
+KLANG_MIN = 0.6
+def klang(p, T, l):
+    # dopasowanie fali: (zgodność okna okrzyku z oryginałem, najwyższa zgodność w kwestiach lektora); 1 = sama próbka, 0,6 = co najmniej 36 % energii okna
+    import numpy as np
+    from scipy.signal import fftconvolve
+    F, w = T["fps"], pcm(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", T["klang"][l["key"]]), 0, 60); w = w - w.mean()
+    def ncc(s, e, w):
+        x = pcm(p, max(0, s - .3), e - s + .6); w = w[:max(1600, len(x) - 10)]
+        return float((np.abs(fftconvolve(x, w[::-1], "valid")) / (np.sqrt(np.maximum(fftconvolve(x * x, np.ones(len(w)), "valid"), 1e-9)) * np.linalg.norm(w) + 1e-9)).max()) if len(x) > len(w) else 0.0
+    return ncc(l["s"] / F, l["e"] / F, w), max(ncc(k["s"] / F, k["e"] / F, w) for k in T["lines"] if k["art"] == "lektor")
+def klang_ok(r): return r[0] >= KLANG_MIN and r[1] < KLANG_MIN / 2
+
 def slychac(p, s, e, rx, ile, modele):
     # okno = tylko sam okrzyk; ile = minimalna liczba trafień
     for mid in modele:
@@ -148,7 +160,7 @@ def check(p):
         # te same dwa miejsca co Huss: pierwsze 8 s i ostatnie 10 s
         F = T["fps"]; best = _best_model_id(); mod = ["small"] + ([best] if best != "small" else [])
         for gdzie, slowo, wybor in (("start", T["chant"]["start"], lambda L: next((l for l in L if l["s"] / F <= 8), None)), ("puenta", T["chant"]["final"], lambda L: next((l for l in L[::-1] if l["s"] / F >= dur - 10), None))):
-            l = wybor(chant_linie(T, slowo)); t = l and slychac(p, l["s"] / F, l["e"] / F, wzorzec(slowo), 1, mod)
+            l = wybor(chant_linie(T, slowo)); q = l and slowo in T.get("klang", {}) and klang(p, T, l); t = (f"zgodność z oryginałem {q[0]:.2f}" if klang_ok(q) else None) if q else l and slychac(p, l["s"] / F, l["e"] / F, wzorzec(slowo), 1, mod)
             if t: info.append(f"„{slowo}” {gdzie} @{l['s'] / F:.2f} s: {t[:40]}")
             else: errs.append(f"okrzyk „{slowo}” NIESŁYSZALNY ({gdzie}: {'pierwsze 8 s' if gdzie == 'start' else 'ostatnie 10 s'}, Whisper)")
         return errs, info

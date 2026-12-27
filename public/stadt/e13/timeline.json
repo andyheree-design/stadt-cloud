@@ -8,6 +8,14 @@
   "start": "siu",
   "final": "siu"
  },
+ "klang": {
+  "siu": 1,
+  "siu1": "tools/builder/sfx/e13_siu1.wav",
+  "siu2": "tools/builder/sfx/e13_siu2.wav",
+  "siu3": "tools/builder/sfx/e13_siu3.wav",
+  "siu4": "tools/builder/sfx/e13_siu4.wav",
+  "siu5": "tools/builder/sfx/e13_siu5.wav"
+ },
  "lines": [
   {
    "line": 1,
