@@ -95,8 +95,12 @@ def wz_schrank():  # witryna z pucharami „ungeschlagen”
         for i in range(4):
             with mit((-.51 + i * .34, y, .04)): s = .8 + ((i * 7 + j * 3) % 4) * .07; dreh([(0, 0), (.075 * s, 0), (.075 * s, .05), (.02, .07), (.018, .13), (.05 * s, .17), (.095 * s, .27 * s), (.1 * s, .33 * s), (.085 * s, .33 * s), (.03, .2), (0, .2)], (GOLD, "#dfe4ec", GOLD, "#e0975a")[(i + j) % 4], m="metall", n=26); [torus(.045 * s, .009, GOLD, (e * .105 * s, .26 * s, 0), m="metall", n=20, k=6) for e in (-1, 1)]
 def wz_lampe(): dreh([(0, 0), (.18, 0), (.18, .03), (.03, .05), (.022, 1.4), (0, 1.4)], "#c9973c", m="metall", n=32); dreh([(.3, 1.3), (.17, 1.68), (.16, 1.68), (.285, 1.3)], "#ffe9b0", m="leucht", n=36); [ball(.02, ROT, (sin(i * PI / 7) * .3, 1.28, cos(i * PI / 7) * .3), m="stoff", sub=2) for i in range(14)]
+def wz_decke():  # sufit z belkami i ściany boczne salonu
+    box(5.4, .1, 6.2, "#fff4dc", (0, 3.05, .95), m="putz", rad=.01); [box(.2, .2, 6.0, "#8a5a34", (-2.0 + i, 2.93, .95), m="lackholz", rad=.02) for i in range(5)]
+    for e in (-1, 1):
+        box(.1, 3.0, 6.0, "#f7dfae", (e * 2.62, 1.5, 1), m="putz", rad=.01); box(.06, .62, 6.0, "#8a5a34", (e * 2.55, .31, 1), m="lackholz", rad=.012); box(.1, .06, 6.0, "#a56f42", (e * 2.55, .64, 1), m="lackholz", rad=.015); [box(.012, 2.2, .1, "#efc98a", (e * 2.565, 1.78, -1.7 + i * .35), m="papier", rad=.003, seg=1) for i in range(14)]
 def truemmer():  # krater po domu: gruz, cegły, belki
     R = random.Random(8); dreh([(0, .0), (1.5, .015), (2.0, .16), (2.5, .1), (3.0, 0), (0, -.02)], "#7a6a5c", m="stein", n=48)
     for i in range(90): a = R.random() * 2 * PI; r = 1.7 + R.random() * 1.3; q = R.random(); box(.24, .11, .12, R.choice(["#c4573c", "#b04a32", "#d8694a"]), (sin(a) * r, .1 + q * .12, cos(a) * r), (R.random() * 2, R.random() * 3, R.random()), m="stein", rad=.012, seg=1) if i % 4 else box(.09, .09, .5 + q * .5, "#8a5a34", (sin(a) * r, .14 + q * .1, cos(a) * r), (R.random() * .8, R.random() * 3, 0), m="holz", rad=.01, seg=1)
-M.MOD.clear(); M.MOD.update({n: globals()[n] for n in "stadion anzeige lafette kanonenrohr geldberg hai haikiefer doener handy sessel strick schal wolle mikro alarm stueck wz_boden wz_wand wz_schrank wz_lampe truemmer".split()})
+M.MOD.clear(); M.MOD.update({n: globals()[n] for n in "stadion anzeige lafette kanonenrohr geldberg hai haikiefer doener handy sessel strick schal wolle mikro alarm stueck wz_decke wz_boden wz_wand wz_schrank wz_lampe truemmer".split()})
 if __name__ == "__main__": M.alle()

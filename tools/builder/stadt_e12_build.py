@@ -10,7 +10,7 @@ D = json.load(open(os.path.join(E, "plan.json"), encoding="utf-8")); vo = {x["ke
 P = D["plan"]; sec = D["dauer"]; TOTAL = fr(sec); assert D["bpm"] == BPM; PH = D["phase"]  # początek siatki uderzeń
 # słowa mema: (początek w próbce s, słowo); „egal” zawsze z plan.json (na uderzeniu)
 KURZ = [(.04, "Is"), (.34, "mir"), (None, "egal!")]
-MEMW = {"trink": [(.06, "Keine"), (.68, "Trinkgeld,"), (1.42, "is"), (1.68, "mir"), (None, "egal!")], "geld": [(.08, "Keine"), (.72, "Geld,"), (1.40, "is"), (1.66, "mir"), (None, "egal!")]}
+MEMW = {"ismir": [(.06, "Is"), (.34, "mir…")]}  # finał: Oma urywa w pół zdania
 
 lines, shouts, bumm = [], [], []
 for p in P:
