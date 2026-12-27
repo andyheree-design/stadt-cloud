@@ -7,7 +7,7 @@ import { useThree } from "@react-three/fiber";
 import { fredoka, fontsReady } from "./fonts";
 import { R6, CAST, R6Look } from "./R6";
 import { Fx } from "./Fx";
-import { Caption, Word } from "./Caption";
+import { CaptionVorbild, gruppen, Word } from "./Caption";
 import { Crowd } from "./Crowd";
 import { placeCam } from "./kadrAuto";
 import { SHOTS_E11, Spec11, Act11 } from "./e11Shots";
@@ -20,6 +20,7 @@ import "./StadtE08"; // B-49: podmiana NaN/Inf w opaque_fragment
 import TL from "../../../public/stadt/e11/timeline.json";
 
 export const STADT_E11_FRAMES = TL.frames;
+const GRUPPEN = gruppen(TL.lines);
 const WORDS: Word[] = TL.lines.flatMap((l: any) => l.words.map((w: any) => ({ t: w.t, s: w.s, e: w.e, ...(l.art === "okrzyk" ? { c: "#ff4a3d" } : l.art === "original" ? { c: "#ffae1f" } : {}) })));
 const jit = (f: number) => (Math.floor(f / 4) % 2 ? 6 : 4);
 const sayLvl = (f: number) => { const w = WORDS.find((x) => f >= x.s && f < x.e); return w ? Math.round(1 + 3 * Math.abs(Math.sin(((f - w.s) / Math.max(1, w.e - w.s)) * Math.PI * Math.max(1, (w.t.match(/[aeiouyäöü]+/gi) ?? []).length)))) : 0; };
@@ -47,7 +48,7 @@ export const StadtE11: React.FC = () => {
       </group>
       <Fx focus={foc} bokeh={foc ? S.bokeh ?? 1.1 : 0} aoRadius={0.8} ao={1.5} bright={-0.02} contrast={0.1} sat={0.22} vignette={0} grain={0} ca={0} bloom={0.4} bloomThr={0.88} />
     </ThreeCanvas>}
-    <Caption words={WORDS} y={S.capY ?? 0.65} size={96} color="#f3ff2e" font={fredoka} stroke={14} big={/^(abstechen|shampoo)/i} />
+    <CaptionVorbild g={GRUPPEN} y={S.capY ?? 0.646} />
     {f >= (TL.marken as any).aus && <AbsoluteFill style={{ background: "#07060f" }} />}
     {(TL as any).audio ? <Audio src={staticFile((TL as any).audio)} /> : null}
   </AbsoluteFill>;

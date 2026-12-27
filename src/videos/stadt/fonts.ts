@@ -16,6 +16,7 @@ const load = (family: string, file: string, weight: string): string => {
 };
 
 export const poppins = load("Poppins Local", "Poppins-800.woff2", "800");
+export const montserrat = load("Montserrat Local", "Montserrat-Black.ttf", "900");
 export const nunito = load("Nunito Local", "Nunito-900.woff2", "900");
 // alias pod starą nazwą: tekstury canvas w Locations.tsx piszą fontem 'Nunito'
 load("Nunito", "Nunito-900.woff2", "700 900");
