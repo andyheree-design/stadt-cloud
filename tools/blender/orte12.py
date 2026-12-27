@@ -14,7 +14,7 @@ def palme(x, z, h, a):
             s = j / 8; q = (t[0] + cos(w) * 1.5 * s, t[1] + .5 * s - 1.25 * s * s, t[2] + sin(w) * 1.5 * s); [box(.15, .02, .62 * (1.12 - s * .6), ("#4bb04a", "#5cc454")[j % 2], (q[0] - sin(w) * e * .24, q[1] - .08, q[2] + cos(w) * e * .24), (e * .4, -w, 0), m="blatt", rad=.004, seg=1) for e in (-1, 1)]
     [ball(.1, "#7a4a24", (t[0] + .13 * cos(i * 2.1), t[1] - .08, t[2] + .13 * sin(i * 2.1)), m="keramik", sub=3) for i in range(3)]
 def ort_strand():
-    R = random.Random(5); dreh([(0, -.02), (9, -.02), (12, -.25), (0, -.25)], "#ffeab8", m="putz", n=60); box(80, .05, 60, "#22a7dc", (0, -.09, -34), m="glas", rad=.01, seg=1); [box(16 + i * 3, .03, .16 + .03 * i, "#f4fdff", ((i % 2) * 1.5, -.045 + .004 * i, -4.2 - i * 1.5), (0, .03 * (-1) ** i, 0), m="putz", rad=.014, seg=1) for i in range(6)]
+    R = random.Random(5); box(30, .3, 13, "#ffe2a0", (0, -.17, 3.0), m="putz", rad=.1); [box(9, .05, .5, "#ffeab8", (-6 + i * 4, -.03, -1.8 + (i % 2) * 2.6), (0, .1 * (-1) ** i, 0), m="putz", rad=.02) for i in range(4)]; box(160, .05, 90, "#1fb4e8", (0, -.09, -48), m="lack", rad=.01, seg=1); [box(16 + i * 3, .03, .16 + .03 * i, "#f4fdff", ((i % 2) * 1.5, -.045 + .004 * i, -4.2 - i * 1.5), (0, .03 * (-1) ** i, 0), m="putz", rad=.014, seg=1) for i in range(6)]
     palme(-2.7, -1.6, 4.4, .7); palme(2.9, -2.3, 5.0, -.8); palme(-4.6, -3.0, 3.7, -.6)
     for x, z, c in ((-1.95, -.6, 0), (2.15, -.9, 1)):  # parasol i leżak
         zyl(.03, 2.0, "#ffffff", (x, 1.0, z), m="metall", n=12)
@@ -25,7 +25,7 @@ def ort_strand():
     for i in range(26): a, r = R.random() * 6.28, 1.2 + R.random() * 3.5; ball(.035 + R.random() * .03, R.choice(["#ffffff", "#ffc0b0", "#ffe6c0"]), (cos(a) * r, 0, sin(a) * r * .6 + .6), m="keramik", s=(1, .4, .8), sub=2)
     with mit((3.9, .05, -7)): box(2.6, .5, 1.0, ROT, (0, .2, 0), m="lack", rad=.2); box(1.2, .5, .7, "#ffffff", (.2, .65, 0), m="lack", rad=.08); rohr([(-.2, .8, 0), (-.2, 3.0, 0)], .04, "#8a5a34", m="holz"); [box(.02 + .15 * (9 - i), .2, .02, "#ffffff", (-.1 + .075 * (9 - i), 1.05 + i * .2, 0), m="stoff", rad=.004, seg=1) for i in range(9)]
 def ort_kirmes():
-    dreh([(0, -.02), (16, -.02), (16, -.2), (0, -.2)], "#e9b98a", m="putz", n=60); [box(.96, .016, .96, ("#f6d2a6", "#eab27c")[(i + j) % 2], (-5 + i, -.012, -5.5 + j), m="stein", rad=.02, seg=1) for i in range(11) for j in range(11)]
+    dreh([(0, -.2), (16, -.2), (16, -.02), (0, -.02)], "#e9b98a", m="putz", n=60); [box(.96, .016, .96, ("#f6d2a6", "#eab27c")[(i + j) % 2], (-5 + i, -.012, -5.5 + j), m="stein", rad=.02, seg=1) for i in range(11) for j in range(11)]
     with mit((0, 0, -4.6)):  # karuzela
         zyl(1.75, .22, ROT, (0, .11, 0), m="lack", n=56); torus(1.75, .05, GOLD, (0, .22, 0), (PI / 2, 0, 0), m="metall", n=60, k=8); zyl(.4, 2.4, "#fff3d0", (0, 1.4, 0), m="lack", n=32)
         for i in range(16):
@@ -61,7 +61,7 @@ def ort_dach():
     rohr([(-3.0, 1.9, -1.2), (-1, 1.72, -1.5), (1, 1.72, -1.5), (3.0, 1.9, -1.2)], .012, "#ffffff", m="stoff", k=6); [box(.42, .5, .02, B5[i], (-1.9 + i * .95, 1.46, -1.45), (0, 0, .05 * (-1) ** i), m="stoff", rad=.008) for i in range(5)]; [rohr([(e * 3.0, 0, -1.2), (e * 3.0, 1.95, -1.2)], .04, "#8a5a34", m="holz") for e in (-1, 1)]
     [(dreh([(0, 0), (.15, 0), (.2, .3), (.17, .3), (.15, .26), (0, .26)], "#c96a4c", (x, 0, z), m="ton", n=24), [ball(.13, ("#55b04a", "#6cc65c")[i % 2], (x + sin(i * 2) * .11, .42 + .07 * (i % 3), z + cos(i * 2) * .11), m="blatt", rau=.1, seed=i, sub=2) for i in range(6)], [ball(.045, ROT, (x + sin(i * 2.4) * .18, .5 + .05 * i, z + .12), m="lack", sub=2) for i in range(3)]) for x, z in ((-2.75, .9), (2.75, .7), (-2.7, -.4))]
 def ort_garten():
-    dreh([(0, -.03), (60, -.03), (60, -.2), (0, -.2)], "#62bf50", m="putz", n=64); [zyl(.24 - .02 * (i % 3), .05, "#d9d2c4", (.12 * (-1) ** i, -.01, 2.9 - i * .52), m="stein", n=18) for i in range(4)]
+    dreh([(0, -.2), (60, -.2), (60, -.03), (0, -.03)], "#62bf50", m="putz", n=64); [zyl(.24 - .02 * (i % 3), .05, "#d9d2c4", (.12 * (-1) ** i, -.01, 2.9 - i * .52), m="stein", n=18) for i in range(4)]
     zaun(-3.0, -4.6, 4.6, 27, "#ffffff"); R = random.Random(9)
     for x, z in ((-2.5, -1.0), (2.6, -1.3)):  # grządki
         box(1.3, .16, .8, "#8a5a34", (x, .06, z), m="holz", rad=.03); box(1.18, .1, .68, "#5c3a22", (x, .12, z), m="ton", rad=.03)
