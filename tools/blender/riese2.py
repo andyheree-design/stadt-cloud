@@ -23,7 +23,9 @@ def form(p):  # stała karykatura; p = punkty w układzie rzeźby
     o_ = ss(ax, .073, .082) * ss(z, .22, .24) * ss(z, .32, .3); p[:, 0] += np.sign(x) * .007 * o_; p[:, 1] -= .003 * o_  # uszy odstają
     mu = np.exp(-((x / .03) ** 2 + ((z - .207) / .012) ** 2)) * ss(-y, .09, .115); p[:, 0] *= 1 + .22 * mu
     z = p[:, 2].copy(); p[:, 2] = np.where(z < .262, .262 - (.262 - z) * 1.16, np.where(z > .31, .31 + (z - .31) * 1.1, z)); return p
-def plattform(p):  # grzbiet nosa ścięty na poziomo: tu stoi miasto
+def plattform(p):
+    zp = .2715; w = ss(-p[:, 1], .132, .146) * ss(np.abs(p[:, 0]), .042, .03); t = ss(p[:, 2], .2445, .2545); p = p.copy(); p[:, 2] = p[:, 2] * (1 - w * t) + zp * w * t; return p
+def plattform_alt(p):  # grzbiet nosa ścięty na poziomo: tu stoi miasto
     zp = .2735; w = ss(-p[:, 1], .134, .143) * ss(np.abs(p[:, 0]), .045, .036); p = p.copy(); p[:, 2] = np.where(p[:, 2] > zp - .002, p[:, 2] * (1 - w) + (zp - .002 + (p[:, 2] - zp + .002) * .06) * w, p[:, 2]); return p
 alles = lambda p: plattform(form(p))
 me.vertices.foreach_set("co", O.ravel()); me.update(); N0 = np.empty(n * 3); me.vertices.foreach_get("normal", N0); N0 = N0.reshape(-1, 3)
@@ -62,6 +64,8 @@ hemd = ss(Z, .118 + .02 * ss(-Y, -.03, .04) * 0 - .03 * np.exp(-((X / .035) ** 2
 # ── siatka z mimiką
 def netz(name, pts, faces, col, keys=None, glatt=True):
     m = bpy.data.meshes.new(name); P = (pts - NULL) * 25; m.from_pydata(P.tolist(), [], faces); m.polygons.foreach_set("use_smooth", [glatt] * len(faces)); a = m.color_attributes.new("Col", "FLOAT_COLOR", "POINT"); a.data.foreach_set("color", np.c_[np.clip(col, 0, 1), np.ones(len(pts))].ravel()); m.color_attributes.active_color = a; o = bpy.data.objects.new(name, m); S.collection.objects.link(o); mt = bpy.data.materials.get(name) or bpy.data.materials.new(name); m.materials.append(mt)
+    if name != "haut":  # ścianki zawsze na zewnątrz: film ukrywa tylne strony (27.12: oczy bez tęczówek, kołnierz w strzępach)
+        import bmesh; q_ = bmesh.new(); q_.from_mesh(m); bmesh.ops.recalc_face_normals(q_, faces=q_.faces); q_.to_mesh(m); q_.free()
     if keys:
         o.shape_key_add(name="Basis")
         for k, q in keys.items(): sk = o.shape_key_add(name=k); sk.data.foreach_set("co", ((q - NULL) * 25).ravel())
