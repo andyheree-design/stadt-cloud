@@ -1,9 +1,9 @@
 #!/bin/bash
-# LIVE na serwerze Linux. ZIEL=plik.mp4 (próba) albo ZIEL=rtmp (adres z pliku ~/.live_ziel, chmod 600, nigdy w repo/logu). DAUER w sekundach. SIM=1 = sztuczni widzowie, tylko próby.
+# LIVE na serwerze Linux. ZIEL=plik.mp4 (próba), ZIEL=vorschau (podgląd WebRTC dla LIVE Studio, adres RTSP w ~/.live_vorschau) albo ZIEL=rtmp (adres z pliku ~/.live_ziel, chmod 600, nigdy w repo/logu). DAUER w sekundach. SIM=1 = sztuczni widzowie, tylko próby.
 set -euo pipefail; cd "$(dirname "$0")"; ZIEL=${ZIEL:-probe.mp4}; DAUER=${DAUER:-60}; FPS=${FPS:-30}; LOG=${LOG:-/tmp/live}; mkdir -p "$LOG"
-if [ "$ZIEL" = rtmp ]; then [ "${SIM:-0}" = 0 ] || { echo "SIM zabronione przy prawdziwym LIVE"; exit 2; }; URL=$(cat ~/.live_ziel); AUS=(-f flv "$URL"); else AUS=(-movflags +faststart "$ZIEL"); fi
+if [ "$ZIEL" = rtmp ]; then [ "${SIM:-0}" = 0 ] || { echo "SIM zabronione przy prawdziwym LIVE"; exit 2; }; URL=$(cat ~/.live_ziel); AUS=(-f flv "$URL"); elif [ "$ZIEL" = vorschau ]; then AUS=(-c:a libopus -b:a 128k -bf 0 -f rtsp -rtsp_transport tcp "$(cat ~/.live_vorschau)"); else AUS=(-movflags +faststart "$ZIEL"); fi
 # Mesa llvmpipe zamiast SwiftShader: 19 zamiast 11 kl./s na tych samych 4 rdzeniach (28.12)
-export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=${LP_NUM_THREADS:-$(nproc)}; export DISPLAY=:99 XDG_RUNTIME_DIR=/tmp/xdg-$(id -u); export PULSE_SERVER=unix:$XDG_RUNTIME_DIR/pulse/native; mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"; PIDS=(); trap 'kill "${PIDS[@]}" 2>/dev/null || true' EXIT
+export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe LP_NUM_THREADS=${LP_NUM_THREADS:-$(nproc)}; [ "${SIM:-0}" = 0 ] || SEITE="probe&${SEITE:-}"; export DISPLAY=:99 XDG_RUNTIME_DIR=/tmp/xdg-$(id -u); export PULSE_SERVER=unix:$XDG_RUNTIME_DIR/pulse/native; mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"; PIDS=(); trap 'kill "${PIDS[@]}" 2>/dev/null || true' EXIT
 Xvfb :99 -screen 0 720x1280x24 -nolisten tcp >"$LOG/x.log" 2>&1 & PIDS+=($!)
 pulseaudio --daemonize=no --exit-idle-time=-1 -n -L "module-native-protocol-unix" -L "module-null-sink sink_name=live rate=48000" >"$LOG/pulse.log" 2>&1 & PIDS+=($!); for i in $(seq 30); do pactl info >/dev/null 2>&1 && break; sleep 1; done; pactl set-default-sink live || { cat "$LOG/pulse.log"; exit 3; }
 node server.mjs $([ "${SIM:-0}" = 1 ] && echo --sim) >"$LOG/server.log" 2>&1 & PIDS+=($!); sleep 1

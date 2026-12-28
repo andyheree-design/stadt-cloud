@@ -9,6 +9,7 @@ function schrift(g, text, x, y, gr, o = {}) { const m = g.getTransform(); if (m.
 const pille = (g, x, y, w, h, f) => { g.fillStyle = f; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); g.fill(); };
 const TIPPS = ["SCHREIB „ICH“ → DU WOHNST HIER", "SCHREIB EIN WORT → NEUES GESETZ", "🌹 = NACH VORNE   🍩 = EIGENES HAUS", "LIKES → DIE STADT TANZT"];
 export const hud = {
+  probe(g) { schrift(g, "TEST · KEINE ECHTEN ZUSCHAUER", 360, 1130, 34, { farbe: "#ff5a5a" }); }, // sztuczni widzowie zawsze podpisani, żeby taki obraz nie poszedł na żywo
   konfetti(n) { for (let i = 0; i < n && teilchen.length < 320; i++) teilchen.push({ x: Math.random() * 720, y: -20 - Math.random() * 300, vx: (Math.random() - 0.5) * 90, vy: 240 + Math.random() * 260, r: Math.random() * 6, vr: (Math.random() - 0.5) * 12, f: FARBEN[i % 6], s: 9 + Math.random() * 10 }); },
   welt(g, { t, kam, pro, leute, haeuser, HAUS, ZH, bus, chef }) {
     if (kam === "haus") [1, 2, 0, 3].forEach((k, i) => { const n = haeuser[i]; if (!n) return; const [x, y] = pro(HAUS[k][1], 3.05, ZH + 0.75), [x2] = pro(HAUS[k][1] + 1.75, 3.05, ZH + 0.75), w = (x2 - x) * 2; if (x < -w / 2 || x > 720 + w / 2) return; g.fillStyle = "#fff"; g.strokeStyle = "#1c2440"; g.lineWidth = w * 0.022; g.beginPath(); g.roundRect(x - w / 2, y - w * 0.12, w, w * 0.24, w * 0.04); g.fill(); g.stroke(); schrift(g, "HAUS VON " + n, x, y, w * 0.13, { farbe: "#e3202e", rand: "#fff", dick: 0.05, max: w * 0.9 }); });

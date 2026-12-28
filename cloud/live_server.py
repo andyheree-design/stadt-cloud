@@ -1,0 +1,53 @@
+"""Serwer LIVE w UpCloud: liczy miasto i podaje obraz+dźwięk przez WebRTC jako stronę do źródła „Link” w TikTok LIVE Studio.
+python cloud/live_server.py [godziny=2] [test|echt]   test = sztuczni widzowie z podpisem TEST; echt = bez nich (łącznik TikTok osobno)
+Proces MUSI działać cały czas: po czasie, błędzie albo pliku ~/.live_stop kasuje serwer. Adres strony: ~/.live_link (losowa ścieżka)."""
+import sys, pathlib, secrets; A = sys.argv[1:]
+src = pathlib.Path(__file__).with_name("upcloud.py").read_text(encoding="utf-8"); exec(compile(src[:src.index("def frames(comp)")], "upcloud", "exec"))
+STATE = HOME / ".upcloud_live.json"; STOPP = HOME / ".live_stop"; LINK = HOME / ".live_link"; STOPP.unlink(missing_ok=True)
+STD = float(A[0]) if A else 2; SIM = "0" if "echt" in A else "1"; PFAD = "stadt-" + secrets.token_hex(6); assert 0 < STD <= 5
+MTX = "https://github.com/bluenviron/mediamtx/releases/download/v1.23.0/mediamtx_v1.23.0_linux_amd64.tar.gz"; SHA = "cd82c51ba450f2a495a54e3a2780c63cfe06fc2686ef453171b71759f1c30bbc"
+UD = f"""#!/bin/bash
+exec >/var/log/live.log 2>&1; shutdown -P +{int(STD * 60) + 20}
+mkdir -p /srv/w; chmod 777 /srv/w; cd /srv/w; echo instalacja > status.txt; (python3 -m http.server 8000 &)
+export DEBIAN_FRONTEND=noninteractive; IP=$(hostname -I | cut -d' ' -f1)
+(curl -fsSLo /tmp/m.tgz {MTX} && echo "{SHA}  /tmp/m.tgz" | sha256sum -c && mkdir -p /opt/m && tar xzf /tmp/m.tgz -C /opt/m) &
+curl -fsSLo /tmp/c.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb &
+apt-get update -qq; curl -fsSL https://deb.nodesource.com/setup_22.x | bash -; wait
+apt-get install -yqq nodejs git jq libgl1-mesa-dri libglx-mesa0 libegl1 xvfb pulseaudio pulseaudio-utils ffmpeg fonts-noto-color-emoji /tmp/c.deb
+cat > /opt/m/s.yml <<E
+rtspAddress: 127.0.0.1:8554
+rtspTransports: [tcp]
+rtmp: no
+hls: no
+srt: no
+webrtcAddress: :8889
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: :8189
+webrtcAdditionalHosts: [$IP]
+authInternalUsers:
+  - {{user: any, ips: ['127.0.0.1'], permissions: [{{action: publish}}]}}
+  - {{user: any, permissions: [{{action: read, path: {PFAD}}}]}}
+paths: {{ {PFAD}: {{}} }}
+E
+useradd -m live; (runuser -u live -- /opt/m/mediamtx /opt/m/s.yml > /var/log/mtx.log 2>&1 &)
+runuser -l live -c 'git clone -q --depth 1 -b live --filter=blob:none --sparse https://github.com/andyheree-design/stadt-cloud.git r && cd r && git sparse-checkout set live public/stadt/w12 public/stadt/m12 public/stadt/f12 public/fonts && mkdir -p /tmp/t node_modules && cd /tmp/t && npm init -y >/dev/null && npm i --silent three@0.187.0 && cp -r node_modules/three ~/r/node_modules/; echo rtsp://127.0.0.1:8554/{PFAD} > ~/.live_vorschau'
+echo start > status.txt
+while true; do runuser -l live -c 'cd r/live && LIVE_DATEN=$HOME/daten LOG=/tmp/live SIM={SIM} FPS=30 DAUER=86400 ZIEL=vorschau bash start_linux.sh' > ablauf.txt 2>&1; cp ablauf.txt "fehler_$(date +%s).txt"; sleep 3; done &
+while true; do F=$(curl -fs http://127.0.0.1:8790/status | jq -c '[.fps,.fehler,.kommentare,.muenzen]'); grep -q "is publishing" /var/log/mtx.log && echo "SENDET $F" > status.txt; sleep 5; done
+"""
+S = None; t0 = time.time(); alt = ""
+try:
+    s = api("POST", "/server", {"server": {"zone": "de-fra1", "title": "stadt-live", "hostname": "stadt-live", "plan": "CLOUDNATIVE-8xCPU-16GB", "metadata": "yes", "storage_devices": {"storage_device": [{"action": "clone", "storage": template(False), "title": "stadt-live", "size": 30, "tier": "maxiops"}]}, "networking": {"interfaces": {"interface": [{"type": "public", "ip_addresses": {"ip_address": [{"family": "IPv4"}]}}]}}, "login_user": {"username": "root", "ssh_keys": {"ssh_key": [PUB]}}, "user_data": UD}})["server"]
+    S = dict(id=s["uuid"], ip=None); STATE.write_text(json.dumps([S])); print("serwer stoi, limit", STD, "h", flush=True)
+    while time.time() - t0 < STD * 3600 and not STOPP.exists():
+        time.sleep(8)
+        try:
+            if not S["ip"]:
+                S["ip"] = next((x["address"] for x in api("GET", f"/server/{S['id']}")["server"]["ip_addresses"]["ip_address"] if x["access"] == "public" and x["family"] == "IPv4"), None); continue
+            st = urllib.request.urlopen(url(S, "status.txt"), timeout=8).read().decode().strip()
+        except Exception: continue
+        if st.split(" ")[0] != alt:
+            alt = st.split(" ")[0]; print(int(time.time() - t0), "s:", st, flush=True)
+            if alt == "SENDET": LINK.write_text(f"http://{S['ip']}:8889/{PFAD}/?controls=false&muted=false&autoplay=true"); print("LINK gotowy w ~/.live_link", flush=True)
+finally:
+    LINK.unlink(missing_ok=True); stop(); print("koniec po", int(time.time() - t0), "s; zostało serwerów:", len(api("GET", "/server")["servers"]["server"]))
