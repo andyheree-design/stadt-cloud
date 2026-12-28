@@ -1,5 +1,5 @@
 // Scena LIVE: tło miasta liczone raz na kamerę (ładne światło i cienie), postacie co klatkę, napisy w 2D na wspólnym płótnie 720×1280.
-import * as THREE from "three"; import { GLTFLoader } from "/three/examples/jsm/loaders/GLTFLoader.js"; import { figuren } from "/figuren.js"; import { ton } from "/ton.js"; import { hud } from "/hud.js";
+import * as THREE from "three"; import { GLTFLoader } from "/three/examples/jsm/loaders/GLTFLoader.js"; import { figuren, matLicht } from "/figuren.js"; import { ton } from "/ton.js"; import { hud } from "/hud.js";
 await document.fonts.load('900 40px "Stadt"'); const B = 720, H = 1280, P = new URLSearchParams(location.search); if (!P.has("server")) document.body.classList.add("klein");
 const bild = document.getElementById("bild"), g = bild.getContext("2d", { alpha: false });
 const r = new THREE.WebGLRenderer({ alpha: true, antialias: !P.has("ohneaa"), preserveDrawingBuffer: false }); const Q = +(P.get("q") ?? 1); r.setSize(B, H, false); r.setClearColor(0, 0); r.outputColorSpace = THREE.SRGBColorSpace;
@@ -21,8 +21,8 @@ for (const [n, c] of Object.entries(KAM)) { r.render(stadt, c); const k = docume
 r.shadowMap.enabled = false; r.setPixelRatio(Q);
 
 // ── ruchome ──
-const leben = new THREE.Scene(); licht(leben, false); const NAH = 6, N = 38, F = await figuren(lade, NAH), W = await figuren(lade, N - NAH, !P.has("voll")); leben.add(F.grp, W.grp); const bus = await modell("w12/bus", 0, 0, 2.2); bus.visible = false; leben.add(bus);
-bus.traverse((o) => { if (o.isMesh && !o.material.isMeshBasicMaterial) o.material = new THREE.MeshLambertMaterial({ vertexColors: true, color: o.material.name === "x" ? "#fff" : "#fff", transparent: o.material.transparent, opacity: o.material.opacity, depthWrite: o.material.depthWrite }); });
+const leben = new THREE.Scene(); licht(leben, false); const ALT = P.has("altlicht"), NAH = 6, FERN = 16, N = 38, F = await figuren(lade, NAH, null, ALT), W2 = await figuren(lade, FERN, P.has("lod1") ? "/leicht.json" : "/leicht2.json", ALT), W = await figuren(lade, N - NAH - FERN, "/leicht.json", ALT); leben.add(F.grp, W2.grp, W.grp); const bus = await modell("w12/bus", 0, 0, 2.2); bus.visible = false; leben.add(bus);
+bus.traverse((o) => { if (o.isMesh && !o.material.isMeshBasicMaterial) o.material = !ALT && !o.material.transparent ? matLicht() : new THREE.MeshLambertMaterial({ vertexColors: true, color: o.material.name === "x" ? "#fff" : "#fff", transparent: o.material.transparent, opacity: o.material.opacity, depthWrite: o.material.depthWrite }); });
 const PLATZ = []; for (let z = 0; z < 4; z++) for (let x = 0; x < 8; x++) PLATZ.push([(x - 3.5) * 0.72 + (z % 2 ? 0.3 : 0) + Math.sin(x * 5 + z * 9) * 0.1, 0, 0.1 + z * 0.86 + Math.sin(x * 3.3 + z) * 0.12]);
 const FREI = PLATZ.filter(([x, , z]) => !(x > 1.15 && z < 1.9) && !(x < -0.75 && z > 2.5)), BUEHNE = [[0.35, 0, 4.1], [1.05, 0, 3.9], [-0.2, 0, 3.75], [1.6, 0, 3.6]];
 const namen = await fetch("/bewohner.json").then((q) => q.json()).catch(() => []), menge = FREI.slice(0, N - 6).map(([x, y, z], i) => ({ x, y, z, r: -x * 0.09, s: 0.94 + (i * 37 % 13) / 90, seed: i * 7 + 3, art: "tanz", nick: null, nr: null, t0: -99 }));
@@ -60,7 +60,7 @@ function klatke() { if (sek() < naechst - 0.004) return requestAnimationFrame(kl
   const vorn = new Set(buehne.filter(Boolean).map((p) => p.nr)); for (const p of menge) leute.push(p.nr && vorn.has(p.nr) ? null : { ...p, y: fallY(p, t), art: t < (p.huss ?? 0) ? "huss" : art });
   bus.visible = false; if (Z.bus) { const q = (t - Z.bus.von) / 7; if (q >= 1) Z.bus = null; else { bus.visible = true; const e = q < 0.4 ? 1 - (1 - q / 0.4) ** 2 : q < 0.6 ? 1 : 1 + ((q - 0.6) / 0.4) ** 2; bus.position.set(-9 + e * 9, Math.abs(Math.sin(t * 16)) * 0.03, -0.9); } }
   if (kam === "denkmal") for (let i = 2; i < leute.length; i++) if (leute[i] && leute[i].z > 0.9) leute[i] = null; if (kam === "haus") for (let i = 0; i < leute.length; i++) if (leute[i] && (leute[i].z > 1.5 || i < 2)) leute[i] = null;
-  const m0 = performance.now(); F.zeichne(leute.slice(0, NAH), t, b, mund); W.zeichne(leute.slice(NAH), t, b, mund); const c = KAM[kam], m1 = performance.now(); r.render(leben, c); const m2 = performance.now();
+  const m0 = performance.now(); F.zeichne(leute.slice(0, NAH), t, b, mund); W2.zeichne(leute.slice(NAH, NAH + FERN), t, b, mund); W.zeichne(leute.slice(NAH + FERN), t, b, mund); const c = KAM[kam], m1 = performance.now(); r.render(leben, c); const m2 = performance.now();
   // zoom na wspólnym płótnie: spokojny najazd + lekkie uderzenie w takt
   const dau = t - kamVon, zo = 1.02 + (kam === "total" ? 0.018 * (1 - Math.cos(dau * 0.45)) : Math.min(0.09, dau * 0.02)) + Math.max(0, 1 - (b % 1) * 3) * (feier ? 0.014 : 0.004), my = 560;
   g.setTransform(zo, 0, 0, zo, B / 2 * (1 - zo), my * (1 - zo)); g.imageSmoothingQuality = "low"; g.drawImage(HINTEN[kam], 0, 0, B, H); const m3 = performance.now(); g.drawImage(r.domElement, 0, 0, B, H); const m4 = performance.now();

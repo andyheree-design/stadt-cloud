@@ -34,15 +34,32 @@ export function pose(art, t, b, i) { const p = { x: 0, y: 0, rx: 0, ry: 0, rz: 0
     case "reden": p.ra = -1.3 + Math.sin(tt * 6) * 0.5; p.la = -0.5 + Math.sin(tt * 4.3) * 0.4; p.rz = Math.sin(tt * 3) * 0.05; p.hx = Math.sin(tt * 9) * 0.07; p.hy = Math.sin(tt * 2.1) * 0.2; p.g = 2; break;
     default: p.hy = Math.sin(tt * 0.9) * 0.35; p.rz = Math.sin(tt * 2.4) * 0.03; p.la = Math.sin(tt * 1.4) * 0.12; p.ra = -p.la; p.y = hop * 0.025; }
   return p; }
+/** Światło liczone na wierzchołkach (te same wartości co licht() w app.js): bez karty graficznej dużo taniej niż na pikselach. bild = tekstura twarzy. */
+const lin = (c, k) => { const q = new THREE.Color(c); return new THREE.Vector3(q.r, q.g, q.b).multiplyScalar(k / Math.PI); };
+export const matLicht = (bild = null) => new THREE.ShaderMaterial({ vertexColors: !bild, transparent: !!bild, depthWrite: !bild, uniforms: { oben: { value: lin("#dff0ff", 2) }, unten: { value: lin("#b98d62", 2) }, sonne: { value: lin("#fff0cf", 2.5) }, wo: { value: new THREE.Vector3(5, 9, 8).normalize() }, bild: { value: bild } },
+  vertexShader: `uniform vec3 oben, unten, sonne, wo; varying vec3 vF; varying vec2 vU; vec3 srgb(vec3 c) { return mix(1.055 * pow(c, vec3(0.41666)) - 0.055, c * 12.92, vec3(lessThanEqual(c, vec3(0.0031308)))); }
+    void main() { mat4 m = modelMatrix;
+    #ifdef USE_INSTANCING
+      m = m * instanceMatrix;
+    #endif
+    vec3 n = normalize(mat3(m) * normal), l = mix(unten, oben, 0.5 * n.y + 0.5) + sonne * max(dot(n, wo), 0.0); vU = uv;
+    #ifdef USE_COLOR
+      l *= color;
+    #endif
+    #ifdef USE_INSTANCING_COLOR
+      l *= instanceColor;
+    #endif
+    vF = srgb(clamp(l, 0.0, 1.0)); gl_Position = projectionMatrix * viewMatrix * m * vec4(position, 1.0); }`,
+  fragmentShader: bild ? "uniform sampler2D bild; varying vec3 vF; varying vec2 vU; void main() { vec4 t = texture2D(bild, vU); gl_FragColor = vec4(t.rgb * vF, t.a); }" : "varying vec3 vF; void main() { gl_FragColor = vec4(vF, 1.0); }" });
 /** lżejsze bryły dla tłumu, policzone wcześniej przez bau_leicht.mjs */
-const leicht = async () => Object.fromEntries(Object.entries(await fetch("/leicht.json").then((q) => q.json())).map(([n, d]) => { const g = new THREE.BufferGeometry(), f = (k, x) => g.setAttribute(k, new THREE.Float32BufferAttribute(x, 3)); f("position", d.p); f("normal", d.n); f("color", d.c); g.setIndex(d.i); return [n, g]; }));
-export async function figuren(lade, N, tief = false) { const G = tief ? await leicht() : {}; if (!tief) await Promise.all(Object.keys(TEILE).map(async (n) => { G[n] = (await lade("f12/c_" + n))[0].geometry; }));
-  const grp = new THREE.Group(), M = {}, mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+const leicht = async (datei) => Object.fromEntries(Object.entries(await fetch(datei).then((q) => q.json())).map(([n, d]) => { const g = new THREE.BufferGeometry(), f = (k, x) => g.setAttribute(k, new THREE.Float32BufferAttribute(x, 3)); f("position", d.p); f("normal", d.n); f("color", d.c); g.setIndex(d.i); return [n, g]; }));
+export async function figuren(lade, N, tief = null, altLicht = false) { const G = tief ? await leicht(tief) : {}; if (!tief) await Promise.all(Object.keys(TEILE).map(async (n) => { G[n] = (await lade("f12/c_" + n))[0].geometry; }));
+  const grp = new THREE.Group(), M = {}, mat = altLicht ? new THREE.MeshLambertMaterial({ vertexColors: true }) : matLicht(), matBild = (a, bart) => { const t = gesicht(a, bart); if (altLicht) return new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false }); t.colorSpace = THREE.NoColorSpace; return matLicht(t); };
   for (const [n, k] of Object.entries(TEILE)) { const m = (M[n] = new THREE.InstancedMesh(G[n], mat, N * k)); m.frustumCulled = false; for (let i = 0; i < N * k; i++) m.setColorAt(i, new THREE.Color("#fff")); grp.add(m); }
   // twarz: łata przed głową, lekko wygięta
   const fg = new THREE.PlaneGeometry(0.235, 0.235, 6, 1); { const p = fg.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.147 - p.getX(i) ** 2 * 1.3); fg.computeVertexNormals(); }
-  const F = [0, 1, 2, 3, 4].map((a) => { const m = new THREE.InstancedMesh(fg, new THREE.MeshLambertMaterial({ map: gesicht(a), transparent: true, depthWrite: false }), N); m.frustumCulled = false; m.renderOrder = 2; grp.add(m); return m; });
-  const B = [0, 2].map((a) => { const m = new THREE.Mesh(fg, new THREE.MeshLambertMaterial({ map: gesicht(a, true), transparent: true, depthWrite: false })); m.matrixAutoUpdate = false; m.renderOrder = 2; m.visible = false; grp.add(m); return m; });
+  const F = [0, 1, 2, 3, 4].map((a) => { const m = new THREE.InstancedMesh(fg, matBild(a), N); m.frustumCulled = false; m.renderOrder = 2; grp.add(m); return m; });
+  const B = [0, 2].map((a) => { const m = new THREE.Mesh(fg, matBild(a, true)); m.matrixAutoUpdate = false; m.renderOrder = 2; m.visible = false; grp.add(m); return m; });
   const sc = document.createElement("canvas"); sc.width = sc.height = 64; { const g = sc.getContext("2d"), v = g.createRadialGradient(32, 32, 4, 32, 32, 31); v.addColorStop(0, "rgba(20,24,50,.5)"); v.addColorStop(1, "rgba(20,24,50,0)"); g.fillStyle = v; g.fillRect(0, 0, 64, 64); }
   const sg = new THREE.PlaneGeometry(0.95, 0.7); sg.rotateX(-Math.PI / 2); const schatten = new THREE.InstancedMesh(sg, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }), N); schatten.frustumCulled = false; schatten.renderOrder = 1; grp.add(schatten);
   const R = new THREE.Matrix4(), L = new THREE.Matrix4(), O = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3();

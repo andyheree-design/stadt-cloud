@@ -1,4 +1,4 @@
-// Lżejsze części postaci do tłumu: node bau_leicht.mjs [udział=0.42] → seite/leicht.json (raz po zmianie modeli c_*.glb)
+// Lżejsze części postaci do tłumu: node bau_leicht.mjs [udział=0.42] [plik=leicht.json]; dalsze rzędy: node bau_leicht.mjs 0.16 leicht2.json (raz po zmianie modeli c_*.glb)
 import fs from "node:fs"; import * as THREE from "three"; import { SimplifyModifier } from "three/examples/jsm/modifiers/SimplifyModifier.js"; import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 const A = +(process.argv[2] ?? 0.42), AUS = {}, TYP = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, K = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 for (const n of ["leg", "shoe", "torso", "arm", "hand", "head", "hair", "hair2", "hut", "muetze", "brille", "schal", "kappe"]) {
@@ -8,4 +8,4 @@ for (const n of ["leg", "shoe", "torso", "arm", "hand", "head", "hair", "hair2",
   let g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(...lies(p.attributes.POSITION))); { const [c, k] = lies(p.attributes.COLOR_0), z = new Float32Array(c.length / k * 3); for (let i = 0; i < z.length / 3; i++) for (let w = 0; w < 3; w++) z[i * 3 + w] = c[i * k + w]; g.setAttribute("color", new THREE.BufferAttribute(z, 3)); } g.setIndex([...lies(p.indices)[0]]);
   const vor = g.index.count / 3; g = mergeVertices(g, 1e-4); const e = await new SimplifyModifier().modify(g, Math.floor(g.attributes.position.count * (1 - A))); e.computeVertexNormals(); const f = (a, m) => [...a.array].map((x) => Math.round(x * m) / m);
   AUS[n] = { p: f(e.attributes.position, 1e4), n: f(e.attributes.normal, 100), c: f(e.attributes.color, 100), i: [...e.index.array] }; console.log(n, vor, "→", e.index.count / 3); }
-fs.writeFileSync(new URL("seite/leicht.json", import.meta.url), JSON.stringify(AUS));
+fs.writeFileSync(new URL("seite/" + (process.argv[3] ?? "leicht.json"), import.meta.url), JSON.stringify(AUS));

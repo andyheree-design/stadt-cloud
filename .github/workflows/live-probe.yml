@@ -9,6 +9,8 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { v: [neu, altlicht, lod1] } }
+    env: { V: "${{ matrix.v }}" }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "live\npublic/stadt/w12\npublic/stadt/m12\npublic/stadt/f12\npublic/stadt/einwohner.json\npublic/fonts", sparse-checkout-cone-mode: false }
@@ -18,7 +20,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -yqq xvfb pulseaudio pulseaudio-utils ffmpeg fonts-noto-color-emoji jq >/dev/null
           mkdir -p /tmp/t node_modules && (cd /tmp/t && npm init -y >/dev/null && npm i --silent three@0.187.0) && cp -r /tmp/t/node_modules/three node_modules/
           node --test live/logik.test.mjs | tail -8
-          export LIVE_DATEN=/tmp/daten LOG=/tmp/live SIM=1 DAUER=$(jq .dauer live/probe.json) FPS=$(jq .fps live/probe.json) ZIEL=/tmp/live/probe.mp4
+          [ "$V" = neu ] || export SEITE=$V; export LIVE_DATEN=/tmp/daten LOG=/tmp/live SIM=1 DAUER=$(jq .dauer live/probe.json) FPS=$(jq .fps live/probe.json) ZIEL=/tmp/live/probe.mp4
           mkdir -p /tmp/live; nproc; bash live/start_linux.sh 2>&1 | tee /tmp/live/ablauf.txt || true
           ffprobe -v error -show_entries stream=codec_name,avg_frame_rate,nb_frames -of compact /tmp/live/probe.mp4 | tee -a /tmp/live/ablauf.txt
           ffmpeg -hide_banner -i /tmp/live/probe.mp4 -vf mpdecimate=hi=64*4:lo=64*2:frac=0.05,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=/tmp/live/y.txt -af ebur128=framelog=quiet -f null - 2>&1 | grep -E "I:|LRA:|frame=" | tail -3 | tee -a /tmp/live/ablauf.txt
@@ -26,7 +28,10 @@ jobs:
           tail -5 /tmp/live/server.log /tmp/live/ffmpeg.log /tmp/live/chrome.log | cut -c1-300 >> /tmp/live/ablauf.txt
       - if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release create "live-${{ github.run_id }}" --prerelease --title "live-probe ${{ github.run_id }}" --notes "próba silnika" /tmp/live/probe.mp4 /tmp/live/ablauf.txt || gh release create "live-${{ github.run_id }}" --prerelease --notes "bez filmu" /tmp/live/ablauf.txt
+        run: |
+          T="live-${{ github.run_id }}"; R="${{ github.repository }}"; cd /tmp/live
+          if [ "$V" = neu ]; then gh release create "$T" -R "$R" --target live --prerelease --title "live-probe ${{ github.run_id }}" --notes "próba silnika" probe.mp4 ablauf.txt || gh release create "$T" -R "$R" --target live --prerelease --notes "bez filmu" ablauf.txt
+          else mv ablauf.txt "ablauf_$V.txt"; mv probe.mp4 "probe_$V.mp4"; for i in $(seq 20); do gh release upload "$T" "ablauf_$V.txt" "probe_$V.mp4" -R "$R" && break; sleep 10; done; fi
   stimme:
     runs-on: ubuntu-latest
     timeout-minutes: 12
