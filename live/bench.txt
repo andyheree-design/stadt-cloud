@@ -1,0 +1,3 @@
+basis|ohneleute|ohnegl|ENC basis
+basis|ohnehud|ohnebg|ohnekopie
+basis|altlicht|ohneaa|q=0.5

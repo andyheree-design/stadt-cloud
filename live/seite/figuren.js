@@ -44,7 +44,7 @@ export const matLicht = (bild = null) => new THREE.ShaderMaterial({ vertexColors
     #endif
     vec3 n = normalize(mat3(m) * normal), l = mix(unten, oben, 0.5 * n.y + 0.5) + sonne * max(dot(n, wo), 0.0); vU = uv;
     #ifdef USE_COLOR
-      l *= color;
+      l *= color.rgb; // .rgb: pełne modele mają kolor RGBA, bez tego shader się nie kompilował i postacie znikały (28.12)
     #endif
     #ifdef USE_INSTANCING_COLOR
       l *= instanceColor;

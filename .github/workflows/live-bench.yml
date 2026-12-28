@@ -1,0 +1,20 @@
+name: live-bench
+# Pomiar kosztu elementów sceny LIVE (bez nadawania); start po zmianie live/bench.txt, wynik w Release bench-<run>.
+on: { push: { branches: [live], paths: [live/bench.txt] } }
+permissions: { contents: write }
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy: { fail-fast: false, matrix: { teil: [1, 2, 3] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "live\npublic/stadt/w12\npublic/stadt/m12\npublic/stadt/f12\npublic/stadt/einwohner.json\npublic/fonts", sparse-checkout-cone-mode: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - env: { GH_TOKEN: "${{ github.token }}", T: "${{ matrix.teil }}", TAG: "bench-${{ github.run_id }}", R: "${{ github.repository }}" }
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -yqq xvfb ffmpeg fonts-noto-color-emoji jq >/dev/null
+          mkdir -p /tmp/t node_modules && (cd /tmp/t && npm init -y >/dev/null && npm i --silent three@0.187.0) && cp -r /tmp/t/node_modules/three node_modules/
+          mapfile -t V < <(sed -n "${T}p" live/bench.txt | tr '|' '\n'); bash live/bench.sh "${V[@]}" 2>&1 | tee "b$T.txt"
+          for i in $(seq 8); do gh release create "$TAG" -R "$R" --target live --prerelease --title "$TAG" --notes "pomiar" 2>/dev/null; gh release upload "$TAG" "b$T.txt" -R "$R" && break; sleep 5; done
