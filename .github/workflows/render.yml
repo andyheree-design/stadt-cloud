@@ -97,7 +97,7 @@ jobs:
             --frames=${{ matrix.from }}-${{ matrix.to }} \
             --gl=swangle --concurrency=$(nproc) --muted \
             --codec=h264 --crf=16 --pixel-format=yuv420p \
-            --timeout=120000 --log=info
+            --timeout=300000 --log=info
           ls -la out
       - uses: actions/upload-artifact@v4
         with:
@@ -151,7 +151,7 @@ jobs:
             STADT_PRESET=medium python3 repo/tools/deliver.py full.mp4 "$wav" oddanie.mp4 30 || true
             ls -la oddanie.mp4 || true
             if [ -f oddanie.mp4 ]; then
-              pip install -q faster-whisper numpy || true
+              pip install -q faster-whisper numpy scipy
               python3 -c "from faster_whisper import WhisperModel as W; W('small'); W('medium')" || true
               STADT_WHISPER=medium python3 repo/tools/stadt_gate.py --sidecar oddanie.mp4 | tee oddanie.gate.txt || true
               [ -f oddanie.mp4.gate.json ] && cp oddanie.mp4.gate.json oddanie.gate.json

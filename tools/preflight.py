@@ -233,6 +233,13 @@ try:
 except Exception as e:
     uwagi.append(f"[B-25] nie sprawdziłem arkusza ({e.__class__.__name__})")
 
+# B-82: biblioteki, których używa bramka, muszą być instalowane w kroku oddania w chmurze
+wf_ = (ROOT / ".github/workflows/render.yml").read_text(encoding="utf-8"); pip_ = " ".join(re.findall(r"pip install (.*)", wf_)).replace("-", "_").split()
+for d_ in ("stadt_gate.py", "deliver.py"):
+    mod_ = {m.strip().split(".")[0].split(" ")[0] for l in re.findall(r"^\s*(?:from|import) +(.+)$", (ROOT / "tools" / d_).read_text(encoding="utf-8"), re.M) for m in l.split(";")[0].split(" import ")[0].split(",")}
+    brak_ = sorted(m for m in mod_ if m and m not in sys.stdlib_module_names and m not in pip_ and not (ROOT / "tools" / f"{m}.py").exists())
+    if brak_: zle("B-82", f"{d_}: w chmurze brak bibliotek {brak_} (dopisz do pip install w render.yml)")
+
 # B-06: TypeScript czysty
 if not szybko:
     r = subprocess.run("npx tsc --noEmit -p .", shell=True, cwd=ROOT, capture_output=True, text=True)

@@ -78,6 +78,9 @@ def netz(name, pts, faces, col, keys=None, glatt=True):
         o.shape_key_add(name="Basis")
         for k, q in keys.items(): sk = o.shape_key_add(name=k); sk.data.foreach_set("co", ((q - NULL) * 25).ravel())
     return o
+def stufe(d):  # największy skok ruchu między sąsiadami na widocznej krawędzi górnej wargi (B-81: płatek i schodki), w jednostkach rzeźby
+    a, b = np.array([e.vertices[:] for e in me.edges]).T; m = lambda i: (UNTEN[i] == 0) & (AX[i] < .02) & (O[i, 2] > .204) & (O[i, 2] < .222) & (O[i, 1] < -.105); q = m(a) & m(b); return float(np.abs(d[a, 2] - d[b, 2])[q].max())
+_st = stufe(glatt(KEYS["siu"](O))); print("WARGA", round(_st, 5)); assert _st < .002, "B-81: górna warga ma schodki"
 NULL = np.array([0, -.160, .2735]); uv = None; keys = {k: alles(O + (glatt(g(O)) if k in ("siu", "hatschi") else g(O)) + lid(O, max(0, min(RUHE if k not in ("siu", "zu") else .1 if k == "siu" else 0, RUHE)))) for k, g in KEYS.items()}; HE = hemd > .5; rand = NO * (hemd * .0045)[:, None]; col = C.copy(); col[HE] = lin("#d01f2e") * (.55 + .45 * ao[HE][:, None]); kr = HE & (hemd < .999) | (HE & (ss(Z, .1, .112) > .05) & (AX < .05)); kopf = netz("haut", B + rand, f, col, {k: q + rand for k, q in keys.items()})
 # ── zęby, język: idą z żuchwą
 def kugeln(L):  # [(środek, promienie, kolor, dół?)] w układzie rzeźby
