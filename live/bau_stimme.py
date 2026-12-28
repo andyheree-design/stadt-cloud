@@ -20,6 +20,25 @@ def hole(a):
         f.write_text(json.dumps(dict(a=r.audio_base_64, c=r.alignment.characters, s=r.alignment.character_start_times_seconds, e=r.alignment.character_end_times_seconds)), encoding="utf-8")
     return typ, l, txt, json.loads(f.read_text(encoding="utf-8"))
 def ff(x, *a): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", "pipe:0", *a, "-ac", "1", "-ar", str(SR), "-f", "f32le", "pipe:1"], input=x, capture_output=True, check=True).stdout, np.float32)
+WM = None
+def grenzen(y, l):
+    """granica między kwestiami = między ostatnim słowem jednej a pierwszym następnej wg Whispera (z pamięcią na dysku)"""
+    global WM; import difflib, re
+    f = ROH / ("w_" + hashlib.sha1("\n".join(l).encode()).hexdigest()[:12] + ".json")
+    if not f.exists():
+        from faster_whisper import WhisperModel
+        WM = WM or WhisperModel("base", compute_type="int8", cpu_threads=4); x = np.interp(np.arange(0, len(y), SR / 16000), np.arange(len(y)), y).astype(np.float32)
+        f.write_text(json.dumps([[w.word, w.start, w.end] for q in WM.transcribe(x, language="de", beam_size=1, word_timestamps=True, condition_on_previous_text=False)[0] for w in q.words]), encoding="utf-8")
+    nur = lambda t: re.sub(r"[^a-zäöüß0-9]", "", t.lower()); ist, zi = "", []
+    for w, a, b in json.loads(f.read_text(encoding="utf-8")): n = nur(w); ist += n; zi += [(a, b)] * len(n)
+    soll, wo = "", []
+    for k, x in enumerate(l): n = nur(x); soll += n; wo += [k] * len(n)
+    erst, letzt = {}, {}
+    for m in difflib.SequenceMatcher(None, soll, ist, autojunk=False).get_matching_blocks():
+        if m.size < 3: continue
+        for q in range(m.size): k = wo[m.a + q]; letzt[k] = zi[m.b + q][1]; erst.setdefault(k, zi[m.b + q][0])
+    fehlt = [l[k] for k in range(len(l)) if k not in erst]; assert not fehlt, f"Whisper nie znalazł: {fehlt}"
+    return [(letzt[k] + erst[k + 1]) / 2 for k in range(len(l) - 1)]
 IDX = {"z": {}, "n": {}}; jobs = []
 with cf.ThreadPoolExecutor(3) as ex: R = list(ex.map(hole, P))
 for typ, l, txt, r in R:
@@ -35,7 +54,7 @@ for typ, l, txt, r in R:
             if q - j >= 8 and j > 5 and q < len(still) - 3: c.append((j / 100, q / 100))
             j = q
         else: j += 1
-    B = [(gr[k][1] + gr[k + 1][0]) / 2 for k in range(len(l) - 1)]; K, M = len(B), len(c); assert M >= K, f"{typ}: {M} cisz na {K} granic"
+    B = grenzen(y, l) if typ == "z" else [(gr[k][1] + gr[k + 1][0]) / 2 for k in range(len(l) - 1)]; K, M = len(B), len(c); assert M >= K, f"{typ}: {M} cisz na {K} granic"
     D = np.full((K + 1, M + 1), -1e9); D[0] = 0; W = np.zeros((K + 1, M + 1), int)
     for k in range(1, K + 1):
         for m in range(k, M + 1):
@@ -54,5 +73,6 @@ def schreib(j):
     return typ, x, n, int(len(q) / SR / 1.3 * 1000)
 with cf.ThreadPoolExecutor(4) as ex:
     for typ, x, n, ms in ex.map(schreib, jobs): IDX[typ][x if typ == "z" else unicodedata.normalize("NFKD", x[:-1]).encode("ascii", "ignore").decode().upper()] = [n, ms]
+for n in ("MARVIN", "ARDA"): IDX["n"].pop(n, None)  # źle ucięte 28.12; bez klipu gra neutralne zawołanie
 (AUS / "index.json").write_text(json.dumps(IDX, ensure_ascii=False), encoding="utf-8")
 for t in "zn": v = [m for _, m in IDX[t].values()]; print(t, len(v), "ms min/med/max", min(v), int(np.median(v)), max(v))

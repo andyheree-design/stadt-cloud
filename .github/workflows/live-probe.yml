@@ -19,10 +19,22 @@ jobs:
           mkdir -p /tmp/t node_modules && (cd /tmp/t && npm init -y >/dev/null && npm i --silent three@0.187.0) && cp -r /tmp/t/node_modules/three node_modules/
           node --test live/logik.test.mjs | tail -8
           export LIVE_DATEN=/tmp/daten LOG=/tmp/live SIM=1 DAUER=$(jq .dauer live/probe.json) FPS=$(jq .fps live/probe.json) ZIEL=/tmp/live/probe.mp4
-          nproc; bash live/start_linux.sh 2>&1 | tee /tmp/live/ablauf.txt || true
+          mkdir -p /tmp/live; nproc; bash live/start_linux.sh 2>&1 | tee /tmp/live/ablauf.txt || true
           ffprobe -v error -show_entries stream=codec_name,avg_frame_rate,nb_frames -of compact /tmp/live/probe.mp4 | tee -a /tmp/live/ablauf.txt
           ffmpeg -hide_banner -i /tmp/live/probe.mp4 -vf mpdecimate=hi=64*4:lo=64*2:frac=0.05,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=/tmp/live/y.txt -af ebur128=framelog=quiet -f null - 2>&1 | grep -E "I:|LRA:|frame=" | tail -3 | tee -a /tmp/live/ablauf.txt
           tail -5 /tmp/live/server.log /tmp/live/ffmpeg.log /tmp/live/chrome.log | cut -c1-300 >> /tmp/live/ablauf.txt
       - if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: gh release create "live-${{ github.run_id }}" --prerelease --title "live-probe ${{ github.run_id }}" --notes "próba silnika" /tmp/live/probe.mp4 /tmp/live/ablauf.txt || gh release create "live-${{ github.run_id }}" --prerelease --notes "bez filmu" /tmp/live/ablauf.txt
+  stimme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { t: ["z 0 2", "z 1 2", "n 0 1"] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "live", sparse-checkout-cone-mode: false }
+      - env: { GH_TOKEN: "${{ github.token }}", T: "${{ matrix.t }}" }
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg >/dev/null; pip install -q faster-whisper
+          N=stimme_${T// /_}.txt; python live/pruef_stimme.py $T 2>/dev/null | tee "$N"
+          for i in $(seq 40); do gh release upload "live-${{ github.run_id }}" "$N" -R "${{ github.repository }}" && break; sleep 15; done
