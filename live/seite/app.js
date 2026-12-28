@@ -38,7 +38,7 @@ const TU = {
   ziel(x) { Z.stadtziel = x; Z.zielNeu = sek(); }, gold(x) { Z.goldBis = x.bis; zeig("total", 4.5, () => { melde("STADTZIEL GESCHAFFT!", "Alle sind jetzt aus Gold", 4.5); T.knall(); hud.konfetti(260); }, 900); },
   gesetz(x) { Z.gesetz = x; Z.neu = sek(); Z.wunsch = null; Z.finaleBis = 0; T.knall(); hud.konfetti(60); },
   einzug(x) { Z.zahl = Math.max(Z.zahl, x.zahl); einzug(x); T.plopp(); }, geste(x) { const p = finde(x.nr); if (p) p.huss = sek() + 4; }, frage(x) { const p = finde(x.nr); if (p) { p.frage = sek() + 5; p.t0 = sek(); } },
-  wunsch(x) { Z.wunsch = { ...x, bis: sek() + 9 }; }, tanz(x) { Z.tanzBis = x.bis; melde("DIE STADT TANZT!", "durch eure Likes"); T.knall(); hud.konfetti(90); }, finale(x) { Z.finaleBis = x.bis; T.knall(); hud.konfetti(120); },
+  wunsch(x) { Z.wunsch = { ...x, bis: sek() + 9 }; }, tanz(x) { Z.tanzBis = x.bis; if (!Z.schau && !schlange.length) melde("DIE STADT TANZT!", "durch eure Likes"); /* nigdy na pokazie kogoś, kto dał prezent */ T.knall(); hud.konfetti(90); }, finale(x) { Z.finaleBis = x.bis; T.knall(); hud.konfetti(120); },
   sag(x) { const text = (x.nick ? x.nick + "! " : "") + x.text; Z.sag = { text, von: sek(), ms: 900 + text.length * 50 }; T.sprich(x.ton, (ms) => { Z.sag = { text, von: sek(), ms }; }); },
   geschenk(x) { Z.top = x.top; const w = Math.max(x.wert, { haus: 30, bus: 90, gesetz: 150, chef: 1000 }[x.art] ?? 0); einzug(x); T.plopp(1.5); vor(x, { rose: 12, mode: 14, haus: 14, bus: 16, gesetz: 20, chef: 30 }[x.art]);
     if (x.art === "rose") { if (!Z.schau) melde(x.nick + (x.n > 1 ? " ×" + x.n : ""), x.bis?.rang === 1 ? `noch ${x.bis.fehlt} bis zum eigenen Haus` : "springt nach vorne", 2.6); }
