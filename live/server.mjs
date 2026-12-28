@@ -23,10 +23,10 @@ http.createServer(async (q, s) => { try {
   const u = decodeURIComponent(q.url.split("?")[0]);
   if (q.method === "POST") { if (q.headers.origin && q.headers.origin !== `http://127.0.0.1:${PORT}`) { s.writeHead(403); return s.end(); }
     if (u === "/aufnahme") { fs.writeFileSync(path.join(DATEN, "probe.webm"), await koerper(q, 400e6)); console.log("AUFNAHME fertig"); }
-    else { const d = JSON.parse(await koerper(q, 1e5)); if (u === "/ereignis") nimm(d); else if (u === "/herz") Object.assign(mess, { herz: Date.now(), fps: d.fps, hell: d.hell }); else if (u === "/fertig") stadt.redeFertig(Date.now()); }
+    else { const d = JSON.parse(await koerper(q, 1e5)); if (u === "/ereignis") nimm(d); else if (u === "/herz") Object.assign(mess, { herz: Date.now(), fps: d.fps, hell: d.hell, ms: d.ms }); else if (u === "/fertig") stadt.redeFertig(Date.now()); }
     s.writeHead(204); return s.end(); }
   if (u === "/strom") { s.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-store" }); kunden.add(s); q.on("close", () => kunden.delete(s)); s.write(`data: ${JSON.stringify({ a: "stand", jetzt: Date.now(), ...stadt.stand() })}\n\n`); return; }
-  if (u === "/status") { s.writeHead(200, { "content-type": "application/json" }); return s.end(JSON.stringify({ fps: mess.fps, hell: mess.hell, ohneTon: mess.ohneTon, warnungen: mess.warnungen.slice(-5), ...stadt.stat, zahler: stadt.stat.zahler.size, einwohner: stadt.nr })); }
+  if (u === "/status") { s.writeHead(200, { "content-type": "application/json" }); return s.end(JSON.stringify({ fps: mess.fps, ms: mess.ms, hell: mess.hell, ohneTon: mess.ohneTon, warnungen: mess.warnungen.slice(-5), ...stadt.stat, zahler: stadt.stat.zahler.size, einwohner: stadt.nr })); }
   if (u === "/bewohner.json") { s.writeHead(200, { "content-type": "application/json" }); return s.end(JSON.stringify(lies(path.join(REPO, "public/stadt/einwohner.json"), []).map((x) => x.name))); }
   const [pre, dir] = WURZEL.find(([p]) => u.startsWith(p)), f = path.resolve(dir, "." + path.sep + (u === "/" ? "index.html" : u.slice(pre.length)));
   if (!f.startsWith(dir + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { s.writeHead(404); return s.end(); }

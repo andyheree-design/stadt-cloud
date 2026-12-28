@@ -54,6 +54,7 @@ for typ, l, txt, r in R:
             if q - j >= 8 and j > 5 and q < len(still) - 3: c.append((j / 100, q / 100))
             j = q
         else: j += 1
+    if typ == "n": c = [q for q in c if q[1] - q[0] >= .22]; print("imiona", len(l), "cisz", len(c) + 1, "OK" if len(c) + 1 == len(l) else "UWAGA: nierówno, sprawdź Whisperem")  # w środku imienia ≤0,15 s, między imionami ≥0,4 s
     B = grenzen(y, l) if typ == "z" else [(gr[k][1] + gr[k + 1][0]) / 2 for k in range(len(l) - 1)]; K, M = len(B), len(c); assert M >= K, f"{typ}: {M} cisz na {K} granic"
     D = np.full((K + 1, M + 1), -1e9); D[0] = 0; W = np.zeros((K + 1, M + 1), int)
     for k in range(1, K + 1):
@@ -73,6 +74,5 @@ def schreib(j):
     return typ, x, n, int(len(q) / SR / 1.3 * 1000)
 with cf.ThreadPoolExecutor(4) as ex:
     for typ, x, n, ms in ex.map(schreib, jobs): IDX[typ][x if typ == "z" else unicodedata.normalize("NFKD", x[:-1]).encode("ascii", "ignore").decode().upper()] = [n, ms]
-for n in ("MARVIN", "ARDA"): IDX["n"].pop(n, None)  # źle ucięte 28.12; bez klipu gra neutralne zawołanie
 (AUS / "index.json").write_text(json.dumps(IDX, ensure_ascii=False), encoding="utf-8")
 for t in "zn": v = [m for _, m in IDX[t].values()]; print(t, len(v), "ms min/med/max", min(v), int(np.median(v)), max(v))
