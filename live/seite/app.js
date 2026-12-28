@@ -66,7 +66,7 @@ function klatke() { if (!P.has("frei") && sek() < naechst - 0.004) return reques
   g.setTransform(zo, 0, 0, zo, B / 2 * (1 - zo), my * (1 - zo)); g.imageSmoothingQuality = "low"; if (!P.has("ohnebg")) g.drawImage(HINTEN[kam], 0, 0, B, H); const m3 = performance.now(); if (!P.has("ohnekopie")) g.drawImage(r.domElement, 0, 0, B, H); const m4 = performance.now();
   const pro = (x, y, z) => { v3.set(x, y, z).project(c); return [(v3.x + 1) * B / 2, (1 - v3.y) * H / 2, v3.z]; };
   if (!P.has("ohnehud")) hud.welt(g, { t, kam, pro, leute, haeuser: Z.haeuser, HAUS, ZH, bus: Z.bus && bus.visible ? [bus.position.x, Z.bus.nick] : null, chef: Z.chef });
-  g.setTransform(1, 0, 0, 1, 0, 0); if (!P.has("ohnehud")) hud.oben(g, { t, b, Z, jetzt, feier }); if (P.has("probe")) hud.probe(g); [m1 - m0, m2 - m1, m3 - m2, m4 - m3, performance.now() - m4].forEach((x, i) => (MS[i] += (x - MS[i]) * 0.05)); bilder++; if (t - t0 >= 2) { fps = bilder / (t - t0); bilder = 0; t0 = t; document.title = fps.toFixed(1) + " fps LIVE"; }
+  g.setTransform(1, 0, 0, 1, 0, 0); if (!P.has("ohnehud")) hud.oben(g, { t, b, Z, jetzt, feier, kam }); if (P.has("probe")) hud.probe(g); [m1 - m0, m2 - m1, m3 - m2, m4 - m3, performance.now() - m4].forEach((x, i) => (MS[i] += (x - MS[i]) * 0.05)); bilder++; if (t - t0 >= 2) { fps = bilder / (t - t0); bilder = 0; t0 = t; document.title = fps.toFixed(1) + " fps LIVE"; }
   requestAnimationFrame(klatke); }
 requestAnimationFrame(klatke);
 // jasność mierzy na serwerze ffmpeg; odczyt płótna tutaj blokował GPU na 240 ms (28.12), więc tylko raz na starcie
