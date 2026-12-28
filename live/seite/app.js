@@ -51,7 +51,8 @@ if (!P.has("leer")) new EventSource("/strom").onmessage = (e) => { const x = JSO
 // ── klatka ──
 const v3 = new THREE.Vector3(); const MS = [0, 0, 0, 0, 0]; let bilder = 0, fps = 0, t0 = sek(), kam = "total", kamVon = sek(), laut = sek();
 const fallY = (p, t) => { if (!p.fall) return 0; const q = (t - p.fall) / 0.62; return q >= 1 ? 0 : 6 * (1 - q * q); };
-function klatke() { const t = sek(), b = T.schlag(), jetzt = Z.jetzt(), mund = T.mund();
+let naechst = 0; // równe 30 kl./s; szybciej i tak nikt nie nagrywa
+function klatke() { if (sek() < naechst - 0.004) return requestAnimationFrame(klatke); naechst = Math.max(naechst + 1 / 30, sek() - 0.02); const t = sek(), b = T.schlag(), jetzt = Z.jetzt(), mund = T.mund();
   if (!Z.schau || t > Z.schau.bis) { const n = schlange.shift(); if (n) { Z.schau = { ...n, bis: t + n.dauer * (schlange.length > 1 ? 0.5 : 1) }; kam = n.kamera; kamVon = t; n.start(); } else if (Z.schau) { Z.schau = null; kam = "total"; kamVon = t; laut = t; } else if (kam === "total" && t - laut > 14) { kam = "fahrer"; kamVon = laut = t; } else if (kam === "fahrer" && t - laut > 5) { kam = "total"; kamVon = laut = t; } }
   const feier = jetzt < Z.tanzBis || jetzt < Z.finaleBis, art = t < (Z.huldigen ?? 0) ? "verbeugen" : feier ? "tanz" : Z.gesetz.art;
   const leute = [{ ...fahrer, art: feier ? "tanz" : mund || Z.sag ? "reden" : "winken" }, Z.chef ? { ...denkmal } : null];
@@ -62,7 +63,7 @@ function klatke() { const t = sek(), b = T.schlag(), jetzt = Z.jetzt(), mund = T
   const m0 = performance.now(); F.zeichne(leute.slice(0, NAH), t, b, mund); W.zeichne(leute.slice(NAH), t, b, mund); const c = KAM[kam], m1 = performance.now(); r.render(leben, c); const m2 = performance.now();
   // zoom na wspólnym płótnie: spokojny najazd + lekkie uderzenie w takt
   const dau = t - kamVon, zo = 1.02 + (kam === "total" ? 0.018 * (1 - Math.cos(dau * 0.45)) : Math.min(0.09, dau * 0.02)) + Math.max(0, 1 - (b % 1) * 3) * (feier ? 0.014 : 0.004), my = 560;
-  g.setTransform(zo, 0, 0, zo, B / 2 * (1 - zo), my * (1 - zo)); g.imageSmoothingQuality = "medium"; g.drawImage(HINTEN[kam], 0, 0, B, H); const m3 = performance.now(); g.drawImage(r.domElement, 0, 0, B, H); const m4 = performance.now();
+  g.setTransform(zo, 0, 0, zo, B / 2 * (1 - zo), my * (1 - zo)); g.imageSmoothingQuality = "low"; g.drawImage(HINTEN[kam], 0, 0, B, H); const m3 = performance.now(); g.drawImage(r.domElement, 0, 0, B, H); const m4 = performance.now();
   const pro = (x, y, z) => { v3.set(x, y, z).project(c); return [(v3.x + 1) * B / 2, (1 - v3.y) * H / 2, v3.z]; };
   hud.welt(g, { t, kam, pro, leute, haeuser: Z.haeuser, HAUS, ZH, bus: Z.bus && bus.visible ? [bus.position.x, Z.bus.nick] : null, chef: Z.chef });
   g.setTransform(1, 0, 0, 1, 0, 0); hud.oben(g, { t, b, Z, jetzt, feier }); [m1 - m0, m2 - m1, m3 - m2, m4 - m3, performance.now() - m4].forEach((x, i) => (MS[i] += (x - MS[i]) * 0.05)); bilder++; if (t - t0 >= 2) { fps = bilder / (t - t0); bilder = 0; t0 = t; document.title = fps.toFixed(1) + " fps LIVE"; }

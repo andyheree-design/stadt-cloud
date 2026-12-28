@@ -1,6 +1,11 @@
 // Napisy i nakładki 2D. Strefy TikTok LIVE: góra 0–120 px i dół od ok. 830 px zasłania interfejs, dlatego ważne rzeczy są między nimi.
 const FONT = '"Stadt","Arial Black",Impact,sans-serif', teilchen = [], FARBEN = ["#ff3b3b", "#ffd21f", "#19c45a", "#1e9bff", "#c44dff", "#ff7a1a"];
-function schrift(g, text, x, y, gr, { farbe = "#fff", rand = "#000", dick = 0.2, max = 660, mitte = true } = {}) { g.font = `900 ${gr}px ${FONT}`; const w = g.measureText(text).width; if (w > max) { gr *= max / w; g.font = `900 ${gr}px ${FONT}`; } g.textAlign = mitte ? "center" : "left"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = gr * dick; g.strokeStyle = rand; g.strokeText(text, x, y); g.fillStyle = farbe; g.fillText(text, x, y); return Math.min(w, max); }
+function male(g, text, x, y, gr, { farbe = "#fff", rand = "#000", dick = 0.2, max = 660, mitte = true } = {}) { g.font = `900 ${gr}px ${FONT}`; const w = g.measureText(text).width; if (w > max) { gr *= max / w; g.font = `900 ${gr}px ${FONT}`; } g.textAlign = mitte ? "center" : "left"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = gr * dick; g.strokeStyle = rand; g.strokeText(text, x, y); g.fillStyle = farbe; g.fillText(text, x, y); return Math.min(w, max); }
+// gotowe napisy trzymane jako obrazki: obrys liczony raz, nie co klatkę (bez karty graficznej to najdroższa część 2D)
+const FERTIG = new Map();
+function schrift(g, text, x, y, gr, o = {}) { const m = g.getTransform(); if (m.a !== 1 || m.b || m.d !== 1) return male(g, text, x, y, gr, o); const key = `${text}|${gr}|${o.farbe}|${o.rand}|${o.dick}|${o.max}|${o.mitte}`; let f = FERTIG.get(key);
+  if (!f) { const c = document.createElement("canvas"), w = Math.ceil(Math.min(o.max ?? 660, 700) + gr), h = Math.ceil(gr * 2), cx = o.mitte === false ? gr / 2 : w / 2; c.width = w; c.height = h; const br = male(c.getContext("2d"), text, cx, h / 2, gr, o); f = { c, br, cx, h2: h / 2 }; if (FERTIG.size > 240) FERTIG.delete(FERTIG.keys().next().value); } else FERTIG.delete(key);
+  FERTIG.set(key, f); g.drawImage(f.c, Math.round(x - f.cx), Math.round(y - f.h2)); return f.br; }
 const pille = (g, x, y, w, h, f) => { g.fillStyle = f; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, h / 2); g.fill(); };
 const TIPPS = ["SCHREIB „ICH“ → DU WOHNST HIER", "SCHREIB EIN WORT → NEUES GESETZ", "🌹 = NACH VORNE   🍩 = EIGENES HAUS", "LIKES → DIE STADT TANZT"];
 export const hud = {

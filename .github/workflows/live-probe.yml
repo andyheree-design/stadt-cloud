@@ -22,6 +22,7 @@ jobs:
           mkdir -p /tmp/live; nproc; bash live/start_linux.sh 2>&1 | tee /tmp/live/ablauf.txt || true
           ffprobe -v error -show_entries stream=codec_name,avg_frame_rate,nb_frames -of compact /tmp/live/probe.mp4 | tee -a /tmp/live/ablauf.txt
           ffmpeg -hide_banner -i /tmp/live/probe.mp4 -vf mpdecimate=hi=64*4:lo=64*2:frac=0.05,signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=/tmp/live/y.txt -af ebur128=framelog=quiet -f null - 2>&1 | grep -E "I:|LRA:|frame=" | tail -3 | tee -a /tmp/live/ablauf.txt
+          python3 -c "import numpy" 2>/dev/null || pip install -q --break-system-packages numpy; python3 live/bildrate.py /tmp/live/probe.mp4 | tee -a /tmp/live/ablauf.txt
           tail -5 /tmp/live/server.log /tmp/live/ffmpeg.log /tmp/live/chrome.log | cut -c1-300 >> /tmp/live/ablauf.txt
       - if: always()
         env: { GH_TOKEN: "${{ github.token }}" }

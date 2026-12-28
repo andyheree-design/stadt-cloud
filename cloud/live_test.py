@@ -1,4 +1,4 @@
-"""Pomiar silnika LIVE na serwerze UpCloud: stawia 1 serwer, 5 krótkich wariantów renderu ze sztucznymi widzami, pobiera wynik i ZAWSZE kasuje serwer.
+"""Pomiar silnika LIVE na serwerze UpCloud: stawia 1 serwer, kilka krótkich wariantów renderu ze sztucznymi widzami, pobiera wynik i ZAWSZE kasuje serwer.
 python cloud/live_test.py [plan=CLOUDNATIVE-8xCPU-16GB] [strefa=de-fra1]"""
 import sys, pathlib; A = sys.argv[1:]
 src = pathlib.Path(__file__).with_name("upcloud.py").read_text(encoding="utf-8"); exec(compile(src[:src.index("def frames(comp)")], "upcloud", "exec"))
@@ -7,11 +7,12 @@ UD = """#!/bin/bash
 exec >/var/log/live.log 2>&1; mkdir -p /srv/w; chmod 777 /srv/w; cd /srv/w; (python3 -m http.server 8000 &) ; shutdown -P +25
 export DEBIAN_FRONTEND=noninteractive; echo instalacja > status.txt
 apt-get update -qq; curl -fsSL https://deb.nodesource.com/setup_22.x | bash -; curl -fsSLo /tmp/c.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-apt-get install -yqq nodejs git jq xvfb pulseaudio pulseaudio-utils ffmpeg fonts-noto-color-emoji /tmp/c.deb
-useradd -m live; runuser -l live -c 'git clone -q --depth 1 -b live --filter=blob:none --sparse https://github.com/andyheree-design/stadt-cloud.git r && cd r && git sparse-checkout set live public/stadt/w12 public/stadt/m12 public/stadt/f12 public/stadt/einwohner.json public/fonts && mkdir -p /tmp/t node_modules && cd /tmp/t && npm init -y >/dev/null && npm i --silent three@0.187.0 && cp -r node_modules/three ~/r/node_modules/'
+apt-get install -yqq nodejs git jq python3-numpy xvfb pulseaudio pulseaudio-utils ffmpeg fonts-noto-color-emoji /tmp/c.deb
+useradd -m live; runuser -l live -c 'git clone -q --depth 1 -b live --filter=blob:none --sparse https://github.com/andyheree-design/stadt-cloud.git r && cd r && git sparse-checkout set live public/stadt/w12 public/stadt/m12 public/stadt/f12 public/fonts && mkdir -p /tmp/t node_modules && cd /tmp/t && npm init -y >/dev/null && npm i --silent three@0.187.0 && cp -r node_modules/three ~/r/node_modules/'
+[ -f /home/live/r/live/profil.sh ] && [ -d /home/live/r/node_modules/three ] || { cp /var/log/live.log ablauf.txt; echo FERTIG > status.txt; exit 1; }
 echo proba > status.txt
-runuser -l live -c 'bash r/live/profil.sh' > ablauf.txt 2>&1
-cp /tmp/live/* /srv/w/; tail -n 4 /srv/w/baza.txt /srv/w/pulse.log >> ablauf.txt
+runuser -l live -c 'D=15 bash r/live/profil.sh' > ablauf.txt 2>&1
+cp /tmp/live/* /srv/w/; tail -n 4 /srv/w/aa_q1.txt /srv/w/pulse.log >> ablauf.txt
 echo FERTIG > status.txt
 """
 S = None; t0 = time.time()
@@ -26,7 +27,7 @@ try:
         except Exception: continue
         if st != alt: print(int(time.time() - t0), "s:", st, flush=True); alt = st
         if st == "FERTIG": break
-    for f in ("ablauf.txt", "server.log", "ffmpeg.log", "chrome.log", "baza.mp4", "cpu2d.mp4", "cpu2d_ohneaa.mp4", "cpu2d_q06.mp4", "nur_soft.mp4"):
+    for f in ("ablauf.txt", "server.log", "ffmpeg.log", "chrome.log", "aa_q1.mp4", "aa_q075.mp4", "ohneaa.mp4", "aa_softkomp.mp4"):
         try: (AUS / f).write_bytes(urllib.request.urlopen(url(S, f), timeout=120).read())
         except Exception as e: print("brak", f, e)
 finally:
