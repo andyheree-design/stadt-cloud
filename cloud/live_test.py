@@ -7,7 +7,7 @@ UD = """#!/bin/bash
 exec >/var/log/live.log 2>&1; mkdir -p /srv/w; chmod 777 /srv/w; cd /srv/w; (python3 -m http.server 8000 &) ; shutdown -P +25
 export DEBIAN_FRONTEND=noninteractive; echo instalacja > status.txt
 apt-get update -qq; curl -fsSL https://deb.nodesource.com/setup_22.x | bash -; curl -fsSLo /tmp/c.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-apt-get install -yqq nodejs git jq python3-numpy xvfb pulseaudio pulseaudio-utils ffmpeg fonts-noto-color-emoji /tmp/c.deb
+apt-get install -yqq nodejs git jq python3-numpy libgl1-mesa-dri libglx-mesa0 libegl1 xvfb pulseaudio pulseaudio-utils ffmpeg fonts-noto-color-emoji /tmp/c.deb
 useradd -m live; runuser -l live -c 'git clone -q --depth 1 -b live --filter=blob:none --sparse https://github.com/andyheree-design/stadt-cloud.git r && cd r && git sparse-checkout set live public/stadt/w12 public/stadt/m12 public/stadt/f12 public/fonts && mkdir -p /tmp/t node_modules && cd /tmp/t && npm init -y >/dev/null && npm i --silent three@0.187.0 && cp -r node_modules/three ~/r/node_modules/'
 [ -f /home/live/r/live/profil.sh ] && [ -d /home/live/r/node_modules/three ] || { cp /var/log/live.log ablauf.txt; echo FERTIG > status.txt; exit 1; }
 echo proba > status.txt
@@ -27,7 +27,7 @@ try:
         except Exception: continue
         if st != alt: print(int(time.time() - t0), "s:", st, flush=True); alt = st
         if st == "FERTIG": break
-    for f in ("ablauf.txt", "server.log", "ffmpeg.log", "chrome.log", "neu.mp4", "altlicht.mp4"):
+    for f in ("ablauf.txt", "server.log", "ffmpeg.log", "chrome.log", "neu.mp4", "ohneaa.mp4"):
         try: (AUS / f).write_bytes(urllib.request.urlopen(url(S, f), timeout=120).read())
         except Exception as e: print("brak", f, e)
 finally:

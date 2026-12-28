@@ -9,7 +9,7 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    strategy: { fail-fast: false, matrix: { v: [neu, altlicht, lod1] } }
+    strategy: { fail-fast: false, matrix: { v: [neu, ohneaa] } }
     env: { V: "${{ matrix.v }}" }
     steps:
       - uses: actions/checkout@v4
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -yqq xvfb pulseaudio pulseaudio-utils ffmpeg fonts-noto-color-emoji jq >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -yqq libgl1-mesa-dri libglx-mesa0 libegl1 xvfb pulseaudio pulseaudio-utils ffmpeg fonts-noto-color-emoji jq >/dev/null
           mkdir -p /tmp/t node_modules && (cd /tmp/t && npm init -y >/dev/null && npm i --silent three@0.187.0) && cp -r /tmp/t/node_modules/three node_modules/
           node --test live/logik.test.mjs | tail -8
           [ "$V" = neu ] || export SEITE=$V; export LIVE_DATEN=/tmp/daten LOG=/tmp/live SIM=1 DAUER=$(jq .dauer live/probe.json) FPS=$(jq .fps live/probe.json) ZIEL=/tmp/live/probe.mp4
