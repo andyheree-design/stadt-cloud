@@ -1,5 +1,5 @@
 // Scena LIVE: tło miasta liczone raz na kamerę (ładne światło i cienie), postacie co klatkę, napisy w 2D na wspólnym płótnie 720×1280.
-import * as THREE from "three"; import { GLTFLoader } from "/three/examples/jsm/loaders/GLTFLoader.js"; import { figuren, matLicht } from "/figuren.js"; import { ton } from "/ton.js"; import { hud } from "/hud.js";
+import * as THREE from "three"; import { GLTFLoader } from "/three/examples/jsm/loaders/GLTFLoader.js"; import { figuren, matLicht } from "/figuren.js"; import { ton } from "/ton.js"; import { hud } from "/hud.js"; import { Schlange } from "/schlange.js";
 await document.fonts.load('900 40px "Stadt"'); const B = 720, H = 1280, P = new URLSearchParams(location.search); if (!P.has("server")) document.body.classList.add("klein");
 const bild = document.getElementById("bild"), g = bild.getContext("2d", { alpha: false });
 const r = new THREE.WebGLRenderer({ alpha: true, antialias: !P.has("ohneaa"), preserveDrawingBuffer: false }); const Q = +(P.get("q") ?? 1); r.setSize(B, H, false); r.setClearColor(0, 0); r.outputColorSpace = THREE.SRGBColorSpace;
@@ -27,25 +27,27 @@ const PLATZ = []; for (let z = 0; z < 4; z++) for (let x = 0; x < 8; x++) PLATZ.
 const FREI = PLATZ.filter(([x, , z]) => !(x > 1.15 && z < 1.9) && !(x < -0.75 && z > 2.5)), BUEHNE = [[0.35, 0, 4.1], [1.05, 0, 3.9], [-0.2, 0, 3.75], [1.6, 0, 3.6]];
 const namen = await fetch("/bewohner.json").then((q) => q.json()).catch(() => []), menge = FREI.slice(0, N - 6).map(([x, y, z], i) => ({ x, y, z, r: -x * 0.09, s: 0.94 + (i * 37 % 13) / 90, seed: i * 7 + 3, art: "tanz", nick: null, nr: null, t0: -99 }));
 const fahrer = { x: -1.25, y: 0.2, z: 4.2, r: 0.12, s: 1.42, seed: 900, hemd: "#2f7bff", fahrer: true, art: "reden" }, denkmal = { x: 2.05, y: 0.62, z: 1.0, r: -0.2, s: 1.35, seed: 901, gold: true, art: "still" }, buehne = [null, null, null, null];
-const Z = { jetzt: () => Date.now() + versatz, gesetz: { text: "", art: "tanz", ende: 0 }, zahl: 0, chef: null, haeuser: [], likes: 0, ziel: 500, wunsch: null, sag: null, knall: [], meldung: null, tanzBis: 0, finaleBis: 0, schau: null }; let versatz = 0; const schlange = [];
+const Z = { jetzt: () => Date.now() + versatz, gesetz: { text: "", art: "tanz", ende: 0 }, zahl: 0, chef: null, haeuser: [], likes: 0, ziel: 500, wunsch: null, sag: null, knall: [], meldung: null, tanzBis: 0, finaleBis: 0, schau: null }; let versatz = 0; const schlange = new Schlange();
 const T = await ton({ fertig: () => fetch("/fertig", { method: "POST", body: "{}" }).catch(() => {}) });
 const sek = () => performance.now() / 1000, finde = (nr) => menge.find((q) => q.nr === nr) ?? buehne.find((q) => q?.nr === nr);
-function einzug(x) { let p = finde(x.nr); if (p) return p; p = [...menge].sort((a, b) => a.t0 - b.t0 || Math.abs(a.x) * 0.3 - a.z - (Math.abs(b.x) * 0.3 - b.z))[0]; Object.assign(p, { nick: x.nick, nr: x.nr, hut: x.hut, seed: x.nr * 13 + 5, t0: sek(), fall: sek() }); return p; }
-function vor(x, dauer) { let i = buehne.findIndex((q) => q?.nr === x.nr); if (i < 0) i = buehne.findIndex((q) => !q); if (i < 0) i = buehne.reduce((m, q, k) => (q.bis < buehne[m].bis ? k : m), 0); const [px, py, pz] = BUEHNE[i], alt = buehne[i]?.nr === x.nr ? buehne[i] : null; buehne[i] = { x: px, y: py, z: pz, r: 0, s: Math.min(1.75, (alt?.s ?? 1.12) + 0.05 * (x.n ?? 1)), seed: x.nr * 13 + 5, art: "jubel", nick: x.nick, nr: x.nr, hut: x.hut, bis: sek() + dauer, seit: sek(), fall: alt?.fall ?? sek() }; return buehne[i]; }
-const zeig = (kamera, dauer, start) => { if (schlange.length < 8) schlange.push({ kamera, dauer, start }); }, melde = (zeile, klein, dauer = 3.2) => { Z.meldung = { zeile, klein, von: sek(), bis: sek() + dauer }; };
+function einzug(x) { let p = finde(x.nr); if (p) { Object.assign(p, { hut: x.hut, rang: x.rang }); return p; } p = [...menge].sort((a, b) => (a.rang ?? 0) - (b.rang ?? 0) || a.t0 - b.t0 || Math.abs(a.x) * 0.3 - a.z - (Math.abs(b.x) * 0.3 - b.z))[0]; Object.assign(p, { nick: x.nick, nr: x.nr, hut: x.hut, rang: x.rang, seed: x.nr * 13 + 5, t0: sek(), fall: sek() }); return p; }
+function vor(x, dauer) { let i = buehne.findIndex((q) => q?.nr === x.nr); if (i < 0) i = buehne.findIndex((q) => !q); if (i < 0) i = buehne.reduce((m, q, k) => (q.bis < buehne[m].bis ? k : m), 0); const [px, py, pz] = BUEHNE[i], alt = buehne[i]?.nr === x.nr ? buehne[i] : null; buehne[i] = { x: px, y: py, z: pz, r: 0, s: Math.min(1.75, (alt?.s ?? 1.12) + 0.05 * (x.n ?? 1)), seed: x.nr * 13 + 5, art: "jubel", nick: x.nick, nr: x.nr, hut: x.hut, rang: x.rang, bis: sek() + dauer, seit: sek(), fall: alt?.fall ?? sek() }; return buehne[i]; }
+const zeig = (kamera, dauer, start, wert = 0) => schlange.push({ kamera, dauer, start, wert }), melde = (zeile, klein, dauer = 3.2) => { Z.meldung = { zeile, klein, von: sek(), bis: sek() + dauer }; };
 const TU = {
-  stand(x) { versatz = x.jetzt - Date.now(); Object.assign(Z, { gesetz: { ...x.gesetz, von: null }, zahl: x.zahl, chef: x.chef, haeuser: x.haeuser, likes: x.likes, ziel: x.ziel }); },
+  stand(x) { versatz = x.jetzt - Date.now(); Object.assign(Z, { gesetz: { ...x.gesetz, von: null }, zahl: x.zahl, chef: x.chef, haeuser: x.haeuser, likes: x.likes, ziel: x.ziel, stadtziel: x.stadtziel, goldBis: x.goldBis, top: x.top }); },
+  ziel(x) { Z.stadtziel = x; Z.zielNeu = sek(); }, gold(x) { Z.goldBis = x.bis; zeig("total", 4.5, () => { melde("STADTZIEL GESCHAFFT!", "Alle sind jetzt aus Gold", 4.5); T.knall(); hud.konfetti(260); }, 900); },
   gesetz(x) { Z.gesetz = x; Z.neu = sek(); Z.wunsch = null; Z.finaleBis = 0; T.knall(); hud.konfetti(60); },
   einzug(x) { Z.zahl = Math.max(Z.zahl, x.zahl); einzug(x); T.plopp(); }, geste(x) { const p = finde(x.nr); if (p) p.huss = sek() + 4; }, frage(x) { const p = finde(x.nr); if (p) { p.frage = sek() + 5; p.t0 = sek(); } },
   wunsch(x) { Z.wunsch = { ...x, bis: sek() + 9 }; }, tanz(x) { Z.tanzBis = x.bis; melde("DIE STADT TANZT!", "durch eure Likes"); T.knall(); hud.konfetti(90); }, finale(x) { Z.finaleBis = x.bis; T.knall(); hud.konfetti(120); },
   sag(x) { const text = (x.nick ? x.nick + "! " : "") + x.text; Z.sag = { text, von: sek(), ms: 900 + text.length * 50 }; T.sprich(x.ton, (ms) => { Z.sag = { text, von: sek(), ms }; }); },
-  geschenk(x) { einzug(x); T.plopp(1.5); vor(x, { rose: 12, mode: 14, haus: 14, bus: 16, gesetz: 20, chef: 30 }[x.art]);
-    if (x.art === "rose") { if (!Z.schau) melde(x.nick + (x.n > 1 ? " ×" + x.n : ""), "springt nach vorne", 2.2); }
-    if (x.art === "mode") { zeig("nah", 3.2, () => { melde(x.nick, "hat einen neuen Hut"); }); }
-    if (x.art === "haus") zeig("haus", 4.2, () => { Z.haeuser = [x.nick, ...x.haeuser.filter((n) => n !== x.nick)]; melde(x.nick, "hat ein eigenes Haus!", 4); hud.konfetti(80); T.knall(); });
-    if (x.art === "bus") zeig("total", 7.5, () => { Z.bus = { von: sek(), nick: x.nick }; melde(x.nick, "fährt mit dem Bus", 6); T.hupe(); });
-    if (x.art === "gesetz") zeig("nah", 4, () => { melde(x.nick, "macht das Gesetz!", 4); });
-    if (x.art === "chef") zeig("denkmal", 6.5, () => { const vorher = Z.chef; Z.chef = x.nick; melde(x.nick, vorher && vorher !== x.nick ? "stürzt " + vorher + "!" : "ist BÜRGERMEISTER!", 6); Z.huldigen = sek() + 6; hud.konfetti(220); T.knall(); }); } };
+  geschenk(x) { Z.top = x.top; const w = Math.max(x.wert, { haus: 30, bus: 90, gesetz: 150, chef: 1000 }[x.art] ?? 0); einzug(x); T.plopp(1.5); vor(x, { rose: 12, mode: 14, haus: 14, bus: 16, gesetz: 20, chef: 30 }[x.art]);
+    if (x.art === "rose") { if (!Z.schau) melde(x.nick + (x.n > 1 ? " ×" + x.n : ""), x.bis?.rang === 1 ? `noch ${x.bis.fehlt} bis zum eigenen Haus` : "springt nach vorne", 2.6); }
+    if (x.neuRang > 1) zeig("nah", 3.6, () => { melde(x.nick, x.neuRang === 3 ? "ist jetzt aus GOLD!" : "ist jetzt ein STAR ⭐", 3.6); T.knall(); hud.konfetti(140); }, w - 1);
+    if (x.art === "mode") { zeig("nah", 3.2, () => { melde(x.nick, "hat einen neuen Hut"); }, x.wert); }
+    if (x.art === "haus") zeig("haus", 4.2, () => { Z.haeuser = [x.nick, ...x.haeuser.filter((n) => n !== x.nick)]; melde(x.nick, "hat ein eigenes Haus!", 4); hud.konfetti(80); T.knall(); }, w);
+    if (x.art === "bus") zeig("total", 7.5, () => { Z.bus = { von: sek(), nick: x.nick }; melde(x.nick, "fährt mit dem Bus", 6); T.hupe(); }, w);
+    if (x.art === "gesetz") zeig("nah", 4, () => { melde(x.nick, "macht das Gesetz!", 4); }, w);
+    if (x.art === "chef") zeig("denkmal", 6.5, () => { const vorher = Z.chef; Z.chef = x.nick; melde(x.nick, vorher && vorher !== x.nick ? "stürzt " + vorher + "!" : "ist BÜRGERMEISTER!", 6); Z.huldigen = sek() + 6; hud.konfetti(220); T.knall(); }, w); } };
 if (!P.has("leer")) new EventSource("/strom").onmessage = (e) => { const x = JSON.parse(e.data); TU[x.a]?.(x); };
 
 // ── klatka ──
@@ -53,14 +55,14 @@ const v3 = new THREE.Vector3(); const MS = [0, 0, 0, 0, 0]; let bilder = 0, fps 
 const fallY = (p, t) => { if (!p.fall) return 0; const q = (t - p.fall) / 0.62; return q >= 1 ? 0 : 6 * (1 - q * q); };
 let naechst = 0; // równe 30 kl./s; szybciej i tak nikt nie nagrywa
 function klatke() { if (!P.has("frei") && sek() < naechst - 0.004) return requestAnimationFrame(klatke); naechst = Math.max(naechst + 1 / 30, sek() - 0.02); const t = sek(), b = T.schlag(), jetzt = Z.jetzt(), mund = T.mund();
-  if (!Z.schau || t > Z.schau.bis) { const n = schlange.shift(); if (n) { Z.schau = { ...n, bis: t + n.dauer * (schlange.length > 1 ? 0.5 : 1) }; kam = n.kamera; kamVon = t; n.start(); } else if (Z.schau) { Z.schau = null; kam = "total"; kamVon = t; laut = t; } else if (kam === "total" && t - laut > 14) { kam = "fahrer"; kamVon = laut = t; } else if (kam === "fahrer" && t - laut > 5) { kam = "total"; kamVon = laut = t; } }
+  if (!Z.schau || t > Z.schau.bis) { const n = schlange.shift(); if (n) { Z.schau = { ...n, bis: t + schlange.dauer(n.dauer) }; kam = n.kamera; kamVon = t; n.start(); } else if (Z.schau) { Z.schau = null; kam = "total"; kamVon = t; laut = t; } else if (kam === "total" && t - laut > 14) { kam = "fahrer"; kamVon = laut = t; } else if (kam === "fahrer" && t - laut > 5) { kam = "total"; kamVon = laut = t; } }
   const feier = jetzt < Z.tanzBis || jetzt < Z.finaleBis, art = t < (Z.huldigen ?? 0) ? "verbeugen" : feier ? "tanz" : Z.gesetz.art;
   const leute = [{ ...fahrer, art: feier ? "tanz" : mund || Z.sag ? "reden" : "winken" }, Z.chef ? { ...denkmal } : null];
   for (const [i, p] of buehne.entries()) { if (p && t > p.bis) buehne[i] = null; leute.push(buehne[i] ? { ...buehne[i], y: fallY(buehne[i], t), art: t - buehne[i].seit > 3.5 ? art : "jubel" } : null); }
   const vorn = new Set(buehne.filter(Boolean).map((p) => p.nr)); for (const p of menge) leute.push(p.nr && vorn.has(p.nr) ? null : { ...p, y: fallY(p, t), art: t < (p.huss ?? 0) ? "huss" : art });
   bus.visible = false; if (Z.bus) { const q = (t - Z.bus.von) / 7; if (q >= 1) Z.bus = null; else { bus.visible = true; const e = q < 0.4 ? 1 - (1 - q / 0.4) ** 2 : q < 0.6 ? 1 : 1 + ((q - 0.6) / 0.4) ** 2; bus.position.set(-9 + e * 9, Math.abs(Math.sin(t * 16)) * 0.03, -0.9); } }
   if (kam === "denkmal") for (let i = 2; i < leute.length; i++) if (leute[i] && leute[i].z > 0.9) leute[i] = null; if (kam === "haus") for (let i = 0; i < leute.length; i++) if (leute[i] && (leute[i].z > 1.5 || i < 2)) leute[i] = null;
-  const m0 = performance.now(); if (P.has("ohneleute")) leute.fill(null); F.zeichne(leute.slice(0, NAH), t, b, mund); W2.zeichne(leute.slice(NAH, NAH + FERN), t, b, mund); W.zeichne(leute.slice(NAH + FERN), t, b, mund); const c = KAM[kam], m1 = performance.now(); if (!P.has("ohnegl")) r.render(leben, c); const m2 = performance.now();
+  const goldStadt = jetzt < (Z.goldBis ?? 0); for (let i = 2; i < leute.length; i++) if (leute[i] && (goldStadt || leute[i].rang === 3)) leute[i].gold = 2; const m0 = performance.now(); if (P.has("ohneleute")) leute.fill(null); F.zeichne(leute.slice(0, NAH), t, b, mund); W2.zeichne(leute.slice(NAH, NAH + FERN), t, b, mund); W.zeichne(leute.slice(NAH + FERN), t, b, mund); const c = KAM[kam], m1 = performance.now(); if (!P.has("ohnegl")) r.render(leben, c); const m2 = performance.now();
   // zoom na wspólnym płótnie: spokojny najazd + lekkie uderzenie w takt
   if (P.has("festkam")) { kam = "total"; Z.schau = null; } const dau = t - kamVon, zo = 1.02 + (kam === "total" ? 0.018 * (1 - Math.cos(dau * 0.45)) : Math.min(0.09, dau * 0.02)) + Math.max(0, 1 - (b % 1) * 3) * (feier ? 0.014 : 0.004), my = 560;
   g.setTransform(zo, 0, 0, zo, B / 2 * (1 - zo), my * (1 - zo)); g.imageSmoothingQuality = "low"; if (!P.has("ohnebg")) g.drawImage(HINTEN[kam], 0, 0, B, H); const m3 = performance.now(); if (!P.has("ohnekopie")) g.drawImage(r.domElement, 0, 0, B, H); const m4 = performance.now();

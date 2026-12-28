@@ -70,11 +70,11 @@ export async function figuren(lade, N, tief = null, altLicht = false) { const G 
   /** leute[i] = {x,y,z,r,s,seed,art,hut,chef(Fahrer),gold,t0} albo null */
   return { grp, N, zeichne(leute, t, b, mund) { B[0].visible = B[1].visible = false; for (const m of alle) m.count = 0;
     for (let i = 0; i < N; i++) { const g = leute[i]; if (!g) continue; const f = (g.farben ??= farbe(g)), FT = { torso: f.hemd, arm: f.hemd, leg: f.hose, shoe: f.schuh, head: f.haut, hand: f.haut, hair: f.haar, hair2: f.haar, hut: f.deko, muetze: f.deko, schal: f.deko, brille: g.gold ? "#ffc21c" : "#22222a", kappe: "#fff" };
-      const p = pose(g.gold ? "still" : g.art, t, b + h(g.seed, 11) * 0.08, g.seed), s = (g.s ?? 1) * p.s; R.compose(P.set(g.x + p.x, (g.y ?? 0) + p.y * (g.s ?? 1), g.z), Q.setFromEuler(E.set(p.rx, (g.r ?? 0) + p.ry, p.rz)), V.set(s, s, s));
+      const p = pose(g.gold === true ? "still" : g.art, t, b + h(g.seed, 11) * 0.08, g.seed), s = (g.s ?? 1) * p.s; R.compose(P.set(g.x + p.x, (g.y ?? 0) + p.y * (g.s ?? 1), g.z), Q.setFromEuler(E.set(p.rx, (g.r ?? 0) + p.ry, p.rz)), V.set(s, s, s));
       const put = (n, l) => { const m = M[n], k = m.count++; m.setMatrixAt(k, O.multiplyMatrices(R, l)); m.setColorAt(k, fc(FT[n])); };
       [-1, 1].forEach((x, k) => { const l = loc(x * S * 0.5, S * 2, 0, x * p.sw); put("leg", l); put("shoe", l); const a = loc(x * S * 1.5, S * 3.75, 0, k ? p.la : p.ra, 0, x * (k ? p.lz : p.rz2)); put("arm", a); put("hand", a); });
       put("torso", loc(0, S * 3, 0)); if (g.hut === 3) put("schal", L);
       const hm = loc(0, S * 4.62, 0, p.hx, p.hy).clone(), an = { hair: !g.fahrer && g.hut !== 1 && g.hut !== 2 && h(g.seed, 5) <= 0.5, hair2: !g.fahrer && g.hut !== 1 && g.hut !== 2 && h(g.seed, 5) > 0.5, hut: g.hut === 1, muetze: g.hut === 2, brille: g.hut === 4, kappe: !!g.fahrer }; put("head", hm); for (const n in an) if (an[n]) put(n, hm);
-      const fa = g.gold ? 3 : g.redet && mund ? 2 : p.g; if (!g.fahrer) F[fa].setMatrixAt(F[fa].count++, O.multiplyMatrices(R, hm)); if (g.fahrer) { const m = B[mund ? 1 : 0]; m.visible = true; m.matrix.multiplyMatrices(R, hm); m.matrixWorldNeedsUpdate = true; }
+      const fa = g.gold === true ? 3 : g.redet && mund ? 2 : p.g; if (!g.fahrer) F[fa].setMatrixAt(F[fa].count++, O.multiplyMatrices(R, hm)); if (g.fahrer) { const m = B[mund ? 1 : 0]; m.visible = true; m.matrix.multiplyMatrices(R, hm); m.matrixWorldNeedsUpdate = true; }
       schatten.setMatrixAt(schatten.count++, O.compose(P.set(g.x + p.x, (g.y ?? 0) + 0.012, g.z), Q.identity(), V.setScalar(s * (1 - Math.min(0.5, p.y))))); }
     for (const m of alle) { m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } } }; }
