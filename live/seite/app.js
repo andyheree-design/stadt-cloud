@@ -1,0 +1,74 @@
+// Scena LIVE: tło miasta liczone raz na kamerę (ładne światło i cienie), postacie co klatkę, napisy w 2D na wspólnym płótnie 720×1280.
+import * as THREE from "three"; import { GLTFLoader } from "/three/examples/jsm/loaders/GLTFLoader.js"; import { figuren } from "/figuren.js"; import { ton } from "/ton.js"; import { hud } from "/hud.js";
+await document.fonts.load('900 40px "Stadt"'); const B = 720, H = 1280, P = new URLSearchParams(location.search); if (!P.has("server")) document.body.classList.add("klein");
+const bild = document.getElementById("bild"), g = bild.getContext("2d", { alpha: false });
+const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: false }); r.setSize(B, H, false); r.setClearColor(0, 0); r.outputColorSpace = THREE.SRGBColorSpace;
+const L = new GLTFLoader(), lade = async (n) => { const q = await L.loadAsync(`/stadt/${n}.glb`), l = []; q.scene.updateMatrixWorld(true); q.scene.traverse((o) => { if (o.isMesh) l.push({ m: o.material.name, geometry: o.geometry.clone().applyMatrix4(o.matrixWorld) }); }); return l; };
+const MAT = new Map(), mat = (m) => { if (!MAT.has(m)) { const glas = m === "glas" || m.startsWith("scheibe"); MAT.set(m, m === "leucht" ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: glas ? 0.08 : m === "lack" ? 0.3 : 0.75, metalness: m === "chrom" || m === "metall" ? 0.35 : 0, transparent: glas, opacity: glas ? 0.5 : 1, depthWrite: !glas, side: m === "blatt" || m === "markise" ? THREE.DoubleSide : THREE.FrontSide })); } return MAT.get(m); };
+const modell = async (n, x = 0, y = 0, z = 0, ry = 0, s = 1) => { const o = new THREE.Group(); for (const t of await lade(n)) { const m = new THREE.Mesh(t.geometry, mat(t.m)); m.castShadow = !mat(t.m).transparent; m.receiveShadow = true; o.add(m); } o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); return o; };
+const licht = (sz, schatten) => { sz.add(new THREE.HemisphereLight("#dff0ff", "#b98d62", schatten ? 1.7 : 2.0)); const d = new THREE.DirectionalLight("#fff0cf", schatten ? 3.1 : 2.5); d.position.set(5, 9, 8); if (schatten) { d.castShadow = true; d.shadow.mapSize.set(2048, 2048); Object.assign(d.shadow.camera, { left: -14, right: 14, top: 14, bottom: -8, near: 1, far: 40 }); d.shadow.bias = -0.0006; d.shadow.normalBias = 0.03; } sz.add(d); };
+
+// ── stałe miasto ──
+const stadt = new THREE.Scene(); licht(stadt, true);
+{ const c = document.createElement("canvas"); c.width = 4; c.height = 256; const q = c.getContext("2d"), v = q.createLinearGradient(0, 0, 0, 256); v.addColorStop(0, "#2f9bff"); v.addColorStop(0.6, "#8fd4ff"); v.addColorStop(1, "#ffe9c4"); q.fillStyle = v; q.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; stadt.background = t; }
+{ const c = document.createElement("canvas"); c.width = c.height = 512; const q = c.getContext("2d"); q.fillStyle = "#e9c795"; q.fillRect(0, 0, 512, 512); for (let y = 0; y < 8; y++) for (let x = -1; x < 8; x++) { const k = Math.sin(x * 12.9 + y * 78.2) * 0.5 + 0.5; q.fillStyle = `hsl(${32 + k * 8} ${58 + k * 14}% ${68 + k * 9}%)`; q.beginPath(); q.roundRect(x * 64 + (y % 2) * 32 + 3, y * 64 + 3, 58, 58, 8); q.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 })); m.rotation.x = -Math.PI / 2; m.position.set(0, -0.005, 6); m.receiveShadow = true; stadt.add(m); }
+const ZH = -5.2, HAUS = [["w12/haus_baecker", -6.6], ["w12/haus_barber", -2.2], ["w12/haus_spaeti", 2.2], ["w12/haus_blumen", 6.6]];
+const teile = await Promise.all([...HAUS.map(([n, x]) => modell(n, x, 0, ZH)), modell("w12/strasse0", -3.8, 0.01, 0.1), modell("w12/strasse1", 3.8, 0.01, 0.1), modell("m12/laterne", -3.5, 0, 0.6), modell("m12/laterne", 3.5, 0, 0.6), modell("m12/baum", -4.6, 0, 1.6), modell("m12/baum", 4.7, 0, 1.8), modell("m12/bank", 3.3, 0, 2.2, -0.7), modell("m12/hydrant", -3.1, 0, 2.6), modell("w12/briefkasten", 2.75, 0, 0.7), modell("w12/wolke0", -7, 11, -16), modell("w12/wolke1", 5, 13.5, -18), modell("w12/wolke2", 0, 9.8, -20)]); teile.forEach((o) => stadt.add(o));
+{ const p = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.66, 0.62, 32), new THREE.MeshStandardMaterial({ color: "#f4efe4", roughness: 0.5 })); p.position.set(2.05, 0.31, 1.0); p.castShadow = p.receiveShadow = true; stadt.add(p); const q = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.75, 0.2, 40), new THREE.MeshStandardMaterial({ color: "#ff4b3e", roughness: 0.4 })); q.position.set(-1.25, 0.1, 4.2); q.castShadow = q.receiveShadow = true; stadt.add(q); }
+const KAM = Object.fromEntries(Object.entries({ total: [[0, 3.0, 12.4], [0, 1.02, 1.2], 40], nah: [[0.35, 1.75, 8.6], [0.25, 0.72, 3.4], 36], fahrer: [[-0.75, 1.75, 8.3], [-1.05, 0.95, 4.2], 34], denkmal: [[1.5, 1.9, 6.2], [2.0, 1.45, 1.0], 36], haus: [[-2.0, 2.2, 5.2], [-2.2, 3.35, ZH], 42] }).map(([n, [p, z, f]]) => { const c = new THREE.PerspectiveCamera(f, B / H, 0.1, 80); c.position.set(...p); c.lookAt(...z); c.updateMatrixWorld(); return [n, c]; }));
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.setPixelRatio(1.5); const HINTEN = {};
+for (const [n, c] of Object.entries(KAM)) { r.render(stadt, c); const k = document.createElement("canvas"); k.width = B * 1.5; k.height = H * 1.5; k.getContext("2d").drawImage(r.domElement, 0, 0); HINTEN[n] = k; }
+r.shadowMap.enabled = false; r.setPixelRatio(1);
+
+// ── ruchome ──
+const leben = new THREE.Scene(); licht(leben, false); const NAH = 6, N = 38, F = await figuren(lade, NAH), W = await figuren(lade, N - NAH, !P.has("voll")); leben.add(F.grp, W.grp); const bus = await modell("w12/bus", 0, 0, 2.2); bus.visible = false; leben.add(bus);
+bus.traverse((o) => { if (o.isMesh && !o.material.isMeshBasicMaterial) o.material = new THREE.MeshLambertMaterial({ vertexColors: true, color: o.material.name === "x" ? "#fff" : "#fff", transparent: o.material.transparent, opacity: o.material.opacity, depthWrite: o.material.depthWrite }); });
+const PLATZ = []; for (let z = 0; z < 4; z++) for (let x = 0; x < 8; x++) PLATZ.push([(x - 3.5) * 0.72 + (z % 2 ? 0.3 : 0) + Math.sin(x * 5 + z * 9) * 0.1, 0, 0.1 + z * 0.86 + Math.sin(x * 3.3 + z) * 0.12]);
+const FREI = PLATZ.filter(([x, , z]) => !(x > 1.15 && z < 1.9) && !(x < -0.75 && z > 2.5)), BUEHNE = [[0.35, 0, 4.1], [1.05, 0, 3.9], [-0.2, 0, 3.75], [1.6, 0, 3.6]];
+const namen = await fetch("/bewohner.json").then((q) => q.json()).catch(() => []), menge = FREI.slice(0, N - 6).map(([x, y, z], i) => ({ x, y, z, r: -x * 0.09, s: 0.94 + (i * 37 % 13) / 90, seed: i * 7 + 3, art: "tanz", nick: null, nr: null, t0: -99 }));
+const fahrer = { x: -1.25, y: 0.2, z: 4.2, r: 0.12, s: 1.42, seed: 900, hemd: "#2f7bff", fahrer: true, art: "reden" }, denkmal = { x: 2.05, y: 0.62, z: 1.0, r: -0.2, s: 1.35, seed: 901, gold: true, art: "still" }, buehne = [null, null, null, null];
+const Z = { jetzt: () => Date.now() + versatz, gesetz: { text: "", art: "tanz", ende: 0 }, zahl: 0, chef: null, haeuser: [], likes: 0, ziel: 500, wunsch: null, sag: null, knall: [], meldung: null, tanzBis: 0, finaleBis: 0, schau: null }; let versatz = 0; const schlange = [];
+const T = await ton({ fertig: () => fetch("/fertig", { method: "POST", body: "{}" }).catch(() => {}) });
+const sek = () => performance.now() / 1000, finde = (nr) => menge.find((q) => q.nr === nr) ?? buehne.find((q) => q?.nr === nr);
+function einzug(x) { let p = finde(x.nr); if (p) return p; p = [...menge].sort((a, b) => a.t0 - b.t0 || Math.abs(a.x) * 0.3 - a.z - (Math.abs(b.x) * 0.3 - b.z))[0]; Object.assign(p, { nick: x.nick, nr: x.nr, hut: x.hut, seed: x.nr * 13 + 5, t0: sek(), fall: sek() }); return p; }
+function vor(x, dauer) { let i = buehne.findIndex((q) => q?.nr === x.nr); if (i < 0) i = buehne.findIndex((q) => !q); if (i < 0) i = buehne.reduce((m, q, k) => (q.bis < buehne[m].bis ? k : m), 0); const [px, py, pz] = BUEHNE[i], alt = buehne[i]?.nr === x.nr ? buehne[i] : null; buehne[i] = { x: px, y: py, z: pz, r: 0, s: Math.min(1.75, (alt?.s ?? 1.12) + 0.05 * (x.n ?? 1)), seed: x.nr * 13 + 5, art: "jubel", nick: x.nick, nr: x.nr, hut: x.hut, bis: sek() + dauer, fall: alt?.fall ?? sek() }; return buehne[i]; }
+const zeig = (kamera, dauer, start) => { if (schlange.length < 8) schlange.push({ kamera, dauer, start }); }, melde = (zeile, klein, dauer = 3.2) => { Z.meldung = { zeile, klein, von: sek(), bis: sek() + dauer }; };
+const TU = {
+  stand(x) { versatz = x.jetzt - Date.now(); Object.assign(Z, { gesetz: { ...x.gesetz, von: null }, zahl: x.zahl, chef: x.chef, haeuser: x.haeuser, likes: x.likes, ziel: x.ziel }); },
+  gesetz(x) { Z.gesetz = x; Z.neu = sek(); Z.wunsch = null; Z.finaleBis = 0; T.knall(); hud.konfetti(60); },
+  einzug(x) { Z.zahl = Math.max(Z.zahl, x.zahl); einzug(x); T.plopp(); }, geste(x) { const p = finde(x.nr); if (p) p.huss = sek() + 4; }, frage(x) { const p = finde(x.nr); if (p) { p.frage = sek() + 5; p.t0 = sek(); } },
+  wunsch(x) { Z.wunsch = { ...x, bis: sek() + 9 }; }, tanz(x) { Z.tanzBis = x.bis; melde("DIE STADT TANZT!", "durch eure Likes"); T.knall(); hud.konfetti(90); }, finale(x) { Z.finaleBis = x.bis; T.knall(); hud.konfetti(120); },
+  sag(x) { const text = (x.nick ? x.nick + "! " : "") + x.text; Z.sag = { text, von: sek(), ms: 900 + text.length * 50 }; T.sprich(x.ton, (ms) => { Z.sag = { text, von: sek(), ms }; }); },
+  geschenk(x) { einzug(x); T.plopp(1.5); vor(x, { rose: 12, mode: 14, haus: 14, bus: 16, gesetz: 20, chef: 30 }[x.art]);
+    if (x.art === "rose") { if (!Z.schau) melde(x.nick + (x.n > 1 ? " ×" + x.n : ""), "springt nach vorne", 2.2); }
+    if (x.art === "mode") { zeig("nah", 3.2, () => { melde(x.nick, "hat einen neuen Hut"); }); }
+    if (x.art === "haus") zeig("haus", 4.2, () => { Z.haeuser = [x.nick, ...x.haeuser.filter((n) => n !== x.nick)]; melde(x.nick, "hat ein eigenes Haus!", 4); hud.konfetti(80); T.knall(); });
+    if (x.art === "bus") zeig("total", 7.5, () => { Z.bus = { von: sek(), nick: x.nick }; melde(x.nick, "fährt mit dem Bus", 6); T.hupe(); });
+    if (x.art === "gesetz") zeig("nah", 4, () => { melde(x.nick, "macht das Gesetz!", 4); });
+    if (x.art === "chef") zeig("denkmal", 6.5, () => { const vorher = Z.chef; Z.chef = x.nick; melde(x.nick, vorher && vorher !== x.nick ? "stürzt " + vorher + "!" : "ist BÜRGERMEISTER!", 6); Z.huldigen = sek() + 6; hud.konfetti(220); T.knall(); }); } };
+if (!P.has("leer")) new EventSource("/strom").onmessage = (e) => { const x = JSON.parse(e.data); TU[x.a]?.(x); };
+
+// ── klatka ──
+const v3 = new THREE.Vector3(); let bilder = 0, fps = 0, t0 = sek(), kam = "total", kamVon = sek(), laut = sek();
+const fallY = (p, t) => { if (!p.fall) return 0; const q = (t - p.fall) / 0.62; return q >= 1 ? 0 : 6 * (1 - q * q); };
+function klatke() { const t = sek(), b = T.schlag(), jetzt = Z.jetzt(), mund = T.mund();
+  if (!Z.schau || t > Z.schau.bis) { const n = schlange.shift(); if (n) { Z.schau = { ...n, bis: t + n.dauer * (schlange.length > 1 ? 0.5 : 1) }; kam = n.kamera; kamVon = t; n.start(); } else if (Z.schau) { Z.schau = null; kam = "total"; kamVon = t; laut = t; } else if (kam === "total" && t - laut > 14) { kam = "fahrer"; kamVon = laut = t; } else if (kam === "fahrer" && t - laut > 5) { kam = "total"; kamVon = laut = t; } }
+  const feier = jetzt < Z.tanzBis || jetzt < Z.finaleBis, art = t < (Z.huldigen ?? 0) ? "verbeugen" : feier ? "tanz" : Z.gesetz.art;
+  const leute = [{ ...fahrer, art: feier ? "tanz" : mund || Z.sag ? "reden" : "winken" }, Z.chef ? { ...denkmal } : null];
+  for (const [i, p] of buehne.entries()) { if (p && t > p.bis) buehne[i] = null; leute.push(buehne[i] ? { ...buehne[i], y: fallY(buehne[i], t) } : null); }
+  const vorn = new Set(buehne.filter(Boolean).map((p) => p.nr)); for (const p of menge) leute.push(p.nr && vorn.has(p.nr) ? null : { ...p, y: fallY(p, t), art: t < (p.huss ?? 0) ? "huss" : art });
+  bus.visible = false; if (Z.bus) { const q = (t - Z.bus.von) / 7; if (q >= 1) Z.bus = null; else { bus.visible = true; const e = q < 0.4 ? 1 - (1 - q / 0.4) ** 2 : q < 0.6 ? 1 : 1 + ((q - 0.6) / 0.4) ** 2; bus.position.set(-9 + e * 9, Math.abs(Math.sin(t * 16)) * 0.03, -0.9); } }
+  if (kam === "denkmal") for (let i = 2; i < leute.length; i++) if (leute[i] && leute[i].z > 0.9) leute[i] = null; if (kam === "haus") for (let i = 0; i < leute.length; i++) if (leute[i] && (leute[i].z > 1.5 || i < 2)) leute[i] = null;
+  F.zeichne(leute.slice(0, NAH), t, b, mund); W.zeichne(leute.slice(NAH), t, b, mund); const c = KAM[kam]; r.render(leben, c);
+  // zoom na wspólnym płótnie: spokojny najazd + lekkie uderzenie w takt
+  const dau = t - kamVon, zo = 1.02 + (kam === "total" ? 0.018 * (1 - Math.cos(dau * 0.45)) : Math.min(0.09, dau * 0.02)) + Math.max(0, 1 - (b % 1) * 3) * (feier ? 0.014 : 0.004), my = 560;
+  g.setTransform(zo, 0, 0, zo, B / 2 * (1 - zo), my * (1 - zo)); g.imageSmoothingQuality = "medium"; g.drawImage(HINTEN[kam], 0, 0, B, H); g.drawImage(r.domElement, 0, 0, B, H);
+  const pro = (x, y, z) => { v3.set(x, y, z).project(c); return [(v3.x + 1) * B / 2, (1 - v3.y) * H / 2, v3.z]; };
+  hud.welt(g, { t, kam, pro, leute, haeuser: Z.haeuser, HAUS, ZH, bus: Z.bus && bus.visible ? [bus.position.x, Z.bus.nick] : null, chef: Z.chef });
+  g.setTransform(1, 0, 0, 1, 0, 0); hud.oben(g, { t, b, Z, jetzt, feier }); bilder++; if (t - t0 >= 2) { fps = bilder / (t - t0); bilder = 0; t0 = t; document.title = fps.toFixed(1) + " fps LIVE"; }
+  requestAnimationFrame(klatke); }
+requestAnimationFrame(klatke);
+// jasność mierzy na serwerze ffmpeg; odczyt płótna tutaj blokował GPU na 240 ms (28.12), więc tylko raz na starcie
+const hell = () => { const k = document.createElement("canvas"); k.width = k.height = 8; const q = k.getContext("2d", { willReadFrequently: true }); q.drawImage(bild, 0, 0, 8, 8); const d = q.getImageData(0, 0, 8, 8).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += (d[i] + d[i + 1] + d[i + 2]) / 3; return +(s / 64).toFixed(1); }; let hw = 99; setTimeout(() => (hw = hell()), 6000);
+setInterval(() => fetch("/herz", { method: "POST", body: JSON.stringify({ fps: +fps.toFixed(1), hell: hw }) }).catch(() => {}), 4000);
+window.LIVE = { Z, TU, T, get fps() { return fps; }, kamera: (k) => { kam = k; kamVon = laut = sek(); }, async aufnahme(s) { await T.an(); const st = bild.captureStream(30); T.spur().getAudioTracks().forEach((x) => st.addTrack(x)); const m = new MediaRecorder(st, { mimeType: "video/webm;codecs=h264,opus", videoBitsPerSecond: 7e6 }), l = []; m.ondataavailable = (e) => l.push(e.data); m.onstop = async () => { await fetch("/aufnahme", { method: "POST", body: new Blob(l) }); window.LIVE.fertig = true; }; m.start(1000); setTimeout(() => m.stop(), s * 1000); return m.mimeType; } };

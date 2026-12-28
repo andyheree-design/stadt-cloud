@@ -1,0 +1,64 @@
+// Postacie: części c_*.glb z Blendera, jedna bryła na część (InstancedMesh). S = moduł postaci jak w Crowd.tsx.
+import * as THREE from "three";
+const S = 0.2, h = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+const HAUT = ["#f3c19b", "#e0a477", "#c68350", "#8d5a34", "#ffd3b0"], HEMD = ["#ff3b3b", "#ffb300", "#19b45a", "#1e88ff", "#a63dff", "#ff5fa8", "#00b8c4", "#ff7a1a"], HOSE = ["#24406e", "#33363f", "#5b4636", "#2b6b5a"], HAAR = ["#3a2216", "#17130f", "#a8652a", "#e0b04a", "#7a2f1c"];
+const TEILE = { leg: 2, shoe: 2, torso: 1, arm: 2, hand: 2, head: 1, hair: 1, hair2: 1, hut: 1, muetze: 1, brille: 1, schal: 1, kappe: 1 };
+/** Gesichter als Textur: 0 froh, 1 staunt, 2 redet, 3 ernst, 4 schläft */
+function gesicht(art, bart = false) { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"); g.lineCap = "round";
+  for (const s of [-1, 1]) { const x = 128 + s * 50; if (art === 4) { g.strokeStyle = "#20140e"; g.lineWidth = 9; g.beginPath(); g.arc(x, 92, 24, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke(); } else { g.fillStyle = "#fff"; g.strokeStyle = "#20140e"; g.lineWidth = 5; g.beginPath(); g.ellipse(x, 98, 29, art === 1 ? 40 : 34, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#4a2d1a"; g.beginPath(); g.arc(x - s * 5, 101, 16, 0, 7); g.fill(); g.fillStyle = "#0d0805"; g.beginPath(); g.arc(x - s * 5, 101, 9, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(x - s * 5 + 6, 94, 5.5, 0, 7); g.fill(); }
+    g.strokeStyle = bart ? "#d9d9d9" : "#3a2216"; g.lineWidth = 13; g.beginPath(); const y = art === 1 ? 36 : 48, k = art === 3 ? 12 : -6; g.moveTo(x - s * 24, y + k); g.lineTo(x + s * 24, y - k * 0.4); g.stroke(); }
+  if (bart) { g.fillStyle = "#e9e9e9"; g.beginPath(); g.ellipse(100, 160, 42, 17, -0.18, 0, 7); g.ellipse(156, 160, 42, 17, 0.18, 0, 7); g.fill(); }
+  g.fillStyle = "#6d1418"; g.strokeStyle = "#20140e"; g.lineWidth = 5; g.beginPath(); if (art === 0) { g.moveTo(82, 158); g.quadraticCurveTo(128, 172, 174, 158); g.quadraticCurveTo(164, 222, 128, 222); g.quadraticCurveTo(92, 222, 82, 158); g.fill(); g.stroke(); g.fillStyle = "#fff"; g.fillRect(98, 165, 60, 13); } else if (art === 1 || art === 2) { g.ellipse(128, 194, art === 1 ? 23 : 32, art === 1 ? 31 : 22, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#e8626a"; g.beginPath(); g.ellipse(128, 206, 17, 9, 0, 0, 7); g.fill(); } else { g.lineWidth = 9; g.moveTo(100, 194); g.lineTo(156, 194); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+/** ruch: t w s, b = uderzenie (float), i = osoba → {y, rx, ry, rz, la, ra, lz, rz2, sw, hx, hy, s, x} */
+export function pose(art, t, b, i) { const p = { x: 0, y: 0, rx: 0, ry: 0, rz: 0, la: 0, ra: 0, lz: 0.08, rz2: 0.08, sw: 0, hx: 0, hy: 0, s: 1, g: 0 }, f = b * Math.PI, a = Math.sin(f), hop = Math.abs(a), d = h(i, 7), tt = t + d * 7;
+  switch (art) {
+    case "tanz": { const v = (i + Math.floor(b / 8)) % 4; p.y = hop * 0.13; p.rz = a * 0.15; p.sw = a * 0.45; if (v === 0) { p.la = p.ra = -2.7 + a * 0.4; } else if (v === 1) { p.ra = -1.7 - a * 1.2; p.la = -1.7 + a * 1.2; } else if (v === 2) { p.ry = a * 0.7; p.la = -1.3; p.ra = -1.3; p.lz = p.rz2 = 0.9 + a * 0.3; } else { p.ra = -2.9; p.la = -0.4; p.rz2 = a * 0.5; p.hx = hop * 0.25; } break; }
+    case "huss": p.y = hop * 0.16; p.ra = p.la = -1.5 - hop * 1.2; p.lz = p.rz2 = 0.35; p.hx = -hop * 0.2; p.sw = a * 0.35; p.g = 2; break;
+    case "huepfen": p.y = hop * 0.42; p.la = p.ra = -0.5 - hop * 1.7; p.lz = p.rz2 = 0.5; p.sw = hop * 0.35; break;
+    case "drehen": p.ry = tt * 6.5; p.lz = p.rz2 = 1.35; p.y = hop * 0.05; p.g = 1; break;
+    case "rennen": { const q = Math.sin(tt * 15); p.x = Math.sin(tt * 1.6) * 0.5; p.ry = Math.cos(tt * 1.6) > 0 ? 1.2 : -1.2; p.sw = q * 0.95; p.la = q * 1.2; p.ra = -q * 1.2; p.y = Math.abs(q) * 0.1; p.rx = 0.18; p.g = 1; break; }
+    case "rueckwaerts": { const q = Math.sin(tt * 8); p.ry = Math.PI + Math.sin(tt) * 0.35; p.sw = q * 0.6; p.la = q * 0.7; p.ra = -q * 0.7; p.y = Math.abs(q) * 0.06; break; }
+    case "hoch": p.la = p.ra = -2.9 + Math.sin(tt * 9) * 0.16; p.lz = p.rz2 = 0.25; p.g = 1; p.hy = Math.sin(tt * 2) * 0.4; p.y = hop * 0.05; break;
+    case "still": { const v = i % 3; p.la = v ? -2.6 : -0.4; p.ra = v === 1 ? -1.5 : -2.2; p.rz = v === 2 ? 0.18 : -0.1; p.sw = v === 2 ? 0.6 : 0.2; p.hy = Math.sin(tt * 0.7) > 0.93 ? 0.5 : 0; p.g = 1; break; }
+    case "schlafen": p.rx = 0.12; p.hx = 0.42 + Math.sin(tt * 1.5) * 0.12; p.rz = Math.sin(tt * 1.2) * 0.13; p.y = Math.sin(tt * 1.5) * 0.02; p.g = 4; p.la = -0.15; break;
+    case "winken": p.ra = -2.8; p.rz2 = 0.25 + Math.sin(tt * 11) * 0.45; p.hy = Math.sin(tt * 1.4) * 0.45; p.y = hop * 0.05; break;
+    case "verbeugen": { const q = Math.max(0, a); p.rx = q * 0.85; p.la = p.ra = -q * 1.3; break; }
+    case "klein": p.s = 0.52; p.y = hop * 0.2; p.la = p.ra = -2.7 + a * 0.3; p.g = 1; break;
+    case "gross": p.s = 1.45; p.rz = a * 0.09; p.sw = a * 0.35; p.la = a * 0.5; p.ra = -a * 0.5; p.y = hop * 0.04; break;
+    case "jubel": p.y = hop * 0.28; p.la = p.ra = -2.8 + Math.sin(tt * 11) * 0.25; p.lz = p.rz2 = 0.3; p.sw = a * 0.3; break;
+    case "waage": p.la = -1.45 + a * 0.5; p.ra = -1.45 - a * 0.5; p.lz = p.rz2 = 0.2; p.rz = a * 0.08; p.hy = a * 0.2; p.g = 2; break;
+    case "zittern": p.x = Math.sin(tt * 47) * 0.018; p.la = p.ra = -1.25 + Math.sin(tt * 40) * 0.05; p.lz = p.rz2 = -0.35; p.hx = 0.15; p.g = 3; break;
+    case "ernst": p.hy = Math.sin(tt * 1.1) * 0.5; p.la = p.ra = -1.1; p.lz = p.rz2 = -0.5; p.g = 3; p.y = Math.sin(tt * 3) * 0.012; break;
+    case "suchen": { const q = Math.sin(tt * 3); p.ry = Math.sin(tt * 1.1) * 0.9; p.rx = 0.22; p.hx = 0.25; p.hy = q * 0.5; p.ra = -2.1; p.rz2 = -0.5; p.la = -0.6 + q * 0.4; p.sw = Math.sin(tt * 7) * 0.3; p.g = 1; break; }
+    case "reden": p.ra = -1.3 + Math.sin(tt * 6) * 0.5; p.la = -0.5 + Math.sin(tt * 4.3) * 0.4; p.rz = Math.sin(tt * 3) * 0.05; p.hx = Math.sin(tt * 9) * 0.07; p.hy = Math.sin(tt * 2.1) * 0.2; p.g = 2; break;
+    default: p.hy = Math.sin(tt * 0.9) * 0.35; p.rz = Math.sin(tt * 2.4) * 0.03; p.la = Math.sin(tt * 1.4) * 0.12; p.ra = -p.la; p.y = hop * 0.025; }
+  return p; }
+/** lżejsze bryły dla tłumu, policzone wcześniej przez bau_leicht.mjs */
+const leicht = async () => Object.fromEntries(Object.entries(await fetch("/leicht.json").then((q) => q.json())).map(([n, d]) => { const g = new THREE.BufferGeometry(), f = (k, x) => g.setAttribute(k, new THREE.Float32BufferAttribute(x, 3)); f("position", d.p); f("normal", d.n); f("color", d.c); g.setIndex(d.i); return [n, g]; }));
+export async function figuren(lade, N, tief = false) { const G = tief ? await leicht() : {}; if (!tief) await Promise.all(Object.keys(TEILE).map(async (n) => { G[n] = (await lade("f12/c_" + n))[0].geometry; }));
+  const grp = new THREE.Group(), M = {}, mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  for (const [n, k] of Object.entries(TEILE)) { const m = (M[n] = new THREE.InstancedMesh(G[n], mat, N * k)); m.frustumCulled = false; for (let i = 0; i < N * k; i++) m.setColorAt(i, new THREE.Color("#fff")); grp.add(m); }
+  // twarz: łata przed głową, lekko wygięta
+  const fg = new THREE.PlaneGeometry(0.235, 0.235, 6, 1); { const p = fg.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.147 - p.getX(i) ** 2 * 1.3); fg.computeVertexNormals(); }
+  const F = [0, 1, 2, 3, 4].map((a) => { const m = new THREE.InstancedMesh(fg, new THREE.MeshLambertMaterial({ map: gesicht(a), transparent: true, depthWrite: false }), N); m.frustumCulled = false; m.renderOrder = 2; grp.add(m); return m; });
+  const B = [0, 2].map((a) => { const m = new THREE.Mesh(fg, new THREE.MeshLambertMaterial({ map: gesicht(a, true), transparent: true, depthWrite: false })); m.matrixAutoUpdate = false; m.renderOrder = 2; m.visible = false; grp.add(m); return m; });
+  const sc = document.createElement("canvas"); sc.width = sc.height = 64; { const g = sc.getContext("2d"), v = g.createRadialGradient(32, 32, 4, 32, 32, 31); v.addColorStop(0, "rgba(20,24,50,.5)"); v.addColorStop(1, "rgba(20,24,50,0)"); g.fillStyle = v; g.fillRect(0, 0, 64, 64); }
+  const sg = new THREE.PlaneGeometry(0.95, 0.7); sg.rotateX(-Math.PI / 2); const schatten = new THREE.InstancedMesh(sg, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }), N); schatten.frustumCulled = false; schatten.renderOrder = 1; grp.add(schatten);
+  const R = new THREE.Matrix4(), L = new THREE.Matrix4(), O = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), Z = new THREE.Matrix4().makeScale(0, 0, 0), C = new THREE.Color();
+  const loc = (x, y, z, rx = 0, ry = 0, rz = 0) => L.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), V.set(1, 1, 1));
+  const farbe = (g) => { const k = g.seed; return g.gold ? Object.fromEntries(["haut", "hemd", "hose", "haar", "schuh", "deko"].map((x) => [x, "#ffc21c"])) : { haut: HAUT[Math.floor(h(k, 1) * 5)], hemd: g.hemd ?? HEMD[Math.floor(h(k, 2) * 8)], hose: HOSE[Math.floor(h(k, 3) * 4)], haar: HAAR[Math.floor(h(k, 4) * 5)], schuh: h(k, 6) > 0.5 ? "#ffffff" : "#ff5a4d", deko: HEMD[Math.floor(h(k, 9) * 8)] }; };
+  const alt = new Array(N).fill(null);
+  /** leute[i] = {x,y,z,r,s,seed,art,hut,chef(Fahrer),gold,t0} albo null */
+  return { grp, N, zeichne(leute, t, b, mund) { B[0].visible = B[1].visible = false; let neuF = false;
+    for (let i = 0; i < N; i++) { const g = leute[i], key = g ? `${g.seed}|${g.hemd}|${g.gold}` : null;
+      if (!g) { for (const [n, k] of Object.entries(TEILE)) for (let q = 0; q < k; q++) M[n].setMatrixAt(i * k + q, Z); F.forEach((m) => m.setMatrixAt(i, Z)); schatten.setMatrixAt(i, Z); alt[i] = null; continue; }
+      if (alt[i] !== key) { alt[i] = key; neuF = true; const f = farbe(g), set = (n, c) => { const k = TEILE[n]; for (let q = 0; q < k; q++) M[n].setColorAt(i * k + q, C.set(c)); }; set("torso", f.hemd); set("arm", f.hemd); set("leg", f.hose); set("shoe", f.schuh); set("head", f.haut); set("hand", f.haut); set("hair", f.haar); set("hair2", f.haar); set("hut", f.deko); set("muetze", f.deko); set("schal", f.deko); set("brille", g.gold ? "#ffc21c" : "#22222a"); }
+      const p = pose(g.gold ? "still" : g.art, t, b + h(g.seed, 11) * 0.08, g.seed), s = (g.s ?? 1) * p.s; R.compose(P.set(g.x + p.x, (g.y ?? 0) + p.y * (g.s ?? 1), g.z), Q.setFromEuler(E.set(p.rx, (g.r ?? 0) + p.ry, p.rz)), V.set(s, s, s));
+      const put = (n, k, l) => M[n].setMatrixAt(k, O.multiplyMatrices(R, l));
+      [-1, 1].forEach((x, k) => { const l = loc(x * S * 0.5, S * 2, 0, x * p.sw); put("leg", i * 2 + k, l); put("shoe", i * 2 + k, l); const a = loc(x * S * 1.5, S * 3.75, 0, k ? p.la : p.ra, 0, x * (k ? p.lz : p.rz2)); put("arm", i * 2 + k, a); put("hand", i * 2 + k, a); });
+      put("torso", i, loc(0, S * 3, 0)); M.schal.setMatrixAt(i, g.hut === 3 ? O.multiplyMatrices(R, L) : Z);
+      const hm = loc(0, S * 4.62, 0, p.hx, p.hy).clone(), an = { hair: !g.fahrer && g.hut !== 1 && g.hut !== 2 && h(g.seed, 5) <= 0.5, hair2: !g.fahrer && g.hut !== 1 && g.hut !== 2 && h(g.seed, 5) > 0.5, hut: g.hut === 1, muetze: g.hut === 2, brille: g.hut === 4, kappe: !!g.fahrer }; put("head", i, hm); for (const [n, w] of Object.entries(an)) w ? put(n, i, hm) : M[n].setMatrixAt(i, Z);
+      const fa = g.gold ? 3 : g.redet && mund ? 2 : p.g; F.forEach((m, k) => m.setMatrixAt(i, !g.fahrer && k === fa ? O.multiplyMatrices(R, hm) : Z)); if (g.fahrer) { const m = B[mund ? 1 : 0]; m.visible = true; m.matrix.multiplyMatrices(R, hm); m.matrixWorldNeedsUpdate = true; }
+      schatten.setMatrixAt(i, O.compose(P.set(g.x + p.x, (g.y ?? 0) + 0.012, g.z), Q.identity(), V.setScalar(s * (1 - Math.min(0.5, p.y))))); }
+    for (const m of [...Object.values(M), ...F, schatten]) { m.instanceMatrix.needsUpdate = true; if (neuF && m.instanceColor) m.instanceColor.needsUpdate = true; } } }; }
