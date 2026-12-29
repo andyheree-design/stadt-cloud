@@ -50,7 +50,7 @@ def odcinek_chant(p, dur):
         try: T = json.load(open(f, encoding="utf-8"))
         except Exception: continue
         m = os.path.join(os.path.dirname(f), "mix.wav")
-        if not T.get("chant") or not os.path.exists(m) or abs(T["frames"] / T["fps"] - dur) > 0.3: continue
+        if not (T.get("chant") or T.get("ohne_ruf")) or not os.path.exists(m) or abs(T["frames"] / T["fps"] - dur) > 0.3: continue
         a, b = ob(p), ob(m); n = min(len(a), len(b)) - 4
         if n > 100 and max(np.corrcoef(a[i:i + n], b[:n])[0, 1] for i in range(4)) > 0.9: return T
     return None
@@ -156,6 +156,11 @@ def check(p):
             if sum(ys) / len(ys) < 40:
                 errs.append(f"obraz za ciemny: średni YAVG {sum(ys)/len(ys):.0f} < 40")
     T = odcinek_chant(p, dur)
+    if T and T.get("ohne_ruf"):  # B-89: od E14 okrzyk nieobowiązkowy; zamiast niego zasada „In dieser Stadt/Welt” ma być słyszalna w pierwszych 3 s
+        l = slychac(p, 0, 3.0, re.compile(r"\b(stadt|welt)\b", re.I), 1, ["small", _best_model_id()])
+        if l: info.append(f"zasada słyszalna na starcie: {str(l)[:40]}")
+        else: errs.append("zasada „In dieser Stadt” NIESŁYSZALNA w pierwszych 3 s (Whisper)")
+        return errs, info
     if T:
         # te same dwa miejsca co Huss: pierwsze 8 s i ostatnie 10 s
         F = T["fps"]; best = _best_model_id(); mod = ["small"] + ([best] if best != "small" else [])

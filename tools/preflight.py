@@ -38,7 +38,7 @@ else:
     tl = json.loads(tl_p.read_text(encoding="utf-8"))
     fps, N = tl.get("fps"), tl.get("frames", 0)
     if fps != 60: zle("B-05", f"fps={fps}, wymagane 60")
-    lo, hi = (34, 46) if EPN >= 8 else (60, 95) if EPN == 7 else (30, 75)  # od E08: użytkownik chce krótko i gęsto (B-48, 25.12); wcześniej PLAN-100: hity 68–204 s
+    lo, hi = (34, 95) if EPN >= 14 else (34, 46) if EPN >= 8 else (60, 95) if EPN == 7 else (30, 75)  # od E08: użytkownik chce krótko i gęsto (B-48, 25.12); wcześniej PLAN-100: hity 68–204 s
     if not (lo * 60 <= N <= hi * 60): zle("B-04", f"długość {N/60:.1f} s poza {lo}–{hi} s")
     # B-26 (E07+): hook = zdanie-zasada „In dieser Stadt …” od pierwszej chwili (≤0,5 s)
     if EPN >= 7:
@@ -51,8 +51,8 @@ else:
         cs, cf = chant_linie(tl, chant["start"]), chant_linie(tl, chant["final"]); huss, HN = cs + cf, f"okrzyk „{chant['start']}/{chant['final']}”"
     else:
         huss = [l for l in tl["lines"] if any(w["t"].lower().startswith("huss") for w in l.get("words", []))]; cs = cf = huss; HN = "Huss"
-    if not any(l["s"] <= 8 * 60 for l in cs): zle("B-03", f"brak {HN} w pierwszych 8 s (hook)")
-    if not any(l["e"] >= 0.75 * N for l in cf): zle("B-03", f"brak {HN} w puencie (ostatnie 25%)")
+    if EPN < 14 and not any(l["s"] <= 8 * 60 for l in cs): zle("B-03", f"brak {HN} w pierwszych 8 s (hook)")
+    if EPN < 14 and not any(l["e"] >= 0.75 * N for l in cf): zle("B-03", f"brak {HN} w puencie (ostatnie 25%)")
     sh = sorted(tl["shots"], key=lambda s: s["s"])
     if sh[0]["s"] != 0 or sh[-1]["e"] < N: zle("B-04", f"ujęcia nie pokrywają 0..{N}")
     # B-12: tempo — średnie ujęcie ≤1,40 s (E05 1,33 / E06 1,39); E07+ cel ≤1,30
@@ -122,12 +122,12 @@ else:
     zg = re.search(r"^## Zgoda na pomysł[^\n]*\n(.*?)(?=^## |\Z)", t, re.M | re.S)
     if EPN >= 12 and not (zg and re.search(r"\d{1,2}\.\d{1,2}", zg.group(1)) and "„" in zg.group(1)): zle("B-76", f"{docs[0].name}: brak sekcji „## Zgoda na pomysł” (data + cytat użytkownika)")
     # B-77 (E12+): stawka i rola mema w jednym zdaniu, nie luźne gagi
-    for w in ("Stawka:", "Mem działa:"):
+    for w in ("Stawka:",) if EPN >= 14 else ("Stawka:", "Mem działa:"):
         if EPN >= 12 and not re.search("^" + w + r" *\S.{15,}", t, re.M): zle("B-77", f"{docs[0].name}: brak linii „{w}”")
     # B-27 (E07+): szablon historii z PLAN-100 (analiza hitów 29.11) — bez tego nie renderujemy
     if EPN >= 7:
         brak = [k for k in ("Zasada:", "Licznik:", "Bohater:", "Eskalacje:", "Kryzys:", "Twist:") if k not in t]
-        if brak: zle("B-27", f"{docs[0].name}: brak pól szablonu historii {brak} (PLAN-100 SZABLON E07+)")
+        if brak and EPN < 14: zle("B-27", f"{docs[0].name}: brak pól szablonu historii {brak} (PLAN-100 SZABLON E07+)")
         # B-28: przesłanka udowodniona (≥3 outliery z liczbami w sekcji „## Dowody”) + scenariusz przechodzi story_check.py
         dw = re.search(r"^##[^\n]*Dowody[^\n]*\n(.*?)(?=^## |\Z)", t, re.M | re.S)
         nd = len(re.findall(r"^\s*[-*]\s+.*\d", dw.group(1), re.M)) if dw else 0
@@ -139,14 +139,15 @@ else:
             else: scr = scc
         if not scr.exists(): zle("B-28", f"brak {scr} (scenariusz dla story_check.py)")
         else:
-            r28 = subprocess.run([sys.executable, str(ROOT / "tools/story_check.py"), str(scr)], capture_output=True, text=True, encoding="utf-8", errors="replace")
-            if r28.returncode: zle("B-28", "story_check: " + " | ".join(l for l in r28.stdout.splitlines() if l.startswith("FAIL"))[:600])
+            r28 = subprocess.run([sys.executable, str(ROOT / ("tools/hit_check.py" if EPN >= 14 else "tools/story_check.py")), str(scr)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+            if r28.returncode: zle("B-89" if EPN >= 14 else "B-28", "historia: " + " | ".join(l for l in r28.stdout.splitlines() if l.startswith("FAIL"))[:600])
 
 # B-51/B-52 (E09+): rdzeń = aktualny mem z pomiarem; różnorodność miejsc i ruchu kamery wg WZOR-GOOPIE-2026-12-25.md
 if EPN >= 9:
     t9 = docs[0].read_text(encoding="utf-8") if docs else ""
     mm = re.search(r"^## Mem[^\n]*\n(.*?)(?=^## |\Z)", t9, re.M | re.S)
-    if not mm or not re.search(r"\d{1,2}\.\d{1,2}", mm.group(1)) or not re.search(r"\d+\s*(%|M|K|tys|mln)", mm.group(1)): zle("B-51", "doc odcinka bez „## Mem” z datą i liczbą z pomiaru")
+    if EPN >= 14: pass  # B-89: mem nieobowiązkowy, liczy go hit_check (najwyżej 2×)
+    elif not mm or not re.search(r"\d{1,2}\.\d{1,2}", mm.group(1)) or not re.search(r"\d+\s*(%|M|K|tys|mln)", mm.group(1)): zle("B-51", "doc odcinka bez „## Mem” z datą i liczbą z pomiaru")
     else:
         nazwa = re.search(r"^\s*[-*]\s+([\wÄÖÜäöüß]+)", mm.group(1), re.M); sc9 = Path.home() / f"JARVIS-STUDIO/output/stadt/{ep}/script.txt"
         if nazwa and sc9.exists() and nazwa.group(1).lower() not in sc9.read_text(encoding="utf-8").lower(): zle("B-51", f"mem „{nazwa.group(1)}” nie pada w scenariuszu")
@@ -157,9 +158,9 @@ if EPN >= 9:
             if not q and BIS and x["s"] >= BIS: continue
             if not q: zle("B-52", f"ujęcie {x['id']} bez ort/art na początku definicji"); continue
             ort[q.group(1)] = ort.get(q.group(1), 0) + x["e"] - x["s"]; art[q.group(2)] = art.get(q.group(2), 0) + 1
-        if len(ort) < 10 and not BIS: zle("B-52", f"tylko {len(ort)} miejsc (min. 10)")
+        if EPN < 14 and len(ort) < 10 and not BIS: zle("B-52", f"tylko {len(ort)} miejsc (min. 10)")
         for k, v in ort.items():
-            if v > 0.2 * tot: zle("B-52", f"miejsce „{k}” zajmuje {100 * v / tot:.0f} % czasu (max 20)")
+            if EPN < 14 and v > 0.2 * tot: zle("B-52", f"miejsce „{k}” zajmuje {100 * v / tot:.0f} % czasu (max 20)")
         if len(art) < 4 or max(art.values(), default=0) > 0.5 * len(sh9): zle("B-52", f"monotonna kamera: {art}")
 
 # B-30: napisy i overlaye poza dolnym pasem UI TikToka (y > 0,656 H = 1260 px) i górnym (< 0,125 H)
@@ -200,7 +201,7 @@ if kp.exists() and re.search(r"<group[^>]*>\s*<Town", kp.read_text(encoding="utf
 
 # B-47: Huss sprawdzony Whisperem w chmurze dla DOKLADNIE tego miksu (od E08)
 import hashlib
-if int(re.sub(r"\D", "", E) or 0) >= 8:
+if int(re.sub(r"\D", "", E) or 0) >= 8 and (EPN < 14 or (tl or {}).get("chant")):
     dm = ROOT / "public/stadt" / E.lower(); ok_ = dm / "huss_ok.txt"; mx = dm / "mix.wav"
     if not (ok_.exists() and mx.exists() and ok_.read_text().strip() == hashlib.sha256(mx.read_bytes()).hexdigest()): zle("B-47", "Huss/okrzyk niesprawdzony dla tego mix.wav — bash tools/chmura.sh build " + E.lower())
 

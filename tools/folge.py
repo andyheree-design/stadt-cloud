@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Wspólny silnik odcinków od E14. Odcinek = folgen/<ep>.json: opis historii + lista ujęć; tekst ujęć JEST scenariuszem (jedno zdanie = jedno ujęcie).
+  python -X utf8 tools/folge.py plan <ep>   sprawdza historię, ujęcia i kadry, pisze timeline.json (czas szacowany) i spis brakujących modeli; ~1 s, za darmo
+  python -X utf8 tools/folge.py roh <ep>    plan + arkusz klatek z chmury (2 klatki na ujęcie, zdanie pod obrazem) → out/roh_<ep>.jpg; ok. 5 min
+Po nagraniu głosu czasy liczy tools/folge_ton.py. Zasady: docs/NOWY-FORMAT/SILNIK-FOLGE.md"""
+import io, json, math, pathlib, re, subprocess, sys, time, urllib.request, zipfile
+ROOT = pathlib.Path(__file__).resolve().parent.parent; SRC = ROOT / "src/videos/stadt"; FPS = 60
+ZN_S, PAUZA = 22.5, .10            # tempo lektora zmierzone w E12/E13: 22,9 i 23,1 znaku/s
+ORTE = "strasse arena klasse strand kirmes schulhof dach garten luft wiese zimmer laden".split()
+FACES = "smile grin sad evil shock angry smug wink happy cry".split()
+AKT = "rufen wegfliegen ziehen schleichen rutschen lachen umdrehen hand fangen putzen giessen erschrecken jubeln festhalten".split()
+KADR = {"nah": (1.95, 1.65, 1.0, 1.02, 43), "halb": (2.9, 2.6, 1.0, .92, 46), "ganz": (3.9, 3.6, 1.15, .85, 48), "total": (5.4, 5.0, 1.6, 1.05, 54), "detail": (1.35, 1.1, 0, 0, 42)}  # odległość od → do, wys. kamery, wys. celu, fov
+KOPF, WYS = .924, 1.16             # środek głowy i czubek (kadrAuto.ts)
+modele = lambda: {p.stem for d in ("m12", "w12") for p in (ROOT / "public/stadt" / d).glob("*.glb")}
+def obsada():
+    t = "".join(p.read_text(encoding="utf-8") for p in SRC.glob("*.tsx")); a = set(re.findall(r"CAST\.(\w+)\s*=", t))
+    m = re.search(r"export const CAST[^{]*\{(.*?)\n\};", (SRC / "R6.tsx").read_text(encoding="utf-8"), re.S); return a | set(re.findall(r"^\s*(\w+):\s*\{", m.group(1), re.M))
+def rzut(p, l, fov, q):
+    """punkt q → (x, y) w −1..1 i głębokość; kamera w p patrzy na l"""
+    v = [l[i] - p[i] for i in range(3)]; n = math.dist(p, l); f = [x / n for x in v]; r = [-f[2], 0, f[0]]; m = math.hypot(r[0], r[2]); r = [x / m for x in r]
+    o = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]]; d = [q[i] - p[i] for i in range(3)]; z = sum(a * b for a, b in zip(d, f)); h = math.tan(math.radians(fov) / 2)
+    return sum(a * b for a, b in zip(d, r)) / (z * h * 9 / 16), sum(a * b for a, b in zip(d, o)) / (z * h), z
+def szene(u, prev):
+    figs = []
+    for a in u.get("figuren", []):
+        a = dict(a); x, *r = a.pop("wo"); a["p"] = [x, r[1] if len(r) > 1 else 0, r[0] if r else 2.0]; a.setdefault("r", 0); a.setdefault("c", "ben")
+        if "face" in a: a["look"] = {**a.get("look", {}), "face": a.pop("face")}
+        if isinstance(a.get("dann"), list) and isinstance(a["dann"][1], str): a["dann"] = [a["dann"][0], {"face": a["dann"][1]}]
+        figs.append(a)
+    k = u["kadr"]; d0, d1, ch, lh, fov = KADR[k]; dg = u.get("dinge", []); art = u.get("ruch", "push")
+    if k == "detail": c = dg[0].get("zu") or dg[0]["p"]; c = [c[0], c[1] + u.get("hoch", 0), c[2]]; ch = c[1] + .06; lh = c[1]
+    else:
+        V = [a for a in figs if a["p"][2] >= max(b["p"][2] for b in figs) - .9] if figs else []; c = [sum(a["p"][0] for a in V) / len(V), 0, max(a["p"][2] for a in V)] if V else [0, 0, 1.6]
+        s = max([a.get("s", 1) for a in V] or [1]) if k in ("nah", "halb") else 1; by = max([a["p"][1] for a in V] or [0]) if k in ("nah", "halb") else 0; ch, lh = ch * s + by, lh * s + by
+    if "blick" in u: c = u["blick"]; ch, lh = c[1] + .1, c[1]
+    if art == "zurueck": d0, d1 = d1, d0
+    if art == "steht": d1 = d0
+    sx = {"push": .12, "seitlich": .32}.get(art, .05); A = [c[0] + sx, ch, c[2] + d0]; B = [c[0] - (sx if art == "seitlich" else 0), ch, c[2] + (d0 if art == "seitlich" else d1)]; l = [c[0], lh, c[2]]
+    return dict(ort=u["ort"], abend=u.get("abend", False), tafel=u.get("tafel"), figuren=figs, dinge=[{**x, "p": list(x["p"])} for x in dg], menge=u.get("menge", []), kamera=dict(a=A, b=B, l0=l, l1=l, fov=u.get("fov", fov), art=art), capY=u.get("napis", .77 if k != "detail" else .74), plan=k == "total", kadr=k)
+def pruefe(D, L, mod, cast):
+    """tani strażnik ujęć: łapie w sekundę to, co wcześniej wychodziło dopiero po renderze"""
+    e, brak = [], {}
+    for u, s in zip(D["ujecia"], L):
+        i, S, K = u["id"], s["szene"], s["szene"]["kamera"]; sek = (s["e"] - s["s"]) / FPS; z = lambda m: e.append(f"{i}: {m}")
+        if u["ort"] not in ORTE: z(f"nieznane miejsce {u['ort']}")
+        if not .7 <= sek <= 3.6: z(f"trwa {sek:.1f} s (0,7–3,6); podziel albo skróć zdanie")
+        if not u.get("widac"): z("brak „widac”: co dokładnie widać z tego zdania")
+        if len([a for a in S["figuren"] if a["p"][2] > .8]) > 3: z("więcej niż 3 postacie z przodu")
+        if len(S["dinge"]) > 6: z("więcej niż 6 rekwizytów")
+        if not S["figuren"] and not S["dinge"]: z("puste ujęcie")
+        for d in S["dinge"]:
+            if d["n"] not in mod and d["n"] not in ("schild", "tafel", "regal") and not d["n"].startswith("extra:"): brak.setdefault(d["n"].lstrip("?"), []).append(i)
+            if not d["n"].startswith("?") and d["n"] not in mod and d["n"] not in ("schild", "tafel", "regal") and not d["n"].startswith("extra:"): z(f"nie ma modelu {d['n']} (klocek zapisuje się jako ?{d['n']})")
+        kpf = []
+        for a in S["figuren"]:
+            if "ew" not in a and a["c"] not in cast: z(f"nie ma postaci {a['c']}")
+            f = a.get("look", {}).get("face"); ak = a.get("aktion"); ak = ak["name"] if isinstance(ak, dict) else ak
+            if f and f not in FACES: z(f"nieznana mina {f}")
+            if ak and ak not in AKT: z(f"nieznana akcja {ak}")
+            sk = a.get("s", 1); g = a["p"]; x, y, t = rzut(K["b"], K["l1"], K["fov"], [g[0], g[1] + KOPF * sk, g[2]]); yo = rzut(K["b"], K["l1"], K["fov"], [g[0], g[1] + WYS * sk, g[2]])[1]; yu = rzut(K["b"], K["l1"], K["fov"], [g[0], g[1], g[2]])[1]
+            geh = a.get("geh") or a.get("aktion") in ("wegfliegen", "rutschen")
+            if g[2] > .8 and not geh and (abs(x) > .8 or yo > .9 or t < .3): z(f"głowa {a['c']} poza kadrem (x {x:.2f}, czubek {yo:.2f})")
+            if t > .3: kpf.append((a["c"], x, y, .2 * sk / (t * math.tan(math.radians(K["fov"]) / 2)), t, (yo - yu) / 2, g[2]))
+        vor = [q for q in kpf if q[6] > .8]
+        if vor and S["kadr"] in ("halb", "ganz") and max(q[5] for q in vor) < (.40 if S["kadr"] == "halb" else .30): z(f"postać za mała ({100 * max(q[5] for q in vor):.0f} % wysokości kadru)")
+        for n, a in enumerate(kpf):
+            for b in kpf[n + 1:]:
+                if abs(a[1] - b[1]) < (a[3] + b[3]) * .8 and abs(a[2] - b[2]) < (a[3] + b[3]) * .5: z(f"głowy {a[0]} i {b[0]} zachodzą na siebie")
+        if S["kadr"] != "detail" and not any(a.get(q) for a in S["figuren"] for q in ("aktion", "geh", "sprung", "dann", "pose", "mv")) and not any(d.get("zu") or d.get("dreh") for d in S["dinge"]): z("nic się nie dzieje: brak akcji, miny ani ruchu rekwizytu")
+    n = len(L); tot = [q["szene"]["kadr"] for q in L]
+    if tot.count("total") > .3 * n: e.append(f"za dużo planów ogólnych ({tot.count('total')}/{n})")
+    if len({q["szene"]["ort"] for q in L}) < 3: e.append("mniej niż 3 miejsca")
+    rt = max(({"k": k, "n": len(list(g))} for k, g in __import__("itertools").groupby(L, key=lambda q: (q["szene"]["ort"], q["szene"]["kadr"]))), key=lambda q: q["n"])
+    if rt["n"] > 2: e.append(f"{rt['n']} ujęcia z rzędu z tym samym miejscem i kadrem {rt['k']}")
+    if tot[0] == "detail" and not D["ujecia"][0].get("figuren"): e.append("pierwsze ujęcie bez człowieka")
+    return e, brak
+def skrypt(D):
+    h = D["historia"]; o = [f"POMYSL: {h['pomysl']}/10", f"CEL: {h['cel']}", f"STAWKA: {h['stawka']}", *[f"PROBA: {p}" for p in h["proby"]], f"ZWROT: {h['zwrot']}", *[f"KROK: {k}" for k in h["kroki"]], *([f"MEM: {h['mem']}"] if h.get("mem") else [])]
+    return "\n".join([u["text"] for u in D["ujecia"]] + o) + "\n"
+def plan(ep):
+    D = json.loads((ROOT / f"folgen/{ep}.json").read_text(encoding="utf-8")); P = ROOT / "public/stadt" / ep; P.mkdir(parents=True, exist_ok=True); vo = P / "vo.json"; V = {x["key"]: x for x in json.loads(vo.read_text(encoding="utf-8"))} if vo.exists() else {}
+    ids = [u["id"] for u in D["ujecia"]]; assert len(set(ids)) == len(ids), "powtórzone id ujęcia"
+    t, L, lines, prev = 0.0, [], [], None; echt = all(i in V and V[i]["text"] == u["text"] for i, u in zip(ids, D["ujecia"]))
+    for u in D["ujecia"]:
+        W = u["text"].split(); s0 = t
+        if echt: v = V[u["id"]]; ws = [(w["s"] + t, w["e"] + t) for w in v["words"]]; dur = v["dur"]
+        else:
+            dur = len(u["text"]) / ZN_S; ges = sum(len(w) + 1 for w in W); q = t; ws = []
+            for w in W: d = dur * (len(w) + 1) / ges; ws.append((q, q + d * .95)); q += d
+        lines.append(dict(line=len(lines) + 1, art="lektor", key=u["id"], file=V[u["id"]]["file"] if echt else None, s=round(t * FPS), e=round((t + dur) * FPS), words=[dict(t=w, s=round(a * FPS), e=round(b * FPS)) for w, (a, b) in zip(W, ws)]))
+        t += dur + u.get("pauza", PAUZA); S = szene(u, prev); prev = S; L.append(dict(id=u["id"], line=len(lines), s=round(s0 * FPS), e=round(t * FPS), szene=S))
+    e, brak = pruefe(D, L, modele(), obsada()); alt = json.loads((P / "timeline.json").read_text(encoding="utf-8")) if (P / "timeline.json").exists() else {}
+    T = dict(fps=FPS, frames=L[-1]["e"], roh=not echt, ohne_ruf=not D["historia"].get("mem"), audio=alt.get("audio") if echt else None, lines=lines, shots=L, sfx=D.get("sfx", []), brak=brak)
+    (P / "timeline.json").write_text(json.dumps(T, ensure_ascii=False, indent=1), encoding="utf-8"); (P / "script.txt").write_text(skrypt(D), encoding="utf-8")
+    alle = sorted(p.parent.name for p in (ROOT / "public/stadt").glob("*/timeline.json") if '"szene"' in p.read_text(encoding="utf-8"))
+    (SRC / "folgen.ts").write_text("// pisze tools/folge.py — nie edytować\n" + "".join(f'import {x} from "../../../public/stadt/{x}/timeline.json";\n' for x in alle) + "export const FOLGEN: Record<string, any> = { " + ", ".join(alle) + " };\n", encoding="utf-8")
+    h = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "tools/hit_check.py"), str(P / "script.txt")], capture_output=True, text=True, encoding="utf-8"); sek = L[-1]["e"] / FPS
+    print(f"{ep}: {len(L)} ujęć, {sek:.1f} s ({'prawdziwy głos' if echt else 'czas szacowany'}), miejsca: {', '.join(sorted({q['szene']['ort'] for q in L}))}")
+    for l in h.stdout.splitlines():
+        if l.startswith("FAIL"): e.append("historia: " + l[5:])
+    if h.returncode and not any(x.startswith("historia") for x in e): e.append("hit_check: " + (h.stdout + h.stderr)[-200:])
+    if not 34 <= sek <= 95: e.append(f"długość {sek:.0f} s")
+    print("Modele do zrobienia: " + (", ".join(f"{k} ({', '.join(v)})" for k, v in brak.items()) or "żadne")); [print("BŁĄD " + x) for x in e]; print("PLAN OK" if not e else f"PLAN: {len(e)} błędów"); return D, T, e
+def api(p, roh=False):
+    T = re.search(r"password=(.+)", subprocess.run(["git", "credential", "fill"], input="protocol=https\nhost=github.com\n\n", capture_output=True, text=True, cwd=ROOT).stdout).group(1).strip()
+    r = urllib.request.Request(p if p.startswith("http") else "https://api.github.com/repos/andyheree-design/stadt-cloud/" + p, headers={"Authorization": f"Bearer {T}"}); r.add_unredirected_header("Authorization", f"Bearer {T}"); r.headers.pop("Authorization", None)
+    d = urllib.request.urlopen(r, timeout=60).read(); return d if roh else json.loads(d)
+def roh(ep):
+    from PIL import Image, ImageDraw, ImageFont
+    D, T, e = plan(ep)
+    if e and "--trotzdem" not in sys.argv: sys.exit("Najpierw popraw plan (albo --trotzdem).")
+    kl = {q["id"]: (round(q["s"] + .22 * (q["e"] - q["s"])), round(q["s"] + .9 * (q["e"] - q["s"]))) for q in T["shots"]}; comp = "Stadt" + ep[0].upper() + ep[1:]
+    if "--bild" not in sys.argv:
+        (ROOT / "stills.json").write_text(json.dumps({"comps": [f"{comp}@{f}" for ab in kl.values() for f in ab], "try": int(time.time())}), encoding="utf-8")
+        g = lambda *a: subprocess.run(["git", *a], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip(); assert g("branch", "--show-current") == "main", "arkusz rusza tylko z gałęzi main"
+        g("add", "folgen", f"public/stadt/{ep}", "src/videos/stadt", "cloud/Root.tsx", "stills.json", "tools"); g("commit", "-qm", f"{ep}: szkic (arkusz klatek)"); g("push", "-q"); sha = g("rev-parse", "HEAD"); t0 = time.time(); r = None
+        while time.time() - t0 < 1500:
+            time.sleep(12); q = api(f"actions/workflows/stills.yml/runs?head_sha={sha}&per_page=1")["workflow_runs"]; r = q[0] if q else None
+            if r and r["status"] == "completed": break
+        assert r and r["status"] == "completed", "arkusz nie skończył się w 25 min"; Z = ROOT / f"out/roh/{ep}"; Z.mkdir(parents=True, exist_ok=True); [p.unlink() for p in Z.glob("*.png")]
+        for a in api(f"actions/runs/{r['id']}/artifacts")["artifacts"]:
+            if a["name"].startswith("stills_"): zipfile.ZipFile(io.BytesIO(api(a["archive_download_url"], True))).extractall(Z)
+        print(f"chmura: {r['conclusion']}, {(time.time() - t0) / 60:.1f} min")
+    Z = ROOT / f"out/roh/{ep}"; w, h, th, sp = 150, 267, 62, 5; F = ImageFont.truetype("arial.ttf", 13); n = len(kl); B = Image.new("RGB", (sp * (2 * w + 10), -(-n // sp) * (h + th)), "white"); d = ImageDraw.Draw(B); fehlt, starr = [], []
+    for i, (q, u) in enumerate(zip(T["shots"], D["ujecia"])):
+        x, y = i % sp * (2 * w + 10), i // sp * (h + th); im = []
+        for k, f in enumerate(kl[q["id"]]):
+            p = Z / f"{comp}_{f}.png"
+            if not p.exists(): fehlt.append(f"{q['id']}@{f}"); continue
+            m = Image.open(p).convert("RGB").resize((w, h), Image.LANCZOS); im.append(m); B.paste(m, (x + k * w, y))
+        if len(im) == 2:
+            a, b = (list(m.resize((27, 36)).convert("L").getdata()) for m in im); 
+            if sum(abs(p - r) for p, r in zip(a, b)) / len(a) < 2: starr.append(q["id"])
+        z, zeile = [], ""
+        for wd in f"{i + 1}. {q['id']}: {u['text']}".split():
+            if d.textlength(zeile + " " + wd, F) > 2 * w - 6: z.append(zeile); zeile = wd
+            else: zeile = (zeile + " " + wd).strip()
+        d.text((x + 4, y + h + 3), "\n".join(z + [zeile]), fill="black", font=F)
+    out = ROOT / f"out/roh_{ep}.jpg"; B.save(out, quality=85); print(out); print("brak klatek:", fehlt or "0", "| ujęcia prawie nieruchome:", starr or "0"); sys.exit(bool(fehlt))
+if __name__ == "__main__":
+    if len(sys.argv) < 3 or sys.argv[1] not in ("plan", "roh"): sys.exit(__doc__)
+    if sys.argv[1] == "plan": sys.exit(bool(plan(sys.argv[2])[2]))
+    roh(sys.argv[2])
