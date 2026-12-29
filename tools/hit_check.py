@@ -48,7 +48,7 @@ def powtorki(t, stare):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8"); f = pathlib.Path(sys.argv[1]).resolve(); t = f.read_text(encoding="utf-8")
     kat = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else f.parent.parent
-    stare = [q.read_text(encoding="utf-8") for q in kat.glob("*/script.txt") if q.resolve().parent != f.parent]
+    stare = [q.read_text(encoding="utf-8") for q in kat.glob("*/script.txt") if q.resolve().parent != f.parent and re.fullmatch(r"e\d\d", q.parent.name)]  # tylko opublikowane odcinki, nie szkice test1, test2
     res = z_tekstu(tekst(t)) + z_opisu(t) + powtorki(t, stare); n = sum(not ok for _, ok, _ in res)
     for a, ok, c in res: print("PASS" if ok else "FAIL", f"{a}: {c}")
     print(f"\n{n} FAIL"); sys.exit(bool(n))
