@@ -20,3 +20,8 @@ P = sorted(O.rglob("part_*.mp4"), key=lambda p: int(p.stem.split("_")[1])); prin
 J = [f"{j['name']}: {j['conclusion']}" for j in api(f"actions/runs/{run['id']}/jobs?per_page=100")["jobs"] if j["conclusion"] not in ("success", "skipped")]; print("\n".join(J[:8])); assert P, "brak kawałków"
 (O / "l.txt").write_text("".join(f"file '{p.as_posix()}'\n" for p in P)); subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(O / "l.txt"), "-c", "copy", str(Z)], check=True)
 print(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height,nb_frames,r_frame_rate", "-of", "csv=p=0", str(Z)], capture_output=True, text=True).stdout.strip())
+# strażnik pustych klatek (29.12): prawie bez krawędzi = scena się nie wczytała; błyski z timeline.json są dozwolone
+import cv2, numpy as np
+v = cv2.VideoCapture(str(Z)); K = []
+while (q := v.read())[0]: K.append(cv2.Laplacian(cv2.resize(cv2.cvtColor(q[1], cv2.COLOR_BGR2GRAY), (270, 480), interpolation=cv2.INTER_AREA)[:300], cv2.CV_64F).var())
+m = float(np.median(K)); B = [int(x) for x in sys.argv[5].split(",")] if len(sys.argv) > 5 else []; leer = [i for i, x in enumerate(K) if x < .03 * m and not any(-7 <= i - b <= 13 for b in B)]; print(f"klatek {len(K)}, puste: {leer or 'brak'}"); sys.exit(bool(leer))

@@ -3,7 +3,7 @@
   python -X utf8 tools/folge_ton.py stimme <ep>   jedno nagranie całego tekstu (ElevenLabs, PŁATNE znaki; istniejącego nie nagrywa drugi raz) → vo/*.wav + vo.json
   python -X utf8 tools/folge_ton.py mix <ep>      lektor + własna muzyka + efekty → mix.wav; sprawdza głośność, szczyt, ciszę
 Efekty: w ujęciu "ton": ["plopp", "ding@0.5"] (@ = część ujęcia). Potem zawsze tools/folge.py plan <ep> (prawdziwe czasy)."""
-import base64, json, pathlib, re, subprocess, sys
+import base64, json, os, pathlib, re, subprocess, sys
 import numpy as np
 ROOT = pathlib.Path(__file__).resolve().parent.parent; SR = 48000; FPS = 60; TEMPO = 1.37; TON = 1.3; LUECKE = .13; ZIEL = -13.5
 sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tools/builder")]
@@ -13,6 +13,7 @@ def ff(a, af): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f
 def lade(p): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).copy()
 def rand(y, i=.004, o=.02): y = y.copy(); n, m = int(i * SR), int(o * SR); y[:n] *= np.linspace(0, 1, n); y[-m:] *= np.linspace(1, 0, m); return y
 def quelle(f): return pathlib.Path.home() / "tiktok-ref/zitate" / (f[5:] + ".wav") if f.startswith("orig:") else ROOT / "public" / f
+GLEICH = {("bart", "bad")}   # brzmią tak samo, automat myli zapis (E14)
 def zahl(w):
     """Scribe pisze „23:50” albo „14”; porównujemy tylko słowa, które da się porównać"""
     return bool(re.search(r"\d", w))
@@ -20,7 +21,7 @@ def nagraj(ep, T):
     R = ROH(ep); R.mkdir(parents=True, exist_ok=True); p, g = R / "solon_1.mp3", R / "solon_1.mp3.scribe.json"
     if not (p.exists() and g.exists()):
         from elevenlabs.client import ElevenLabs
-        cl = ElevenLabs(api_key=(pathlib.Path.home() / "JARVIS-STUDIO/.secrets/Elevenlabs.key.txt").read_text().strip(), timeout=180)
+        cl = ElevenLabs(api_key=(pathlib.Path.home() / "JARVIS-STUDIO/.secrets" / os.environ.get("ELEVEN_KLUCZ", "Elevenlabs.key.txt")).read_text().strip(), timeout=180)
         if not p.exists(): p.write_bytes(base64.b64decode(cl.text_to_speech.convert_with_timestamps(voice_id="pNInz6obpgDQGcFmaJgB", text="\n".join(T), model_id="eleven_v3", output_format="mp3_44100_128", voice_settings={"stability": .5, "similarity_boost": .8, "style": .5, "use_speaker_boost": True}).audio_base_64))
         r = cl.speech_to_text.convert(file=open(p, "rb"), model_id="scribe_v2", language_code="deu", timestamps_granularity="word"); g.write_text(json.dumps([dict(w=w.text, s=w.start, e=w.end) for w in r.words if w.type == "word"]), encoding="utf-8")
     return lade(p), json.loads(g.read_text(encoding="utf-8"))
@@ -30,7 +31,7 @@ def stimme(ep):
     for u in D:
         # „mowa” = zapis dla lektora (np. „dreiundzwanzig Uhr fünfzig”), „text” = napis; słowa napisu rozkładają się wtedy proporcjonalnie
         T = u["text"].split(); S = u.get("mowa", u["text"]).split(); ws = W[j:j + len(S)]; j += len(S)
-        assert len(ws) == len(S) and all(nm(a) == nm(b["w"]) or zahl(a) or zahl(b["w"]) for a, b in zip(S, ws)), (u["id"], S, [w["w"] for w in ws])
+        assert len(ws) == len(S) and all(nm(a) == nm(b["w"]) or (nm(a), nm(b["w"])) in GLEICH or zahl(a) or zahl(b["w"]) for a, b in zip(S, ws)), (u["id"], S, [w["w"] for w in ws])
         g = LUECKE * TEMPO; grp = [[ws[0]]]
         for w in ws[1:]: (grp.append([w]) if w["s"] - grp[-1][-1]["e"] > g + .08 else grp[-1].append(w))
         teile, Z, t = [], [], 0

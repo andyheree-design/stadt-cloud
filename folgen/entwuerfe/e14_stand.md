@@ -27,3 +27,14 @@ Arkusze stills pobierać przez `tools/folge.py` → `api()` (na laptopie nie ma 
 - Słowa 10 klipów zgodne ze scenariuszem.
 - `src/videos/stadt/StadtE14.tsx` (kompozycja `E14Vorschau`), czasy w `public/stadt/e14v/timeline.json` (lektor SZACOWANY), 6 ujęć, 10,25 s. Klatki: `python -X utf8 tools/klatki.py E14Vorschau <klatki> <pliki>`; arkusz `out/e14_klein.jpg`.
 - CZEKA NA ZGODĘ użytkownika: tekst lektora + płatne nagranie głosu. Potem: głos → prawdziwe czasy → dźwięk → render 10 s → ocena → reszta ujęć.
+
+## 29.12, ok. 20:30: głos zablokowany
+- Użytkownik ZATWIERDZIŁ tekst lektora i nagranie (29.12). `folgen/e14.json` = nowa historia (20 ujęć, stara w `folgen/entwuerfe/e14_alte_historia.json`).
+- ElevenLabs: 401 `payment_issue`, nieopłacona faktura, nic nie nagrano. Po opłaceniu przez użytkownika: `python -X utf8 tools/folge_ton.py stimme e14` (449 znaków, jedno nagranie), potem czasy z `public/stadt/e14/vo.json` do `e14v/timeline.json`.
+- Niemy podgląd: `python -X utf8 tools/render_warte.py E14Vorschau 20 out/e14_stumm.mp4`, log `out/render_e14.log`.
+
+## 29.12, ok. 20:50: głos jest, miks jest
+- Lektor nagrany z DARMOWEGO konta (`ELEVEN_KLUCZ=Elevenlabs.free.key.txt`), cos 0,96–0,975 do E01–E04. Przed publikacją wyjaśnić licencję (plan darmowy) albo nagrać z płatnego konta.
+- `python -X utf8 tools/e14_ton.py` → prawdziwe czasy + `mix.wav` (lokalnie). Główna postać = Ben. Klip `frueher` wycięty na nowo.
+- Render: `python -X utf8 tools/render_warte.py E14Vorschau 20 out/e14_stumm.mp4 0 <klatka błysku>`, potem dołożyć `public/stadt/e14v/mix.wav`.
+- Całość: lektor 17,5 s + klipy ok. 38,6 s = ok. 56 s, do progu zarobku (>60 s) brakuje kilku sekund: dłuższe żarty obrazem (katastrofa, mieszkańcy).

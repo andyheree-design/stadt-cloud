@@ -4,6 +4,7 @@ Odpalany przed każdym pushem render.json (tools/kolejka.sh). Exit 1 = nie rende
 Każdy nowy błąd z BLEDY.md => nowy check tutaj (id B-xx w komunikacie), żeby nie wrócił.
 Użycie: python tools/preflight.py StadtE06 [--szybko]   (--szybko pomija tsc)
 """
+import pathlib
 import json, os, re, subprocess, sys, wave
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # B-09: cp1252 na Windows
 from pathlib import Path
@@ -32,6 +33,9 @@ if FOLGE:
     if qf["roh"]: zle("B-90", "czasy szacowane, nie z nagrania: folge_ton.py stimme → folge.py plan → folge_ton.py mix")
     if qf["brak"]: zle("B-90", f"klocki zamiast modeli: {', '.join(qf['brak'])}")
 elif EPN >= 14: zle("B-90", f"brak folgen/{ep}.json: od E14 odcinki powstają na wspólnym silniku")
+if EPN >= 14:   # B-102: główna postać to Ben, nie chłopak przepisany z filmu-wzoru
+    q102 = pathlib.Path(__file__).resolve().parent.parent / f"src/videos/stadt/Stadt{E}.tsx"
+    if q102.exists() and "CAST.ben" not in q102.read_text(encoding="utf-8"): zle("B-102", f"{q102.name}: główną postacią musi być Ben (CAST.ben)")
 
 # B-07: kompozycja musi być w Root.tsx
 for rt in ("src/Root.tsx", "cloud/Root.tsx"):  # B-37: chmura (render/stills) bundluje cloud/index.ts → cloud/Root.tsx
