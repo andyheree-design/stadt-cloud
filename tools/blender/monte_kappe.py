@@ -50,7 +50,7 @@ def bogen(p, seg=8):  # gładka krzywa przez punkty (Catmull-Rom)
     for i in range(1, len(p) - 2):
         for k in range(seg): t = k / seg; a, b, c, d = p[i - 1:i + 3]; o.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
     return o + [p[-2]]
-AR, HD, HO, SC, KE = Netz(), Netz(), Netz(), Netz(), Netz(); HAUT = "#eab79c"
+AR, HD, HO, SC, KE = Netz(), Netz(), Netz(), Netz(), Netz(); HAUT = "#ecbfab"
 ROHRE = {}; ARMW, BEINW = 3.6, 3.3
 def aermel(sch, ell, hand):
     k = bogen([sch, ell, hand], 14); n_ = len(k); ROHRE["arm" + ("0" if sch[0] < 0 else "1")] = (k, [(.038 - .009 * i / n_) + .0011 * math.sin(i * 1.1 + 1.3 * math.sin(i * .7)) * (1 if i > 5 else .3) for i in range(n_)]); AR.rohr(k, [(.038 - .009 * i / n_) + .0011 * math.sin(i * 1.1 + 1.3 * math.sin(i * .7)) * (1 if i > 5 else .3) for i in range(n_)], "#282a32", 28); kd_ = [np.array(k[-5]) * (1 - t) + np.array(k[-1]) * t for t in np.linspace(0, 1, 7)]; AR.rohr(kd_, [.0290 + .0008 * (i % 2) - .0006 * i for i in range(7)], "#1a1b20", 40)

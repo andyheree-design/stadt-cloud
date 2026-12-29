@@ -23,9 +23,9 @@ def setze(n, x, y, z, s, r):
         k.parent = m_.get(q.parent, e)
 D0, R0 = S["denko"], S["promien"]; MY = (SY - NULL[1]) * 25; hs = sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(W12, "haus_*.glb"))); print("DOMY", len(hs), "denko", D0, "promień", R0)
 hoch = lambda x, y: (lambda h: (h.z - NULL[2]) * 25 if h else D0)(KT.ray_cast(Vector((x / 25, y / 25 + NULL[1], 1)), Vector((0, 0, -1)))[0])
-for rr, anz, vers in ((.80, 14, 0), (.52, 9, 4)):
-    for i in range(anz): a = 2 * PI * (i + .5 * (vers > 0)) / anz; setze(hs[(i * 5 + vers) % len(hs)], R0 * rr * math.sin(a), MY - R0 * rr * math.cos(a), hoch(R0 * rr * math.sin(a), MY - R0 * rr * math.cos(a)) - .05, .098 + .012 * ((i * 7) % 3), a)
-setze("turm", 0, MY, D0 - .03, .135, 0); [setze("baum", R0 * .72 * math.sin(a), MY - R0 * .72 * math.cos(a), hoch(R0 * .72 * math.sin(a), MY - R0 * .72 * math.cos(a)), .09, a) for a in (2 * PI * (i + .25) / 11 for i in range(11))]
+for rr, anz, vers in ((.84, 12, 0), (.55, 7, 4)):
+    for i in range(anz): a = 2 * PI * (i + .5 * (vers > 0)) / anz; setze(hs[(i * 5 + vers) % len(hs)], R0 * rr * math.sin(a), MY - R0 * rr * math.cos(a), hoch(R0 * rr * math.sin(a), MY - R0 * rr * math.cos(a)) - .05, .135 + .018 * ((i * 7) % 3), a)
+setze("turm", 0, MY, D0 - .03, .17, 0); [setze("baum", R0 * .72 * math.sin(a), MY - R0 * .72 * math.cos(a), hoch(R0 * .72 * math.sin(a), MY - R0 * .72 * math.cos(a)), .09, a) for a in (2 * PI * (i + .25) / 11 for i in range(11))]
 for i, (x, y, z) in enumerate(S["schirm"]): n_ = "bus" if i == 4 else "schirm"; setze(n_, x, y, z, .085 if n_ == "bus" else .30, 1.35 if n_ == "bus" else i * .7)
 STADT = [o for o in S.collection.objects if o not in eigen and o not in augen_]
 def flaeche(n, P, farbe, rau=.6, leucht=0):
@@ -39,10 +39,10 @@ ne = aufdruck("neon", MK, lambda u, v: Vector(((u - .5) * .30, .545, .33 + v * .
 w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.60, .66, .95, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .55; S.world = w
 def licht(ort, ziel, gr, watt, farbe): l = bpy.data.objects.new("l", bpy.data.lights.new("l", "AREA")); l.data.size = gr; l.data.energy = watt; l.data.color = farbe; l.location = ort; l.rotation_euler = (Vector(ziel) - Vector(ort)).to_track_quat("-Z", "Y").to_euler(); S.collection.objects.link(l)
 licht((-9, -16, 8), (0, 0, 0), 7, 4000, (1, .95, .89)); licht((10, -13, 2), (0, 0, -.5), 9, 1500, (.93, .92, 1)); licht((0, -15, -6), (0, 0, .5), 8, 900, (1, .9, .84)); licht((-10, 9, 7), (0, 0, 1), 4, 1300, (1, .45, .80)); licht((10, 9, 6), (0, 0, 1), 4, 1500, (.45, .80, 1))
-S.view_settings.view_transform = "Khronos PBR Neutral"; S.render.engine = "CYCLES"; S.cycles.samples = 44; S.cycles.use_denoising = True; S.render.resolution_x, S.render.resolution_y = 720, 1280
+S.view_settings.view_transform = "Khronos PBR Neutral"; S.render.engine = "CYCLES"; S.cycles.samples = 64; S.cycles.use_denoising = True; S.render.resolution_x, S.render.resolution_y = 1080, 1920
 MIM = [k.name for k in nm["haut"].data.shape_keys.key_blocks][1:]; print("MIMIKA", MIM)
 # kadry jak we wzorze: 1 = ujęcie 1 (GIG), 2 = ujęcie 42 (zbliżenie), 3 = ujęcie 49 (cała postać), 4 = miasto na czapce
-for i, (loc, ziel, win, ke, bl, st_) in enumerate((((0, -24, -.6), (0, 0, -2.5), 36, {"grins": .9}, -.09, 0), ((-2.6, -13.5, .8), (0, 0, .15), 36, {"siu": .30, "froh": .25}, -.07, 0), ((3.5, -31, .6), (0, 0, -3.9), 36, {"froh": .8}, -.06, 0), ((3.0, -17, 4.6), (0, 0, 1.6), 42, {"boese": .5}, .16, 1))):
+for i, (loc, ziel, win, ke, bl, st_) in enumerate((((0, -24, -.6), (0, 0, -2.5), 36, {"grins": .85}, -.22, 0), ((-2.6, -13.5, .8), (0, 0, .15), 36, {"siu": .28, "froh": .25, "zu": .20}, -.17, 0), ((3.5, -31, .6), (0, 0, -3.9), 36, {"froh": .6}, -.17, 0), ((3.0, -17, 4.6), (0, 0, 1.6), 42, {}, .02, 1))):
     for o in STADT: o.hide_render = not st_
     for t in ("haut", "zahn", "schlund"):
         for k in MIM: nm[t].data.shape_keys.key_blocks[k].value = ke.get(k, 0)
