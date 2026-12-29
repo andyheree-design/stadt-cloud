@@ -1,0 +1,1243 @@
+{
+ "titel": "Schüler geben Lehrern Noten",
+ "historia": {
+  "pomysl": 9,
+  "cel": "Ich will ihn loswerden",
+  "stawka": "so werde ich hier 80",
+  "proby": [
+   "Erster Test: Fünf",
+   "Zweiter Test: Sechs"
+  ],
+  "zwrot": "Ben: Sechs. Wegen Abschreiben",
+  "kroki": [
+   "ALE nauczyciel zabrał Benowi telefon",
+   "DLATEGO Ben daje mu szóstkę",
+   "ALE teraz nauczyciel siedzi obok i odpisuje od niego",
+   "DLATEGO oblewają obaj, więc Ben musi się naprawdę nauczyć",
+   "ALE uratowany nauczyciel stawia mu szóstkę za ściąganie",
+   "DLATEGO Ben znowu wyciąga tabliczkę z oceną"
+  ]
+ },
+ "ujecia": [
+  {
+   "id": "regel",
+   "text": "In dieser Stadt geben die Schüler den Lehrern Noten.",
+   "widac": "Dzieci podnoszą tabliczki z ocenami, nauczyciel drży przed tablicą",
+   "ort": "klasse",
+   "kadr": "ganz",
+   "figuren": [
+    {
+     "c": "lehrer11",
+     "wo": [
+      0,
+      1.5
+     ],
+     "face": "shock",
+     "pose": {
+      "armsUp": 0.5,
+      "shake": 0.6
+     }
+    },
+    {
+     "c": "ben",
+     "wo": [
+      -0.6,
+      2.2
+     ],
+     "face": "smug",
+     "r": 2.6,
+     "pose": {
+      "point": 1.2
+     }
+    },
+    {
+     "c": "lena8",
+     "wo": [
+      0.6,
+      2.2
+     ],
+     "face": "grin",
+     "r": -2.6,
+     "pose": {
+      "wave": 0.8
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      -0.52,
+      1.45,
+      2.3
+     ],
+     "w": 0.26,
+     "h": 0.3,
+     "text": "6",
+     "fg": "#d3161f",
+     "zu": [
+      -0.52,
+      1.55,
+      2.3
+     ],
+     "bis": 0.3
+    }
+   ],
+   "tafel": "NOTE FÜR|HERRN KRAUSE:",
+   "schnitt": [
+    {
+     "ab": 5,
+     "widac": "Zbliżenie: przerażony nauczyciel i czerwona szóstka",
+     "kadr": "nah",
+     "figuren": [
+      {
+       "c": "lehrer11",
+       "wo": [
+        0,
+        2.0
+       ],
+       "face": "shock",
+       "aktion": "erschrecken"
+      }
+     ],
+     "dinge": [
+      {
+       "n": "schild",
+       "p": [
+        0.42,
+        1.15,
+        2.1
+       ],
+       "w": 0.28,
+       "h": 0.32,
+       "text": "6",
+       "fg": "#d3161f",
+       "zu": [
+        0.42,
+        1.3,
+        2.1
+       ],
+       "bis": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zurueck",
+   "text": "Und wer eine Sechs kriegt, muss zurück in die Schule. Als Schüler.",
+   "widac": "Świadectwo nauczyciela z szóstką",
+   "ort": "klasse",
+   "kadr": "detail",
+   "figuren": [],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      0,
+      0.96,
+      2.2
+     ],
+     "w": 0.62,
+     "h": 0.5,
+     "text": "ZEUGNIS|6",
+     "bg": "#fffdf2",
+     "fg": "#d3161f",
+     "zu": [
+      0,
+      1.0,
+      2.2
+     ],
+     "bis": 0.3
+    }
+   ],
+   "schnitt": [
+    {
+     "ab": 5,
+     "widac": "Nauczyciel z plecakiem idzie do szkoły",
+     "kadr": "ganz",
+     "figuren": [
+      {
+       "c": "krause",
+       "wo": [
+        -0.1,
+        1.9
+       ],
+       "face": "sad",
+       "geh": {
+        "nach": [
+         0.25,
+         1.9
+        ],
+        "tempo": 0.5
+       }
+      }
+     ],
+     "dinge": [],
+     "ort": "schulhof"
+    },
+    {
+     "ab": 9,
+     "widac": "Nauczyciel w ławce wśród dzieci, za duży",
+     "kadr": "nah",
+     "figuren": [
+      {
+       "c": "krause",
+       "wo": [
+        0,
+        2.0
+       ],
+       "face": "cry",
+       "pose": {
+        "cross": 0.8
+       },
+       "dann": [
+        0.5,
+        "shock"
+       ]
+      }
+     ],
+     "dinge": [],
+     "ort": "klasse",
+     "tafel": "WILLKOMMEN"
+    }
+   ]
+  },
+  {
+   "id": "direktorin",
+   "text": "Unsere Direktorin sitzt seit März in der 3b. Sie darf nicht aufs Klo.",
+   "widac": "Dyrektorka zgłasza się w klasie 3b",
+   "ort": "klasse",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "direktorin",
+     "wo": [
+      0,
+      2.0
+     ],
+     "face": "angry",
+     "aktion": "hand"
+    },
+    {
+     "c": "lena8",
+     "wo": [
+      -0.65,
+      1.1
+     ],
+     "face": "grin"
+    },
+    {
+     "c": "timo",
+     "wo": [
+      0.65,
+      1.1
+     ],
+     "face": "happy",
+     "s": 0.8
+    }
+   ],
+   "dinge": [],
+   "tafel": "KLASSE 3b",
+   "mowa": "Unsere Direktorin sitzt seit März in der drei b. Sie darf nicht aufs Klo.",
+   "schnitt": [
+    {
+     "ab": 8,
+     "widac": "Dyrektorka zaciska nogi, Lena kręci głową",
+     "kadr": "nah",
+     "figuren": [
+      {
+       "c": "direktorin",
+       "wo": [
+        0,
+        2.0
+       ],
+       "face": "cry",
+       "pose": {
+        "shake": 0.9,
+        "cross": 0.6
+       }
+      }
+     ],
+     "dinge": [
+      {
+       "n": "schild",
+       "p": [
+        0,
+        0.46,
+        2.4
+       ],
+       "w": 0.55,
+       "h": 0.2,
+       "text": "KLO: NEIN!",
+       "bg": "#d3161f",
+       "fg": "#ffffff"
+      }
+     ],
+     "tafel": "KLASSE 3b"
+    }
+   ]
+  },
+  {
+   "id": "handy",
+   "text": "Und Herr Krause hat mir mein Handy weggenommen.",
+   "widac": "Krause trzyma telefon wysoko, Ben skacze po niego",
+   "ort": "schulhof",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "lehrer11",
+     "wo": [
+      0.4,
+      1.9
+     ],
+     "face": "evil",
+     "r": -0.5,
+     "pose": {
+      "point": 1.8
+     }
+    },
+    {
+     "c": "ben",
+     "wo": [
+      -0.42,
+      2.0
+     ],
+     "face": "angry",
+     "r": 0.6,
+     "sprung": {
+      "h": 0.2,
+      "n": 2
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "handy",
+     "p": [
+      0.2,
+      1.35,
+      2.15
+     ],
+     "s": 0.32,
+     "zu": [
+      0.2,
+      1.5,
+      2.15
+     ],
+     "bis": 0.4
+    }
+   ]
+  },
+  {
+   "id": "sechs",
+   "text": "Also: Sechs.",
+   "widac": "Ben przybija wielką szóstkę",
+   "ort": "schulhof",
+   "kadr": "nah",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      0,
+      2.0
+     ],
+     "face": "evil",
+     "pose": {
+      "point": 1.2
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      0.05,
+      0.5,
+      2.4
+     ],
+     "w": 0.3,
+     "h": 0.34,
+     "text": "6",
+     "fg": "#d3161f",
+     "zu": [
+      0.05,
+      0.62,
+      2.4
+     ],
+     "bis": 0.3
+    }
+   ],
+   "ruch": "schnapp",
+   "pauza": 0.25
+  },
+  {
+   "id": "neben",
+   "text": "Am nächsten Morgen sitzt er neben mir. Mit Schulranzen.",
+   "widac": "Ben i Krause ramię w ramię w ławce",
+   "ort": "klasse",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      -0.4,
+      2.0
+     ],
+     "face": "happy",
+     "dann": [
+      0.45,
+      "shock"
+     ]
+    },
+    {
+     "c": "krause",
+     "wo": [
+      0.4,
+      2.0
+     ],
+     "face": "sad",
+     "r": -0.2,
+     "pose": {
+      "wave": 0.7
+     }
+    }
+   ],
+   "dinge": [],
+   "tafel": "GUTEN MORGEN",
+   "schnitt": [
+    {
+     "ab": 7,
+     "widac": "Wielki tornister Krausego",
+     "kadr": "nah",
+     "figuren": [
+      {
+       "c": "krause",
+       "wo": [
+        0,
+        2.0
+       ],
+       "face": "smile",
+       "r": 2.5,
+       "aktion": "umdrehen"
+      }
+     ],
+     "dinge": []
+    }
+   ]
+  },
+  {
+   "id": "kippelt",
+   "text": "Er kippelt. Er petzt. Und er schreibt alles von mir ab.",
+   "widac": "Krause buja się w ławce i pokazuje palcem na Bena",
+   "ort": "klasse",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "krause",
+     "wo": [
+      0.42,
+      1.9
+     ],
+     "face": "evil",
+     "r": -0.7,
+     "aktion": "rufen",
+     "sprung": {
+      "h": 0.1,
+      "n": 3
+     }
+    },
+    {
+     "c": "ben",
+     "wo": [
+      -0.42,
+      2.0
+     ],
+     "face": "angry",
+     "r": 0.5,
+     "pose": {
+      "facepalm": 0.8
+     }
+    }
+   ],
+   "dinge": [],
+   "schnitt": [
+    {
+     "ab": 4,
+     "widac": "Krause zagląda Benowi w zeszyt",
+     "kadr": "halb",
+     "figuren": [
+      {
+       "c": "ben",
+       "wo": [
+        -0.35,
+        2.0
+       ],
+       "face": "smile",
+       "pose": {
+        "lean": 0.12
+       }
+      },
+      {
+       "c": "krause",
+       "wo": [
+        0.38,
+        1.95
+       ],
+       "face": "smug",
+       "r": -0.9,
+       "pose": {
+        "lean": 0.25
+       }
+      }
+     ],
+     "dinge": [
+      {
+       "n": "schild",
+       "p": [
+        -0.35,
+        0.46,
+        2.35
+       ],
+       "w": 0.5,
+       "h": 0.24,
+       "text": "6 + 7 = 12",
+       "bg": "#fffdf2"
+      }
+     ],
+     "ruch": "seitlich"
+    }
+   ]
+  },
+  {
+   "id": "los",
+   "text": "Ich will ihn loswerden. Aber raus kommt er nur mit einer Eins.",
+   "widac": "Ben patrzy błagalnie, Krause macha obok",
+   "ort": "klasse",
+   "kadr": "nah",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      0,
+      2.0
+     ],
+     "face": "angry",
+     "pose": {
+      "facepalm": 0.9
+     }
+    },
+    {
+     "c": "krause",
+     "wo": [
+      0.4,
+      1.35
+     ],
+     "face": "grin",
+     "pose": {
+      "wave": 1
+     }
+    }
+   ],
+   "dinge": [],
+   "schnitt": [
+    {
+     "ab": 4,
+     "widac": "Tabliczka na drzwiach: AUSGANG NUR MIT 1",
+     "kadr": "detail",
+     "figuren": [],
+     "dinge": [
+      {
+       "n": "schild",
+       "p": [
+        0,
+        1.0,
+        2.2
+       ],
+       "w": 0.8,
+       "h": 0.45,
+       "text": "AUSGANG|NUR MIT 1",
+       "bg": "#2e9e4f",
+       "fg": "#ffffff",
+       "zu": [
+        0,
+        1.03,
+        2.2
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fuenf",
+   "text": "Das Problem: Er schreibt von mir ab. Und ich hab eine Fünf.",
+   "widac": "Ben chowa zeszyt",
+   "ort": "klasse",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      -0.4,
+      2.0
+     ],
+     "face": "sad",
+     "dann": [
+      0.5,
+      "shock"
+     ]
+    },
+    {
+     "c": "krause",
+     "wo": [
+      0.4,
+      1.95
+     ],
+     "face": "happy",
+     "r": -0.8,
+     "pose": {
+      "lean": 0.2
+     }
+    }
+   ],
+   "dinge": [],
+   "schnitt": [
+    {
+     "ab": 7,
+     "widac": "Zeszyt Bena: 5",
+     "kadr": "detail",
+     "figuren": [],
+     "dinge": [
+      {
+       "n": "schild",
+       "p": [
+        0,
+        0.96,
+        2.2
+       ],
+       "w": 0.62,
+       "h": 0.5,
+       "text": "BEN|5",
+       "bg": "#fffdf2",
+       "fg": "#d3161f",
+       "zu": [
+        0,
+        1.0,
+        2.2
+       ],
+       "bis": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "test1",
+   "text": "Erster Test: Fünf. Beide.",
+   "widac": "Dwie piątki obok siebie",
+   "ort": "klasse",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      -0.4,
+      2.0
+     ],
+     "face": "sad",
+     "aktion": "erschrecken"
+    },
+    {
+     "c": "krause",
+     "wo": [
+      0.4,
+      2.0
+     ],
+     "face": "sad",
+     "aktion": "erschrecken"
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      -0.4,
+      0.45,
+      2.35
+     ],
+     "w": 0.26,
+     "h": 0.28,
+     "text": "5",
+     "fg": "#d3161f"
+    },
+    {
+     "n": "schild",
+     "p": [
+      0.4,
+      0.45,
+      2.35
+     ],
+     "w": 0.26,
+     "h": 0.28,
+     "text": "5",
+     "fg": "#d3161f"
+    }
+   ],
+   "tafel": "TEST 1"
+  },
+  {
+   "id": "test2",
+   "text": "Zweiter Test: Sechs. Beide.",
+   "widac": "Dwie szóstki, obaj płaczą",
+   "ort": "klasse",
+   "kadr": "nah",
+   "figuren": [
+    {
+     "c": "krause",
+     "wo": [
+      0,
+      2.0
+     ],
+     "face": "cry",
+     "pose": {
+      "facepalm": 0.9
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      0,
+      0.45,
+      2.4
+     ],
+     "w": 0.28,
+     "h": 0.3,
+     "text": "6",
+     "fg": "#d3161f"
+    }
+   ],
+   "tafel": "TEST 2"
+  },
+  {
+   "id": "achtzig",
+   "text": "Herr Krause sagt: Ben, so werde ich hier 80.",
+   "widac": "Krause z siwą brodą w tej samej ławce",
+   "ort": "klasse",
+   "kadr": "nah",
+   "figuren": [
+    {
+     "c": "krause",
+     "wo": [
+      0,
+      2.0
+     ],
+     "face": "cry",
+     "look": {
+      "longBeard": "#e8e8e8"
+     },
+     "pose": {
+      "shake": 0.4
+     }
+    }
+   ],
+   "dinge": [],
+   "tafel": "JAHR 2061",
+   "mowa": "Herr Krause sagt: Ben, so werde ich hier achtzig.",
+   "blick": [
+    0,
+    1.0,
+    2.0
+   ],
+   "schnitt": [
+    {
+     "ab": 5,
+     "widac": "Ben spuszcza głowę, podejmuje decyzję",
+     "kadr": "halb",
+     "figuren": [
+      {
+       "c": "ben",
+       "wo": [
+        -0.4,
+        2.0
+       ],
+       "face": "sad",
+       "dann": [
+        0.6,
+        "angry"
+       ]
+      },
+      {
+       "c": "krause",
+       "wo": [
+        0.4,
+        2.0
+       ],
+       "face": "sad",
+       "look": {
+        "longBeard": "#e8e8e8"
+       }
+      }
+     ],
+     "dinge": [],
+     "tafel": null
+    }
+   ]
+  },
+  {
+   "id": "lernen",
+   "text": "Also lerne ich. Zum ersten Mal in meinem Leben. 21 Tage lang.",
+   "widac": "Ben przy biurku w nocy, stos książek rośnie",
+   "ort": "zimmer",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      0,
+      1.7
+     ],
+     "face": "shock",
+     "pose": {
+      "headScratch": 0.9
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "in_buecher",
+     "p": [
+      -0.45,
+      0.0,
+      2.1
+     ],
+     "s": 2.2,
+     "zu": [
+      -0.45,
+      0.25,
+      2.1
+     ]
+    },
+    {
+     "n": "in_buecher",
+     "p": [
+      0.5,
+      0,
+      2.1
+     ],
+     "s": 2.6
+    }
+   ],
+   "mowa": "Also lerne ich. Zum ersten Mal in meinem Leben. Einundzwanzig Tage lang.",
+   "schnitt": [
+    {
+     "ab": 4,
+     "widac": "Dymiąca głowa Bena",
+     "kadr": "nah",
+     "figuren": [
+      {
+       "c": "ben",
+       "wo": [
+        0,
+        2.0
+       ],
+       "face": "angry",
+       "pose": {
+        "shake": 0.7
+       }
+      }
+     ],
+     "dinge": []
+    },
+    {
+     "ab": 9,
+     "widac": "Kalendarz: dzień 21",
+     "kadr": "detail",
+     "figuren": [],
+     "dinge": [
+      {
+       "n": "schild",
+       "p": [
+        0,
+        1.0,
+        2.2
+       ],
+       "w": 0.55,
+       "h": 0.55,
+       "text": "TAG|21",
+       "bg": "#fffdf2",
+       "fg": "#d3161f",
+       "zu": [
+        0,
+        1.03,
+        2.2
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "letzter",
+   "text": "Letzter Test. Ich schiebe ihm mein Blatt extra rüber.",
+   "widac": "Ben przesuwa kartkę, Krause odpisuje",
+   "ort": "klasse",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      -0.4,
+      2.0
+     ],
+     "face": "wink",
+     "pose": {
+      "point": 1
+     }
+    },
+    {
+     "c": "krause",
+     "wo": [
+      0.4,
+      1.95
+     ],
+     "face": "happy",
+     "r": -0.7,
+     "pose": {
+      "lean": 0.2
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      -0.3,
+      0.46,
+      2.35
+     ],
+     "w": 0.5,
+     "h": 0.24,
+     "text": "6 + 7 = 13",
+     "bg": "#fffdf2",
+     "zu": [
+      0.12,
+      0.46,
+      2.35
+     ],
+     "ab": 0.3,
+     "bis": 0.8
+    }
+   ],
+   "tafel": "LETZTER TEST"
+  },
+  {
+   "id": "eins",
+   "text": "Eine Eins! Beide!",
+   "widac": "Obaj skaczą z jedynkami",
+   "ort": "klasse",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      -0.42,
+      2.0
+     ],
+     "face": "happy",
+     "sprung": {
+      "h": 0.25,
+      "n": 2
+     }
+    },
+    {
+     "c": "krause",
+     "wo": [
+      0.42,
+      2.0
+     ],
+     "face": "happy",
+     "aktion": "jubeln"
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      -0.42,
+      0.45,
+      2.4
+     ],
+     "w": 0.26,
+     "h": 0.28,
+     "text": "1",
+     "fg": "#2e9e4f"
+    },
+    {
+     "n": "schild",
+     "p": [
+      0.42,
+      0.45,
+      2.4
+     ],
+     "w": 0.26,
+     "h": 0.28,
+     "text": "1",
+     "fg": "#2e9e4f"
+    }
+   ],
+   "tafel": "1 + 1 = FREI",
+   "ruch": "schnapp"
+  },
+  {
+   "id": "wieder",
+   "text": "Herr Krause ist wieder Lehrer. Er weint. Er drückt mich.",
+   "widac": "Krause w garniturze przed tablicą",
+   "ort": "klasse",
+   "kadr": "ganz",
+   "figuren": [
+    {
+     "c": "lehrer11",
+     "wo": [
+      0,
+      1.5
+     ],
+     "face": "happy",
+     "aktion": "jubeln"
+    }
+   ],
+   "dinge": [],
+   "tafel": "HERR KRAUSE",
+   "schnitt": [
+    {
+     "ab": 5,
+     "widac": "Krause ściska Bena",
+     "kadr": "nah",
+     "figuren": [
+      {
+       "c": "lehrer11",
+       "wo": [
+        0.18,
+        1.8
+       ],
+       "face": "cry",
+       "r": -0.6,
+       "pose": {
+        "armsUp": 0.35
+       }
+      },
+      {
+       "c": "ben",
+       "wo": [
+        -0.24,
+        2.0
+       ],
+       "face": "happy",
+       "r": 0.6
+      }
+     ],
+     "dinge": []
+    }
+   ]
+  },
+  {
+   "id": "pult",
+   "text": "Dann setzt er sich ans Pult und schlägt sein Buch auf.",
+   "widac": "Krause poważnieje nad dziennikiem",
+   "ort": "klasse",
+   "kadr": "nah",
+   "figuren": [
+    {
+     "c": "lehrer11",
+     "wo": [
+      0,
+      2.0
+     ],
+     "face": "smile",
+     "dann": [
+      0.55,
+      "evil"
+     ]
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      0,
+      0.46,
+      2.4
+     ],
+     "w": 0.55,
+     "h": 0.24,
+     "text": "NOTENBUCH",
+     "bg": "#1f3a8a",
+     "fg": "#ffffff",
+     "zu": [
+      0,
+      0.52,
+      2.4
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ab",
+   "text": "Ben: Sechs. Wegen Abschreiben.",
+   "widac": "Dziennik BEN 6, twarz Bena opada",
+   "ort": "klasse",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      0,
+      1.7
+     ],
+     "face": "happy",
+     "dann": [
+      0.3,
+      "shock"
+     ]
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      0,
+      0.96,
+      2.2
+     ],
+     "w": 0.62,
+     "h": 0.5,
+     "text": "BEN: 6|ABSCHREIBEN!",
+     "bg": "#fffdf2",
+     "fg": "#d3161f",
+     "zu": [
+      0,
+      1.0,
+      2.2
+     ],
+     "bis": 0.3
+    }
+   ],
+   "schnitt": []
+  },
+  {
+   "id": "behaelt",
+   "text": "Mein Handy behält er auch.",
+   "widac": "Krause robi selfie telefonem Bena",
+   "ort": "klasse",
+   "kadr": "nah",
+   "figuren": [
+    {
+     "c": "lehrer11",
+     "wo": [
+      0,
+      2.0
+     ],
+     "face": "grin",
+     "pose": {
+      "phone": 0.9
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "handy",
+     "p": [
+      0.28,
+      1.0,
+      2.35
+     ],
+     "s": 0.32,
+     "zu": [
+      0.28,
+      1.1,
+      2.35
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ende",
+   "text": "Kein Problem. Ich darf ihm ja auch Noten geben.",
+   "widac": "Ben uśmiecha się chytrze",
+   "ort": "klasse",
+   "kadr": "nah",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      0,
+      2.0
+     ],
+     "face": "sad",
+     "dann": [
+      0.3,
+      "evil"
+     ]
+    }
+   ],
+   "dinge": [],
+   "ruch": "push",
+   "schnitt": [
+    {
+     "ab": 5,
+     "widac": "Tabliczka z szóstką jak w pierwszym ujęciu, nauczyciel blednie",
+     "kadr": "ganz",
+     "figuren": [
+      {
+       "c": "lehrer11",
+       "wo": [
+        0,
+        1.5
+       ],
+       "face": "shock",
+       "pose": {
+        "armsUp": 0.5,
+        "shake": 0.6
+       }
+      },
+      {
+       "c": "ben",
+       "wo": [
+        -0.6,
+        2.2
+       ],
+       "face": "smug",
+       "r": 2.6,
+       "pose": {
+        "point": 1.2
+       }
+      }
+     ],
+     "dinge": [
+      {
+       "n": "schild",
+       "p": [
+        -0.52,
+        1.45,
+        2.3
+       ],
+       "w": 0.26,
+       "h": 0.3,
+       "text": "6",
+       "fg": "#d3161f",
+       "zu": [
+        -0.52,
+        1.55,
+        2.3
+       ],
+       "bis": 0.3
+      }
+     ],
+     "tafel": "NOTE FÜR|HERRN KRAUSE:"
+    }
+   ]
+  }
+ ]
+}
