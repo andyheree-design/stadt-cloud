@@ -21,6 +21,31 @@ WORTE.update(
     camper=timed("Ich schlaf jetzt im Camper, hab nur noch 'ne Decke.", [.4,.72,.92,1.08,1.2,1.9,2.34,2.46,2.6,2.7],3.08),
     oh_nein=timed("Oh nee. Oh nein!", [.64,1.52,2.08,2.94],3.14))
 GELB.update(ausbau=("Imperium",),folgt=("Einwohner.",),kochen=("nicht.",),ab=("Kappe","Bart"))
+# Wstawki Buxtehude są oddzielnym nagraniem tego samego lektora.
+# Stare solon_1 i oryginalne kwestie zostają nietknięte.
+def stadt2():
+    folder=F.ROH("e14stadt2")
+    rec=F.lade(folder/"solon_1.mp3")
+    words=json.loads((folder/"solon_1.mp3.scribe.json").read_text("utf8"))
+    script=[("ausbau","Monte hat ganz Buxtehude auf seine Kappe gebaut!"),
+            ("rennen","Hier in Buxtehude laufen Hase und Igel um die Wette."),
+            ("dritter","Ich wurde Dritter. Von dreien."),
+            ("personal","Uns fehlen echt noch Einwohner.")]
+    pos=0
+    for key,text in script:
+        part=words[pos:pos+len(text.split())]
+        pos+=len(part)
+        assert [F.nm(w["w"]) for w in part]==[F.nm(w) for w in text.split()]
+        offset=part[0]["s"]-.055
+        raw=rec[round(offset*SR):round((part[-1]["e"]+.12)*SR)]
+        y=np.interp(np.arange(0,len(raw),F.TON),np.arange(len(raw)),raw)
+        y=F.ff(y,f"atempo={F.TEMPO/F.TON}")
+        path=folder/(key+".wav")
+        sf.write(path,F.rand(y,.006,.02),SR)
+        VO[key]=dict(text=text,file=str(path),dur=len(y)/SR,words=[dict(s=(w["s"]-offset)/F.TEMPO,e=min(len(y)/SR,(w["e"]-offset)/F.TEMPO)) for w in part])
+    assert pos==len(words)
+stadt2()
+GELB.update(ausbau=("Buxtehude","Kappe"),rennen=("Buxtehude","Hase","Igel"),dritter=("Dritter.","dreien."),personal=("Einwohner.",))
 L = []
 def lek(k, at): v = VO[k]; L.append(dict(art="lektor", key=k, at=at, dauer=v["dur"], pfad=ROOT / "public" / v["file"], words=[dict(t=t, s=fr(at + w["s"]), e=fr(at + w["e"]), **({"g": True} if t in GELB.get(k, ()) else {})) for t, w in zip(v["text"].split(), v["words"])])); return at + v["dur"]
 def orig(k, n, at, bis=None): d = bis or len(F.lade(Z / f"{n}.wav")) / SR; L.append(dict(art="orig", key=k, at=at, dauer=d, pfad=Z / f"{n}.wav", words=[dict(t=t, s=fr(at + a), e=fr(at + b)) for t, a, b in WORTE[n]])); return at + d
@@ -37,9 +62,11 @@ block("ausbau",.18,[("plan",-.06),("modell",1.01)])
 block("sorten",.16,[("tropical",-.06),("raspberry",2.36),("blau",3.64),("geil",5.17)],"sorten")
 block("auto",.04,[("tore",0),("garage",1.1),("lack",2.55),("wow1",3.93),("wow2",4.45),("wow3",5.41)],"auto")
 block("meer",.18,[("meer",-.08),("pool",1.45),("geht",2.42)],"meerblick")
-block("personal",.75,[("leer",-.22)])
+block("rennen",.35,[("altstadt",-.20),("rennen",.85)])
+block("dritter",.35,[("ziel",-.08),("dritter",.71)])
+block("personal",.22,[("leer",-.07)])
 block("folgt",.25,[("ben",-.1),("du",.83),("drei",2.76)])
-block("kochen",1.85,[("alles",-.1),("kochen",.73)])
+block("kochen",1.28,[("alles",-.1),("kochen",.73)])
 block("toast",.12,[("toast",0),("hebel",1.24),("flug",2.29)],"toaster")
 block("nase",.16,[("qualm",-.1),("nase",1.0)],"brennt_nase")
 block("frage",.23,[("frage",-.08)])
@@ -61,6 +88,10 @@ shots = [dict(id=a, s=s, e=(S[i + 1][1] if i + 1 < len(S) else N)) for i, (a, s)
 rng = np.random.default_rng(5); u = np.arange(int(.9 * SR)) / SR; zisch = musik08.filt(rng.standard_normal(len(u)).astype(np.float32), "band", (1800, 9000)) * np.clip(u / .12, 0, 1) * np.exp(-np.maximum(u - .25, 0) * 4.5); zisch *= .9 / np.abs(zisch).max()
 FX = [("wusch", st["kappe"] - .12, -9), ("ding", st["kappe"] + .04, -17), ("wusch", st["kappe"] + .42, -8), ("bumm", st["kappe"] + .93, -9), ("plopp", st["brief"] + .12, -13), ("zisch", st["schaum"], -10), ("wusch", st["live"] - .12, -16), ("tick", st["live_nah"], -18), ("plopp", st["laden"] + .02, -14), ("ding", br + 1.66, -14)]
 for name, sound, delta, gain in [
+    ("wiese","tick",.23,-21),("warum","plopp",.13,-17),
+    ("altstadt","wusch",-.28,-15),("rennen","plopp",.06,-14),("rennen","tick",.32,-18),
+    ("rennen","wusch",.8,-16),("ziel","ding",.03,-15),("dritter","bumm",.05,-14),
+    ("leer","wusch",-.24,-17),("frage","plopp",.15,-15),("fall","zisch",.3,-17),
     ("mehr","kasse",1.54,-16),("noe","plopp",.13,-14),("modell","ding",0,-18),
     ("tropical","wusch",-.25,-15),("raspberry","plopp",0,-13),("blau","plopp",0,-13),
     ("tore","bumm",.16,-12),("garage","wusch",-.22,-13),("wow1","tick",0,-18),
@@ -75,9 +106,55 @@ for name, sound, delta, gain in [
 n = int(SR * N / FPS); M = pyln.Meter(SR); lufs = lambda a: M.integrated_loudness(np.tile(a, int(np.ceil(SR * 1.2 / len(a)))) if len(a) < SR * 1.2 else a); vo, fx, still = (np.zeros(n, np.float32) for _ in range(3)); VL = -14.6
 def put(bus, a, at, g=0.): i = max(0, int(at * SR)); a = a[:max(0, n - i)]; bus[i:i + len(a)] += a * db(g)
 K = "highpass=f=75,equalizer=f=220:t=q:w=1:g=-1.5,equalizer=f=3200:t=q:w=1:g=2,acompressor=threshold=0.1:ratio=3.5:attack=6:release=90:makeup=2"
+# Dopasowanie głosu z różnych mikrofonów. Korekcja wysokości jest
+# stała w obrębie wypowiedzi i zachowuje formanty, czas oraz akcenty.
+from scipy.signal import butter,sosfilt,welch
+pitch={"wer":1.1,"frueher":1.5,"braucht":-1.0,"sorten":.35,"auto":-1.8,"meer":0,
+       "toast":1.85,"nase":-1.05,"camper":2.35,"ende":-2.4}
+centres=[150,330,750,1600,3200,6400]
+def color(x):
+    hz,power=welch(x,SR,nperseg=2048)
+    dbs=np.array([10*np.log10(1e-12+power[(hz>f*.7)&(hz<=1.41*f)].sum()) for f in centres])
+    return dbs-np.mean(dbs[1:5])
+def level(x):
+    k=int(.03*SR)
+    rms=np.sqrt(1e-12+np.mean(x[:len(x)//k*k].reshape(-1,k)**2,axis=1))
+    v=20*np.log10(rms)
+    return np.percentile(v[v>np.percentile(v,93)-18],63)
+def prepare(l):
+    x=F.lade(l["pfad"])
+    h=pitch[l["key"]]
+    af="highpass=f=82,lowpass=f=13200"
+    if h:af+=f",rubberband=pitch={2**(h/12):.6f}:formant=preserved:pitchq=quality"
+    y=F.ff(np.pad(x,(0,SR//6)),af)[:len(x)]
+    return y*db(-16-level(y))
+raw={l["key"]:prepare(l) for l in L if l["art"]=="orig"}
+target=np.median([color(v) for v in raw.values()],axis=0)+[0,-1,0,.4,1.8,.7]
+def monte(key):
+    x=raw[key]
+    diff=np.clip((target-color(x))*.8,-4.5,4.5)
+    eq=",".join(f"equalizer=f={f}:t=q:w=1.38:g={g:.2f}" for f,g in zip(centres,diff))
+    x=F.ff(x,eq+",acompressor=threshold=0.105:ratio=3.0:attack=4:release=90:makeup=2")
+    # Łagodne wyrównanie krótkich fraz bez podciągania szumów w ciszy.
+    from scipy.ndimage import gaussian_filter1d
+    k=480
+    power=np.mean(np.pad(x,(0,(-len(x))%k)).reshape(-1,k)**2,1)
+    env=10*np.log10(1e-10+gaussian_filter1d(power,7))
+    center=np.percentile(env,75)
+    d=np.clip((center-env)*.53,-3.5,4.5)*np.clip((env-center+24)/9,0,1)
+    z=x*db(np.interp(np.arange(len(x)),np.arange(len(env))*k+k/2,gaussian_filter1d(d,4)))
+    # Wspólny cel dla słyszalnych sylab i LUFS całej wypowiedzi.
+    # Wyrównaj różnice redukcji szczytów, mierząc każdy klip po limiterze.
+    z*=db(-11.45-lufs(z))
+    z=F.ff(z,"alimiter=limit=0.548:attack=4:release=68:level=false:latency=true")
+    z*=db(-11.5-lufs(z))
+    print("Monte",key,"LUFS",round(lufs(z),2),"pitch st",pitch[key],"EQ",diff.round(1))
+    return F.rand(z)
 for l in L:
-    a = F.ff(F.lade(l["pfad"]), K)
-    a = F.rand(a * db(VL - lufs(a)))
+    if l["art"]=="orig":a=monte(l["key"])
+    else:
+        a = F.ff(F.lade(l["pfad"]), K)
+        a = F.rand(a * db(VL-2.85-lufs(a)))
     if l["key"]=="ab":
         lo,hi=int(.90*SR),int(.975*SR)
         h=int(.008*SR)
@@ -91,12 +168,26 @@ mu=F.lade(pathlib.Path.home() / "remotion-shorts/public/stadt/e01v3/music_orig.w
 assert len(mu)==n
 sec=np.arange(n)/SR
 duck=np.interp(sec,[0,st["drei"]+.87,st["drei"]+1.12,st["alles"]-.12,st["alles"],st["hoch"],st["kippt"],st["oh"],st["nein"],N/FPS],[0,0,3,3,0,0,-8,-8,0,0])
-mu=F.rand(mu * db(VL-13-lufs(mu)) * 10**(duck/20),.015,.15)
-x = (vo + mu + fx).astype(np.float32); x[-int(.02 * SR):] *= np.linspace(1, 0, int(.02 * SR)); I = lambda a: M.integrated_loudness(np.stack([a, a], 1)); g = F.ZIEL - I(x)
+for l in L:
+    if l["art"]=="orig":
+        t=l["at"];end=t+l["dauer"]
+        duck-=2.2*np.interp(sec,[t-.13,t+.04,end-.05,end+.19],[0,1,1,0])
+mu=F.rand(mu * db(VL-14-lufs(mu)) * 10**(duck/20),.015,.15)
+goal=-11.32
+x = (vo + mu + fx).astype(np.float32); x[-int(.02 * SR):] *= np.linspace(1, 0, int(.02 * SR)); I = lambda a: M.integrated_loudness(np.stack([a, a], 1)); g = goal - I(x)
 for _ in range(6):
-    o = F.ff(x * db(g), f"aresample=192000,alimiter=limit={db(-2.5):.4f}:attack=3:release=50:level=false,aresample={SR}")[:n]; d = F.ZIEL - I(o); g += d
+    o = F.ff(x * db(g), f"aresample=192000,alimiter=limit={db(-2.25):.4f}:attack=3:release=50:level=false:latency=true,aresample={SR}")[:n]; d = goal - I(o); g += d
     if abs(d) < .1: break
 o = np.pad(o, (0, n - len(o))); P = ROOT / "public/stadt/e14film"; P.mkdir(exist_ok=True); sf.write(P / "mix.wav", np.stack([o, o], 1), SR, subtype="PCM_16"); tp = 20 * np.log10(np.abs(resample_poly(o, 4, 1)).max())
 k = int(.05 * SR); env = np.array([np.sqrt(np.mean(o[i:i + k] ** 2)) for i in range(0, n - k, k)]); leise = max((len(s) for s in "".join("." if v < db(-45) else "#" for v in env).split("#")), default=0) * .05
+old=sf.read(ROOT/"out/e14_v1_backup/mix.wav")[0][:,0] if (ROOT/"out/e14_v1_backup/mix.wav").exists() else None
+if old is not None:
+    base=json.loads((ROOT/"out/e14_v1_backup/timeline.json").read_text("utf8"))
+    for l in L:
+        if l["art"]!="orig": continue
+        v=next(x for x in base["lines"] if x["key"]==l["key"])
+        a=o[round(l["at"]*SR):round((l["at"]+l["dauer"])*SR)]
+        b=old[v["s"]*800:v["e"]*800]
+        print("DELTA",l["key"],round(I(a),1),round(I(a)-I(b),1))
 (P / "timeline.json").write_text(json.dumps(dict(fps=FPS, frames=N, audio=None, ohne_ruf=True, blitz=[shots[1]["s"]], lines=[dict(art=l["art"], key=l["key"], s=fr(l["at"]), e=fr(l["at"] + l["dauer"]), words=l["words"]) for l in L], shots=shots), ensure_ascii=False, indent=1), encoding="utf-8")
-print(f"{N / FPS:.2f} s, {I(o):.1f} LUFS, szczyt {tp:.1f} dB, głos {lufs(vo[still > 0]) - lufs((mu + fx)[still > 0]):.0f} dB nad resztą, najdłuższa cisza {leise:.2f} s"); print([(q["id"], round((q["e"] - q["s"]) / 60, 2)) for q in shots]); assert abs(I(o) - F.ZIEL) < .4 and tp < -1.9 and leise < .4
+print(f"{N / FPS:.2f} s, {I(o):.1f} LUFS, szczyt {tp:.1f} dB, głos {lufs(vo[still > 0]) - lufs((mu + fx)[still > 0]):.0f} dB nad resztą, najdłuższa cisza {leise:.2f} s"); print([(q["id"], round((q["e"] - q["s"]) / 60, 2)) for q in shots]); assert abs(I(o) - goal) < .4 and tp < -1.9 and leise < .4
