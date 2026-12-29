@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Zadanie w chmurze zamiast na laptopie: python -X utf8 tools/chmura.py <zadanie> "<arg>" ["<arg>" …do 4] → out/job/<zadanie>/ + koniec logu. Zadania = tools/job/*.sh"""
 import sys, json, time, subprocess, io, zipfile, shutil, pathlib
-sys.path.insert(0, str(pathlib.Path(__file__).parent)); from folge import api, ROOT
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); from folge import api as api_, ROOT
+def api(*a, **k):   # chwilowy brak sieci nie zabija czekania na chmurę (29.12: getaddrinfo failed)
+    for i in range(12):
+        try: return api_(*a, **k)
+        except OSError as e:
+            if i == 11 or getattr(e, "code", 500) in (401, 403, 404, 422): raise
+            time.sleep(10)
 BI = "--bilder" in sys.argv; sys.argv = [x for x in sys.argv if x != "--bilder"]   # --bilder: 4 kadry równolegle na 4 maszynach (render końcowy ok. 4× szybciej)
 Z, A = sys.argv[1], sys.argv[2:]; A = [f"{A[0]} {i}" for i in range(4)] if BI else A; assert (ROOT / f"tools/job/{Z}.sh").exists() and 0 < len(A) <= 4, __doc__
 g = lambda *a: subprocess.run(["git", *a], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip(); assert g("branch", "--show-current") == "main"
