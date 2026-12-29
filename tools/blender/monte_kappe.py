@@ -19,8 +19,9 @@ for se in (0, 1): FK += [[b0 + se * NB * MB + i * MB + j, b0 + se * NB * MB + (i
 FK += [[b0 + i * MB + MB - 1, b0 + (i + 1) * MB + MB - 1, b0 + NB * MB + (i + 1) * MB + MB - 1, b0 + NB * MB + i * MB + MB - 1] for i in range(NB - 1)]
 netz("kappe", np.array(PK), FK, np.array(KK)); FRONT = min(p[1] for p in PK[:NK * 6]); print("KAPPE", "denko z", round(HK, 4), "promień", ring.min().round(4), ring.max().round(4), "przód", round(FRONT, 4))
 tc = bpy.data.curves.new("M", "FONT"); tc.body = "M"; tc.align_x = "CENTER"; tc.align_y = "CENTER"; tc.size = 1; tc.extrude = .12; tc.bevel_depth = .035; tc.offset = .035; tob = bpy.data.objects.new("M", tc); S.collection.objects.link(tob); bpy.context.view_layer.update(); tm = bpy.data.meshes.new_from_object(tob.evaluated_get(bpy.context.evaluated_depsgraph_get())); S.collection.objects.unlink(tob)
-KT = BVHTree.FromPolygons([Vector(p) for p in PK[:b0]], FK[:(len(PR) - 1) * NK]); zm = .5 * (zf(-.09) + HK) + .002; PM = []
-for q in tm.vertices: X_, Z_ = q.co.x * .040, zm + q.co.y * .040; h = KT.ray_cast(Vector((X_, -.5, Z_)), Vector((0, 1, 0)))[0]; PM.append((X_, (h.y if h else FRONT) - .0012 - max(0, q.co.z + .15) * .008, Z_))
+KT = BVHTree.FromPolygons([Vector(p) for p in PK[:b0]], FK[:(len(PR) - 1) * NK]); zm = zf(-.09) + .47 * (HK - zf(-.09)); ME_ = .72 * (HK - zf(-.09)); PM = []
+for q in tm.vertices: X_, Z_ = q.co.x * ME_, zm + q.co.y * ME_; h = KT.ray_cast(Vector((X_, -.5, Z_)), Vector((0, 1, 0)))[0]; PM.append((X_, (h.y if h else FRONT) - .0012 - max(0, q.co.z + .15) * .008, Z_))
+PM = np.array(PM); assert np.ptp(PM[:, 1]) < .03 and PM[:, 2].max() < HK - .004, "B-97: emblemat wychodzi na denko czapki"
 netz("emblem", np.array(PM), [list(p.vertices) for p in tm.polygons], np.tile(lin("#f4f4f2"), (len(PM), 1)), glatt=False)
 # bluza: od kołnierza (kr_) do ramion i klatki, fałdy, sznurki
 RI = [(0, .118, .066, .058, 0), (.18, .111, .076, .062, .004), (.5, .100, .093, .066, .006), (.85, .082, .104, .070, .008), (1, .055, .108, .072, .008), (1, .01, .110, .073, .008), (1, -.035, .110, .073, .008), (1, -.056, .106, .070, .008), (1, -.062, .100, .066, .008), (1, -.070, .096, .062, .008)]; PH, KH = [], []; fr_ = [np.array(r_) for r_ in RI]; fine = [fr_[i] * (1 - t) + fr_[i + 1] * t for i in range(len(RI) - 1) for t in (0, .34, .67)] + [fr_[-1]]
@@ -55,7 +56,7 @@ def bogen(p, seg=8):  # gładka krzywa przez punkty (Catmull-Rom)
     return o + [p[-2]]
 AR, HD, HO, SC, KE = Netz(), Netz(), Netz(), Netz(), Netz(); HAUT = "#eab79c"
 def aermel(sch, ell, hand):
-    k = bogen([sch, ell, hand], 14); n_ = len(k); AR.rohr(k, [(.040 - .010 * i / n_) + .0022 * math.sin(i * 1.7) * (1 if i > 5 else .3) for i in range(n_)], "#202228", 20); AR.rohr([k[-3], k[-1]], [.0275, .0265], "#2b2d35", 20)
+    k = bogen([sch, ell, hand], 14); n_ = len(k); AR.rohr(k, [(.038 - .009 * i / n_) + .0016 * math.sin(i * 1.7) * (1 if i > 5 else .3) for i in range(n_)], "#202228", 20); AR.rohr([k[-3], k[-1]], [.0275, .0265], "#2b2d35", 20)
 def hand(c, auf, quer, vorn, zeig, seite):  # c = nadgarstek; auf = kierunek palców, quer = ku małemu palcowi, vorn = strona wewnętrzna
     c, auf, quer, vorn = (np.array(q, float) for q in (c, auf, quer, vorn)); m_ = c + auf * .026; HD.rohr([c, c + auf * .010, c + auf * .024, c + auf * .040], [.0150, .0185, .0215, .0190], HAUT, 16)
     for f in range(4):
