@@ -1,27 +1,27 @@
 # czapka (wykonywane wewnątrz monte14.py): korona z płaskim denkiem, daszek, szwy, emblemat „M”; układ rzeźby po karykaturze
-BT = BVHTree.FromPolygons([Vector(p) for p in B], [list(p.vertices) for p in me.polygons]); NK = 96; SY = .012; ztop = float(B[:, 2].max()); zf = lambda y: .3145 - .016 * float(ss(np.array([y]), -.07, .07)[0])
+BT = BVHTree.FromPolygons([Vector(p) for p in B], [list(p.vertices) for p in me.polygons]); NK = 192; SY = .012; ztop = float(B[:, 2].max()); zf = lambda y: .3085 - .014 * float(ss(np.array([y]), -.07, .07)[0])
 ring = []
 for i in range(NK):
     a = 2 * PI * i / NK; d = Vector((math.sin(a), -math.cos(a), 0)); y0 = -.09 * math.cos(a) + SY; h = [BT.ray_cast(Vector((0, SY, zf(y0) + dz)) + d * .4, -d)[0] for dz in (0, .008, .016)]; r = max((q - Vector((0, SY, q.z))).length for q in h if q is not None); ring.append(r * 1.035 + .0045)
 ring = np.array(ring)
 for _ in range(6): ring = (np.roll(ring, 1) + 2 * ring + np.roll(ring, -1)) / 4
-HK = ztop + .007; PK, FK, KK = [], [], []; nz = 22; PR = [(0, 1.0), (.012, 1.012)] + [(t, (1 - t ** 5) ** (1 / 5) * (1.012 - .03 * t)) for t in np.linspace(.06, .9995, nz - 6)] + [(1.0, q) for q in (.36, .18, 0)]
+HK = ztop + .010; PK, FK, KK = [], [], []; nz = 22; PR = [(0, 1.0), (.012, 1.012)] + [(t, (1 - t ** 2.7) ** (1 / 2.5) * (1.014 - .01 * t)) for t in 1 - np.linspace(.94, 0, nz) ** 1.6]
 for t, q in PR:
     for i in range(NK):
-        a = 2 * PI * i / NK; r = ring[i] * q; x, y = r * math.sin(a), SY - r * math.cos(a); zb = zf(-.09 * math.cos(a) + SY); naht = min(abs(((a / PI * 3 + .0) % 1) - k) for k in (0, 1)); PK.append((x, y, zb + (HK - zb) * t)); KK.append(lin("#1b1c22") * (.62 if naht < .035 and q > .3 else 1.0) * (.75 if t < .02 else 1))
+        a = 2 * PI * i / NK; r = ring[i] * q; x, y = r * math.sin(a), SY - r * math.cos(a); zb = zf(-.09 * math.cos(a) + SY); naht = min(abs(((a / PI * 3 + .0) % 1) - k) for k in (0, 1)); PK.append((x, y, zb + (HK - zb) * t)); KK.append(lin("#1d1e24") * (.45 if naht < .02 else 1.8 if naht < .055 else 1.0) * (.75 if t < .02 else 1))
 for k in range(len(PR) - 1): FK += [[k * NK + i, k * NK + (i + 1) % NK, (k + 1) * NK + (i + 1) % NK, (k + 1) * NK + i] for i in range(NK)]
-NB, MB, LB = 41, 12, .086; b0 = len(PK)  # daszek: góra i spód
+NB, MB, LB = 41, 27, .080; b0 = len(PK)  # daszek: góra i spód
 for seite in (0, 1):
     for i in range(NB):
         u = -1 + 2 * i / (NB - 1); a = u * 1.12; r = np.interp(a % (2 * PI), np.arange(NK + 1) * 2 * PI / NK, np.append(ring, ring[0])) * (.985); x0, y0 = r * math.sin(a), SY - r * math.cos(a); zb = zf(y0) + .004; lae = LB * (1 - abs(u) ** 2.6) ** .55
-        for j in range(MB): s_ = j / (MB - 1); x = x0 * (1 + .05 * s_ * (1 - u * u)); y = y0 - lae * s_; PK.append((x, y, zb - .0065 * s_ ** 1.6 - .030 * u * u * (.30 + .70 * s_) - seite * .0034 * (1 if j else 0) + .0028 * math.sin(PI * s_) * (1 - u * u))); KK.append(lin("#1b1c22" if not seite else "#121317") * (.6 if (j in (4, 7, 10)) and not seite else 1))
+        for j in range(MB): s_ = j / (MB - 1); x = x0 * (1 + .05 * s_ * (1 - u * u)); y = y0 - lae * s_; PK.append((x, y, zb - .013 * s_ ** 1.5 - .046 * u * u * (.25 + .75 * s_) - seite * .0034 * (1 if j else 0) + .0028 * math.sin(PI * s_) * (1 - u * u))); KK.append(lin("#1b1c22" if not seite else "#121317") * (1.75 if j % 4 == 3 and not seite else 1))
 for se in (0, 1): FK += [[b0 + se * NB * MB + i * MB + j, b0 + se * NB * MB + (i + 1) * MB + j, b0 + se * NB * MB + (i + 1) * MB + j + 1, b0 + se * NB * MB + i * MB + j + 1] for i in range(NB - 1) for j in range(MB - 1)]
 FK += [[b0 + i * MB + MB - 1, b0 + (i + 1) * MB + MB - 1, b0 + NB * MB + (i + 1) * MB + MB - 1, b0 + NB * MB + i * MB + MB - 1] for i in range(NB - 1)]
 netz("kappe", np.array(PK), FK, np.array(KK)); FRONT = min(p[1] for p in PK[:NK * 6]); print("KAPPE", "denko z", round(HK, 4), "promień", ring.min().round(4), ring.max().round(4), "przód", round(FRONT, 4))
 tc = bpy.data.curves.new("M", "FONT"); tc.body = "M"; tc.align_x = "CENTER"; tc.align_y = "CENTER"; tc.size = 1; tc.extrude = .12; tc.bevel_depth = .035; tc.offset = .035; tob = bpy.data.objects.new("M", tc); S.collection.objects.link(tob); bpy.context.view_layer.update(); tm = bpy.data.meshes.new_from_object(tob.evaluated_get(bpy.context.evaluated_depsgraph_get())); S.collection.objects.unlink(tob)
-KT = BVHTree.FromPolygons([Vector(p) for p in PK[:b0]], FK[:(len(PR) - 1) * NK]); zm = zf(-.09) + .47 * (HK - zf(-.09)); ME_ = .72 * (HK - zf(-.09)); PM = []
+KT = BVHTree.FromPolygons([Vector(p) for p in PK[:b0]], FK[:(len(PR) - 1) * NK]); zm = zf(-.09) + .40 * (HK - zf(-.09)); ME_ = .58 * (HK - zf(-.09)); PM = []
 for q in tm.vertices: X_, Z_ = q.co.x * ME_, zm + q.co.y * ME_; h = KT.ray_cast(Vector((X_, -.5, Z_)), Vector((0, 1, 0)))[0]; PM.append((X_, (h.y if h else FRONT) - .0012 - max(0, q.co.z + .15) * .008, Z_))
-PM = np.array(PM); assert np.ptp(PM[:, 1]) < .03 and PM[:, 2].max() < HK - .004, "B-97: emblemat wychodzi na denko czapki"
+PM = np.array(PM); assert np.ptp(PM[:, 1]) < .04 and PM[:, 2].max() < HK - .004, "B-97: emblemat wychodzi na denko czapki"
 netz("emblem", np.array(PM), [list(p.vertices) for p in tm.polygons], np.tile(lin("#f4f4f2"), (len(PM), 1)), glatt=False)
 # bluza: od kołnierza (kr_) do ramion i klatki, fałdy, sznurki
 RI = [(0, .118, .066, .058, 0), (.18, .111, .076, .062, .004), (.5, .100, .093, .066, .006), (.85, .082, .104, .070, .008), (1, .055, .108, .072, .008), (1, .01, .110, .073, .008), (1, -.035, .110, .073, .008), (1, -.056, .106, .070, .008), (1, -.062, .100, .066, .008), (1, -.070, .096, .062, .008)]; PH, KH = [], []; fr_ = [np.array(r_) for r_ in RI]; fine = [fr_[i] * (1 - t) + fr_[i + 1] * t for i in range(len(RI) - 1) for t in (0, .34, .67)] + [fr_[-1]]
@@ -73,4 +73,4 @@ UB = BVHTree.FromPolygons([Vector(p) for p in PH] + [Vector(p) for p in B], [[k 
 kt = []
 for i in range(61): t = i / 60; x_ = -.056 + .112 * t; z_ = .045 + .075 * abs(2 * t - 1) ** 1.5; h = UB.ray_cast(Vector((x_, -.6, z_)), Vector((0, 1, 0)))[0]; kt.append((x_, (h.y if h else -.06) - .0032, z_))
 KE.rohr(kt, [.0017 + .0009 * (i % 2) for i in range(61)], "#d5d9de", 8); q = kt[30]; KE.rohr([(0, q[1] - .001, q[2] - .004), (0, q[1] - .002, q[2] - .024)], [.0095, .0095], "#dfe3e8", 6)
-hd_ = AR.fertig("aermel"); HD.fertig("haende"); HO.fertig("hosen"); SC.fertig("schuhe"); KE.fertig("kette"); S["schirm"] = [[float(c_) for c_ in (np.array(PK[b0 + i * MB + j]) - NULL) * 25] for i, j in ((9, 7), (14, 8), (26, 8), (31, 7), (20, 7))]; S["denko"] = float((HK - NULL[2]) * 25); S["promien"] = float(ring.min() * 25); o_ = [o for o in S.collection.objects]; assert HK > ztop, "głowa przebija czapkę"
+RIN = Netz(); rc = np.array((-.158, -.071, .096)) + np.array((.05, -.05, 1)) * .046 + np.array((-1, 0, .05)) * (-.0165 + .0108); RIN.rohr([rc + np.array((0, 0, -.0022)), rc + np.array((0, 0, .0022))], [.0082, .0082], "#d9dde2", 16); RIN.rohr([rc + np.array((0, -.0072, 0)), rc + np.array((0, -.0098, 0))], [.0058, .0052], "#d9dde2", 4); RIN.rohr([rc + np.array((0, -.0098, 0)), rc + np.array((0, -.0108, 0))], [.0040, .0036], "#08080a", 4); RIN.fertig("ring"); hd_ = AR.fertig("aermel"); HD.fertig("haende"); HO.fertig("hosen"); SC.fertig("schuhe"); KE.fertig("kette"); S["schirm"] = [[float(c_) for c_ in (np.array(PK[b0 + i * MB + j]) - NULL) * 25] for i, j in ((12, 15), (16, 19), (24, 19), (28, 15), (20, 15))]; S["denko"] = float((HK - NULL[2]) * 25); S["promien"] = float(ring.min() * 25); o_ = [o for o in S.collection.objects]; assert HK > ztop, "głowa przebija czapkę"

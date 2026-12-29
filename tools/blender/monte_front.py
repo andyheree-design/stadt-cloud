@@ -3,7 +3,8 @@ import json; OB = os.path.join(os.path.dirname(HIER), "..", "out", "monte"); os.
 for t in ("haut", "zahn", "schlund"):
     for q in nm[t].data.shape_keys.key_blocks[1:]: q.value = 0
 for o in S.collection.objects:
-    mt = o.data.materials[0]; mt.use_nodes = True; N, LN = mt.node_tree.nodes, mt.node_tree.links; b = next(q for q in N if q.type == "BSDF_PRINCIPLED"); a = N.new("ShaderNodeVertexColor"); a.layer_name = "Col"; LN.new(a.outputs[0], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = .6; o.hide_render = o.name.split(".")[0] in ("kappe", "emblem")
+    mt = o.data.materials[0]; mt.use_nodes = True; N, LN = mt.node_tree.nodes, mt.node_tree.links; b = next(q for q in N if q.type == "BSDF_PRINCIPLED"); a = N.new("ShaderNodeVertexColor"); a.layer_name = "Col"; LN.new(a.outputs[0], b.inputs["Base Color"]) if not o.name.startswith("haut") else None; b.inputs["Roughness"].default_value = .6; o.hide_render = o.name.split(".")[0] in ("kappe", "emblem")
+N, LN = kopf.data.materials[0].node_tree.nodes, kopf.data.materials[0].node_tree.links; b = next(q for q in N if q.type == "BSDF_PRINCIPLED"); haut_mix()
 a = nm["auge"]; a.location = Vector(((auge[0] - NULL) * 25).tolist()); b = a.copy(); S.collection.objects.link(b); b.location = Vector(((auge[1] - NULL) * 25).tolist())
 w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.8, .85, .9, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .9; S.world = w
 l = bpy.data.objects.new("l", bpy.data.lights.new("l", "SUN")); l.data.energy = 2; l.data.angle = .3; l.rotation_euler = (1.0, 0, -.3); S.collection.objects.link(l)
