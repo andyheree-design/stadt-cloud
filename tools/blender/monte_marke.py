@@ -33,3 +33,4 @@ def am_rohr(k, rad, a0, spann, t0, t1, ab=.0011, dreh=False):  # wzdłuż rękaw
 for nm_, (k, r) in ROHRE.items():
     if nm_ == "arm1": aufdruck("druck_arm", zeile("GET ON MY LVL"), am_rohr(k, r, ARMW, 1.25, .16, .90), 90, 16)
     if nm_ == "bein0": aufdruck("druck_bein", zeile("GET ON MY LVL"), am_rohr(k, r, BEINW, .85, .22, .95), 60, 14)
+o_ = [o for o in S.collection.objects]
