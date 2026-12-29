@@ -3,7 +3,7 @@
   python -X utf8 tools/folge.py plan <ep>   sprawdza historię, ujęcia i kadry, pisze timeline.json (czas szacowany) i spis brakujących modeli; ~1 s, za darmo
   python -X utf8 tools/folge.py roh <ep>    plan + arkusz klatek z chmury (2 klatki na ujęcie, zdanie pod obrazem) → out/roh_<ep>.jpg; ok. 5 min
 Po nagraniu głosu czasy liczy tools/folge_ton.py. Zasady: docs/NOWY-FORMAT/SILNIK-FOLGE.md"""
-import io, json, math, pathlib, re, subprocess, sys, time, urllib.request, zipfile
+import functools, io, json, math, pathlib, struct, re, subprocess, sys, time, urllib.request, zipfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent; SRC = ROOT / "src/videos/stadt"; FPS = 60
 ZN_S, PAUZA = 22.5, .10            # tempo lektora zmierzone w E12/E13: 22,9 i 23,1 znaku/s
 ORTE = "strasse arena klasse strand kirmes schulhof dach garten luft wiese zimmer laden".split()
@@ -12,6 +12,20 @@ AKT = "rufen wegfliegen ziehen schleichen rutschen lachen umdrehen hand fangen p
 KADR = {"nah": (1.95, 1.65, 1.0, 1.02, 43), "halb": (2.9, 2.6, 1.0, .92, 46), "ganz": (3.9, 3.6, 1.15, .85, 48), "total": (5.4, 5.0, 1.6, 1.05, 54), "detail": (1.35, 1.1, 0, 0, 42)}  # odległość od → do, wys. kamery, wys. celu, fov
 KOPF, WYS = .924, 1.16             # środek głowy i czubek (kadrAuto.ts)
 modele = lambda: {p.stem for d in ("m12", "w12") for p in (ROOT / "public/stadt" / d).glob("*.glb")}
+@functools.lru_cache(None)
+def masse(n):
+    """wymiary modelu z GLB: (min, max)"""
+    p = next(p for d in ("m12", "w12") for p in (ROOT / "public/stadt" / d).glob(n + ".glb")); b = p.read_bytes(); j = json.loads(b[20:20 + struct.unpack("<I", b[12:16])[0]]); A = [j["accessors"][q["attributes"]["POSITION"]] for m in j["meshes"] for q in m["primitives"]]
+    return [min(a["min"][i] for a in A) for i in range(3)], [max(a["max"][i] for a in A) for i in range(3)]
+def rechteck(d, K, bild, mod):
+    """prostokąt rekwizytu na ekranie (x0, x1, y0, y1 w −1..1) na początku („a”) albo końcu („b”) ujęcia"""
+    p = d["zu"] if bild == "b" and d.get("zu") else d["p"]; s = d.get("s", 1)
+    if d["n"] == "schild": w, h = d.get("w", 1.2) / 2 + .03, d.get("h", .5) / 2 + .03; lo, hi = [-w, -h, 0], [w, h, 0]
+    elif d["n"] in mod: lo, hi = masse(d["n"])
+    elif d["n"].startswith("?"): w, h = d.get("w", .6), d.get("h", .5); lo, hi = [-w / 2, 0, 0], [w / 2, h, min(w, .6) / 2]
+    else: return None
+    R = [rzut(K[bild], K["l0"], K["fov"], [p[0] + x * s, p[1] + y * s, p[2] + hi[2] * s]) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])]
+    return None if min(r[2] for r in R) < .15 else (min(r[0] for r in R), max(r[0] for r in R), min(r[1] for r in R), max(r[1] for r in R))
 def obsada():
     # tylko pliki, które silnik NAPRAWDĘ wczytuje (29.12: postać z innego pliku wywróciła arkusz w chmurze)
     offen, da = [SRC / "Folge.tsx"], {}
@@ -36,7 +50,8 @@ def szene(u, prev):
         figs.append(a)
     k = u["kadr"]; d0, d1, ch, lh, fov = KADR[k]; dg = u.get("dinge", []); art = u.get("ruch", "push")
     if k == "detail": c = dg[0].get("zu") or dg[0]["p"]; c = [c[0], c[1] + u.get("hoch", 0), c[2]]; ch = c[1] + .06; lh = c[1]
-    else:
+    if k == "detail" and dg[0]["n"] == "schild": d1 = max(d1, (dg[0].get("w", 1.2) / 2 * dg[0].get("s", 1) + .04) / (.84 * math.tan(math.radians(fov) / 2) * 9 / 16)); d0 = d1 + .22  # cała tabliczka w kadrze
+    if k != "detail":
         V = [a for a in figs if a["p"][2] >= max(b["p"][2] for b in figs) - .9] if figs else []; c = [sum(a["p"][0] for a in V) / len(V), 0, max(a["p"][2] for a in V)] if V else [0, 0, 1.6]
         s = max([a.get("s", 1) for a in V] or [1]) if k in ("nah", "halb") else 1; by = max([a["p"][1] for a in V] or [0]) if k in ("nah", "halb") else 0; ch, lh = ch * s + by, lh * s + by
     if "blick" in u: c = u["blick"]; ch, lh = c[1] + .1, c[1]
@@ -44,6 +59,17 @@ def szene(u, prev):
     if art == "steht": d1 = d0
     sx = {"push": .12, "seitlich": .32}.get(art, .05); A = [c[0] + sx, ch, c[2] + d0]; B = [c[0] - (sx if art == "seitlich" else 0), ch, c[2] + (d0 if art == "seitlich" else d1)]; l = [c[0], lh, c[2]]
     return dict(ort=u["ort"], abend=u.get("abend", False), tafel=u.get("tafel"), figuren=figs, dinge=[{**x, "p": list(x["p"])} for x in dg], menge=u.get("menge", []), kamera=dict(a=A, b=B, l0=l, l1=l, fov=u.get("fov", fov), art=art), capY=u.get("napis", .77 if k != "detail" else .74), plan=k == "total", kadr=k)
+def napis_y(S, mod):
+    """wysokość napisu, która nie zasłania tabliczki ani twarzy; brak wolnego miejsca → błąd planu"""
+    K = S["kamera"]; R = [r for d in S["dinge"] if d["n"] == "schild" or d["n"].startswith("?") for b in "ab" if (r := rechteck(d, K, b, mod)) and r[0] < .9 and r[1] > -.9]
+    for a in S["figuren"]:
+        for b in "ab":
+            s = a.get("s", 1); g = a["p"]; x, y, t = rzut(K[b], K["l0"], K["fov"], [g[0], g[1] + KOPF * s, g[2]])
+            if g[2] > .8 and t > .3: q = .22 * s / (t * math.tan(math.radians(K["fov"]) / 2)); R.append((x - q, x + q, y - q, y + q))
+    for y in (S["capY"], .77, .72, .82, .67, .62, .24, .19):
+        n = 1 - 2 * y
+        if all(r[3] < n - .055 or r[2] > n + .055 for r in R): return y
+    return None
 def pruefe(D, L, mod, cast):
     """tani strażnik ujęć: łapie w sekundę to, co wcześniej wychodziło dopiero po renderze"""
     e, brak = [], {}
@@ -58,6 +84,15 @@ def pruefe(D, L, mod, cast):
         for d in S["dinge"]:
             if d["n"] not in mod and d["n"] not in ("schild", "tafel", "regal") and not d["n"].startswith("extra:"): brak.setdefault(d["n"].lstrip("?"), []).append(i)
             if not d["n"].startswith("?") and d["n"] not in mod and d["n"] not in ("schild", "tafel", "regal") and not d["n"].startswith("extra:"): z(f"nie ma modelu {d['n']} (klocek zapisuje się jako ?{d['n']})")
+        for d in S["dinge"]:
+            for b in "ab":
+                r = rechteck(d, K, b, mod)
+                if not r or r[1] < -1 or r[0] > 1: continue
+                if d["n"] == "schild" and (r[0] < -1 or r[1] > 1 or r[3] > .97): z(f"tabliczka „{d.get('text')}” ucięta ({'początek' if b == 'a' else 'koniec'} ujęcia)"); break
+                if S["kadr"] != "detail" and d["p"][2] > .8 and (r[3] - r[2] > 1.1 or r[1] - r[0] > 2.4): z(f"rekwizyt {d['n']} zasłania kadr ({50 * (r[3] - r[2]):.0f} % wysokości)"); break
+        y = napis_y(S, mod)
+        if y is None: z("napis zasłania tabliczkę albo twarz, nie ma wolnego pasa")
+        else: S["capY"] = y
         kpf = []
         for a in S["figuren"]:
             if "ew" not in a and a["c"] not in cast: z(f"nie ma postaci {a['c']}")

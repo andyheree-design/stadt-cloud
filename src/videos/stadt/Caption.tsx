@@ -39,7 +39,7 @@ export const CaptionWzor: React.FC<{ words: Word[]; hl?: RegExp; variant?: "yell
 export type Gruppe = { t: string; s: number; e: number; ruf: boolean; nr: number };
 export type Zeile = { art?: string; words: { t: string; s: number; e: number }[] };
 export const gruppen = (lines: Zeile[]): Gruppe[] => { const G: Gruppe[] = []; let rufe = 0;
-  for (const l of lines) { let a: Zeile["words"] = []; const zu = () => { if (!a.length) return; const roh = a.map((w) => w.t).join(" "), ruf = /!|abstechen/i.test(roh) && l.art !== "lektor"; G.push({ t: roh.replace(/[„“”".,:;…]/g, "").trim().toUpperCase(), s: a[0].s, e: a[a.length - 1].e, ruf, nr: ruf ? rufe++ : 0 }); a = []; };
+  for (const l of lines) { let a: Zeile["words"] = []; const zu = () => { if (!a.length) return; const roh = a.map((w) => w.t).join(" "), ruf = /!|abstechen/i.test(roh) && l.art !== "lektor"; G.push({ t: roh.replace(/[„“”";…]|[.,:](?!\d)/g, "").trim().toUpperCase(), s: a[0].s, e: a[a.length - 1].e, ruf, nr: ruf ? rufe++ : 0 }); a = []; };
     l.words.forEach((w, i) => { const nx = l.words[i + 1], allein = a.length === 3 && w.t.length <= 4 && nx && (w.t + " " + nx.t).length > 15 && (a.map((x) => x.t).join(" ") + " " + w.t).length <= 20; /* krótkie słowo nie zostaje samo */ if (allein) { a.push(w); zu(); return; } if (a.length && (a.length >= 3 || (a.map((x) => x.t).join(" ") + " " + w.t).length > 15)) zu(); a.push(w); if (/[.,:;!?…]$/.test(w.t)) zu(); }); zu(); }
   // napis zostaje do następnego (przerwa do 1/3 s), nigdy krócej niż 12 klatek i nigdy na następnym
   return G.map((g, i) => { const n = G[i + 1]?.s ?? Infinity; return { ...g, e: Math.min(n, n - g.e < 20 ? n : Math.max(g.e + 8, g.s + 12)) }; }); };
