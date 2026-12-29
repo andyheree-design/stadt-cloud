@@ -1,5 +1,7 @@
 # render wzorcowy do gesicht_form.py: przód, kamera równoległa, bez czapki, spokojna mina
 import json; OB = os.path.join(os.path.dirname(HIER), "..", "out", "monte"); os.makedirs(OB, exist_ok=True)
+for t in ("haut", "zahn", "schlund"):
+    for q in nm[t].data.shape_keys.key_blocks[1:]: q.value = 0
 for o in S.collection.objects:
     mt = o.data.materials[0]; mt.use_nodes = True; N, LN = mt.node_tree.nodes, mt.node_tree.links; b = next(q for q in N if q.type == "BSDF_PRINCIPLED"); a = N.new("ShaderNodeVertexColor"); a.layer_name = "Col"; LN.new(a.outputs[0], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = .6; o.hide_render = o.name.split(".")[0] in ("kappe", "emblem")
 a = nm["auge"]; a.location = Vector(((auge[0] - NULL) * 25).tolist()); b = a.copy(); S.collection.objects.link(b); b.location = Vector(((auge[1] - NULL) * 25).tolist())
