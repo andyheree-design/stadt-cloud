@@ -6,7 +6,7 @@ Po nagraniu głosu czasy liczy tools/folge_ton.py. Zasady: docs/NOWY-FORMAT/SILN
 import functools, io, json, math, pathlib, struct, re, subprocess, sys, time, urllib.request, zipfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent; SRC = ROOT / "src/videos/stadt"; FPS = 60
 ZN_S, PAUZA = 22.5, .10            # tempo lektora zmierzone w E12/E13: 22,9 i 23,1 znaku/s
-ORTE = "strasse arena klasse strand kirmes schulhof dach garten luft wiese zimmer laden".split()
+ORTE = "strasse arena klasse strand kirmes schulhof dach garten luft wiese zimmer laden kappe".split()
 FACES = "smile grin sad evil shock angry smug wink happy cry".split()
 AKT = "rufen wegfliegen ziehen schleichen rutschen lachen umdrehen hand fangen putzen giessen erschrecken jubeln festhalten".split()
 KADR = {"nah": (1.95, 1.65, 1.0, 1.02, 43), "halb": (2.9, 2.6, 1.0, .92, 46), "ganz": (3.9, 3.6, 1.15, .85, 48), "total": (5.4, 5.0, 1.6, 1.05, 54), "detail": (1.35, 1.1, 0, 0, 42)}  # odległość od → do, wys. kamery, wys. celu, fov
@@ -81,6 +81,7 @@ def pruefe(D, L, mod, cast):
         if not u.get("widac"): z("brak „widac”: co dokładnie widać z tego zdania")
         if len([a for a in S["figuren"] if a["p"][2] > .8]) > 3: z("więcej niż 3 postacie z przodu")
         if len(S["dinge"]) > 6: z("więcej niż 6 rekwizytów")
+        if u.get("held"): S["held"] = u["held"]; continue  # ujęcie z olbrzymem: kadr liczy scena Held
         if not S["figuren"] and not S["dinge"]: z("puste ujęcie")
         for d in S["dinge"]:
             if d["n"] not in mod and d["n"] not in ("schild", "tafel", "regal") and not d["n"].startswith("extra:"): brak.setdefault(d["n"].lstrip("?"), []).append(i)
@@ -116,14 +117,14 @@ def pruefe(D, L, mod, cast):
     rt = max(({"k": k, "n": len(list(g))} for k, g in __import__("itertools").groupby(L, key=lambda q: (q["szene"]["ort"], q["szene"]["kadr"]))), key=lambda q: q["n"])
     if rt["n"] > 2: e.append(f"{rt['n']} ujęcia z rzędu z tym samym miejscem i kadrem {rt['k']}")
     if D.get("person"):   # odcinek „auf dem Kopf von X”: liczby z hitów wzoru (docs/NOWY-FORMAT/WZOR-KOPF.md)
-        O = [u for u in D["ujecia"] if u.get("orig")]; txt = " ".join(u["text"] for u in D["ujecia"]).lower(); dl = L[-1]["e"] / FPS
+        O = [u for u in D["ujecia"] if u.get("orig") and "_" not in u["id"]]; txt = " ".join(u["text"] for u in D["ujecia"]).lower(); dl = L[-1]["e"] / FPS
         if len(O) < 7: e.append(f"B-94: tylko {len(O)} oryginalnych wypowiedzi (min. 7)")
         if len({u["orig"] for u in O[:-1]}) < len(O) - 1: e.append("B-94: ta sama wypowiedź dwa razy (wolno tylko powtórzyć pierwszą na końcu)")
-        t1 = next((q["s"] / FPS for q in L if q["line"] == D["ujecia"].index(O[0]) + 1), 99) if O else 99
+        t1 = next((q["s"] / FPS for q in L if O and q["id"] == O[0]["id"]), 99)
         if t1 > 4: e.append(f"B-94: pierwszy klip dopiero w {t1:.1f} s (max 4)")
         if "folgt" not in txt and "abonniert" not in txt: e.append("B-94: brak zdania „jeder, der mir folgt, wird Einwohner”")
         if not D["ujecia"][-1].get("orig"): e.append("B-94: ostatnie zdanie musi należeć do osoby (oryginalny klip)")
-        if (h := sum(any(a["c"] == D["person"]["figur"] for a in q["szene"]["figuren"]) or q["szene"].get("held") for q in L)) < .4 * n: e.append(f"B-94: osoba widoczna w {h}/{n} ujęć (min. 40 %)")
+        if (h := sum(bool(q["szene"].get("held")) or any(a["c"] == D["person"]["figur"] for a in q["szene"]["figuren"]) for q in L)) < .4 * n: e.append(f"B-94: osoba widoczna w {h}/{n} ujęć (min. 40 %)")
     if tot[0] == "detail" and not D["ujecia"][0].get("figuren"): e.append("pierwsze ujęcie bez człowieka")
     return e, brak
 ZITATE = pathlib.Path.home() / "tiktok-ref/zitate"
