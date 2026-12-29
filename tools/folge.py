@@ -13,7 +13,14 @@ KADR = {"nah": (1.95, 1.65, 1.0, 1.02, 43), "halb": (2.9, 2.6, 1.0, .92, 46), "g
 KOPF, WYS = .924, 1.16             # środek głowy i czubek (kadrAuto.ts)
 modele = lambda: {p.stem for d in ("m12", "w12") for p in (ROOT / "public/stadt" / d).glob("*.glb")}
 def obsada():
-    t = "".join(p.read_text(encoding="utf-8") for p in SRC.glob("*.tsx")); a = set(re.findall(r"CAST\.(\w+)\s*=", t))
+    # tylko pliki, które silnik NAPRAWDĘ wczytuje (29.12: postać z innego pliku wywróciła arkusz w chmurze)
+    offen, da = [SRC / "Folge.tsx"], {}
+    while offen:
+        p = offen.pop()
+        if p in da: continue
+        da[p] = p.read_text(encoding="utf-8")
+        for q in re.findall(r"""(?:from|import)\s+["']\./([\w./]+)["']""", da[p]): offen += [x for x in (SRC / f"{q}.tsx", SRC / f"{q}.ts") if x.exists()]
+    a = set(re.findall(r"(?<!\w)CAST\.(\w+)\s*=", "".join(da.values())))
     m = re.search(r"export const CAST[^{]*\{(.*?)\n\};", (SRC / "R6.tsx").read_text(encoding="utf-8"), re.S); return a | set(re.findall(r"^\s*(\w+):\s*\{", m.group(1), re.M))
 def rzut(p, l, fov, q):
     """punkt q → (x, y) w −1..1 i głębokość; kamera w p patrzy na l"""

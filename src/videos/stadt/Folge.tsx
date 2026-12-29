@@ -20,6 +20,7 @@ import { EINWOHNER, einwohnerLook } from "./Einwohner12";
 import { Buehne12, Tafel } from "./e12Shots";
 import { aktor9, Akteur9, menge9, Staub9 } from "./Leben9";
 import { EXTRA } from "./folgeExtra";
+import "./besetzung";
 import "./StadtE08"; // B-49: podmiana NaN/Inf w opaque_fragment
 
 type V3 = [number, number, number];

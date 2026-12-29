@@ -1,30 +1,37 @@
 In dieser Stadt kannst du Geschwister umtauschen.
-Vierzehn Tage lang. Mit Kassenbon.
-Mein kleiner Bruder hat meine Konsole gebadet.
-Ich wollte endlich mal Ruhe.
-Also hab ich ihn abgegeben.
+Vierzehn Tage lang. Aber nur mit Kassenbon.
+Jedes Kind hat einen. Meiner klebt am Kühlschrank.
+Mein Nachbar hat seine Schwester gegen einen Toaster getauscht.
+Er sagt, der Toaster petzt nicht.
+Und mein Bruder Timo hat meine Konsole gebadet. Mit Schaum.
+Ich wollte doch nur Ruhe.
+Also hab ich ihn zurückgebracht. Grund: nervt.
 Dafür bekam ich Justus.
-Er räumt mein Zimmer auf. Freiwillig!
-Aber dann schreibt er in Mathe eine Eins.
+Der räumt mein Zimmer auf. Freiwillig!
+Tag drei. Justus schreibt in Mathe eine Eins.
 Mama hängt sein Foto auf. Über meins.
-Und nach einer Woche bekommt er mein Zimmer.
-Ich schlafe jetzt in der Badewanne.
-Ich will meinen Bruder zurück!
-Um Mitternacht macht der Laden zu.
-Er steht im Regal. Reduziert.
-Eine Oma hat ihn schon in der Hand.
-Ich renne zur Kasse. Da steht Justus schon an der Kasse.
-Mit einem Bon. Auf dem steht: Ben.
-Jetzt stehen wir beide im Regal. Zwei zum Preis von einem.
+Tag sieben. Justus kriegt mein Zimmer.
+Ich schlafe jetzt in der Badewanne. Neben der Konsole.
+Timo hätte wenigstens Schaum gemacht.
+Tag vierzehn. Um Mitternacht gilt der Umtausch für immer.
+23:50 Uhr. Ich renne los.
+Timo sitzt noch im Regal. Siebzig Prozent reduziert.
+Aber ohne Kassenbon geht hier nichts.
+23:55 Uhr. Am Kühlschrank hängt kein Bon mehr.
+23:59 Uhr. An der Kasse steht Justus.
+Er hat einen Kassenbon. Meinen.
+Grund: nervt.
+Jetzt sitze ich neben Timo im Regal. Zwei zum Preis von einem.
+Da kommt mein Nachbar rein. Er will den Toaster umtauschen.
 POMYSL: 9/10
-CEL: Ich wollte endlich mal Ruhe
-STAWKA: Um Mitternacht macht der Laden zu
-PROBA: bekommt er mein Zimmer
-PROBA: Eine Oma hat ihn schon in der Hand
-ZWROT: Da steht Justus schon an der Kasse
-KROK: ALE brat niszczy mu konsolę
-KROK: DLATEGO oddaje go w sklepie
-KROK: ALE nowy brat jest we wszystkim lepszy i zabiera mu pokój
-KROK: DLATEGO chce odzyskać swojego brata przed północą
-KROK: ALE Justus oddaje właśnie Bena
-KROK: DLATEGO Ben ląduje na półce obok brata
+CEL: Ich wollte doch nur Ruhe
+STAWKA: Um Mitternacht gilt der Umtausch für immer
+PROBA: Justus kriegt mein Zimmer
+PROBA: Am Kühlschrank hängt kein Bon mehr
+ZWROT: An der Kasse steht Justus
+KROK: ALE Timo wykąpał konsolę
+KROK: DLATEGO Ben oddaje go z powodem „nervt”
+KROK: ALE Justus jest za dobry i przejmuje mu dom
+KROK: DLATEGO Ben chce odzyskać Timo przed północą
+KROK: ALE paragon zniknął z lodówki
+KROK: DLATEGO Justus może zwrócić Bena z tym samym powodem

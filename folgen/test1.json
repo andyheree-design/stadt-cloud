@@ -2,63 +2,1141 @@
  "titel": "Geschwister umtauschen",
  "historia": {
   "pomysl": 9,
-  "cel": "Ich wollte endlich mal Ruhe",
-  "stawka": "Um Mitternacht macht der Laden zu",
-  "proby": ["bekommt er mein Zimmer", "Eine Oma hat ihn schon in der Hand"],
-  "zwrot": "Da steht Justus schon an der Kasse",
-  "kroki": ["ALE brat niszczy mu konsolę", "DLATEGO oddaje go w sklepie", "ALE nowy brat jest we wszystkim lepszy i zabiera mu pokój", "DLATEGO chce odzyskać swojego brata przed północą", "ALE Justus oddaje właśnie Bena", "DLATEGO Ben ląduje na półce obok brata"]
+  "cel": "Ich wollte doch nur Ruhe",
+  "stawka": "Um Mitternacht gilt der Umtausch für immer",
+  "proby": [
+   "Justus kriegt mein Zimmer",
+   "Am Kühlschrank hängt kein Bon mehr"
+  ],
+  "zwrot": "An der Kasse steht Justus",
+  "kroki": [
+   "ALE Timo wykąpał konsolę",
+   "DLATEGO Ben oddaje go z powodem „nervt”",
+   "ALE Justus jest za dobry i przejmuje mu dom",
+   "DLATEGO Ben chce odzyskać Timo przed północą",
+   "ALE paragon zniknął z lodówki",
+   "DLATEGO Justus może zwrócić Bena z tym samym powodem"
+  ]
  },
  "ujecia": [
-  {"id":"regel","text":"In dieser Stadt kannst du Geschwister umtauschen.","widac":"Kinder schieben ihre Geschwister über die Ladentheke","ort":"laden","tafel":"UMTAUSCH","kadr":"ganz","napis":0.77,
-   "figuren":[{"c":"ben","wo":[-0.6,2.0],"r":0.5,"face":"smug","pose":{"point":1.3}},{"c":"klein9","wo":[0.05,2.1],"s":0.72,"r":0.1,"face":"shock","pose":{"armsUp":0.6}},{"c":"lena8","wo":[0.62,1.2],"r":-0.4,"face":"smile","pose":{"wave":0.8}}],
-   "dinge":[{"n":"werkbank","p":[0.1,0,0]},{"n":"regal","p":[-1.7,0,-1.6],"s":0.7},{"n":"regal","p":[1.7,0,-1.6],"s":0.7}]},
-  {"id":"bon","text":"Vierzehn Tage lang. Mit Kassenbon.","widac":"Kassenbon groß: BRUDER, 14 TAGE","ort":"laden","kadr":"detail",
-   "figuren":[{"c":"ben","wo":[0,0.9],"face":"grin"}],
-   "dinge":[{"n":"schild","p":[0,0.6,2.2],"zu":[0,1.0,2.2],"bis":0.35,"w":0.5,"h":0.62,"text":"KASSENBON|1 BRUDER|14 TAGE|UMTAUSCH","bg":"#fffdf2","r":[0,0,0.06]}]},
-  {"id":"bad","text":"Mein kleiner Bruder hat meine Konsole gebadet.","widac":"Bruder steht stolz an der Wanne, Konsole im Wasser","ort":"zimmer","kadr":"halb",
-   "figuren":[{"c":"klein9","wo":[0.42,1.75],"s":0.78,"r":-0.4,"face":"happy","aktion":"jubeln"},{"c":"ben","wo":[-0.45,1.7],"r":0.5,"face":"shock","pose":{"headScratch":0.9}}],
-   "dinge":[{"n":"?badewanne","p":[0,0,2.2],"w":1.0,"h":0.42},{"n":"?konsole","p":[0.05,0.62,2.2],"zu":[0.05,0.4,2.2],"bis":0.5,"w":0.3,"h":0.14}]},
-  {"id":"ruhe","text":"Ich wollte endlich mal Ruhe.","widac":"Ben hält sich die Ohren zu, Bruder trommelt hinter ihm","ort":"zimmer","kadr":"nah",
-   "figuren":[{"c":"ben","wo":[0,2.1],"face":"angry","pose":{"facepalm":0.9}},{"c":"klein9","wo":[0.62,0.7],"s":0.78,"r":-0.2,"face":"grin","aktion":"jubeln"}],
-   "dinge":[{"n":"boombox","p":[-0.7,0,0.8],"r":[0,0.3,0]}]},
-  {"id":"weg","text":"Also hab ich ihn abgegeben.","widac":"Bruder sitzt auf der Theke, Ben geht winkend","ort":"laden","tafel":"UMTAUSCH","kadr":"halb","ruch":"zurueck",
-   "figuren":[{"c":"ben","wo":[-0.45,2.0],"r":0.3,"face":"happy","pose":{"wave":1}},{"c":"klein9","wo":[0.42,1.55],"s":0.75,"r":-0.3,"face":"cry"}],
-   "dinge":[{"n":"werkbank","p":[0.2,0,-0.3]},{"n":"schild","p":[0.42,0.42,1.95],"w":0.4,"h":0.2,"text":"GEBRAUCHT","bg":"#ffe03a"}]},
-  {"id":"justus","text":"Dafür bekam ich Justus.","widac":"Justus im Anzug tritt aus dem Karton","ort":"laden","tafel":"NEU!","kadr":"nah","ruch":"schnapp",
-   "figuren":[{"c":"schueler","wo":[0,2.0],"look":{"hat":"sidepart","cloth":"suit","shirt":"#1f3a8a","pants":"#1c2440","acc":["glasses"]},"face":"smile","sprung":{"h":0.25,"n":1}}],
-   "dinge":[{"n":"in_kiste","p":[0,0,1.6],"s":2.2}]},
-  {"id":"raum","text":"Er räumt mein Zimmer auf. Freiwillig!","widac":"Justus putzt, Ben staunt","ort":"zimmer","kadr":"halb","ruch":"seitlich",
-   "figuren":[{"c":"schueler","wo":[0.4,2.0],"r":-0.5,"look":{"hat":"sidepart","cloth":"suit","shirt":"#1f3a8a","pants":"#1c2440","acc":["glasses"]},"face":"happy","aktion":"putzen"},{"c":"ben","wo":[-0.45,1.7],"r":0.4,"face":"shock","pose":{"armsUp":0.4}}],
-   "dinge":[{"n":"in_pokal","p":[-1.1,1.3,-1.3],"s":1.4}]},
-  {"id":"eins","text":"Aber dann schreibt er in Mathe eine Eins.","widac":"Tafel zeigt 1+, Lehrer jubelt, Ben mit 5","ort":"klasse","tafel":"JUSTUS: 1+|BEN: 5","kadr":"ganz",
-   "figuren":[{"c":"schueler","wo":[0.1,2.1],"look":{"hat":"sidepart","cloth":"suit","shirt":"#1f3a8a","pants":"#1c2440","acc":["glasses"]},"face":"smug","pose":{"cross":0.9}},{"c":"lehrer11","wo":[0.72,1.5],"r":-0.4,"face":"happy","aktion":"jubeln"},{"c":"ben","wo":[-0.62,1.7],"r":0.4,"face":"sad"}]},
-  {"id":"mama","text":"Mama hängt sein Foto auf. Über meins.","widac":"Mama vor zwei Bildern, Justus oben, Ben unten","ort":"zimmer","kadr":"halb",
-   "figuren":[{"c":"mama12","wo":[-0.4,1.9],"r":0.5,"face":"happy","pose":{"point":1.5}},{"c":"ben","wo":[0.5,1.6],"r":-0.5,"face":"cry"}],
-   "dinge":[{"n":"schild","p":[0.02,2.0,0.4],"zu":[0.02,1.72,0.4],"bis":0.4,"w":0.6,"h":0.3,"text":"JUSTUS ♥","bg":"#ffd54a"},{"n":"schild","p":[0.02,1.42,0.38],"w":0.36,"h":0.18,"text":"BEN","bg":"#e8e8e8","r":[0,0,0.12]}]},
-  {"id":"zimmer","text":"Und nach einer Woche bekommt er mein Zimmer.","widac":"Ben mit Koffer vor der Tür, Justus winkt","ort":"zimmer","tafel":"JUSTUS' ZIMMER","kadr":"ganz",
-   "figuren":[{"c":"schueler","wo":[0.4,1.6],"r":-0.2,"look":{"hat":"sidepart","cloth":"suit","shirt":"#1f3a8a","pants":"#1c2440","acc":["glasses"]},"face":"smug","pose":{"wave":1}},{"c":"ben","wo":[-0.4,2.1],"r":0.3,"face":"shock","dann":[0.5,"cry"]}],
-   "dinge":[{"n":"koffer","p":[-0.85,0,2.2],"s":0.9}]},
-  {"id":"wanne","text":"Ich schlafe jetzt in der Badewanne.","widac":"Ben liegt in der Wanne neben der kaputten Konsole","ort":"zimmer","kadr":"halb",
-   "figuren":[{"c":"ben","wo":[0,1.7,0.12],"face":"sad","pose":{"cross":0.9}}],
-   "dinge":[{"n":"?badewanne","p":[0,0,2.15],"w":1.05,"h":0.45},{"n":"?konsole","p":[0.55,0.46,2.1],"w":0.28,"h":0.13},{"n":"tropfen","p":[0,1.9,2.0],"zu":[0,1.2,2.0],"s":1}]},
-  {"id":"zurueck","text":"Ich will meinen Bruder zurück!","widac":"Ben rennt nachts los, Bon in der Hand","ort":"strasse","abend":true,"kadr":"nah",
-   "figuren":[{"c":"ben","wo":[0,2.0],"face":"angry","pose":{"walk":1,"walkSpeed":2,"armsUp":0.3},"dann":[0.6,"shock"]}]},
-  {"id":"zu","text":"Um Mitternacht macht der Laden zu.","widac":"Uhr zeigt 23:59, Ben rennt darauf zu","ort":"strasse","abend":true,"kadr":"ganz",
-   "figuren":[{"c":"ben","wo":[-0.2,1.4],"r":2.9,"geh":{"nach":[0,-0.6],"tempo":2.2}}],
-   "dinge":[{"n":"schild","p":[0.1,2.05,0.2],"w":1.3,"h":0.5,"text":"23:59","bg":"#14161d","fg":"#ff3b30"}]},
-  {"id":"regal","text":"Er steht im Regal. Reduziert.","widac":"Kleiner Bruder im Regal mit Schild -70 %","ort":"laden","kadr":"nah",
-   "figuren":[{"c":"klein9","wo":[0,1.7,0.35],"s":0.85,"face":"cry","pose":{"wave":0.8}}],
-   "dinge":[{"n":"schild","p":[0.05,0.62,2.12],"w":0.5,"h":0.24,"text":"-70 %","bg":"#d3161f","fg":"#ffffff"},{"n":"regal","p":[0,0,0.4],"s":0.8}]},
-  {"id":"oma","text":"Eine Oma hat ihn schon in der Hand.","widac":"Oma zieht am Bruder, Ben zieht dagegen","ort":"laden","kadr":"halb","ruch":"seitlich",
-   "figuren":[{"c":"oma8","wo":[0.55,1.9],"r":-0.8,"face":"happy","pose":{"point":1}},{"c":"klein9","wo":[0.05,1.95],"s":0.75,"face":"shock","pose":{"armsUp":1}},{"c":"ben","wo":[-0.5,1.8],"r":0.8,"face":"angry","pose":{"point":1}}]},
-  {"id":"kasse","text":"Ich renne zur Kasse. Da steht Justus schon an der Kasse.","widac":"Justus dreht sich um, Ben erstarrt","ort":"laden","tafel":"UMTAUSCH","kadr":"halb","ruch":"schnapp",
-   "figuren":[{"c":"schueler","wo":[0.4,1.7],"r":-0.2,"look":{"hat":"sidepart","cloth":"suit","shirt":"#1f3a8a","pants":"#1c2440","acc":["glasses"]},"face":"smile","dann":[0.6,"evil"]},{"c":"ben","wo":[-0.42,2.0],"r":0.5,"face":"grin","dann":[0.55,"shock"]}],
-   "dinge":[{"n":"werkbank","p":[0.4,0,-0.6]}]},
-  {"id":"meinbon","text":"Mit einem Bon. Auf dem steht: Ben.","widac":"Bon groß: 1 BEN, GRUND: NERVT","ort":"laden","kadr":"detail",
-   "figuren":[{"c":"schueler","wo":[0,0.9],"look":{"hat":"sidepart","cloth":"suit","shirt":"#1f3a8a","acc":["glasses"]},"face":"evil"}],
-   "dinge":[{"n":"schild","p":[0,0.6,2.2],"zu":[0,1.0,2.2],"bis":0.3,"w":0.5,"h":0.62,"text":"KASSENBON|1 BEN|GRUND:|NERVT","bg":"#fffdf2","r":[0,0,-0.05]}]},
-  {"id":"beide","text":"Jetzt stehen wir beide im Regal. Zwei zum Preis von einem.","widac":"Ben und Bruder nebeneinander im Regal, Schild 2 FÜR 1","ort":"laden","tafel":"2 FÜR 1","kadr":"halb",
-   "figuren":[{"c":"ben","wo":[-0.35,1.7,0.3],"face":"sad","pose":{"cross":0.9}},{"c":"klein9","wo":[0.38,1.7,0.3],"s":0.8,"face":"happy","aktion":"jubeln"}],
-   "dinge":[{"n":"regal","p":[0,0,0.3],"s":0.9},{"n":"schild","p":[0,0.52,2.15],"w":0.8,"h":0.24,"text":"2 FÜR 1","bg":"#ffe03a"}]}
+  {
+   "id": "regel",
+   "text": "In dieser Stadt kannst du Geschwister umtauschen.",
+   "widac": "Kinder schieben ihre Geschwister über die Ladentheke",
+   "ort": "laden",
+   "tafel": "UMTAUSCH",
+   "kadr": "ganz",
+   "napis": 0.77,
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      -0.6,
+      2.0
+     ],
+     "r": 0.5,
+     "face": "smug",
+     "pose": {
+      "point": 1.3
+     }
+    },
+    {
+     "c": "timo",
+     "wo": [
+      0.05,
+      2.1
+     ],
+     "s": 0.72,
+     "r": 0.1,
+     "face": "shock",
+     "pose": {
+      "armsUp": 0.6
+     }
+    },
+    {
+     "c": "lena8",
+     "wo": [
+      0.62,
+      1.2
+     ],
+     "r": -0.4,
+     "face": "smile",
+     "pose": {
+      "wave": 0.8
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "werkbank",
+     "p": [
+      0.1,
+      0,
+      0
+     ]
+    },
+    {
+     "n": "regal",
+     "p": [
+      -1.7,
+      0,
+      -1.6
+     ],
+     "s": 0.7
+    },
+    {
+     "n": "regal",
+     "p": [
+      1.7,
+      0,
+      -1.6
+     ],
+     "s": 0.7
+    }
+   ]
+  },
+  {
+   "id": "bon",
+   "text": "Vierzehn Tage lang. Aber nur mit Kassenbon.",
+   "widac": "Paragon: 1 Bruder, 14 dni",
+   "ort": "laden",
+   "kadr": "detail",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      0,
+      0.9
+     ],
+     "face": "grin"
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      0,
+      0.6,
+      2.2
+     ],
+     "zu": [
+      0,
+      1.0,
+      2.2
+     ],
+     "bis": 0.35,
+     "w": 0.5,
+     "h": 0.62,
+     "text": "KASSENBON|1 BRUDER|14 TAGE|UMTAUSCH",
+     "bg": "#fffdf2",
+     "r": [
+      0,
+      0,
+      0.05
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kuehl",
+   "text": "Jedes Kind hat einen. Meiner klebt am Kühlschrank.",
+   "widac": "Ben przy lodówce, na niej jego paragon",
+   "ort": "zimmer",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      -0.4,
+      1.9
+     ],
+     "face": "smile",
+     "r": 0.5,
+     "pose": {
+      "point": 1.3
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "?kuehlschrank",
+     "p": [
+      0.45,
+      0,
+      1.3
+     ],
+     "w": 0.75,
+     "h": 1.7
+    },
+    {
+     "n": "schild",
+     "p": [
+      0.42,
+      1.15,
+      1.66
+     ],
+     "w": 0.36,
+     "h": 0.42,
+     "text": "BON|1 BEN",
+     "bg": "#fffdf2",
+     "r": [
+      0,
+      0,
+      0.08
+     ]
+    }
+   ]
+  },
+  {
+   "id": "toast",
+   "text": "Mein Nachbar hat seine Schwester gegen einen Toaster getauscht.",
+   "widac": "Sąsiad tuli toster, siostra macha z półki",
+   "ort": "strasse",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "kumpel8",
+     "wo": [
+      -0.05,
+      2.0
+     ],
+     "face": "happy",
+     "pose": {
+      "cross": 0.9
+     }
+    },
+    {
+     "c": "lena8",
+     "wo": [
+      0.75,
+      0.6
+     ],
+     "r": -0.3,
+     "face": "angry",
+     "pose": {
+      "wave": 0.8
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "?toaster",
+     "p": [
+      -0.05,
+      0.62,
+      2.35
+     ],
+     "w": 0.34,
+     "h": 0.26
+    }
+   ]
+  },
+  {
+   "id": "petzt",
+   "text": "Er sagt, der Toaster petzt nicht.",
+   "widac": "Toster na honorowym miejscu, sąsiad mruga",
+   "ort": "strasse",
+   "kadr": "detail",
+   "figuren": [
+    {
+     "c": "kumpel8",
+     "wo": [
+      -0.1,
+      1.3
+     ],
+     "face": "wink"
+    }
+   ],
+   "dinge": [
+    {
+     "n": "?toaster",
+     "p": [
+      0.05,
+      0.8,
+      2.2
+     ],
+     "zu": [
+      0.05,
+      0.9,
+      2.2
+     ],
+     "bis": 0.3,
+     "w": 0.36,
+     "h": 0.28
+    }
+   ],
+   "hoch": 0.12
+  },
+  {
+   "id": "bad",
+   "text": "Und mein Bruder Timo hat meine Konsole gebadet. Mit Schaum.",
+   "widac": "Timo dumny przy wannie, konsola w pianie",
+   "ort": "zimmer",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "timo",
+     "wo": [
+      0.42,
+      1.75
+     ],
+     "s": 0.76,
+     "face": "happy",
+     "r": -0.4,
+     "aktion": "jubeln"
+    },
+    {
+     "c": "ben",
+     "wo": [
+      -0.45,
+      1.7
+     ],
+     "face": "shock",
+     "r": 0.5,
+     "pose": {
+      "headScratch": 0.9
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "?badewanne",
+     "p": [
+      0,
+      0,
+      2.2
+     ],
+     "w": 1.0,
+     "h": 0.42
+    },
+    {
+     "n": "?konsole",
+     "p": [
+      0.05,
+      0.62,
+      2.2
+     ],
+     "w": 0.3,
+     "h": 0.14,
+     "zu": [
+      0.05,
+      0.4,
+      2.2
+     ],
+     "bis": 0.5
+    }
+   ]
+  },
+  {
+   "id": "ruhe",
+   "text": "Ich wollte doch nur Ruhe.",
+   "widac": "Ben zasłania twarz, Timo skacze za nim",
+   "ort": "zimmer",
+   "kadr": "nah",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      0,
+      2.1
+     ],
+     "face": "angry",
+     "pose": {
+      "facepalm": 0.9
+     }
+    },
+    {
+     "c": "timo",
+     "wo": [
+      0.62,
+      0.7
+     ],
+     "s": 0.76,
+     "face": "grin",
+     "aktion": "jubeln"
+    }
+   ],
+   "dinge": [
+    {
+     "n": "boombox",
+     "p": [
+      -0.7,
+      0,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weg",
+   "text": "Also hab ich ihn zurückgebracht. Grund: nervt.",
+   "widac": "Timo na ladzie z formularzem, Ben odchodzi",
+   "ort": "laden",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      -0.45,
+      2.0
+     ],
+     "face": "happy",
+     "r": 0.3,
+     "pose": {
+      "wave": 1
+     }
+    },
+    {
+     "c": "timo",
+     "wo": [
+      0.42,
+      1.55
+     ],
+     "s": 0.76,
+     "face": "cry",
+     "r": -0.3
+    }
+   ],
+   "dinge": [
+    {
+     "n": "werkbank",
+     "p": [
+      0.2,
+      0,
+      -0.3
+     ]
+    },
+    {
+     "n": "schild",
+     "p": [
+      0.42,
+      0.4,
+      1.98
+     ],
+     "w": 0.46,
+     "h": 0.26,
+     "text": "GRUND:|NERVT",
+     "bg": "#ffe03a"
+    }
+   ],
+   "tafel": "UMTAUSCH",
+   "ruch": "zurueck"
+  },
+  {
+   "id": "justus",
+   "text": "Dafür bekam ich Justus.",
+   "widac": "Justus w garniturze wyskakuje z kartonu",
+   "ort": "laden",
+   "kadr": "nah",
+   "figuren": [
+    {
+     "c": "justus",
+     "wo": [
+      0,
+      2.0
+     ],
+     "face": "smile",
+     "sprung": {
+      "h": 0.25,
+      "n": 1
+     }
+    }
+   ],
+   "dinge": [],
+   "tafel": "NEU!",
+   "ruch": "schnapp"
+  },
+  {
+   "id": "raum",
+   "text": "Der räumt mein Zimmer auf. Freiwillig!",
+   "widac": "Justus putzt, Ben staunt",
+   "ort": "zimmer",
+   "kadr": "halb",
+   "ruch": "seitlich",
+   "figuren": [
+    {
+     "c": "justus",
+     "wo": [
+      0.4,
+      2.0
+     ],
+     "r": -0.5,
+     "face": "happy",
+     "aktion": "putzen"
+    },
+    {
+     "c": "ben",
+     "wo": [
+      -0.45,
+      1.7
+     ],
+     "r": 0.4,
+     "face": "shock",
+     "pose": {
+      "armsUp": 0.4
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "in_pokal",
+     "p": [
+      -1.1,
+      1.3,
+      -1.3
+     ],
+     "s": 1.4
+    }
+   ]
+  },
+  {
+   "id": "eins",
+   "text": "Tag drei. Justus schreibt in Mathe eine Eins.",
+   "widac": "Tablica: Justus 1, Ben 5",
+   "ort": "klasse",
+   "kadr": "ganz",
+   "figuren": [
+    {
+     "c": "justus",
+     "wo": [
+      0.1,
+      2.1
+     ],
+     "face": "smug",
+     "pose": {
+      "cross": 0.9
+     }
+    },
+    {
+     "c": "lehrer11",
+     "wo": [
+      0.72,
+      1.5
+     ],
+     "r": -0.4,
+     "face": "happy",
+     "aktion": "jubeln"
+    },
+    {
+     "c": "ben",
+     "wo": [
+      -0.62,
+      1.7
+     ],
+     "r": 0.4,
+     "face": "sad"
+    }
+   ],
+   "dinge": [],
+   "tafel": "JUSTUS: 1|BEN: 5"
+  },
+  {
+   "id": "mama",
+   "text": "Mama hängt sein Foto auf. Über meins.",
+   "widac": "Mama vor zwei Bildern, Justus oben, Ben unten",
+   "ort": "zimmer",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "mama12",
+     "wo": [
+      -0.4,
+      1.9
+     ],
+     "r": 0.5,
+     "face": "happy",
+     "pose": {
+      "point": 1.5
+     }
+    },
+    {
+     "c": "ben",
+     "wo": [
+      0.5,
+      1.6
+     ],
+     "r": -0.5,
+     "face": "cry"
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      0.02,
+      2.0,
+      0.4
+     ],
+     "zu": [
+      0.02,
+      1.72,
+      0.4
+     ],
+     "bis": 0.4,
+     "w": 0.6,
+     "h": 0.3,
+     "text": "JUSTUS ♥",
+     "bg": "#ffd54a"
+    },
+    {
+     "n": "schild",
+     "p": [
+      0.02,
+      1.42,
+      0.38
+     ],
+     "w": 0.36,
+     "h": 0.18,
+     "text": "BEN",
+     "bg": "#e8e8e8",
+     "r": [
+      0,
+      0,
+      0.12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "zimmer",
+   "text": "Tag sieben. Justus kriegt mein Zimmer.",
+   "widac": "Ben mit Koffer vor der Tür, Justus winkt",
+   "ort": "zimmer",
+   "tafel": "JUSTUS' ZIMMER",
+   "kadr": "ganz",
+   "figuren": [
+    {
+     "c": "justus",
+     "wo": [
+      0.4,
+      1.6
+     ],
+     "r": -0.2,
+     "face": "smug",
+     "pose": {
+      "wave": 1
+     }
+    },
+    {
+     "c": "ben",
+     "wo": [
+      -0.4,
+      2.1
+     ],
+     "r": 0.3,
+     "face": "shock",
+     "dann": [
+      0.5,
+      "cry"
+     ]
+    }
+   ],
+   "dinge": [
+    {
+     "n": "koffer",
+     "p": [
+      -0.85,
+      0,
+      2.2
+     ],
+     "s": 0.9
+    }
+   ]
+  },
+  {
+   "id": "wanne",
+   "text": "Ich schlafe jetzt in der Badewanne. Neben der Konsole.",
+   "widac": "Ben w wannie obok konsoli",
+   "ort": "zimmer",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      0,
+      1.7,
+      0.12
+     ],
+     "face": "sad",
+     "pose": {
+      "cross": 0.9
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "?badewanne",
+     "p": [
+      0,
+      0,
+      2.15
+     ],
+     "w": 1.0,
+     "h": 0.45
+    },
+    {
+     "n": "?konsole",
+     "p": [
+      0.36,
+      0.46,
+      2.1
+     ],
+     "w": 0.3,
+     "h": 0.14
+    },
+    {
+     "n": "tropfen",
+     "p": [
+      0,
+      1.9,
+      2.0
+     ],
+     "zu": [
+      0,
+      1.2,
+      2.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fehlt",
+   "text": "Timo hätte wenigstens Schaum gemacht.",
+   "widac": "Zbliżenie: Ben smutny patrzy na jedną bańkę",
+   "ort": "zimmer",
+   "kadr": "nah",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      0,
+      2.0
+     ],
+     "face": "sad",
+     "dann": [
+      0.6,
+      "cry"
+     ]
+    }
+   ],
+   "dinge": [
+    {
+     "n": "?seifenblase",
+     "p": [
+      0.3,
+      0.9,
+      2.2
+     ],
+     "zu": [
+      0.36,
+      1.3,
+      2.2
+     ],
+     "w": 0.12,
+     "h": 0.12
+    }
+   ]
+  },
+  {
+   "id": "vierzehn",
+   "text": "Tag vierzehn. Um Mitternacht gilt der Umtausch für immer.",
+   "widac": "Kalendarz 14, Ben zrywa się",
+   "ort": "zimmer",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      0,
+      1.9
+     ],
+     "face": "shock",
+     "aktion": "erschrecken"
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      0,
+      1.75,
+      0.6
+     ],
+     "w": 1.0,
+     "h": 0.36,
+     "text": "TAG 14|23:50",
+     "bg": "#14161d",
+     "fg": "#ff3b30"
+    }
+   ]
+  },
+  {
+   "id": "lauf",
+   "text": "23:50 Uhr. Ich renne los.",
+   "widac": "Ben biegnie nocą przez miasto",
+   "ort": "strasse",
+   "kadr": "ganz",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      -0.2,
+      1.4
+     ],
+     "face": "shock",
+     "r": 2.9,
+     "geh": {
+      "nach": [
+       0,
+       -0.6
+      ],
+      "tempo": 2.2
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      0,
+      2.0,
+      0.6
+     ],
+     "w": 0.9,
+     "h": 0.324,
+     "text": "23:50",
+     "bg": "#14161d",
+     "fg": "#ff3b30"
+    }
+   ],
+   "abend": true
+  },
+  {
+   "id": "regal",
+   "text": "Timo sitzt noch im Regal. Siebzig Prozent reduziert.",
+   "widac": "Timo na półce z ceną −70 %, macha",
+   "ort": "laden",
+   "kadr": "nah",
+   "figuren": [
+    {
+     "c": "timo",
+     "wo": [
+      0,
+      1.7,
+      0.35
+     ],
+     "s": 0.85,
+     "face": "happy",
+     "pose": {
+      "wave": 0.9
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "regal",
+     "p": [
+      0,
+      0,
+      0.4
+     ],
+     "s": 0.8
+    },
+    {
+     "n": "schild",
+     "p": [
+      0.05,
+      0.62,
+      2.12
+     ],
+     "w": 0.5,
+     "h": 0.24,
+     "text": "-70 %",
+     "bg": "#d3161f",
+     "fg": "#ffffff"
+    }
+   ]
+  },
+  {
+   "id": "ohne",
+   "text": "Aber ohne Kassenbon geht hier nichts.",
+   "widac": "Ben wywraca puste kieszenie przed ladą",
+   "ort": "laden",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      0,
+      2.0
+     ],
+     "face": "sad",
+     "pose": {
+      "headScratch": 0.9
+     },
+     "dann": [
+      0.5,
+      "shock"
+     ]
+    }
+   ],
+   "dinge": [
+    {
+     "n": "werkbank",
+     "p": [
+      0,
+      0,
+      -0.8
+     ]
+    }
+   ],
+   "tafel": "NUR MIT BON!",
+   "ruch": "seitlich"
+  },
+  {
+   "id": "leer",
+   "text": "23:55 Uhr. Am Kühlschrank hängt kein Bon mehr.",
+   "widac": "Pusta lodówka, Ben blednie",
+   "ort": "zimmer",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      -0.4,
+      1.9
+     ],
+     "face": "shock",
+     "r": 0.5,
+     "pose": {
+      "armsUp": 0.6
+     }
+    }
+   ],
+   "dinge": [
+    {
+     "n": "?kuehlschrank",
+     "p": [
+      0.45,
+      0,
+      1.3
+     ],
+     "w": 0.75,
+     "h": 1.7
+    },
+    {
+     "n": "schild",
+     "p": [
+      0,
+      2.05,
+      1.0
+     ],
+     "w": 0.6,
+     "h": 0.216,
+     "text": "23:55",
+     "bg": "#14161d",
+     "fg": "#ff3b30"
+    }
+   ]
+  },
+  {
+   "id": "kasse",
+   "text": "23:59 Uhr. An der Kasse steht Justus.",
+   "widac": "Justus odwraca się z uśmiechem",
+   "ort": "laden",
+   "kadr": "nah",
+   "figuren": [
+    {
+     "c": "justus",
+     "wo": [
+      0,
+      1.9
+     ],
+     "face": "smile",
+     "dann": [
+      0.6,
+      "evil"
+     ]
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      0,
+      1.6,
+      0.6
+     ],
+     "w": 0.7,
+     "h": 0.252,
+     "text": "23:59",
+     "bg": "#14161d",
+     "fg": "#ff3b30"
+    }
+   ],
+   "ruch": "schnapp"
+  },
+  {
+   "id": "meiner",
+   "text": "Er hat einen Kassenbon. Meinen.",
+   "widac": "Paragon: 1 BEN",
+   "ort": "laden",
+   "kadr": "detail",
+   "figuren": [
+    {
+     "c": "justus",
+     "wo": [
+      0,
+      0.9
+     ],
+     "face": "evil"
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      0,
+      0.6,
+      2.2
+     ],
+     "zu": [
+      0,
+      1.0,
+      2.2
+     ],
+     "bis": 0.35,
+     "w": 0.5,
+     "h": 0.62,
+     "text": "KASSENBON|1 BEN|14 TAGE|UMTAUSCH",
+     "bg": "#fffdf2",
+     "r": [
+      0,
+      0,
+      -0.05
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grund",
+   "text": "Grund: nervt.",
+   "widac": "Zbliżenie zszokowanego Bena z plakietką NERVT",
+   "ort": "laden",
+   "kadr": "nah",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      0,
+      2.0
+     ],
+     "face": "shock",
+     "aktion": "erschrecken"
+    }
+   ],
+   "dinge": [
+    {
+     "n": "schild",
+     "p": [
+      0,
+      0.62,
+      2.35
+     ],
+     "w": 0.5,
+     "h": 0.24,
+     "text": "NERVT",
+     "bg": "#ffe03a"
+    }
+   ],
+   "pauza": 0.55
+  },
+  {
+   "id": "beide",
+   "text": "Jetzt sitze ich neben Timo im Regal. Zwei zum Preis von einem.",
+   "widac": "Obaj na półce, plakat 2 FÜR 1",
+   "ort": "laden",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      -0.35,
+      1.7,
+      0.3
+     ],
+     "face": "sad",
+     "pose": {
+      "cross": 0.9
+     }
+    },
+    {
+     "c": "timo",
+     "wo": [
+      0.38,
+      1.7,
+      0.3
+     ],
+     "s": 0.8,
+     "face": "happy",
+     "aktion": "jubeln"
+    }
+   ],
+   "dinge": [
+    {
+     "n": "regal",
+     "p": [
+      0,
+      0,
+      0.3
+     ],
+     "s": 0.9
+    },
+    {
+     "n": "schild",
+     "p": [
+      0,
+      0.52,
+      2.15
+     ],
+     "w": 0.8,
+     "h": 0.24,
+     "text": "2 FÜR 1",
+     "bg": "#ffe03a"
+    }
+   ],
+   "tafel": "2 FÜR 1"
+  },
+  {
+   "id": "ende",
+   "text": "Da kommt mein Nachbar rein. Er will den Toaster umtauschen.",
+   "widac": "Sąsiad z tosterem w drzwiach, chłopcy w pierwszym planie patrzą",
+   "ort": "laden",
+   "kadr": "ganz",
+   "figuren": [
+    {
+     "c": "kumpel8",
+     "wo": [
+      0,
+      1.9
+     ],
+     "face": "smile",
+     "aktion": "schleichen"
+    }
+   ],
+   "dinge": [
+    {
+     "n": "?toaster",
+     "p": [
+      0,
+      0.55,
+      2.3
+     ],
+     "w": 0.36,
+     "h": 0.28
+    }
+   ],
+   "tafel": "UMTAUSCH"
+  }
  ]
 }
