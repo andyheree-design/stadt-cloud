@@ -18,7 +18,7 @@ ex, ez = float(auge[1][0]), float(auge[1][2]); mz = float(np.mean(B[(AX < .02) &
 for e in (-1, 1):
     lage(lambda d: linie(d, kurve((e * .021, nzu + .003), (e * .036, nzu - .014), (e * .034, mz - .008)), 2.6), "#c07a60", .34, 16)
     lage(lambda d: linie(d, kurve((e * (ex - .013), ez - .011), (e * ex, ez - .019), (e * (ex + .015), ez - .011)), .9), "#a9604c", .55, 5)
-    lage(lambda d: linie(d, kurve((e * (ex - .015), ez + .0085), (e * ex, ez + .0125), (e * (ex + .017), ez + .004)), 1.0), "#9c5a48", .75, 3.5)
+    lage(lambda d: linie(d, kurve((e * (ex - .015), ez + .0085), (e * ex, ez + .0125), (e * (ex + .017), ez + .004)), 1.0), "#a8705a", .50, 3.5)
     for i in range(3): lage(lambda d: linie(d, kurve((e * (ex + .018), ez - .001 - .004 * i), (e * (ex + .023), ez - .001 - .005 * i), (e * (ex + .027), ez + .003 - .008 * i)), .35), "#a8634f", .45, 2)
 lage(lambda d: linie(d, kurve((-.013, mz - .0145), (0, mz - .0175), (.013, mz - .0145)), 2.0), "#b06a54", .5, 9)
 [lage(lambda d: linie(d, [(e * .003, nzu - .002), (e * .0042, mz + .0085)], .7), "#bd7860", .4, 5) for e in (-1, 1)]
@@ -70,7 +70,7 @@ def fleck(x, z, rx, rz, farbe, k):  # rumieniec: policzki, nos, uszy, broda
     global bild_
     cx, cy = px(x, z); yy, xx = np.mgrid[0:TH, 0:TW]; g = np.exp(-(((xx - cx) / (rx * 1000 * MMX)) ** 2 + ((yy - cy) / (rz * 1000 * MMZ)) ** 2))[..., None] * k; bild_ = bild_ * (1 - g * (1 - np.array([int(farbe[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)))
 for e in (-1, 1): fleck(e * .043, nzu + .006, .017, .014, "#f7a696", .17); fleck(e * .012, nzu + .004, .009, .008, "#f2a08e", .10)
-fleck(0, nzu + .008, .012, .009, "#f2a08e", .13); fleck(0, mz - .030, .018, .010, "#f6b3a2", .14); [fleck(e * ex, ez + .002, .019, .011, "#cf9486", .34) for e in (-1, 1)]
+fleck(0, nzu + .008, .012, .009, "#f2a08e", .13); fleck(0, mz - .030, .018, .010, "#f6b3a2", .14); [fleck(e * ex, ez + .002, .019, .011, "#d8a590", .20) for e in (-1, 1)]
 bild_ = np.clip(bild_, 0, 1); IMG = os.path.join(os.path.dirname(HIER), "..", "out", "monte", "haut_tex.png"); os.makedirs(os.path.dirname(IMG), exist_ok=True); Image.fromarray((bild_ * 255).astype(np.uint8)).save(IMG)
 u_ = kopf.data.uv_layers["UV"]; lo = np.empty(len(kopf.data.loops), int); kopf.data.loops.foreach_get("vertex_index", lo); pv = np.empty(len(kopf.data.vertices) * 3); kopf.data.vertices.foreach_get("co", pv); pv = pv.reshape(-1, 3) / 25 + NULL; U_, W_ = uvp(pv[:, 0], pv[:, 1], pv[:, 2]); u_.data.foreach_set("uv", np.c_[U_[lo], W_[lo]].ravel())
 uu = np.empty(len(lo) * 2); u_.data.foreach_get("uv", uu); uu = uu.reshape(-1, 2)
