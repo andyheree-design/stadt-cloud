@@ -84,8 +84,8 @@ const Smoke:React.FC<{t:number}>=({t})=><>{Array.from({length:18},(_,i)=>{
   return <mesh key={i} position={[.31-.16*age+.055*Math.sin(i*9+age*6),.83+age*.98,.78+.07*Math.cos(i)]} scale={.035+.13*age}>
     <sphereGeometry args={[1,10,8]}/><meshBasicMaterial transparent depthWrite={false} color="#9695a0" opacity={.21*(1-age/1.24)}/></mesh>;
 })}</>;
-const cooking = voice("toast","toaster",{pose:"tisch",mimik:[[0,"neutral"],[1.4,"grins"],[2.52,"schock"]],blick:[[0,[.18,-.18]],[2.32,[.18,-.18]],[2.81,[0,.28]],[3.4,[0,-.14]]]});
-const burnt = voice("nase","brennt_nase",{pose:"tisch",mimik:[[0,"schock"],[.8,"skepsis"],[1.45,"zu"],[2,"boese"]],blick:[.12,-.16]});
+const cooking = voice("toast","toaster",{pose:"tisch",mimik:[[0,"neutral"],[1.4,"grins"],[2.52,"schock"]],blick:[[0,[.13,.03]],[.95,[.18,-.14]],[2.32,[.18,-.14]],[2.81,[0,.28]],[3.4,[0,-.14]]]});
+const burnt = voice("nase","brennt_nase",{pose:"tisch",mimik:[[0,"schock"],[.8,"skepsis"],[1.45,"zu"],[2,"boese"]],blick:[.05,.05]});
 const camper = voice("camper","camper",{pose:"gefaltet",sitz:1,mimik:[[0,"muede"],[1.23,"neutral"],[2.23,"muede"],[3,"zu"]]});
 const reveal:Szene["extra"] = (_,K,f)=>{
   const t=(f-zeile("ab").s)/60;
@@ -110,7 +110,7 @@ const SZENEN: Record<string, Szene> = {
   mehr: {ort:"laden14",k:push([.23,1.56,5.75],[0,1.36,0],32,-.15,-.4),extra:shop,
     bewege:t=>({stufe2:{p:[0,-4*(1-aus3(t/.35)),0]},stufe3:{p:[0,-4*(1-aus3((t-1.42)/.26)),0]}})},
   noe:{ort:"laden14",k:push([0,1.33,2.52],[0,1.34,0],27,.09),extra:shop},
-  plan:{ort:"buero14",k:push([.1,2.15,4.9],[0,1.25,0],32,.08,-.14),extra:t=><><ambientLight intensity={.32}/><Held14 pose="tisch" mimik="grins" t={t} blick={[0,-.22]}/></>},
+  plan:{ort:"buero14",k:push([.1,1.47,4.81],[0,1.19,0],32,.08,-.14),extra:t=><><ambientLight intensity={.32}/><Held14 pose="tisch" mimik="grins" t={t} blick={[[0,[0,.06]],[.78,[0,-.18]]]}/></>},
   modell:{ort:"buero14",k:push([.42,1.94,3.38],[0,.85,1.08],31,.16,-.48),bewege:t=>({modell:{r:[0,.48*t,0]}}),extra:t=><><ambientLight intensity={.32}/><Held14 pose="tisch" t={t+1.07} blick={[0,-.2]}/></>},
   tropical:canShop(11,2.7), raspberry:canShop(0,-1.7), blau:canShop(22,1.6),
   geil:{ort:"buehne14",k:push([.05,1.32,3.67],[0,1.29,0],32,.12),extra:voice("sorten","sorten",{pose:"offen",mimik:"lacht",blick:[0,.02]})},
@@ -135,12 +135,12 @@ const SZENEN: Record<string, Szene> = {
     })}{Array.from({length:42},(_,i)=><mesh key={i} position={[1.65*Math.sin(i*3.1+t*.9),4+(i%13)*.22-2.95*t,1.42]} rotation={[i+t*5,i*.33,t*6+i]}>
       <boxGeometry args={[.067,.11,.015]}/><meshBasicMaterial color={["#ff4e46","#fbde43","#30c4f4"][i%3]}/></mesh>)}</>},
   alles:{ort:"dosen14_oben",R:28,k:push([0,27,23],[0,11,-26],56,.07,3)},
-  kochen:{ort:"kueche14",k:push([0,1.42,4.22],[0,1.2,0],32),extra:t=><Held14 t={t} pose="tisch" mimik="skepsis" blick={[.22,-.19]}/>},
-  toast:{ort:"kueche14",k:push([.08,1.33,3.65],[.11,1.09,.34],32,.07,.07),bewege:toast,extra:cooking},
+  kochen:{ort:"kueche14",k:push([0,1.11,4.22],[0,1.17,0],32),extra:t=><Held14 t={t} pose="tisch" mimik="skepsis" blick={[[0,[.1,.04]],[.67,[.15,-.09]]]}/>},
+  toast:{ort:"kueche14",k:push([.08,1.08,3.65],[.11,1.09,.34],32,.07,.07),bewege:toast,extra:cooking},
   hebel:{ort:"kueche14",k:push([.57,1.07,2.06],[.32,.75,.78],35,.095,-.14),bewege:t=>toast(t+1.24),extra:cooking},
   flug:{ort:"kueche14",k:push([.12,1.28,4.02],[.07,1.2,.35],34,-.06),bewege:t=>toast(t+2.29),extra:(t,K,f)=><>{cooking(t,K,f)}<Smoke t={t-.21}/></>},
-  qualm:{ort:"kueche14",k:push([.16,1.39,3.9],[.03,1.2,0],33),weg:["toast","toast2"],extra:(t,K,f)=><>{burnt(t,K,f)}<Smoke t={t+1.17}/></>},
-  nase:{ort:"kueche14",k:push([.05,1.39,2.82],[0,1.3,0],29,.11,-.1),weg:["toast","toast2"],extra:(t,K,f)=><>{burnt(t,K,f)}<Smoke t={t+2.27}/></>},
+  qualm:{ort:"kueche14",k:push([.16,1.06,3.9],[.03,1.2,0],33),weg:["toast","toast2"],extra:(t,K,f)=><>{burnt(t,K,f)}<Smoke t={t+1.17}/></>},
+  nase:{ort:"kueche14",k:push([.05,1.07,2.94],[0,1.27,0],29,.11,-.1),weg:["toast","toast2"],extra:(t,K,f)=><>{burnt(t,K,f)}<Smoke t={t+2.27}/></>},
   frage:{ort:"live14",weg:["bildschirm"],k:push([-.31,1.67,5.55],[.23,2.52,-2.2],48,.08),
     junge:t=>({p:[-.7,0,1.33],s:1.47,rotY:.83,pose:{point:weich(t/.32),kopf:[-.24,.51]}}),
     extra:t=><Schirm14 p={SCHIRM} b={2.25} h={4}><Studio/><Held14 t={t} pose="gefaltet" mimik="muede"/></Schirm14>},

@@ -23,17 +23,26 @@ def weg(i):
 def hol(i, f, t=60): return urllib.request.urlopen(urllib.request.Request(f"https://{i}-8000.proxy.runpod.net/{f}", headers=UA), timeout=t).read()
 def main(comp, a, b, aus, limit, P=3, C=4, CH=55):
     a, b, CH, limit = int(a), int(b), int(CH), float(limit); assert not [p for p in pods() if str(p.get("name", "")).startswith("stadt-")], "inna maszyna stadt-* już działa"
+    # STADT_PARTS = początki kawałków do poprawienia na tej samej siatce klatek.
+    entries = os.environ.get("STADT_PARTS","")
+    starts = sorted(set(map(int,entries.split(",")))) if entries else list(range(a,b+1,CH))
+    assert starts and all(i in range(a,b+1,CH) for i in starts)
+    ranges = [(i,min(i+CH-1,b)) for i in starts]
+    expected = sum(end-i+1 for i,end in ranges)
+    target=pathlib.Path(aus).with_suffix("")
+    if pathlib.Path(aus).exists() or any(target.glob("part_*.mp4")):
+        sys.exit("wybierz nowy plik wyjściowy, istniejące części pozostają bez zmian")
     sha = subprocess.run(["git", "rev-parse", "origin/main"], cwd=R, capture_output=True, text=True, check=True).stdout.strip()
     cmd = f"bash -c 'apt-get update -qq && apt-get install -y -qq curl python3 ca-certificates >/dev/null; curl -fsSL https://raw.githubusercontent.com/andyheree-design/stadt-cloud/{sha}/cloud/pod_start.sh | bash'"; pod = None
     for g, cl in WAHL:
-        r = api("POST", "pods", dict(name=f"stadt-{comp.lower()}", image="nvidia/cuda:12.4.1-runtime-ubuntu22.04", cloud=cl, gpu=dict(id=g, count=1), disk=30, ports=["8000/http"], args=cmd, env={k: str(v) for k, v in dict(COMP=comp, FROM=a, TO=b, CHUNK=CH, P=P, CONC=C, MAXH=1, NVIDIA_DRIVER_CAPABILITIES="all").items()}))
+        r = api("POST", "pods", dict(name=f"stadt-{comp.lower()}", image="nvidia/cuda:12.4.1-runtime-ubuntu22.04", cloud=cl, gpu=dict(id=g, count=1), disk=30, ports=["8000/http"], args=cmd, env={k: str(v) for k, v in dict(COMP=comp, FROM=a, TO=b, CHUNK=CH, LIST=" ".join(f"{i}:{end}" for i,end in ranges) if entries else "", P=P, CONC=C, MAXH=1, NVIDIA_DRIVER_CAPABILITIES="all").items()}))
         if "id" in r: pod = r; break
         print(g, cl, r)
     if not pod: sys.exit("brak wolnej karty - nic nie uruchomiono, nic nie kosztuje")
     i, t0 = pod["id"], time.time()
     try:
         x = api("GET", "pods/" + i); preis = next((float(x[k]) for k in ("costPerHr", "cost", "price") if isinstance(x.get(k), (int, float))), 1.6); mx = min(55 * 60, limit / max(preis, 1.6) * 3600 * .9); print(f"{g} {cl} {preis} $/h, najdłużej {mx / 60:.0f} min; pola: {sorted(x)}")
-        T = pathlib.Path(aus).with_suffix(""); T.mkdir(parents=True, exist_ok=True); [q.unlink() for q in T.glob("part_*.mp4")]; brak = {n: f"part_{n:06d}.mp4" for n in range(a, b + 1, CH)}; alt = ""; fertig = 0
+        T = pathlib.Path(aus).with_suffix(""); T.mkdir(parents=True, exist_ok=True); brak = {n: f"part_{n:06d}.mp4" for n in starts}; alt = ""; fertig = 0
         while brak:
             if time.time() - t0 > mx: sys.exit("limit czasu - przerywam")
             time.sleep(12)
@@ -54,7 +63,9 @@ def main(comp, a, b, aus, limit, P=3, C=4, CH=55):
         m = (time.time() - t0) / 60; print(f"FERTIG {m:.1f} min od zamówienia, ok. {m / 60 * preis:.2f} $")
     finally: weg(i)
     (T / "liste.txt").write_text("".join(f"file '{q.name}'\n" for q in sorted(T.glob("part_*.mp4")))); subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(T / "liste.txt"), "-c", "copy", str(aus)], check=True)
-    n = int(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", str(aus)], capture_output=True, text=True).stdout.strip().strip(",")); print("klatek", n); assert n == b - a + 1, f"brakuje klatek: {n} z {b - a + 1}"; sys.exit(subprocess.run([sys.executable, "-X", "utf8", str(R / "tools/ausreisser.py"), str(aus)]).returncode)
+    n = int(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", str(aus)], capture_output=True, text=True).stdout.strip().strip(",")); print("klatek", n); assert n == expected, f"brakuje klatek: {n} z {expected}"
+    if entries: return  # analiza po złożeniu w oryginalnej kolejności
+    sys.exit(subprocess.run([sys.executable, "-X", "utf8", str(R / "tools/ausreisser.py"), str(aus)]).returncode)
 if sys.argv[1:2] == ["stop"]: [weg(p["id"]) for p in pods() if str(p.get("name", "")).startswith("stadt-")]
 elif sys.argv[1:2] == ["ile"]: print([(p["id"], p.get("name"), p.get("status")) for p in pods()], api("GET", "billing/pods").get("metadata", {}).get("totals"))
 else: main(*sys.argv[1:])
