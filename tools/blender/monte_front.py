@@ -7,3 +7,6 @@ w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"
 l = bpy.data.objects.new("l", bpy.data.lights.new("l", "SUN")); l.data.energy = 2; l.data.angle = .3; l.rotation_euler = (1.0, 0, -.3); S.collection.objects.link(l)
 k = bpy.data.objects.new("c", bpy.data.cameras.new("c")); k.data.type = "ORTHO"; k.data.ortho_scale = .34 * 25; S.collection.objects.link(k); zc = .245; k.location = (0, -30, (zc - NULL[2]) * 25); k.rotation_euler = (PI / 2, 0, 0); S.camera = k
 S.view_settings.view_transform = "Standard"; S.render.engine = "CYCLES"; S.cycles.samples = 32; S.cycles.use_denoising = True; S.render.resolution_x = S.render.resolution_y = 900; S.render.filepath = os.path.abspath(os.path.join(OB, "front.png")); bpy.ops.render.render(write_still=True, scene=S.name); json.dump(dict(breite=.34, x=0., z=zc), open(os.path.join(OB, "front.json"), "w")); print("BILD front")
+
+if "test" in ARG:   # szara twarz: przód, 3/4, bok
+    for i, (x, y) in enumerate(((0, -30), (-19, -23), (-30, 0))): k.location = (x, y, (zc - NULL[2]) * 25); k.rotation_euler = (Vector((0, 1.5 if i else 0, (zc - NULL[2]) * 25)) - Vector((x, y, (zc - NULL[2]) * 25))).to_track_quat("-Z", "Y").to_euler(); S.render.filepath = os.path.abspath(os.path.join(OB, f"test{i}.png")); bpy.ops.render.render(write_still=True, scene=S.name)

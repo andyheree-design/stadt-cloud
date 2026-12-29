@@ -27,5 +27,5 @@ hemd = ss(Z, .118''')
 tausch('netz("chrom", form(P), F, K)', "None"); tausch('def ex(name, obs):', '''exec(open(os.path.join(HIER, "monte_kappe.py"), encoding="utf-8").read())
 def ex(name, obs):'''); tausch('("haut", "zahn", "schlund", "haar", "locken", "wimpern", "chrom", "stoff")', '("haut", "zahn", "schlund", "haar", "wimpern", "stoff", "hoodie", "band", "aermel", "hosen", "schuhe", "haende", "kette")')
 for a, b in (('"riese"', '"monte"'), ('"riese_braue0"', '"monte_braue0"'), ('"riese_braue1"', '"monte_braue1"'), ('"riese_auge"', '"monte_auge"'), ('"riese.blend"', '"monte.blend"'), ('"kragen.npy"', '"kragen_monte.npy"')): tausch(a, b)
-Q += '\nif "export" in ARG: ex("monte_kappe", [nm["kappe"], nm["emblem"]])\nif "bild" in ARG: exec(open(os.path.join(HIER, "monte_bild.py"), encoding="utf-8").read())\n'
+Q += '\nif "export" in ARG: ex("monte_kappe", [nm["kappe"], nm["emblem"]])\nif "front" in ARG or "test" in ARG: exec(open(os.path.join(HIER, "monte_front.py"), encoding="utf-8").read())\nif "bild" in ARG: exec(open(os.path.join(HIER, "monte_bild.py"), encoding="utf-8").read())\n'
 exec(compile(Q, "riese2+monte14", "exec"), {"__name__": "__main__", "__file__": os.path.join(HIER, "riese2.py"), "HIER": HIER})
