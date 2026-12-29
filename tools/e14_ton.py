@@ -14,12 +14,12 @@ WORTE["braucht_man"][-1] = ("Diggi.", 1.86, 2.32)
 WORTE["braucht_man"] += timed("Hab ich's trotzdem gekauft? Ja. Bereu ich das? Nö.", [2.36,2.62,2.74,3.04,3.9,4.42,4.76,4.84,5.32],5.7)
 WORTE.update(
     sorten=timed("Tropical Exotic, ein klassischer Geschmack. Raspberry Cheesecake. Blaubeere, Kokosnuss, auch extrem geil.", [0,.86,1.48,1.52,1.94,2.38,3,3.66,4.56,5.2,5.3,5.88],6.18),
-    auto=timed("Unfassbar geil, Digga. So ein schönes Auto. Wow, wow, wow.", [1.12,1.66,2.24,2.56,3.04,3.14,3.46,3.96,4.46,5.5],5.8),
+    auto=timed("So ein schönes Auto. Unfassbar geil, Digga. Wow, wow, wow.", [.14,.43,.53,.91,1.63,2.88,3.32,3.96,4.76,5.44],5.86),
     meerblick=timed("Ob wir auch Meerblick haben? Jo. Geht.", [0,.16,.3,.46,.94,1.56,2.46],2.8),
     toaster=timed("Toastbrot in den Toaster und feuerfrei.", [0,.8,1.1,1.28,1.82,2.26],3.06),
     brennt_nase=timed("Boah, der brennt in der Nase.", [0,.96,1.04,1.36,1.48,1.56],1.86),
     camper=timed("Ich schlaf jetzt im Camper, hab nur noch 'ne Decke.", [.4,.72,.92,1.08,1.2,1.9,2.34,2.46,2.6,2.7],3.08),
-    oh_nein=timed("Oh nee. Oh nein!", [.64,1.52,2.08,2.94],3.14))
+    oh_nein=timed("Oh nee. Oh nein!", [.41,1.29,1.68,2.54],3.26))
 GELB.update(ausbau=("Imperium",),folgt=("Einwohner.",),kochen=("nicht.",),ab=("Kappe","Bart"))
 # Wstawki Buxtehude są oddzielnym nagraniem tego samego lektora.
 # Stare solon_1 i oryginalne kwestie zostają nietknięte.
@@ -81,7 +81,7 @@ for w in last['words'][5:]:
     w['e']+=fr(crash)
 last["dauer"]+=crash
 e+=crash
-block("ende",.07,[("oh",.05),("nein",1.95)],"oh_nein")
+block("ende",.07,[("oh",.05),("nein",1.7)],"oh_nein")
 N=fr(e+.19)
 assert N > 62*FPS
 shots = [dict(id=a, s=s, e=(S[i + 1][1] if i + 1 < len(S) else N)) for i, (a, s) in enumerate(S)]; assert all(q["e"] - q["s"] >= 20 for q in shots), shots; st = {q["id"]: q["s"] / FPS for q in shots}
@@ -123,11 +123,36 @@ def level(x):
     return np.percentile(v[v>np.percentile(v,93)-18],63)
 def prepare(l):
     x=F.lade(l["pfad"])
+    if l["key"]=="ende":
+        # Dłuższy wybrzmiewający koniec zamiast uciętego „nein”.
+        src=F.lade(Z / "7129099091690130693.mp4")
+        x=np.concatenate([F.rand(src[round(a*SR):round(b*SR)],.007,.027)
+                          for a,b in [(8.28,9.75),(11.02,12.9)]])
+        assert len(x)==round(l["dauer"]*SR)
+    if l["key"]=="auto":
+        # Domknij trzecie „wow” wybrzmieniem z pliku źródłowego.
+        tail=F.lade(Z / "7478652858661948694.mp4")[round(21.20*SR):round(21.92*SR)]
+        tail=F.ff(tail,"highpass=f=155:p=2,highpass=f=130:p=2")
+        tail=F.rand(tail*db(-16-level(tail)),.09,.21)
+        x=np.concatenate((F.rand(x[:-len(tail)],.003,.06),tail))
+    if l["key"] in ("ende","auto","sorten"):
+        folder=F.ROH("e14stadt2")
+        sf.write(folder/l["pfad"].name,x,SR,subtype="FLOAT")
     h=pitch[l["key"]]
     af="highpass=f=82,lowpass=f=13200"
     if h:af+=f",rubberband=pitch={2**(h/12):.6f}:formant=preserved:pitchq=quality"
     y=F.ff(np.pad(x,(0,SR//6)),af)[:len(x)]
-    return y*db(-16-level(y))
+    y*=db(-16-level(y))
+    # Ogranicz szum pomiędzy słowami w klipach plenerowych.
+    if l["key"] in {"auto","meer","camper","nase","toast","frueher"}:
+        y=F.ff(np.pad(y,(0,SR//40)),"afftdn=nr=7:nf=-36:gs=5:tn=0,agate=threshold=0.024:ratio=2.3:range=0.15:attack=4:release=125")[SR//40:]
+    # Szum ulicy i garażu jest słyszalny nawet po separacji wokalu.
+    # Wygaszaj tylko pomiędzy słowami, na miękkich zboczach.
+    for a,b in {"auto":[(1.23,1.55),(3.75,3.98),(4.36,4.76),(5.09,5.36),(5.82,5.99)],
+                "meer":[(1.31,1.53),(1.83,2.52),(2.97,3.15)],"nase":[(2.07,2.5)],
+                "camper":[(.01,.36),(1.64,1.89)],"toast":[(3.21,3.59)]}.get(l["key"],[]):
+        y*=np.interp(np.arange(len(y))/SR,[a-.055,a+.05,b-.06,b+.025],[1,.21,.21,1])
+    return y
 raw={l["key"]:prepare(l) for l in L if l["art"]=="orig"}
 target=np.median([color(v) for v in raw.values()],axis=0)+[0,-1,0,.4,1.8,.7]
 def monte(key):
@@ -147,7 +172,7 @@ def monte(key):
     # Wyrównaj różnice redukcji szczytów, mierząc każdy klip po limiterze.
     z*=db(-11.45-lufs(z))
     z=F.ff(z,"alimiter=limit=0.548:attack=4:release=68:level=false:latency=true")
-    z*=db(-11.5-lufs(z))
+    z*=db(-11.5-lufs(z)+{"wer":1.55,"braucht":.42,"camper":.51}.get(key,0))
     print("Monte",key,"LUFS",round(lufs(z),2),"pitch st",pitch[key],"EQ",diff.round(1))
     return F.rand(z)
 for l in L:
