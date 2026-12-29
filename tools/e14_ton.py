@@ -49,7 +49,7 @@ block("ab",.85,[("griff",-.12),("hoch",.67),("kippt",1.24),("fall",1.87),("sturz
 # Oddech po „ab”: cięcie w najcichszym miejscu między zdaniami.
 crash=1.84
 last=L[-1]
-for w in last['words'][4:]:
+for w in last['words'][5:]:
     w['s']+=fr(crash)
     w['e']+=fr(crash)
 last["dauer"]+=crash
