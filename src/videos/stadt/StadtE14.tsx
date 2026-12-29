@@ -6,6 +6,7 @@ import { ThreeCanvas } from "@remotion/three";
 import { createPortal, useFrame, useThree } from "@react-three/fiber";
 import { fontsReady } from "./fonts";
 import { CAST, R6, R6Look, R6Pose } from "./R6";
+import { figurDa, ladeModelle } from "./Modell12";
 import { Fx } from "./Fx";
 import { CaptionVorbild, gruppen } from "./Caption";
 import { Umgebung } from "./Pbr11";
@@ -35,7 +36,7 @@ const Schirm14: React.FC<{ p: V3; b: number; h: number; children: React.ReactNod
 const Studio: React.FC = () => <><mesh position={[0, 1.4, -1.6]}><planeGeometry args={[7, 6]} /><meshStandardMaterial color="#4a35a8" roughness={0.8} /></mesh>{[-0.72, -0.56, 0.56, 0.72].map((x, i) => <mesh key={x} position={[x, 1.4, -1.5]} rotation={[0, 0, i < 2 ? 0.1 : -0.1]}><boxGeometry args={[0.07, 4.2, 0.04]} /><meshBasicMaterial color={i % 3 ? "#ff3fae" : "#3fd8ff"} toneMapped={false} /></mesh>)}<mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[8, 8]} /><meshStandardMaterial color="#2a1f66" roughness={0.5} /></mesh></>;
 
 /** główna postać serii to zawsze Ben (B-102), także gdy wzór ma własnego chłopaka */
-const BEN = () => { if (!CAST.ben) throw new Error("B-102: brak CAST.ben"); return CAST.ben; };
+const BEN = () => { if (!CAST.ben?.eigen || !figurDa()) throw new Error("B-102: nowy Ben niewczytany (ladeModelle)"); return CAST.ben; };
 type Junge = { p: V3; rotY?: number; s?: number; pose: R6Pose; face?: R6Look["face"] };
 type Szene = { ort: Ort14Name; k: (t: number, u: number) => K14; junge?: (t: number, u: number) => Junge; bewege?: (t: number, u: number) => Record<string, { p?: V3; r?: V3 }>; weg?: string[]; R?: number; c?: V3; extra?: (t: number, K: Record<string, Lippen14>, f: number) => React.ReactNode };
 const zeile = (key: string) => { const l = TL.lines.find((x) => x.key === key); if (!l) throw new Error("brak kwestii " + key); return l; };
@@ -60,10 +61,10 @@ const GRUPPEN = gruppen(TL.lines as any), KLIPS = ["wer_redet", "frueher", "brau
 
 export const StadtE14: React.FC = () => { const f = useCurrentFrame(), [K, setK] = useState<Record<string, Lippen14> | null>(null), [h] = useState(() => delayRender("Monte i miejsca", { timeoutInMilliseconds: 240000 })), [orte, setOrte] = useState<ReadonlySet<string>>(() => new Set());
   const shots = TL.shots, sh = shots.find((s) => f >= s.s && f < s.e) ?? shots[shots.length - 1], S = SZENEN[sh.id]; if (!S) throw new Error("ujęcie niegotowe: " + sh.id);
-  useEffect(() => { Promise.all([ladeHeld(), fontsReady(), ...HAEUSER.map(ladeGlb), ...KLIPS.map((n) => fetch(staticFile(`stadt/w14/lippen/${n}.json`)).then((r) => r.json()))]).then((x) => setK(Object.fromEntries(KLIPS.map((n, i) => [n, x[2 + HAEUSER.length + i] as Lippen14])))); }, []);
+  useEffect(() => { Promise.all([ladeHeld(), Promise.all([fontsReady(), ladeModelle()]), ...HAEUSER.map(ladeGlb), ...KLIPS.map((n) => fetch(staticFile(`stadt/w14/lippen/${n}.json`)).then((r) => r.json()))]).then((x) => setK(Object.fromEntries(KLIPS.map((n, i) => [n, x[2 + HAEUSER.length + i] as Lippen14])))); }, []);
   // miejsca następnych 4 s z góry i wstrzymanie w layoutEffect: inaczej przy każdej zmianie miejsca 4 puste klatki (29.12)
   useLayoutEffect(() => { const n = [...new Set(shots.filter((s) => s.e > f - 5 && s.s < f + 240).map((s) => SZENEN[s.id].ort))].filter((o) => !orte.has(o)); if (!n.length) return; const q = delayRender("miejsca " + n.join(), { timeoutInMilliseconds: 240000 }); Promise.all(n.map(ladeOrt)).then(() => { setOrte((a) => new Set([...a, ...n])); requestAnimationFrame(() => continueRender(q)); }); }, [S.ort]); useEffect(() => { if (K) continueRender(h); }, [K, h]);
-  const t = (f - sh.s) / 60, u = (f - sh.s) / (sh.e - sh.s), k = S.k(t, u), aussen = AUSSEN14.has(S.ort), j = S.junge?.(t, u), da = K && orte.has(S.ort), B = TL.blitz as number[], weiss = Math.max(0, ...B.map((b) => (f < b ? klemm(1 - (b - f) / 6) : klemm(1 - (f - b) / 12))));
+  const t = (f - sh.s) / 60, u = (f - sh.s) / (sh.e - sh.s), k = S.k(t, u), aussen = AUSSEN14.has(S.ort), j = S.junge?.(t, u), da = K && orte.has(S.ort), B = TL.blitz as number[], weiss = 0.3 * /* B-49: pełna biel = mignięcie 232 z 255 */ Math.max(0, ...B.map((b) => (f < b ? klemm(1 - (b - f) / 6) : klemm(1 - (f - b) / 12))));
   return <AbsoluteFill style={{ background: "#8cc6f2" }}>
     {da && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false }} camera={{ fov: 30, near: 0.05, far: 260 }}><color attach="background" args={["#cfe8fb"]} /><Kam {...k} /><Umgebung k={aussen ? 0.25 : 0.3} />
       {aussen ? <><Himmel14 /><Sonne14 c={S.c} R={S.R} /></> : <Licht14 c={[0, 1.2, 0]} R={2.6} />}
