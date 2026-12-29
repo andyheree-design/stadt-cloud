@@ -7,7 +7,7 @@ def px(x, z):  # punkt widziany z przodu (x, z w układzie rzeźby) → piksel
 MMX, MMZ = TW / (2 * PI * .09) / 1000, TH / (Z1 - Z0) / 1000   # piksele na milimetr (poziomo, pionowo)
 RG = np.random.default_rng(3); bild_ = np.ones((TH, TW, 3), np.float32)
 def rausch(sig, amp): a = Image.fromarray((RG.random((TH // max(1, int(sig / 2)), TW // max(1, int(sig / 2)))) * 255).astype(np.uint8)).resize((TW, TH), Image.BICUBIC).filter(ImageFilter.GaussianBlur(sig * .6)); a = np.asarray(a, np.float32) / 255; a = (a - a.mean()) / (a.std() + 1e-6); return a * amp
-bild_ *= 1 + rausch(2, .030)[..., None] + rausch(6, .020)[..., None]; rot = np.clip(rausch(40, .020) + rausch(14, .010), -.04, .06); bild_[..., 1] *= 1 - rot; bild_[..., 2] *= 1 - rot * 1.1
+bild_ *= 1 + rausch(2, .020)[..., None] + rausch(6, .006)[..., None]; rot = np.clip(rausch(40, .020) + rausch(14, .010), -.04, .06); bild_[..., 1] *= 1 - rot; bild_[..., 2] *= 1 - rot * 1.1
 def lage(zeichne, farbe, k=1., weich=1.2):
     global bild_
     m = Image.new("L", (TW, TH), 0); zeichne(ImageDraw.Draw(m)); a = np.asarray(m.filter(ImageFilter.GaussianBlur(weich)), np.float32)[..., None] / 255 * k; bild_ = bild_ * (1 - a * (1 - np.array([int(farbe[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)))
@@ -26,8 +26,8 @@ lage(lambda d: linie(d, kurve((-.013, mz - .0145), (0, mz - .0175), (.013, mz - 
 def tupfen(d, n, fl, r0, r1):
     for _ in range(n):
         x, z = fl(); x_, y_ = px(x, z); r = (r0 + (r1 - r0) * RG.random()) * MMZ; d.ellipse([x_ - r, y_ - r, x_ + r, y_ + r], fill=int(120 + 135 * RG.random()))
-lage(lambda d: tupfen(d, 1500, lambda: (RG.normal(0, .026), RG.uniform(nzu - .008, ez + .012)), .10, .24), "#d09a82", .15, .9); lage(lambda d: tupfen(d, 60, lambda: (RG.uniform(-.06, .06), RG.uniform(mz - .03, ez + .02)), .2, .5), "#b9745a", .38, 1.2)
-bartfl = lambda: next(q for q in iter(lambda: (RG.uniform(-.062, .062), RG.uniform(mz - .052, nzu - .003)), None) if q[1] < mz - .010 or abs(q[0]) > .032 or q[1] > mz + .010); lage(lambda d: tupfen(d, 5200, bartfl, .10, .20), "#9a7a62", .26, .8)
+lage(lambda d: tupfen(d, 1500, lambda: (RG.normal(0, .026), RG.uniform(nzu - .008, ez + .012)), .10, .24), "#d8a690", .10, 1.0); lage(lambda d: tupfen(d, 60, lambda: (RG.uniform(-.06, .06), RG.uniform(mz - .03, ez + .02)), .2, .5), "#b9745a", .38, 1.2)
+bartfl = lambda: next(q for q in iter(lambda: (RG.uniform(-.062, .062), RG.uniform(mz - .052, nzu - .003)), None) if q[1] < mz - .010 or abs(q[0]) > .032 or q[1] > mz + .010); lage(lambda d: tupfen(d, 5200, bartfl, .10, .20), "#b08d76", .13, .9)
 for x, z, r in ((.055, .2505, .75), (.0217, .2326, .5), (-.030, .2230, .4), (.041, .2010, .45), (-.012, .1700, .4)): lage(lambda d: d.ellipse([px(x, z)[0] - r * MMZ, px(x, z)[1] - r * MMZ, px(x, z)[0] + r * MMZ, px(x, z)[1] + r * MMZ], fill=255), "#7a4634", .8, 1)
 # tatuaż-dłoń na policzku, pismo na skroni
 def hand_t(d):
@@ -35,10 +35,10 @@ def hand_t(d):
     d.polygon([px(*P_(a, b)) for a, b in ((-2.6, -1), (-2.9, 2), (2.6, 2.2), (2.8, -1), (1.6, -4), (-1.4, -4))], fill=255)
     for a0, b0, a1, b1 in ((-2.3, 1.5, -3.3, 6.4), (-.8, 2, -1.1, 8), (.8, 2, 1.0, 7.7), (2.1, 1.6, 3.0, 6.0), (-2.4, -1.5, -5.0, 1.6)): linie(d, [P_(a0, b0), P_(a1, b1)], 1.25)
 lage(hand_t, "#2f6f86", .95, 1.3)
-def schlaefe(d):
-    for i in range(5):
-        z = ez + .024 - .0085 * i; linie(d, [(-.0635 + .0022 * math.sin(t * 9 + i * 2) - .0006 * i, z - .008 * t) for t in np.linspace(0, 1, 26)], .6); linie(d, kurve((-.066, z), (-.057, z - .003), (-.0645, z - .007)), .45)
-lage(schlaefe, "#4a6b7c", .85, 1.0)
+def schlaefe(d):  # pismo na skroni: prawdziwe litery, pionowo wzdłuż linii włosów
+    F_ = ImageFont.truetype(os.path.join(os.environ.get("SCHRIFT", ""), "UnifrakturCook-Bold.ttf"), 200)
+    for k, (t, x) in enumerate((("Buxtehude", -.0575), ("nur echt", -.0635))): x0, y0, x1, y1 = F_.getbbox(t); w = Image.new("L", (x1 - x0 + 20, y1 - y0 + 20), 0); ImageDraw.Draw(w).text((10 - x0, 10 - y0), t, fill=255, font=F_, stroke_width=3, stroke_fill=255); w = w.resize((int(36 * MMZ), int(6.6 * MMX)), Image.LANCZOS).rotate(-82, expand=True); cx, cy = px(x, ez + .008); d._image.paste(w, (int(cx - w.width / 2), int(cy - w.height / 2)), w)
+lage(schlaefe, "#3f6375", .88, .9)
 # szyja: gotyk, cień, liście, cyfry
 FT = next(p for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", "C:/Windows/Fonts/georgiab.ttf") if os.path.exists(p)); sz = lambda th, z: ((.5 + th / (2 * PI)) * TW, (1 - (z - Z0) / (Z1 - Z0)) * TH)
 GF = ImageFont.truetype(os.path.join(os.environ.get("SCHRIFT", "C:/Windows/Fonts"), "UnifrakturCook-Bold.ttf") if os.environ.get("SCHRIFT") else FT, int(32 * MMZ))

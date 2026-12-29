@@ -32,14 +32,21 @@ def flaeche(n, P, farbe, rau=.6, leucht=0):
     m = bpy.data.meshes.new(n); m.from_pydata(P, [], [[0, 1, 2, 3]]); o = bpy.data.objects.new(n, m); S.collection.objects.link(o); q = bpy.data.materials.new(n); q.use_nodes = True; b = next(x for x in q.node_tree.nodes if x.type == "BSDF_PRINCIPLED"); b.inputs["Base Color"].default_value = (*lin(farbe), 1); b.inputs["Roughness"].default_value = rau
     if leucht: b.inputs["Emission Color"].default_value = (*lin(farbe), 1); b.inputs["Emission Strength"].default_value = leucht
     m.materials.append(q); return o
-# studio streamera: ściana, podłoga, neon marki, paski LED, zielone auto w tle rozmyte
-flaeche("boden", [(-60, -60, -11.62), (60, -60, -11.62), (60, 14, -11.62), (-60, 14, -11.62)], "#5a4a8a", .25); flaeche("wand", [(-60, 14, -12), (60, 14, -12), (60, 14, 40), (-60, 14, 40)], "#3a2a78", .8)
-for x_, f_ in ((-9.2, "#ff3ea5"), (9.2, "#28d7ff"), (-12.2, "#7a5cff"), (12.2, "#ff8a2a")): flaeche("led", [(x_ - .18, 13.7, -11), (x_ + .18, 13.7, -11), (x_ + .18, 13.7, 15), (x_ - .18, 13.7, 15)], f_, .5, 9)
-ne = aufdruck("neon", MK, lambda u, v: Vector(((u - .5) * .30, .545, .33 + v * .30 * vh * .8)), 4, 4); qn = ne.data.materials[0].node_tree; bn = next(x for x in qn.nodes if x.type == "BSDF_PRINCIPLED"); bn.inputs["Emission Color"].default_value = (*lin("#ff2f7d"), 1); bn.inputs["Emission Strength"].default_value = 3.2; bn.inputs["Base Color"].default_value = (*lin("#ff2f7d"), 1); [qn.links.remove(l_) for l_ in list(qn.links) if l_.to_socket == bn.inputs["Base Color"]]
-w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.60, .66, .95, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .55; S.world = w
+# scena jak ujęcie „GIG” ze wzoru: kurtyna, promienie, złoty krąg z żarówkami; ciepłe tło = kontrast do czarnego ubrania
+flaeche("boden", [(-60, -60, -11.62), (60, -60, -11.62), (60, 14, -11.62), (-60, 14, -11.62)], "#8e2436", .35)
+for i in range(48): x_ = -36 + i * 1.5; flaeche("vorhang", [(x_, 14.6 + .9 * (i % 2), -12), (x_ + 1.5, 14.6 + .9 * ((i + 1) % 2), -12), (x_ + 1.5, 14.6 + .9 * ((i + 1) % 2), 40), (x_, 14.6 + .9 * (i % 2), 40)], "#e0452c", .7)
+CZ, CR = .9, 8.2
+for i in range(40): a0, a1 = 2 * PI * i / 40, 2 * PI * (i + 1) / 40; flaeche("strahl", [(0, 13.4, CZ), (CR * math.cos(a0), 13.4, CZ + CR * math.sin(a0)), (CR * math.cos((a0 + a1) / 2) , 13.4, CZ + CR * math.sin((a0 + a1) / 2)), (CR * math.cos(a1), 13.4, CZ + CR * math.sin(a1))], "#ffb52e" if i % 2 else "#ff7a1f", .7, .35)
+def koerper(o, farbe, rau, met=0, leucht=0):
+    q = bpy.data.materials.new("k"); q.use_nodes = True; b = next(x for x in q.node_tree.nodes if x.type == "BSDF_PRINCIPLED"); b.inputs["Base Color"].default_value = (*lin(farbe), 1); b.inputs["Roughness"].default_value = rau; b.inputs["Metallic"].default_value = met
+    if leucht: b.inputs["Emission Color"].default_value = (*lin(farbe), 1); b.inputs["Emission Strength"].default_value = leucht
+    o.data.materials.append(q); [c.objects.unlink(o) for c in list(o.users_collection)]; S.collection.objects.link(o)
+bpy.ops.mesh.primitive_torus_add(major_radius=CR, minor_radius=.55, major_segments=96, location=(0, 13.2, CZ), rotation=(PI / 2, 0, 0)); koerper(bpy.context.object, "#e0a21c", .3, .6)
+for i in range(30): a = 2 * PI * i / 30; bpy.ops.mesh.primitive_uv_sphere_add(radius=.33, segments=16, ring_count=8, location=(CR * math.cos(a), 12.6, CZ + CR * math.sin(a))); koerper(bpy.context.object, "#fff0c8", .3, 0, 5)
+w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.85, .88, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .55; S.world = w
 def licht(ort, ziel, gr, watt, farbe): l = bpy.data.objects.new("l", bpy.data.lights.new("l", "AREA")); l.data.size = gr; l.data.energy = watt; l.data.color = farbe; l.location = ort; l.rotation_euler = (Vector(ziel) - Vector(ort)).to_track_quat("-Z", "Y").to_euler(); S.collection.objects.link(l)
-licht((-9, -16, 8), (0, 0, 0), 7, 4000, (1, .95, .89)); licht((10, -13, 2), (0, 0, -.5), 9, 1500, (.93, .92, 1)); licht((0, -15, -6), (0, 0, .5), 8, 900, (1, .9, .84)); licht((-10, 9, 7), (0, 0, 1), 4, 1300, (1, .45, .80)); licht((10, 9, 6), (0, 0, 1), 4, 1500, (.45, .80, 1))
-S.view_settings.view_transform = "Khronos PBR Neutral"; S.render.engine = "CYCLES"; S.cycles.samples = 64; S.cycles.use_denoising = True; S.render.resolution_x, S.render.resolution_y = 1080, 1920
+licht((-9, -16, 8), (0, 0, 0), 7, 4000, (1, .95, .89)); licht((10, -13, 2), (0, 0, -.5), 9, 1500, (.93, .92, 1)); licht((0, -15, -6), (0, 0, .5), 8, 1500, (1, .94, .90)); licht((-10, 9, 7), (0, 0, 1), 4, 1500, (1, .80, .55)); licht((10, 9, 6), (0, 0, 1), 4, 1500, (1, .85, .65))
+S.view_settings.view_transform = "Khronos PBR Neutral"; S.render.engine = "CYCLES"; S.cycles.samples = 64 if "voll" in ARG else 32; S.cycles.use_denoising = True; S.render.resolution_x, S.render.resolution_y = (1080, 1920) if "voll" in ARG else (720, 1280)
 MIM = [k.name for k in nm["haut"].data.shape_keys.key_blocks][1:]; print("MIMIKA", MIM)
 # kadry jak we wzorze: 1 = ujęcie 1 (GIG), 2 = ujęcie 42 (zbliżenie), 3 = ujęcie 49 (cała postać), 4 = miasto na czapce
 for i, (loc, ziel, win, ke, bl, st_) in enumerate((((0, -24, -.6), (0, 0, -2.5), 36, {"grins": .85}, -.22, 0), ((-2.6, -13.5, .8), (0, 0, .15), 36, {"siu": .28, "froh": .25, "zu": .20}, -.17, 0), ((3.5, -31, .6), (0, 0, -3.9), 36, {"froh": .6}, -.17, 0), ((3.0, -17, 4.6), (0, 0, 1.6), 42, {}, .02, 1))):
