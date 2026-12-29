@@ -9,3 +9,8 @@ mkdir -p out/kulisse_b wynik; "$T/b/blender" -b --factory-startup -P tools/blend
 grep -E "^(MODELL|BILD|WEZLY|ZADUZO)|Error|assert|kulisse_b.*py\", line" wynik/blender.txt | cut -c1-600 | tail -40
 for n in $1; do cp "public/stadt/w14/$n.glb" wynik/ 2>/dev/null || true; done; cp out/kulisse_b/*14_*.png wynik/ 2>/dev/null || true
 ls -la wynik; ls wynik/*.glb >/dev/null; ! grep -q "^Error" wynik/blender.txt
+# za ciężkie sceny: bezstratne meshopt (bramka: węzły i trójkąty bez zmian, ≤ 6 MB)
+mkdir "$T/p"; cp tools/blender/welt_pack.mjs "$T/p/"
+for f in wynik/*.glb; do [ "$(stat -c%s "$f")" -le 6291456 ] && continue
+  [ -d "$T/p/node_modules" ] || (cd "$T/p"; npm init -y >/dev/null; npm i --no-audit --no-fund --silent @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 meshoptimizer@0.22)
+  node "$T/p/welt_pack.mjs" "$f" "$T/p/aus.glb" && mv "$T/p/aus.glb" "$f"; done
