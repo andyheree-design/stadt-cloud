@@ -1,8 +1,7 @@
 # E14: scenografie Montego jak w filmie-wzorze → public/stadt/w14/<nazwa>.glb (metry, y w górę, kamera od +z, Monte w 0,0,0). Tylko w chmurze: tools/job/kulisse_b.sh
 # blender -b -P tools/blender/kulisse_b.py -- "buehne14 laden14 [bild]"   (bild = po eksporcie klatki próbne z samego GLB)
-import time
+import os, sys, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathutils.bvhtree import BVHTree
-import kulisse_b_teile as T14
 from kulisse_b_teile import *
 
 # ───────── 1. scena z kręgiem żarówek ─────────

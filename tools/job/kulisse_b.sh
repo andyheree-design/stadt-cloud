@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # scenografie Montego (tools/blender/kulisse_b.py) w chmurze: Blender 5.3 → GLB + klatki próbne. Arg: „buehne14 laden14 bild”
-set -euo pipefail
+set -euo pipefail; export NEEDRESTART_SUSPEND=1
 sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxkbcommon0 libsm6 libgl1 libegl1 libgl1-mesa-dri libxrender1 libxfixes3 >/dev/null
 T=$(mktemp -d); mkdir "$T/b"; curl -sSL https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz | tar xJ -C "$T/b" --strip-components=1
 PY=$(ls "$T"/b/5.3/python/bin/python3* | head -1); "$PY" -m pip -q install pillow 2>/dev/null || { "$PY" -m ensurepip -q; "$PY" -m pip -q install pillow; }
