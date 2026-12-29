@@ -117,6 +117,9 @@ def pruefe(D, L, mod, cast):
     rt = max(({"k": k, "n": len(list(g))} for k, g in __import__("itertools").groupby(L, key=lambda q: (q["szene"]["ort"], q["szene"]["kadr"]))), key=lambda q: q["n"])
     if rt["n"] > 2: e.append(f"{rt['n']} ujęcia z rzędu z tym samym miejscem i kadrem {rt['k']}")
     if D.get("person"):   # odcinek „auf dem Kopf von X”: liczby z hitów wzoru (docs/NOWY-FORMAT/WZOR-KOPF.md)
+        pf = ROOT / f"folgen/personen/{D['person']['figur']}.json"; ps = json.loads(pf.read_text(encoding="utf-8")) if pf.exists() else {}
+        if len(ps.get("merkmale", [])) < 6 or not ps.get("quelle"): e.append(f"B-96: brak karty postaci folgen/personen/{D['person']['figur']}.json (min. 6 cech z prawdziwego kadru)")
+        if not ps.get("freigabe"): e.append("B-96: użytkownik nie zatwierdził jeszcze wyglądu postaci (pole „freigabe”: data)")
         O = [u for u in D["ujecia"] if u.get("orig") and "_" not in u["id"]]; txt = " ".join(u["text"] for u in D["ujecia"]).lower(); dl = L[-1]["e"] / FPS
         if len(O) < 7: e.append(f"B-94: tylko {len(O)} oryginalnych wypowiedzi (min. 7)")
         if len({u["orig"] for u in O[:-1]}) < len(O) - 1: e.append("B-94: ta sama wypowiedź dwa razy (wolno tylko powtórzyć pierwszą na końcu)")
