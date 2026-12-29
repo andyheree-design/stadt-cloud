@@ -1,8 +1,9 @@
 # klatki próbne (wewnątrz monte14.py): Monte z miastem na czapce, Cycles
 import glob; OB = os.path.join(os.path.dirname(HIER), "..", "out", "monte"); os.makedirs(OB, exist_ok=True); eigen = list(S.collection.objects)
 for o in eigen:
-    mt = o.data.materials[0]; mt.use_nodes = True; N, LN = mt.node_tree.nodes, mt.node_tree.links; b = next(q for q in N if q.type == "BSDF_PRINCIPLED"); a = N.new("ShaderNodeVertexColor"); a.layer_name = "Col"; LN.new(a.outputs[0], b.inputs["Base Color"]); t_ = o.name.split(".")[0]; b.inputs["Roughness"].default_value = {"haut": .48, "auge": .08, "zahn": .2, "emblem": .7}.get(t_, .85)
-    if t_ == "haut": b.inputs["Subsurface Weight"].default_value = .12; b.inputs["Subsurface Radius"].default_value = (.12, .04, .02)
+    mt = o.data.materials[0]; mt.use_nodes = True; N, LN = mt.node_tree.nodes, mt.node_tree.links; b = next(q for q in N if q.type == "BSDF_PRINCIPLED"); a = N.new("ShaderNodeVertexColor"); a.layer_name = "Col"; LN.new(a.outputs[0], b.inputs["Base Color"]); t_ = o.name.split(".")[0]; b.inputs["Roughness"].default_value = {"haut": .48, "auge": .08, "zahn": .2, "emblem": .7, "kette": .22, "haende": .5, "schuhe": .5}.get(t_, .85)
+    if t_ == "kette": b.inputs["Metallic"].default_value = .9
+    if t_ in ("haut", "haende"): b.inputs["Subsurface Weight"].default_value = .12; b.inputs["Subsurface Radius"].default_value = (.12, .04, .02)
 M = [Vector(((a_ - NULL) * 25).tolist()) for a_ in auge]; a = nm["auge"]; a.location = M[0]; b = a.copy(); S.collection.objects.link(b); b.location = M[1]; augen_ = [a, b]
 W12 = OUT; M12 = os.path.join(os.path.dirname(OUT), "m12"); VOR = {}
 def setze(n, x, y, z, s, r):
@@ -18,12 +19,13 @@ D0, R0 = S["denko"], S["promien"]; MY = (SY - NULL[1]) * 25; hs = sorted(os.path
 for rr, anz, vers in ((.86, 15, 0), (.56, 9, 4)):
     for i in range(anz): a = 2 * PI * (i + .5 * (vers > 0)) / anz; setze(hs[(i * 5 + vers) % len(hs)], R0 * rr * math.sin(a), MY - R0 * rr * math.cos(a), D0 - .015, .098 + .012 * ((i * 7) % 3), a)
 setze("turm", 0, MY, D0, .135, 0); [setze("baum", R0 * .72 * math.sin(a), MY - R0 * .72 * math.cos(a), D0, .09, a) for a in (2 * PI * (i + .25) / 11 for i in range(11))]
-for i, (x, y, z) in enumerate(S["schirm"]): setze(("schirm", "baum", "bus")[0 if i % 7 not in (3, 6) else 1 if i % 7 == 3 else 2], x, y, z, (.12, .09, .10)[0 if i % 7 not in (3, 6) else 1 if i % 7 == 3 else 2], i * .7)
-w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.32, .55, .95, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .85; S.world = w
+for i, (x, y, z) in enumerate(S["schirm"]): n_ = "bus" if i == 4 else "schirm"; setze(n_, x, y, z, .085 if n_ == "bus" else .30, 1.35 if n_ == "bus" else i * .7)
+bo = bpy.data.meshes.new("boden"); bo.from_pydata([(-60, -60, -11.62), (60, -60, -11.62), (60, 60, -11.62), (-60, 60, -11.62)], [], [[0, 1, 2, 3]]); bo_ = bpy.data.objects.new("boden", bo); S.collection.objects.link(bo_); bm_ = bpy.data.materials.new("boden"); bm_.use_nodes = True; next(q for q in bm_.node_tree.nodes if q.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (.95, .42, .12, 1); bo.materials.append(bm_)
+w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.98, .56, .20, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .85; S.world = w
 for e_, r_, c_ in ((3.9, (1.0, 0, -.55), (1, .91, .78)), (1.6, (1.2, 0, 2.4), (.7, .85, 1)), (1.5, (1.75, 0, .25), (1, .93, .86))): l = bpy.data.objects.new("l", bpy.data.lights.new("l", "SUN")); l.data.energy = e_; l.data.color = c_; l.data.angle = .06; l.rotation_euler = r_; S.collection.objects.link(l)
 S.view_settings.view_transform = "Khronos PBR Neutral"; S.render.engine = "CYCLES"; S.cycles.samples = 48; S.cycles.use_denoising = True; S.render.resolution_x, S.render.resolution_y = 540, 960
 MIM = [k.name for k in nm["haut"].data.shape_keys.key_blocks][1:]; print("MIMIKA", MIM)
-for i, (loc, ziel, win, ke, bl) in enumerate((((3.4, -15, 6.6), (0, 0, 1.0), 40, {"siu": .4}, .2), ((0, -17, 1.6), (0, 0, .35), 38, {"froh": .8}, .1), ((-8.5, -13, 3), (0, 0, .7), 38, {"boese": .7}, .1), ((3.0, -8.4, 7.6), (0, .6, 1.9), 48, {"zu": 0}, .26))):
+for i, (loc, ziel, win, ke, bl) in enumerate((((1.6, -30, 2.2), (0, 0, -3.3), 38, {"froh": 1}, .08), ((0, -19, .4), (0, 0, .1), 34, {}, 0), ((4.6, -14.5, 1.4), (0, 0, .4), 40, {"siu": .45}, .14), ((2.0, -11, 8.6), (0, .3, 2.0), 46, {}, .2))):
     for t in ("haut", "zahn", "schlund"):
         for k in MIM: nm[t].data.shape_keys.key_blocks[k].value = ke.get(k, 0)
     for q in augen_: q.rotation_euler = (-bl, 0, 0)

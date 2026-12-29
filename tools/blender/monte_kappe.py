@@ -5,7 +5,7 @@ for i in range(NK):
     a = 2 * PI * i / NK; d = Vector((math.sin(a), -math.cos(a), 0)); y0 = -.09 * math.cos(a) + SY; h = [BT.ray_cast(Vector((0, SY, zf(y0) + dz)) + d * .4, -d)[0] for dz in (0, .008, .016)]; r = max((q - Vector((0, SY, q.z))).length for q in h if q is not None); ring.append(r * 1.035 + .0045)
 ring = np.array(ring)
 for _ in range(6): ring = (np.roll(ring, 1) + 2 * ring + np.roll(ring, -1)) / 4
-HK = ztop + .007; PK, FK, KK = [], [], []; nz = 22; PR = [(0, 1.0), (.012, 1.012)] + [(t, (1 - t ** 9) ** (1 / 9) * (1.012 - .035 * t)) for t in np.linspace(.06, .9995, nz - 6)] + [(1.0, q) for q in (.36, .18, 0)]
+HK = ztop + .007; PK, FK, KK = [], [], []; nz = 22; PR = [(0, 1.0), (.012, 1.012)] + [(t, (1 - t ** 5) ** (1 / 5) * (1.012 - .03 * t)) for t in np.linspace(.06, .9995, nz - 6)] + [(1.0, q) for q in (.36, .18, 0)]
 for t, q in PR:
     for i in range(NK):
         a = 2 * PI * i / NK; r = ring[i] * q; x, y = r * math.sin(a), SY - r * math.cos(a); zb = zf(-.09 * math.cos(a) + SY); naht = min(abs(((a / PI * 3 + .0) % 1) - k) for k in (0, 1)); PK.append((x, y, zb + (HK - zb) * t)); KK.append(lin("#1b1c22") * (.62 if naht < .035 and q > .3 else 1.0) * (.75 if t < .02 else 1))
@@ -14,7 +14,7 @@ NB, MB, LB = 41, 12, .086; b0 = len(PK)  # daszek: góra i spód
 for seite in (0, 1):
     for i in range(NB):
         u = -1 + 2 * i / (NB - 1); a = u * 1.12; r = np.interp(a % (2 * PI), np.arange(NK + 1) * 2 * PI / NK, np.append(ring, ring[0])) * (.985); x0, y0 = r * math.sin(a), SY - r * math.cos(a); zb = zf(y0) + .004; lae = LB * (1 - abs(u) ** 2.6) ** .55
-        for j in range(MB): s_ = j / (MB - 1); x = x0 * (1 + .05 * s_ * (1 - u * u)); y = y0 - lae * s_; PK.append((x, y, zb - .0065 * s_ ** 1.6 - .021 * u * u * (.35 + .65 * s_) - seite * .0034 * (1 if j else 0) + .0028 * math.sin(PI * s_) * (1 - u * u))); KK.append(lin("#1b1c22" if not seite else "#121317") * (.6 if (j in (4, 7, 10)) and not seite else 1))
+        for j in range(MB): s_ = j / (MB - 1); x = x0 * (1 + .05 * s_ * (1 - u * u)); y = y0 - lae * s_; PK.append((x, y, zb - .0065 * s_ ** 1.6 - .030 * u * u * (.30 + .70 * s_) - seite * .0034 * (1 if j else 0) + .0028 * math.sin(PI * s_) * (1 - u * u))); KK.append(lin("#1b1c22" if not seite else "#121317") * (.6 if (j in (4, 7, 10)) and not seite else 1))
 for se in (0, 1): FK += [[b0 + se * NB * MB + i * MB + j, b0 + se * NB * MB + (i + 1) * MB + j, b0 + se * NB * MB + (i + 1) * MB + j + 1, b0 + se * NB * MB + i * MB + j + 1] for i in range(NB - 1) for j in range(MB - 1)]
 FK += [[b0 + i * MB + MB - 1, b0 + (i + 1) * MB + MB - 1, b0 + NB * MB + (i + 1) * MB + MB - 1, b0 + NB * MB + i * MB + MB - 1] for i in range(NB - 1)]
 netz("kappe", np.array(PK), FK, np.array(KK)); FRONT = min(p[1] for p in PK[:NK * 6]); print("KAPPE", "denko z", round(HK, 4), "promień", ring.min().round(4), ring.max().round(4), "przód", round(FRONT, 4))
@@ -23,7 +23,7 @@ KT = BVHTree.FromPolygons([Vector(p) for p in PK[:b0]], FK[:(len(PR) - 1) * NK])
 for q in tm.vertices: X_, Z_ = q.co.x * .040, zm + q.co.y * .040; h = KT.ray_cast(Vector((X_, -.5, Z_)), Vector((0, 1, 0)))[0]; PM.append((X_, (h.y if h else FRONT) - .0012 - max(0, q.co.z + .15) * .008, Z_))
 netz("emblem", np.array(PM), [list(p.vertices) for p in tm.polygons], np.tile(lin("#f4f4f2"), (len(PM), 1)), glatt=False)
 # bluza: od kołnierza (kr_) do ramion i klatki, fałdy, sznurki
-RI = [(0, .118, .066, .058, 0), (.10, .112, .080, .066, .004), (.28, .100, .118, .078, .008), (.55, .080, .168, .090, .012), (.8, .050, .204, .102, .014), (1, .005, .224, .110, .014), (1, -.05, .230, .114, .012), (1, -.12, .228, .114, .010), (1, -.20, .224, .112, .010)]; PH, KH = [], []; fr_ = [np.array(r_) for r_ in RI]; fine = [fr_[i] * (1 - t) + fr_[i + 1] * t for i in range(len(RI) - 1) for t in (0, .34, .67)] + [fr_[-1]]
+RI = [(0, .118, .066, .058, 0), (.18, .111, .076, .062, .004), (.5, .100, .093, .066, .006), (.85, .082, .104, .070, .008), (1, .055, .108, .072, .008), (1, .01, .110, .073, .008), (1, -.035, .110, .073, .008), (1, -.056, .106, .070, .008), (1, -.062, .100, .066, .008), (1, -.070, .096, .062, .008)]; PH, KH = [], []; fr_ = [np.array(r_) for r_ in RI]; fine = [fr_[i] * (1 - t) + fr_[i + 1] * t for i in range(len(RI) - 1) for t in (0, .34, .67)] + [fr_[-1]]
 for w_, z_, rx_, ry_, cy_ in fine:
     for i in range(NA):
         a = 2 * PI * i / NA; ca, sa = math.cos(a), math.sin(a); el = np.array([rx_ * math.copysign(abs(ca) ** .85, ca), cy_ + ry_ * math.copysign(abs(sa) ** .85, sa), z_]); q = kr_[i] * (1 - w_) + el * w_; q[2] = min(q[2], kr_[i][2]); f_ = noise.noise(Vector((q[0] * 26, q[1] * 26, q[2] * 9))) * .005 * min(1, w_ * 3) + noise.noise(Vector((q[0] * 60, q[1] * 60, q[2] * 22))) * .0018 * w_
@@ -37,4 +37,39 @@ for e in (-1, 1):
         for k in range(8): b_ = 2 * PI * k / 8; PS.append((x_ + r_ * math.cos(b_), y_ + r_ * math.sin(b_), z_)); KS.append(lin("#e9e7e0" if j < 14 else "#8d8f94"))
     FS += [[b1 + j * 8 + k, b1 + j * 8 + (k + 1) % 8, b1 + (j + 1) * 8 + (k + 1) % 8, b1 + (j + 1) * 8 + k] for j in range(16) for k in range(8)]
 netz("band", np.array(PS), FS, np.array(KS))
-S["schirm"] = [[float(c_) for c_ in (np.array(PK[b0 + i * MB + j]) - NULL) * 25] for i in (6, 11, 16, 20, 24, 29, 34) for j in (5, 9)]; S["denko"] = float((HK - NULL[2]) * 25); S["promien"] = float(ring.min() * 25); o_ = [o for o in S.collection.objects]; assert HK > ztop, "głowa przebija czapkę"
+# ── figurka: rękawy, dłonie, dresy, buty, łańcuszek
+class Netz:
+    def __init__(s): s.P, s.F, s.K = [], [], []
+    def rohr(s, pts, rad, col, n=16, kappen=True):
+        pts = [Vector(p) for p in pts]; b0 = len(s.P); up = Vector((.13, .9, .3)).normalized()
+        if kappen: pts = [pts[0]] + pts + [pts[-1]]; rad = [rad[0] * .02] + list(rad) + [rad[-1] * .02]; d0 = (pts[2] - pts[1]).normalized(); d1 = (pts[-2] - pts[-3]).normalized(); pts[0] = pts[0] - d0 * rad[1] * .75; pts[-1] = pts[-1] + d1 * rad[-2] * .75; pts.insert(1, pts[1] - d0 * rad[1] * .5); rad.insert(1, rad[1] * .74); pts.insert(-1, pts[-2] + d1 * rad[-2] * .5); rad.insert(-1, rad[-2] * .74)
+        for i, p in enumerate(pts):
+            t = (pts[min(len(pts) - 1, i + 1)] - pts[max(0, i - 1)]).normalized(); u = (up - t * up.dot(t)).normalized(); w = t.cross(u)
+            for k in range(n): a = 2 * PI * k / n; q = p + (u * math.cos(a) + w * math.sin(a)) * rad[i]; s.P.append(tuple(q)); s.K.append(lin(col(i, q) if callable(col) else col))
+        s.F += [[b0 + i * n + k, b0 + i * n + (k + 1) % n, b0 + (i + 1) * n + (k + 1) % n, b0 + (i + 1) * n + k] for i in range(len(pts) - 1) for k in range(n)]
+    def fertig(s, name): return netz(name, np.array(s.P), s.F, np.array(s.K))
+def bogen(p, seg=8):  # gładka krzywa przez punkty (Catmull-Rom)
+    p = [np.array(q, float) for q in p]; p = [2 * p[0] - p[1]] + p + [2 * p[-1] - p[-2]]; o = []
+    for i in range(1, len(p) - 2):
+        for k in range(seg): t = k / seg; a, b, c, d = p[i - 1:i + 3]; o.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return o + [p[-2]]
+AR, HD, HO, SC, KE = Netz(), Netz(), Netz(), Netz(), Netz(); HAUT = "#eab79c"
+def aermel(sch, ell, hand):
+    k = bogen([sch, ell, hand], 14); n_ = len(k); AR.rohr(k, [(.040 - .010 * i / n_) + .0022 * math.sin(i * 1.7) * (1 if i > 5 else .3) for i in range(n_)], "#202228", 20); AR.rohr([k[-3], k[-1]], [.0275, .0265], "#2b2d35", 20)
+def hand(c, auf, quer, vorn, zeig, seite):  # c = nadgarstek; auf = kierunek palców, quer = ku małemu palcowi, vorn = strona wewnętrzna
+    c, auf, quer, vorn = (np.array(q, float) for q in (c, auf, quer, vorn)); m_ = c + auf * .026; HD.rohr([c, c + auf * .010, c + auf * .024, c + auf * .040], [.0150, .0185, .0215, .0190], HAUT, 16)
+    for f in range(4):
+        b_ = c + auf * .042 + quer * (-.0165 + .0108 * f); L_ = (.030, .034, .031, .025)[f]
+        pts = [b_, b_ + auf * L_ * .5, b_ + auf * L_] if (f == 0 or not zeig) else [b_, b_ + auf * .012 + vorn * .010, b_ + auf * .002 + vorn * .021]
+        if not zeig: pts = [b_, b_ + auf * L_ * .5 + vorn * .004, b_ + auf * L_ * .85 + vorn * .013]
+        q = bogen(pts, 5); HD.rohr(q, [.0070 - .0009 * i / len(q) for i in range(len(q))], lambda i, p, f=f: "#3b4a54" if i in (5, 6) and f in (1, 2) else HAUT, 12)
+    d_ = c + auf * .018 - quer * .017; HD.rohr(bogen([d_, d_ - quer * .010 + auf * .012 + vorn * .006, d_ - quer * (.004 if zeig else .012) + auf * .026 + vorn * .014], 5), [.0078] * 11, HAUT, 12)
+aermel((-.088, .008, .078), (-.150, -.020, .030), (-.158, -.070, .092)); hand((-.158, -.071, .096), (.05, -.05, 1), (-1, 0, .05), (0, -1, -.05), True, -1)
+aermel((.088, .008, .078), (.150, .004, .010), (.150, -.040, -.038)); hand((.150, -.042, -.044), (-.05, -.30, -.95), (0, .95, -.3), (-1, 0, .05), False, 1)
+for e in (-1, 1): k = bogen([(e * .050, .008, -.045), (e * .054, .004, -.095), (e * .056, .006, -.142)], 10); HO.rohr(k, [.054 - .016 * i / len(k) + .0022 * math.sin(i * 1.3 + e) for i in range(len(k))], "#30333c", 20); HO.rohr([(e * .056, .006, -.143), (e * .056, .006, -.150)], [.037, .036], "#24262d", 20)
+for e in (-1, 1): SC.rohr([(e * .058, .030, -.166), (e * .058, .004, -.164), (e * .060, -.034, -.170), (e * .061, -.052, -.173)], [.027, .031, .027, .022], "#f3f3f0", 20); SC.rohr([(e * .058, .032, -.184), (e * .058, .004, -.184), (e * .060, -.036, -.184), (e * .061, -.056, -.184)], [.026, .031, .029, .023], "#c9ccd2", 20)
+UB = BVHTree.FromPolygons([Vector(p) for p in PH] + [Vector(p) for p in B], [[k * NA + i, k * NA + (i + 1) % NA, (k + 1) * NA + (i + 1) % NA, (k + 1) * NA + i] for k in range(len(fine) - 1) for i in range(NA)] + [[len(PH) + v_ for v_ in p.vertices] for p in me.polygons])
+kt = []
+for i in range(61): t = i / 60; x_ = -.056 + .112 * t; z_ = .045 + .075 * abs(2 * t - 1) ** 1.5; h = UB.ray_cast(Vector((x_, -.6, z_)), Vector((0, 1, 0)))[0]; kt.append((x_, (h.y if h else -.06) - .0032, z_))
+KE.rohr(kt, [.0017 + .0009 * (i % 2) for i in range(61)], "#d5d9de", 8); q = kt[30]; KE.rohr([(0, q[1] - .001, q[2] - .004), (0, q[1] - .002, q[2] - .024)], [.0095, .0095], "#dfe3e8", 6)
+hd_ = AR.fertig("aermel"); HD.fertig("haende"); HO.fertig("hosen"); SC.fertig("schuhe"); KE.fertig("kette"); S["schirm"] = [[float(c_) for c_ in (np.array(PK[b0 + i * MB + j]) - NULL) * 25] for i, j in ((9, 7), (14, 8), (26, 8), (31, 7), (20, 7))]; S["denko"] = float((HK - NULL[2]) * 25); S["promien"] = float(ring.min() * 25); o_ = [o for o in S.collection.objects]; assert HK > ztop, "głowa przebija czapkę"
