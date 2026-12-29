@@ -11,7 +11,7 @@ T, schlecht = [], []
 for n, (c, pre, u, f) in ORTE.items():
     p = R / f"out/klatki/Ort14Probe/Ort14Probe_{f}.png"
     if not p.exists(): print("brak klatki", p.name); continue
-    q = next(Z.glob(pre + "*.mp4")); v = cv2.VideoCapture(str(q)); d = v.get(7) / v.get(5); m = cv2.imread(str(p)); L = cv2.cvtColor(m, cv2.COLOR_BGR2LAB)[..., 0].astype(float); a, b = L.shape; stoff = np.median(L[int(.56 * a):int(.66 * a), int(.36 * b):int(.44 * b)]); bg = np.median(np.r_[L[int(.42 * a):int(.72 * a), int(.02 * b):int(.13 * b)].ravel(), L[int(.42 * a):int(.72 * a), int(.87 * b):int(.98 * b)].ravel()]); k = abs(bg - stoff); print(f"{n:10s} bluza {stoff:.0f}, tło {bg:.0f}, kontrast {k:.0f} {'OK' if k >= 35 else 'ZA MAŁO'}"); k >= 35 or schlecht.append(n)
+    q = next(Z.glob(pre + "*.mp4")); v = cv2.VideoCapture(str(q)); d = v.get(7) / v.get(5); m = cv2.imread(str(p)); L = cv2.cvtColor(m, cv2.COLOR_BGR2LAB)[..., 0].astype(float); a, b = L.shape; stoff = np.percentile(L[int(.60 * a):int(.86 * a), int(.42 * b):int(.58 * b)], 15); bg = np.median(np.r_[L[int(.42 * a):int(.72 * a), int(.02 * b):int(.13 * b)].ravel(), L[int(.42 * a):int(.72 * a), int(.87 * b):int(.98 * b)].ravel()]); k = abs(bg - stoff); print(f"{n:10s} bluza {stoff:.0f}, tło {bg:.0f}, kontrast {k:.0f} {'OK' if k >= 35 else 'ZA MAŁO'}"); k >= 35 or schlecht.append(n)
     T.append(np.vstack([pas(film(H / "tiktok-ref/ziel/video.mp4", sum(C[c]) / 2)), pas(film(q, d * u)), pas(m)]))
 if T: cv2.imwrite(str(R / "out/welt_vergleich.jpg"), np.hstack(T), [1, 85])
 sys.exit(bool(schlecht))
