@@ -9,5 +9,5 @@ mkdir -p out wynik; F=https://raw.githubusercontent.com/google/fonts/main/ofl; c
 grep -E "^(KAPPE|MIMIKA|MODELL|TEILE|WARGA|KLUCZE|SKORA|HELD|BILD)|Error|assert|line [0-9]+, in|Traceback" wynik/blender.txt | grep -v "gql\|login_man" | cut -c1-600 | tail -30
 test -s public/stadt/w14/monte.json
 mkdir "$T/p"; cp tools/blender/held_pack.mjs "$T/p/"; (cd "$T/p"; npm init -y >/dev/null; npm i --no-audit --no-fund --silent @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 meshoptimizer@0.22 sharp)
-for n in monte_kopf monte_koerper monte_glieder; do node "$T/p/held_pack.mjs" "public/stadt/w14/$n.glb" "wynik/$n.glb"; done
+for n in monte_kopf monte_haar monte_koerper monte_glieder; do node "$T/p/held_pack.mjs" "public/stadt/w14/$n.glb" "wynik/$n.glb"; done
 cp public/stadt/w14/monte.json wynik/; cp out/monte/monte?.png wynik/ 2>/dev/null || true; ls -la wynik

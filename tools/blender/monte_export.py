@@ -68,9 +68,9 @@ for s_, e in enumerate((-1, 1)):
 teil(nm["druck_bein"].data, lambda c: True, "bein0_druck", met(np.array(ROHRE["bein0"][0][0])))
 INFO.update({"augen": [film(met(a)) for a in auge], "hals": film(met((0, .012, .130))), "halsZ": [round(float(met((0, 0, z))[2]), 4) for z in (.098, .152)], "kappe": film(met((0, SY, float(zf(-.09))))), "denko": round(float(met((0, 0, HK))[2]), 4), "brauen": [film(met(B[KD.find((e * .037, -.12, BRZ))[1]])) for e in (-1, 1)], "schirm": [film(met(np.array(q) / 25 + NULL)) for q in S["schirm"]], "hueft": film(met((0, .006, -.055)))}); json.dump(INFO, open(os.path.join(W14, "monte.json"), "w"))
 def raus(datei, namen):
-    bpy.ops.object.select_all(action="DESELECT"); ob = [EX_[k] for k in namen]; [setattr(o.data, "name", k) for o, k in zip(ob, namen)]
+    bpy.ops.object.select_all(action="DESELECT"); ob = [EX_[k] for k in namen]; [setattr(o.data, "name", k) for o, k in zip(ob, namen)]; [o.data.uv_layers.remove(o.data.uv_layers[0]) for o, k in zip(ob, namen) if k != "haut" and "druck" not in k for _ in range(len(o.data.uv_layers))]
     for o, k in zip(ob, namen): o.name = k + "_"; o.select_set(True)
     bpy.context.view_layer.objects.active = ob[0]; p = os.path.join(W14, datei + ".glb"); bpy.ops.export_scene.gltf(filepath=p, export_format="GLB", use_selection=True, export_yup=True, export_vertex_color="ACTIVE", export_animations=False, export_morph=True, export_morph_normal=True); print("MODELL", datei, os.path.getsize(p) // 1024, "kB", len(namen), "części")
-kopf_ = ["haut", "zahn", "schlund", "haar", "haar_oben", "wimpern", "braue0", "braue1", "auge", "kappe", "knopf", "druck_kappe"]; rumpf_ = ["hoodie", "stoff", "band", "tasche", "kette", "druck_brust"]
-raus("monte_kopf", kopf_); raus("monte_koerper", rumpf_); raus("monte_glieder", [k for k in EX_ if k.startswith(("arm", "bein"))])
+kopf_ = ["haut", "zahn", "schlund", "auge", "kappe", "knopf", "druck_kappe"]; haar_ = ["haar", "haar_oben", "wimpern", "braue0", "braue1"]; rumpf_ = ["hoodie", "stoff", "band", "tasche", "kette", "druck_brust"]
+raus("monte_kopf", kopf_); raus("monte_haar", haar_); raus("monte_koerper", rumpf_); raus("monte_glieder", [k for k in EX_ if k.startswith(("arm", "bein"))])
 print("HELD", {k: v for k, v in INFO.items() if k not in ("arme", "beine")}, "naegel", INFO["arme"][0]["naegel"], INFO["arme"][1]["naegel"])
