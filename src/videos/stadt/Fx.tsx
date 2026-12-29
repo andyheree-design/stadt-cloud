@@ -12,11 +12,13 @@ export const Fx: React.FC<{ focus?: [number, number, number] | null; bokeh?: num
   const caOff = useMemo(() => new THREE.Vector2(ca, ca), [ca]);
   // Remotion woła advance() raz na klatkę, zanim kompozytor zdąży się zainicjalizować → pusta klatka.
   // Dorenderowujemy klatkę po zamontowaniu efektów (2× rAF), dopiero potem Remotion robi zrzut.
-  const frame = useCurrentFrame(); const advance = useThree((st) => st.advance);
+  const frame = useCurrentFrame(); const advance = useThree((st) => st.advance), gl = useThree((st) => st.gl);
   useEffect(() => {
-    const h = delayRender("fx frame"); const id = requestAnimationFrame(() => { advance(performance.now()); continueRender(h); }); // B-22: 1 dorender zamiast 2 (−1/3 kosztu klatki)
+    const h = delayRender("fx frame"); let id = requestAnimationFrame(() => { advance(performance.now());
+      // B-107: na prawdziwej karcie zrzut wyprzedzał rysowanie (pół klatki puste): readPixels czeka na kartę, 2× rAF na złożenie strony
+      const c = gl.getContext(); c.readPixels(0, 0, 1, 1, c.RGBA, c.UNSIGNED_BYTE, new Uint8Array(4)); id = requestAnimationFrame(() => { id = requestAnimationFrame(() => continueRender(h)); }); }); // B-22: 1 dorender zamiast 2 (−1/3 kosztu klatki)
     return () => { cancelAnimationFrame(id); continueRender(h); };
-  }, [frame, advance]);
+  }, [frame, advance, gl]);
   return (
     <EffectComposer multisampling={0}>
       {ao > 0 ? <N8AO aoRadius={aoRadius} intensity={ao} distanceFalloff={1} quality="high" halfRes /* B-22: AO w pół rozdzielczości, upsampling z głębią */ /> : <></>}

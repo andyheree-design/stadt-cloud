@@ -56,7 +56,7 @@ let smoothNow = false;
 export const canvasTex = (key0: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
   const key = (smoothNow ? "s:" : "") + key0;
   const hit = texCache.get(key); if (hit) return hit;
-  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d")!;
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", { willReadFrequently: true })!; // B-107: płótno w pamięci CPU; z karty graficznej tekstura bywała wysłana przed narysowaniem (czarna twarz)
   seed = hashKey(key); draw(g); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16;
   t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; texCache.set(key, t); return t;
 };

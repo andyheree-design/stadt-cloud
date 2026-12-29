@@ -5,7 +5,7 @@ python -X utf8 tools/gpu.py stop = skasuj wszystkie maszyny o nazwie stadt-*; py
 Klucz ~/.runpod_key (poza repo); działa TYLKO w /v2, GraphQL odpowiada 401."""
 import json, pathlib, subprocess, sys, time, urllib.error, urllib.request
 sys.stdout.reconfigure(encoding="utf-8", line_buffering=True); R = pathlib.Path(__file__).resolve().parent.parent; KEY = pathlib.Path.home().joinpath(".runpod_key").read_text().strip(); UA = {"User-Agent": "stadt-render/1.0"}
-WAHL = [("NVIDIA GeForce RTX 5090", "SECURE"), ("NVIDIA GeForce RTX 5090", "COMMUNITY")]
+WAHL = [("NVIDIA GeForce RTX 5090", "SECURE"), ("NVIDIA GeForce RTX 5090", "COMMUNITY"), ("NVIDIA GeForce RTX 4090", "SECURE")]
 def api(m, p, d=None):
     q = urllib.request.Request("https://api.runpod.io/v2/" + p, json.dumps(d).encode() if d else None, {**UA, "Content-Type": "application/json", "Authorization": "Bearer " + KEY}, method=m)
     try: t = urllib.request.urlopen(q, timeout=60).read(); return json.loads(t) if t else {}
@@ -53,7 +53,7 @@ def main(comp, a, b, aus, limit, P=3, C=4, CH=55):
         m = (time.time() - t0) / 60; print(f"FERTIG {m:.1f} min od zamówienia, ok. {m / 60 * preis:.2f} $")
     finally: weg(i)
     (T / "liste.txt").write_text("".join(f"file '{q.name}'\n" for q in sorted(T.glob("part_*.mp4")))); subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(T / "liste.txt"), "-c", "copy", str(aus)], check=True)
-    n = int(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", str(aus)], capture_output=True, text=True).stdout.strip().strip(",")); print("klatek", n); assert n == b - a + 1, f"brakuje klatek: {n} z {b - a + 1}"
+    n = int(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", str(aus)], capture_output=True, text=True).stdout.strip().strip(",")); print("klatek", n); assert n == b - a + 1, f"brakuje klatek: {n} z {b - a + 1}"; sys.exit(subprocess.run([sys.executable, "-X", "utf8", str(R / "tools/ausreisser.py"), str(aus)]).returncode)
 if sys.argv[1:2] == ["stop"]: [weg(p["id"]) for p in pods() if str(p.get("name", "")).startswith("stadt-")]
 elif sys.argv[1:2] == ["ile"]: print([(p["id"], p.get("name"), p.get("status")) for p in pods()], api("GET", "billing/pods").get("metadata", {}).get("totals"))
 else: main(*sys.argv[1:])

@@ -38,3 +38,10 @@ Arkusze stills pobierać przez `tools/folge.py` → `api()` (na laptopie nie ma 
 - `python -X utf8 tools/e14_ton.py` → prawdziwe czasy + `mix.wav` (lokalnie). Główna postać = Ben. Klip `frueher` wycięty na nowo.
 - Render: `python -X utf8 tools/render_warte.py E14Vorschau 20 out/e14_stumm.mp4 0 <klatka błysku>`, potem dołożyć `public/stadt/e14v/mix.wav`.
 - Całość: lektor 17,5 s + klipy ok. 38,6 s = ok. 56 s, do progu zarobku (>60 s) brakuje kilku sekund: dłuższe żarty obrazem (katastrofa, mieszkańcy).
+
+## Stan 29.12. wieczór
+- Ben: `tools/blender/ben14.py`, części `public/stadt/f12/ben_*`; podgląd wczytuje go przez `ladeModelle()` (B-105). Sprawdzić kolczyk z boku.
+- Świat Montego gotowy (Buxtehude + wnętrza); `buero14` kontrast 31, próg 35: rozjaśnić przed pełnym filmem.
+- Płatna karta: `python -X utf8 tools/gpu.py E14Vorschau 0 658 out/e14_gpu.mp4 3 3 4 55`; RTX 4090: 3,8 min, ok. 0,06 $. Zgoda: jedna maszyna na próbę, razem najwyżej 3 $.
+- B-107: 5 zepsutych klatek na karcie, poprawka w Fx.tsx/R6.tsx, strażnik `tools/ausreisser.py`.
+- Dalej: dokleić `public/stadt/e14v/mix.wav`, bramka, wysłać podgląd, czekać na ocenę.
