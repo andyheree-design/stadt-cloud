@@ -120,6 +120,8 @@ def pruefe(D, L, mod, cast):
         pf = ROOT / f"folgen/personen/{D['person']['figur']}.json"; ps = json.loads(pf.read_text(encoding="utf-8")) if pf.exists() else {}
         if len(ps.get("merkmale", [])) < 6 or not ps.get("quelle"): e.append(f"B-96: brak karty postaci folgen/personen/{D['person']['figur']}.json (min. 6 cech z prawdziwego kadru)")
         if len((D.get("ziel_vergleich") or {}).get("ujecia", [])) < 3: e.append("B-98: brak porównania z filmem-wzorem (tools/ziel.py <ep> obraz=nr_ujęcia, min. 3 pary)")
+        ohne = [u["id"] for u in D["ujecia"] if not u.get("wzor")]
+        if ohne: e.append(f"B-100: ujęcia bez odpowiednika we wzorze (pole „wzor”: nr ujęć filmu-celu): {ohne[:8]}")
         if not ps.get("freigabe"): e.append("B-96: użytkownik nie zatwierdził jeszcze wyglądu postaci (pole „freigabe”: data)")
         O = [u for u in D["ujecia"] if u.get("orig") and "_" not in u["id"]]; txt = " ".join(u["text"] for u in D["ujecia"]).lower(); dl = L[-1]["e"] / FPS
         if len(O) < 7: e.append(f"B-94: tylko {len(O)} oryginalnych wypowiedzi (min. 7)")
