@@ -7,7 +7,7 @@ def px(x, z):  # punkt widziany z przodu (x, z w układzie rzeźby) → piksel
 MMX, MMZ = TW / (2 * PI * .09) / 1000, TH / (Z1 - Z0) / 1000   # piksele na milimetr (poziomo, pionowo)
 RG = np.random.default_rng(3); bild_ = np.ones((TH, TW, 3), np.float32)
 def rausch(sig, amp): a = Image.fromarray((RG.random((TH // max(1, int(sig / 2)), TW // max(1, int(sig / 2)))) * 255).astype(np.uint8)).resize((TW, TH), Image.BICUBIC).filter(ImageFilter.GaussianBlur(sig * .6)); a = np.asarray(a, np.float32) / 255; a = (a - a.mean()) / (a.std() + 1e-6); return a * amp
-bild_ *= 1 + rausch(2, .022)[..., None] + rausch(7, .018)[..., None]; rot = np.clip(rausch(40, .020) + rausch(14, .010), -.04, .06); bild_[..., 1] *= 1 - rot; bild_[..., 2] *= 1 - rot * 1.1
+bild_ *= 1 + rausch(2, .030)[..., None] + rausch(6, .020)[..., None]; rot = np.clip(rausch(40, .020) + rausch(14, .010), -.04, .06); bild_[..., 1] *= 1 - rot; bild_[..., 2] *= 1 - rot * 1.1
 def lage(zeichne, farbe, k=1., weich=1.2):
     global bild_
     m = Image.new("L", (TW, TH), 0); zeichne(ImageDraw.Draw(m)); a = np.asarray(m.filter(ImageFilter.GaussianBlur(weich)), np.float32)[..., None] / 255 * k; bild_ = bild_ * (1 - a * (1 - np.array([int(farbe[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)))
@@ -43,18 +43,23 @@ lage(schlaefe, "#4a6b7c", .85, 1.0)
 FT = next(p for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", "C:/Windows/Fonts/georgiab.ttf") if os.path.exists(p)); sz = lambda th, z: ((.5 + th / (2 * PI)) * TW, (1 - (z - Z0) / (Z1 - Z0)) * TH)
 GF = ImageFont.truetype(os.path.join(os.environ.get("SCHRIFT", "C:/Windows/Fonts"), "UnifrakturCook-Bold.ttf") if os.environ.get("SCHRIFT") else FT, int(32 * MMZ))
 def frak(d, dick=0):  # „Stadt” gotykiem, przez całą szyję
-    x0, y0, x1, y1 = GF.getbbox("STADT", stroke_width=0); t_ = Image.new("L", (x1 - x0 + 80, y1 - y0 + 80), 0); ImageDraw.Draw(t_).text((40 - x0, 40 - y0), "STADT", fill=255, font=GF, stroke_width=int(2 + dick), stroke_fill=255); b_ = int(2.05 / (2 * PI) * TW); t_ = t_.resize((b_, int(29 * MMZ)), Image.LANCZOS); cx, cy = sz(0, .1395); d._image.paste(t_, (int(cx - b_ / 2), int(cy - t_.height / 2)))
+    x0, y0, x1, y1 = GF.getbbox("STADT", stroke_width=0); t_ = Image.new("L", (x1 - x0 + 80, y1 - y0 + 80), 0); ImageDraw.Draw(t_).text((40 - x0, 40 - y0), "STADT", fill=255, font=GF, stroke_width=int(2 + dick), stroke_fill=255); b_ = int(2.05 / (2 * PI) * TW); t_ = t_.resize((b_, int(29 * MMZ)), Image.LANCZOS); cx, cy = sz(0, .1335); d._image.paste(t_, (int(cx - b_ / 2), int(cy - t_.height / 2)))
 lage(lambda d: frak(d, 14), "#77706e", .5, 12); lage(frak, "#141a1e", .97, 1.0)
 def lorbeer(d):
     for e in (-1, 1):
         for i in range(17):
-            t = i / 16; th, z = e * (.10 + 1.25 * t), .094 + .036 * t ** 1.6; a_ = math.atan2(.9 * t ** .6 + .15, e)
+            t = i / 16; th, z = e * (.10 + 1.25 * t), .090 + .036 * t ** 1.6; a_ = math.atan2(.9 * t ** .6 + .15, e)
             for s in (-1, 1): x0, y0 = sz(th, z); b_ = a_ + s * .62 * e; l_ = 8.6 * MMZ; vx, vy = math.cos(b_) * l_, -math.sin(b_) * l_; d.polygon([(x0, y0), (x0 + vx * .5 - vy * .2, y0 + vy * .5 + vx * .2), (x0 + vx, y0 + vy), (x0 + vx * .5 + vy * .2, y0 + vy * .5 - vx * .2)], fill=255)
         d.line([sz(e * (.10 + 1.25 * t), .097 + .036 * t ** 1.6) for t in np.linspace(0, 1, 40)], fill=255, width=int(.8 * MMZ))
-lage(lorbeer, "#222b30", .92, 1.1); lage(lambda d: d.text(sz(0, .088), "XII · XXIX", fill=255, font=ImageFont.truetype(FT, int(6.5 * MMZ)), anchor="mm"), "#2a3338", .9, 1)
-hin = Image.new("L", (TW, TH), 0); d_ = ImageDraw.Draw(hin)   # tył szyi i boki: ornament
-for i in range(90): th = 1.02 + (2 * PI - 2.04) * RG.random(); z = RG.uniform(.09, .165); x0, y0 = sz(((th + PI) % (2 * PI)) - PI, z); r = RG.uniform(4, 9) * MMZ; d_.arc([x0 - r, y0 - r, x0 + r, y0 + r], RG.uniform(0, 180), RG.uniform(200, 360), fill=230, width=int(1.1 * MMZ)); d_.polygon([(x0, y0 - r * .5), (x0 + r * .35, y0), (x0, y0 + r * .5), (x0 - r * .2, y0)], fill=210)
-a = np.asarray(hin.filter(ImageFilter.GaussianBlur(1.1)), np.float32)[..., None] / 255; bild_ = bild_ * (1 - a * .8 * (1 - np.array([.16, .2, .23], np.float32)))
+lage(lorbeer, "#222b30", .92, 1.1); lage(lambda d: d.text(sz(0, .084), "XII · XXIX", fill=255, font=ImageFont.truetype(FT, int(6.5 * MMZ)), anchor="mm"), "#2a3338", .9, 1)
+GH = ImageFont.truetype(os.path.join(os.environ.get("SCHRIFT", ""), "UnifrakturCook-Bold.ttf"), int(17 * MMZ))
+for th, t_, z_ in ((1.85, "Buxtehude", .136), (-1.85, "Get on my lvl", .136), (1.8, "Loyalität", .110), (-1.8, "Familie", .110)):
+    lage(lambda d: d.text(sz(th, z_), t_, fill=255, font=GH, anchor="mm", stroke_width=2, stroke_fill=255), "#1c2429", .9, 1.0); lage(lambda d: d.text(sz(th, z_), t_, fill=255, font=GH, anchor="mm", stroke_width=18, stroke_fill=255), "#8a817d", .32, 12)
+def fleck(x, z, rx, rz, farbe, k):  # rumieniec: policzki, nos, uszy, broda
+    global bild_
+    cx, cy = px(x, z); yy, xx = np.mgrid[0:TH, 0:TW]; g = np.exp(-(((xx - cx) / (rx * 1000 * MMX)) ** 2 + ((yy - cy) / (rz * 1000 * MMZ)) ** 2))[..., None] * k; bild_ = bild_ * (1 - g * (1 - np.array([int(farbe[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)))
+for e in (-1, 1): fleck(e * .043, nzu + .006, .017, .014, "#ff9f8c", .42); fleck(e * .012, nzu + .004, .010, .009, "#ff9a86", .30)
+fleck(0, nzu + .008, .013, .010, "#ff9a86", .42); fleck(0, mz - .030, .018, .010, "#ffb09c", .30); [fleck(e * ex, ez + .002, .019, .011, "#d9998a", .42) for e in (-1, 1)]
 bild_ = np.clip(bild_, 0, 1); IMG = os.path.join(os.path.dirname(HIER), "..", "out", "monte", "haut_tex.png"); os.makedirs(os.path.dirname(IMG), exist_ok=True); Image.fromarray((bild_ * 255).astype(np.uint8)).save(IMG)
 u_ = kopf.data.uv_layers["UV"]; lo = np.empty(len(kopf.data.loops), int); kopf.data.loops.foreach_get("vertex_index", lo); pv = np.empty(len(kopf.data.vertices) * 3); kopf.data.vertices.foreach_get("co", pv); pv = pv.reshape(-1, 3) / 25 + NULL; U_, W_ = uvp(pv[:, 0], pv[:, 1], pv[:, 2]); u_.data.foreach_set("uv", np.c_[U_[lo], W_[lo]].ravel())
 uu = np.empty(len(lo) * 2); u_.data.foreach_get("uv", uu); uu = uu.reshape(-1, 2)

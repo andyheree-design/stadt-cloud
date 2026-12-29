@@ -18,11 +18,7 @@ for seite in (0, 1):
 for se in (0, 1): FK += [[b0 + se * NB * MB + i * MB + j, b0 + se * NB * MB + (i + 1) * MB + j, b0 + se * NB * MB + (i + 1) * MB + j + 1, b0 + se * NB * MB + i * MB + j + 1] for i in range(NB - 1) for j in range(MB - 1)]
 FK += [[b0 + i * MB + MB - 1, b0 + (i + 1) * MB + MB - 1, b0 + NB * MB + (i + 1) * MB + MB - 1, b0 + NB * MB + i * MB + MB - 1] for i in range(NB - 1)]
 netz("kappe", np.array(PK), FK, np.array(KK)); FRONT = min(p[1] for p in PK[:NK * 6]); print("KAPPE", "denko z", round(HK, 4), "promień", ring.min().round(4), ring.max().round(4), "przód", round(FRONT, 4))
-tc = bpy.data.curves.new("M", "FONT"); tc.body = "M"; tc.align_x = "CENTER"; tc.align_y = "CENTER"; tc.size = 1; tc.extrude = .12; tc.bevel_depth = .035; tc.offset = .035; tob = bpy.data.objects.new("M", tc); S.collection.objects.link(tob); bpy.context.view_layer.update(); tm = bpy.data.meshes.new_from_object(tob.evaluated_get(bpy.context.evaluated_depsgraph_get())); S.collection.objects.unlink(tob)
-KT = BVHTree.FromPolygons([Vector(p) for p in PK[:b0]], FK[:(len(PR) - 1) * NK]); zm = zf(-.09) + .40 * (HK - zf(-.09)); ME_ = .58 * (HK - zf(-.09)); PM = []
-for q in tm.vertices: X_, Z_ = q.co.x * ME_, zm + q.co.y * ME_; h = KT.ray_cast(Vector((X_, -.5, Z_)), Vector((0, 1, 0)))[0]; PM.append((X_, (h.y if h else FRONT) - .0012 - max(0, q.co.z + .15) * .008, Z_))
-PM = np.array(PM); assert np.ptp(PM[:, 1]) < .04 and PM[:, 2].max() < HK - .004, "B-97: emblemat wychodzi na denko czapki"
-netz("emblem", np.array(PM), [list(p.vertices) for p in tm.polygons], np.tile(lin("#f4f4f2"), (len(PM), 1)), glatt=False)
+KT = BVHTree.FromPolygons([Vector(p) for p in PK[:b0]], FK[:(len(PR) - 1) * NK])
 # bluza: od kołnierza (kr_) do ramion i klatki, fałdy, sznurki
 RI = [(0, .118, .066, .058, 0), (.18, .111, .076, .062, .004), (.5, .100, .093, .066, .006), (.85, .082, .104, .070, .008), (1, .055, .108, .072, .008), (1, .01, .110, .073, .008), (1, -.035, .110, .073, .008), (1, -.056, .106, .070, .008), (1, -.062, .100, .066, .008), (1, -.070, .096, .062, .008)]; PH, KH = [], []; fr_ = [np.array(r_) for r_ in RI]; fine = [fr_[i] * (1 - t) + fr_[i + 1] * t for i in range(len(RI) - 1) for t in (0, .34, .67)] + [fr_[-1]]
 for w_, z_, rx_, ry_, cy_ in fine:
@@ -35,7 +31,7 @@ for e in (-1, 1):
     b1 = len(PS)
     for j in range(17):
         z_ = .078 - .0062 * j; x_ = e * (.021 + .0004 * j + .001 * math.sin(j)); h = HT.ray_cast(Vector((x_, -.6, z_)), Vector((0, 1, 0)))[0]; y_ = (h.y if h else -.1) - .003; r_ = .0021 if j < 14 else .0030
-        for k in range(8): b_ = 2 * PI * k / 8; PS.append((x_ + r_ * math.cos(b_), y_ + r_ * math.sin(b_), z_)); KS.append(lin("#e9e7e0" if j < 14 else "#8d8f94"))
+        for k in range(8): b_ = 2 * PI * k / 8; PS.append((x_ + r_ * math.cos(b_), y_ + r_ * math.sin(b_), z_)); KS.append(lin("#0e0f13" if j < 14 else "#cfd3d8"))
     FS += [[b1 + j * 8 + k, b1 + j * 8 + (k + 1) % 8, b1 + (j + 1) * 8 + (k + 1) % 8, b1 + (j + 1) * 8 + k] for j in range(16) for k in range(8)]
 netz("band", np.array(PS), FS, np.array(KS))
 # ── figurka: rękawy, dłonie, dresy, buty, łańcuszek
@@ -55,8 +51,9 @@ def bogen(p, seg=8):  # gładka krzywa przez punkty (Catmull-Rom)
         for k in range(seg): t = k / seg; a, b, c, d = p[i - 1:i + 3]; o.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
     return o + [p[-2]]
 AR, HD, HO, SC, KE = Netz(), Netz(), Netz(), Netz(), Netz(); HAUT = "#eab79c"
+ROHRE = {}; ARMW, BEINW = 3.6, 3.3
 def aermel(sch, ell, hand):
-    k = bogen([sch, ell, hand], 14); n_ = len(k); AR.rohr(k, [(.038 - .009 * i / n_) + .0011 * math.sin(i * 1.1 + 1.3 * math.sin(i * .7)) * (1 if i > 5 else .3) for i in range(n_)], "#202228", 20); AR.rohr([k[-3], k[-1]], [.0275, .0265], "#2b2d35", 20)
+    k = bogen([sch, ell, hand], 14); n_ = len(k); ROHRE["arm" + ("0" if sch[0] < 0 else "1")] = (k, [(.038 - .009 * i / n_) + .0011 * math.sin(i * 1.1 + 1.3 * math.sin(i * .7)) * (1 if i > 5 else .3) for i in range(n_)]); AR.rohr(k, [(.038 - .009 * i / n_) + .0011 * math.sin(i * 1.1 + 1.3 * math.sin(i * .7)) * (1 if i > 5 else .3) for i in range(n_)], "#202228", 20); kd_ = [np.array(k[-5]) * (1 - t) + np.array(k[-1]) * t for t in np.linspace(0, 1, 7)]; AR.rohr(kd_, [.0290 + .0008 * (i % 2) - .0006 * i for i in range(7)], "#1a1b20", 40)
 def hand(c, auf, quer, vorn, zeig, seite):  # c = nadgarstek; auf = kierunek palców, quer = ku małemu palcowi, vorn = strona wewnętrzna
     c, auf, quer, vorn = (np.array(q, float) for q in (c, auf, quer, vorn)); m_ = c + auf * .026; HD.rohr([c, c + auf * .010, c + auf * .024, c + auf * .040], [.0150, .0185, .0215, .0190], HAUT, 16)
     for f in range(4):
@@ -67,8 +64,14 @@ def hand(c, auf, quer, vorn, zeig, seite):  # c = nadgarstek; auf = kierunek pal
     d_ = c + auf * .018 - quer * .017; HD.rohr(bogen([d_, d_ - quer * .010 + auf * .012 + vorn * .006, d_ - quer * (.004 if zeig else .012) + auf * .026 + vorn * .014], 5), [.0078] * 11, HAUT, 12)
 aermel((-.088, .008, .078), (-.150, -.020, .030), (-.158, -.070, .092)); hand((-.158, -.071, .096), (.05, -.05, 1), (-1, 0, .05), (0, -1, -.05), True, -1)
 aermel((.088, .008, .078), (.150, .004, .010), (.150, -.040, -.038)); hand((.150, -.042, -.044), (-.05, -.30, -.95), (0, .95, -.3), (-1, 0, .05), False, 1)
-for e in (-1, 1): k = bogen([(e * .050, .008, -.045), (e * .054, .004, -.095), (e * .056, .006, -.142)], 10); HO.rohr(k, [.054 - .016 * i / len(k) + .0014 * math.sin(i * .9 + e) for i in range(len(k))], "#30333c", 20); HO.rohr([(e * .056, .006, -.143), (e * .056, .006, -.150)], [.037, .036], "#24262d", 20)
+for e in (-1, 1): k = bogen([(e * .050, .008, -.045), (e * .054, .004, -.095), (e * .056, .006, -.142)], 10); ROHRE["bein" + ("0" if e < 0 else "1")] = (k, [.054 - .016 * i / len(k) + .0014 * math.sin(i * .9 + e) for i in range(len(k))]); HO.rohr(k, [.054 - .016 * i / len(k) + .0014 * math.sin(i * .9 + e) for i in range(len(k))], "#1c1d23", 20); HO.rohr([(e * .056, .006, -.143), (e * .056, .006, -.150)], [.037, .036], "#24262d", 20)
 for e in (-1, 1): SC.rohr([(e * .058, .030, -.166), (e * .058, .004, -.164), (e * .060, -.034, -.170), (e * .061, -.052, -.173)], [.027, .031, .027, .022], "#f3f3f0", 20); SC.rohr([(e * .058, .032, -.184), (e * .058, .004, -.184), (e * .060, -.036, -.184), (e * .061, -.056, -.184)], [.026, .031, .029, .023], "#c9ccd2", 20)
+TP = Netz(); TB = []   # kieszeń kangurka: płat nad brzuchem z obszytą krawędzią
+HT0 = BVHTree.FromPolygons([Vector(p) for p in PH], [[k * NA + i, k * NA + (i + 1) % NA, (k + 1) * NA + (i + 1) % NA, (k + 1) * NA + i] for k in range(len(fine) - 1) for i in range(NA)])
+def tk(u, v): z = -.066 + .040 * v; b_ = .066 - .026 * max(0, v - .25) / .75; x = (2 * u - 1) * b_; h = HT0.ray_cast(Vector((x, -.6, z)), Vector((0, 1, 0)))[0]; return (x, (h.y if h else -.06) - (.0030 if 0 < u < 1 and v < 1 else .0002), z)
+for j in range(13):
+    for i in range(29): TP.P.append(tk(i / 28, j / 12)); TP.K.append(lin("#26282f") if (i in (1, 2, 26, 27) or j in (11,)) else lin("#202228"))
+TP.F = [[j * 29 + i, j * 29 + i + 1, (j + 1) * 29 + i + 1, (j + 1) * 29 + i] for j in range(12) for i in range(28)]; TP.fertig("tasche")
 UB = BVHTree.FromPolygons([Vector(p) for p in PH] + [Vector(p) for p in B], [[k * NA + i, k * NA + (i + 1) % NA, (k + 1) * NA + (i + 1) % NA, (k + 1) * NA + i] for k in range(len(fine) - 1) for i in range(NA)] + [[len(PH) + v_ for v_ in p.vertices] for p in me.polygons])
 kt = []
 for i in range(61): t = i / 60; x_ = -.056 + .112 * t; z_ = .045 + .075 * abs(2 * t - 1) ** 1.5; h = UB.ray_cast(Vector((x_, -.6, z_)), Vector((0, 1, 0)))[0]; kt.append((x_, (h.y if h else -.06) - .0032, z_))
