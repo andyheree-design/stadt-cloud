@@ -20,6 +20,7 @@ import { FOLGEN } from "../src/videos/stadt/folgen";
 import { StadtE13, STADT_E13_FRAMES } from "../src/videos/stadt/StadtE13";
 import { MODELLE } from "../src/videos/stadt/Modelle";
 import { RIESE_PROBE } from "../src/videos/stadt/Riese13";
+import { Held14Probe, HELD14_PROBE_FRAMES } from "../src/videos/stadt/Held14Probe";
 import { VERGLEICH } from "../src/videos/stadt/Vergleich12";
 import { StadtE07, STADT_E07_FRAMES } from "../src/videos/stadt/StadtE07";
 import { StadtAvatar } from "../src/videos/stadt/Avatar";
@@ -44,6 +45,7 @@ export const RemotionRoot: React.FC = () => (
       {MODELLE.map((c, i) => <Composition key={i} id={"Modelle" + (i + 1)} component={c} durationInFrames={1} fps={60} width={1080} height={1920} />)}
       {RIESE_PROBE.map((c, i) => <Composition key={i} id={"Riese" + (i + 1)} component={c} durationInFrames={1} fps={60} width={1080} height={1920} />)}
       {VERGLEICH.map((c, i) => <Composition key={i} id={"Vergleich" + (i + 1)} component={c} durationInFrames={1} fps={60} width={1080} height={1920} />)}
+    <Composition id="Held14Probe" component={Held14Probe} durationInFrames={HELD14_PROBE_FRAMES} fps={60} width={1080} height={1920} />
     <Composition id="StadtE11" component={StadtE11} durationInFrames={STADT_E11_FRAMES} fps={60} width={1080} height={1920} />
     {Object.entries(FOLGEN).map(([ep, TL]) => <Composition key={ep} id={"Stadt" + ep[0].toUpperCase() + ep.slice(1)} component={Folge as any} defaultProps={{ TL }} durationInFrames={TL.frames} fps={60} width={1080} height={1920} />)}
     <Composition id="StadtE13" component={StadtE13} durationInFrames={STADT_E13_FRAMES} fps={60} width={1080} height={1920} />
