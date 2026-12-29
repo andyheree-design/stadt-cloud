@@ -22,7 +22,7 @@ def stich(pts, f=NT, q=.011, an=.055, aus=.035):  # szew z pojedynczych ściegó
     s = 0
     while s + an <= L[-1] + 1e-6: rl([bei(s), bei(s + an)], q, f, k=4); s += an + aus
 def text(t, h, p, r=(0, 0, 0), f=W, m="papier", dick=.03, font="Anton-Regular.ttf"):  # napis z brył, środek w p
-    c = bpy.data.curves.new("txt", "FONT"); c.body = t; c.size = h * S; c.extrude = dick * S / 2; c.bevel_depth = .006 * S; c.bevel_resolution = 1; c.resolution_u = 3; c.align_x, c.align_y = "CENTER", "CENTER"; q = os.path.join(os.environ.get("SCHRIFT", ""), font)
+    c = bpy.data.curves.new("txt", "FONT"); c.body = t; c.size = h * S; c.extrude = dick * S / 2; c.bevel_depth = min(.006, h * .012) * S; c.space_character = 1.12; c.bevel_resolution = 1; c.resolution_u = 3; c.align_x, c.align_y = "CENTER", "CENTER"; q = os.path.join(os.environ.get("SCHRIFT", ""), font)
     if os.path.exists(q): c.font = bpy.data.fonts.load(q, check_existing=True)
     else: print("BRAK czcionki", q)
     o = bpy.data.objects.new("txt", c); bpy.context.collection.objects.link(o); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bm = bmesh.new(); bm.from_mesh(me); bpy.data.objects.remove(o); assert len(bm.faces) > 20, "pusty napis " + t; return neu(bm, m, f, v(p), r, winkel=35)
@@ -51,7 +51,7 @@ def ben_torso():
         zipper([(e * .775, -.385, Z + .040), (e * .535, -.090, Z + .040)], breit=.036); schieber((e * .56, -.12, Z + .045), .09, e * .62)
     # naszywki: tarcza „BEN”, okrągła z miastem, mała metka
     SCH = [(-.17, .17), (.17, .17), (.18, -.02), (.12, -.13), (0, -.20), (-.12, -.13), (-.18, -.02)]
-    with mit(v((.50, .09, Z + .002))): pf([(x * 1.14, y * 1.13) for x, y in SCH], .035, W); pf(SCH, .05, SW); text("BEN", .165, (0, .035, .058), f=GB); [box(.045 * S, .05 * S * (1 + i % 2), .012 * S, W, v(((i - 1.5) * .055, -.075 + .012 * (i % 2), .056)), m="papier", rad=0) for i in range(4)]
+    with mit(v((.50, .09, Z + .002))): pf([(x * 1.14, y * 1.13) for x, y in SCH], .035, W); pf(SCH, .05, SW); text("BEN", .19, (0, .045, .058), f=GB, dick=.02); [box(.045 * S, .05 * S * (1 + i % 2), .012 * S, W, v(((i - 1.5) * .055, -.075 + .012 * (i % 2), .056)), m="papier", rad=0) for i in range(4)]
     with mit(v((-.50, .10, Z + .002))):
         zyl(.185 * S, .036 * S, W, v((0, 0, .015)), (PI / 2, 0, 0), m="stoff", n=36); zyl(.165 * S, .046 * S, "#2f8fe6", v((0, 0, .018)), (PI / 2, 0, 0), m="stoff", n=36); [box(w * S, hh * S, .014 * S, f, v((x, -.10 + hh / 2, .046)), m="papier", rad=.001, seg=1) for x, w, hh, f in ((-.095, .05, .11, W), (-.04, .05, .19, GB), (.018, .05, .14, W), (.075, .055, .10, "#ff4a4a"))]; ball(.030 * S, "#fff1a8", v((.085, .075, .046)), m="papier", s=(1, 1, .3), sub=2)
     rf(.13, .085, .03, .01, GB, p=(.80, -.875, Z + .035)); text("STADT", .055, (.80, -.875, Z + .056), f=SW, dick=.01)
@@ -94,19 +94,20 @@ def ben_bein_o():
     n = len(M.TEILE); platte([(-.25, .22), (.25, .22), (.25, -.17), (0, -.27), (-.25, -.17)], .034, "hose", (0, -.40, -.452), (0, PI, 0), k=1.08); stich([(-.22, -.21, -.492), (-.22, -.555, -.492), (0, -.64, -.492), (.22, -.555, -.492), (.22, -.21, -.492), (-.22, -.21, -.492)], NT, .010); stich([(-.2, -.36, -.492), (0, -.44, -.494), (.2, -.36, -.492)], NT, .010); rf(.09, .06, .02, .008, "#e8202a", p=(.225, -.30, -.496)); [niete((e * .235, -.195, -.490)) for e in (-1, 1)]
     for i in range(3): rl([(-.33, -.12 - i * .055, .458), (-.18, -.17 - i * .05, .476), (-.08, -.16 - i * .06, .478)], .012, "#6f97d0", "stoff", 5)  # przetarcia
 def ben_bein_u():
-    rb(.9, .98, .9, .19, "hose", (0, -.24, 0), falt=lambda x, y, z: hosenfalt(x, y - .6, z) * (1.9 if y < -.2 else 1.0), n=20); Z = .458
-    for d in (-.024, .024): stich([(.462, .18, d), (.466, -.1, d), (.462, -.45, d)], NT)
+    rb(.9, .78, .9, .19, "hose", (0, -.14, 0), falt=lambda x, y, z: hosenfalt(x, y - .6, z) * (1.9 if y < -.1 else 1.0), n=20); Z = .458
+    for d in (-.024, .024): stich([(.462, .18, d), (.466, -.1, d), (.462, -.30, d)], NT)
     pf([(-.23, .075), (-.10, .10), (.08, .085), (.22, .10), (.25, -.02), (.19, -.10), (.02, -.085), (-.13, -.11), (-.25, -.05)], .012, "#f0bd98", "papier", (-.02, .05, Z - .002)); [rl([(-.25 + .02 * sin(i * 2.3), .125 - i * .030, Z + .010), (-.02, .118 - i * .030 + .010 * sin(i * 1.7), Z + .024), (.215 + .02 * sin(i * 1.3), .128 - i * .030, Z + .010)], .0085, "#dbe8f8", "papier", 4) for i in range(6)]; [rl([(x, y, Z + .008), (x + .02 * sin(x * 40), y + e * .055, Z + .018)], .007, "#cfe0f5", "papier", 4) for e, y0 in ((1, .135), (-1, -.045)) for i in range(9) for x, y in [(-.23 + i * .055, y0)]]  # dziura na kolanie
-    rb(1.0, .25, 1.0, .07, "hose", (0, -.555, 0), k=1.0, n=10, falt=lambda x, y, z: .012 * sin(math.atan2(z, x) * 6)); FARBE_(len(M.TEILE) - 1, HELL); ring(1.0, 1.0, -.445, .035, "#c9dcf4"); ring(1.0, 1.0, -.665, .03, "#c9dcf4"); y = -.50; stich([(-.44, y, .512), (.44, y, .512)], NT); stich([(.44, y, -.512), (-.44, y, -.512)], NT); [stich([(e * .512, y, -.42), (e * .512, y, .42)], NT) for e in (-1, 1)]; rf(.03, .27, .13, .012, W, p=(.505, -.555, 0))
+    rf(.955, .20, .955, .06, HELL, "stoff", (0, -.415, 0), n=10, falt=lambda x, y, z: .010 * sin(math.atan2(z, x) * 6)); [ring(.955, .955, y, .026, "#dfeafb") for y in (-.325, -.505)]; y = -.375  # wywinięcie: jasna lewa strona dżinsu, but zostaje widoczny
+    stich([(-.42, y, .490), (.42, y, .490)], NT); stich([(.42, y, -.490), (-.42, y, -.490)], NT); [stich([(e * .490, y, -.40), (e * .490, y, .40)], NT) for e in (-1, 1)]; rf(.03, .21, .12, .012, W, p=(.482, -.415, 0))
 def ben_sitz():
-    rb(.9, .9, 1.7, .24, "hose", (0, -.48, .42), falt=hosenfalt, n=18); rb(.84, 1.2, .84, .2, "hose", (0, -1.18, .92), falt=hosenfalt, n=16); n = len(M.TEILE); rb(.95, .24, .95, .07, "hose", (0, -1.68, .92), n=8); FARBE_(n, HELL); [stich([(.462, -.30 + d, -.3), (.462, -.30 + d, 1.05)], NT) for d in (-.024, .024)]; stich([(-.4, -1.62, 1.402), (.4, -1.62, 1.402)], NT)
+    rb(.9, .9, 1.7, .24, "hose", (0, -.48, .42), falt=hosenfalt, n=18); rb(.84, 1.2, .84, .2, "hose", (0, -1.18, .92), falt=hosenfalt, n=16); rf(.95, .24, .95, .07, HELL, "stoff", (0, -1.68, .92), n=8); [stich([(.462, -.30 + d, -.3), (.462, -.30 + d, 1.05)], NT) for d in (-.024, .024)]; stich([(-.4, -1.62, 1.402), (.4, -1.62, 1.402)], NT)
 
 # ───────── but ─────────
 def ben_schuh():
     kante = lambda y, k=.448, l=.638: [(math.copysign(abs(sin(t)) ** .75, sin(t)) * k, y, .1 + l * math.copysign(abs(cos(t)) ** .82, cos(t))) for t in [2 * PI * i / 56 for i in range(56)]]
-    loft(sohlenform(.0, .055, 1), SW, m="gummi"); loft(sohlenform(.055, .19, 1, .016), W, m="gummi"); rl(kante(.10, .452, .642), .020, "#e8202a", "gummi", 6, zu=True); rl(kante(.18, .446, .636), .013, "#d8d2c4", "gummi", 5, zu=True); [box(.84 * S, .022 * S, .034 * S, "#0c0d12", v((0, .003, -.47 + i * .080)), m="gummi", rad=0) for i in range(15)]; [box(.012 * S, .05 * S, .030 * S, "#cfc8b8", v((e * .462, .145, -.30 + i * .07)), m="gummi", rad=0) for e in (-1, 1) for i in range(9)]
+    loft(sohlenform(.0, .055, 1), SW, m="gummi"); loft(sohlenform(.055, .19, 1, .016), W, m="gummi"); rl(kante(.10, .452, .642), .020, "#e8202a", "gummi", 6, zu=True); rl(kante(.18, .446, .636), .013, "#d8d2c4", "gummi", 5, zu=True); [box(2 * .425 * max(0, 1 - min(1, abs((z - .1) / .62)) ** 2.44) ** .375 * S, .022 * S, .034 * S, "#0c0d12", v((0, .003, z)), m="gummi", rad=0) for z in [-.45 + i * .080 for i in range(14)]]; [box(.012 * S, .05 * S, .030 * S, "#cfc8b8", v((e * .462, .145, -.30 + i * .07)), m="gummi", rad=0) for e in (-1, 1) for i in range(9)]
     n = len(M.TEILE); rb(.84, .48, .84, .2, "schuh", (0, .38, -.1), n=12); B(.42, "schuh", (0, .17, .3), (.98, .62, 1.0), sub=4); B(.3, "schuh", (0, .36, .14), (1.1, .7, 1.2), sub=4); verschmelzen(n, .0068, 4)
-    a = len(M.TEILE); B(.405, "weiss", (0, .15, .37), (1.04, .52, .985), sub=4); rl([(sin(t) * .425, .20 + .185 * cos(t) ** 2, .30 + .075 * cos(t)) for t in [-1.45 + 2.9 * i / 24 for i in range(25)]], .017, "#c9c2b2", "gummi", 6); [ball(.012 * S, SW, v(((i - 1) * .085, .335 - .012 * abs(i - 1) - .035 * j, .50 + j * .070)), m="gummi", s=(1, .5, 1), sub=1) for i in range(3) for j in range(2)]  # biały nosek z dziurkami
+    a = len(M.TEILE); B(.36, "weiss", (0, .15, .465), (1.06, .50, .80), sub=4); [ball(.012 * S, SW, v(((i - 1) * .085, .325 - .012 * abs(i - 1) - .030 * j, .50 + j * .065)), m="gummi", s=(1, .5, 1), sub=1) for i in range(3) for j in range(2)]  # biały nosek z dziurkami
     T(.33, .072, "schuh", (0, .625, -.12), (PI / 2, 0, 0), k=.72, n=36, kk=10); rf(.42, .10, .50, .04, SW, p=(0, .54, .24), r=(.52, 0, 0), n=6); rf(.20, .09, .02, .008, W, p=(0, .715, .115), r=(-.35, 0, 0), n=3); text("BEN", .07, (0, .717, .130), (-.35, 0, 0), "#e8202a", dick=.01)
     for i in range(5):  # sznurowadła na krzyż, metalowe oczka
         y, z = .655 - i * .060, .045 + i * .098; e = 1 if i % 2 else -1
@@ -122,15 +123,16 @@ def ben_schuh():
 # ───────── fryzura: gęsta, zaczesana do góry i na bok, z pasmami w dwóch odcieniach ─────────
 def ben_haar():
     schale(.40, -.36, -.05, .055, True, 34)
-    for i in range(13): a = PI + (i - 6) / 6 * 1.95; strang(P_(a, .44, .50), P_(a, .80, .48), P_(a, .76, .16 + .05 * hsh(i, 1)), .135, .5, .18, .80 + .13 * hsh(i, 2))  # tył i boki, w dół
-    for i in range(10): a = PI + (i - 4.5) / 4.5 * 1.7; strang(P_(a, .30, .62), P_(a, .74, .78), P_(a + .12, .86, .60 + .10 * hsh(i, 3)), .165, .55, .12, .86 + .13 * hsh(i, 4))
-    for i in range(9): x = -.44 + i * .11; b = .10 * cos((x + .1) * 2.2); strang((x * .82, .54, .40), (x + .05, .98 + b, .80 - .05 * abs(i - 4) * .4), (x * 1.10 + .30, .96 + b + .05 * hsh(i, 5), .60 + .05 * hsh(i, 6)), .150, .62, .10, .98 + .14 * (i % 2))  # grzywka postawiona i przerzucona w bok
-    for i in range(8): x = -.40 + i * .115; strang((x * .8, .60, .14), (x + .04, 1.08 + .05 * hsh(i, 7), .36), (x + .34, 1.02 + .08 * hsh(i, 8), .22), .155, .60, .10, .94 + .15 * hsh(i, 9))
-    for i in range(7): x = -.36 + i * .12; strang((x * .8, .60, -.18), (x + .02, 1.02 + .05 * hsh(i, 10), -.06), (x + .30, .92 + .08 * hsh(i, 11), -.26), .155, .60, .10, .88 + .15 * hsh(i, 12))
-    for i, (x, z, k) in enumerate(((-.30, .52, 1.25), (-.05, .56, 1.30), (.18, .50, 1.22), (-.16, .30, 1.20), (.10, .26, 1.24))): strang((x, .64, z - .10), (x + .06, 1.03, z + .20), (x + .36, 1.04, z + .06), .060, .8, .08, k)  # jaśniejsze pasemka
+    for i in range(13): a = PI + (i - 6) / 6 * 1.90; strang(P_(a, .44, .52), P_(a, .74, .50), P_(a, .70, .20 + .05 * hsh(i, 1)), .130, .42, .18, .80 + .13 * hsh(i, 2))  # tył i boki leżą przy głowie
+    for i in range(11): a = PI + (i - 5) / 5 * 1.75; strang(P_(a, .28, .66), P_(a, .66, .86), P_(a + .14, .73, .50 + .08 * hsh(i, 3)), .160, .48, .12, .86 + .13 * hsh(i, 4))
+    for i in range(10): x = -.46 + i * .102; b = .17 * cos(x * 2.7); strang((x * .84, .56, .38), (x * 1.02 + .02, .90 + b, .80 - .22 * x * x), (x * 1.16 + .17 + .05 * hsh(i, 5), .84 + b + .10 * hsh(i, 6), .50 + .12 * hsh(i, 7)), .135, .62, .08, .96 + .15 * (i % 2))  # postawiona, nierówna grzywka
+    for i, (x, dx, y) in enumerate(((-.40, -.10, .30), (-.24, .08, .37), (-.04, .14, .40), (.22, .16, .36), (.42, .10, .28))): strang((x, .60, .46), (x + dx * .3, .80, .74), (x + dx, y, .655 - .30 * (x + dx) ** 2), .085, .55, .06, 1.02 + .10 * (i % 2))  # kosmyki na czoło
+    for i in range(8): x = -.40 + i * .115; strang((x * .8, .60, .14), (x * 1.05 + .02, 1.02 + .10 * cos(x * 2.6), .34), (x * 1.15 + .20, .92 + .14 * hsh(i, 8), .14), .155, .60, .10, .94 + .15 * hsh(i, 9))
+    for i in range(7): x = -.36 + i * .12; strang((x * .8, .60, -.18), (x * 1.05 + .02, .98 + .08 * cos(x * 2.6), -.08), (x * 1.15 + .16, .84 + .12 * hsh(i, 11), -.34), .155, .60, .10, .88 + .15 * hsh(i, 12))
+    for i, (x, z, k) in enumerate(((-.30, .52, 1.25), (-.05, .56, 1.30), (.18, .50, 1.22), (-.16, .30, 1.20), (.10, .26, 1.24))): strang((x, .64, z - .10), (x + .04, 1.02, z + .18), (x + .22, .98, z - .02), .060, .8, .08, k)  # jaśniejsze pasemka
     for e in (-1, 1): [strang(P_(e * (1.22 + i * .13), .60, .36), P_(e * (1.22 + i * .13), .70, .10), P_(e * (1.24 + i * .13), .655, -.10 - .05 * i), .075, .5, .2, .86 + .08 * i) for i in range(3)]  # baczki
 def ben_kopf():  # głowa z uszami, nosem, obojczykiem brody i kolczykiem
-    K.kopf(); n = len(M.TEILE); [B(.020, "haut", (q * .036, -.150, .655), (1.1, .7, .7), .42, sub=2) for q in (-1, 1)]; ball(.028 * S, "#f2f5fa", v((.735, -.155, .035)), m="chrom", s=(1, 1, .8), sub=2)
+    K.kopf(); n = len(M.TEILE); [B(.020, "haut", (q * .036, -.150, .655), (1.1, .7, .7), .42, sub=2) for q in (-1, 1)]; ball(.026 * S, "#f2f5fa", v((.672, -.150, .0)), m="chrom", s=(1, 1, .8), sub=2)
 NAMEN = [ben_torso, ben_oberarm, ben_unterarm, ben_uhr, ben_bein_o, ben_bein_u, ben_sitz, ben_schuh, ben_haar, ben_kopf]
 M.MOD.clear(); M.MOD.update({**{f.__name__: f for f in NAMEN}, "ben_hand0": lambda: hand_(.4), "ben_hand1": lambda: hand_(.07)}); M.OHNE_BODEN = True
 if __name__ == "__main__": M.alle()
