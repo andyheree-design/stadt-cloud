@@ -2,10 +2,10 @@
 BT = BVHTree.FromPolygons([Vector(p) for p in B], [list(p.vertices) for p in me.polygons]); NK = 192; SY = .012; ztop = float(B[:, 2].max()); zf = lambda y: .3085 - .014 * float(ss(np.array([y]), -.07, .07)[0])
 ring = []
 for i in range(NK):
-    a = 2 * PI * i / NK; d = Vector((math.sin(a), -math.cos(a), 0)); y0 = -.09 * math.cos(a) + SY; h = [BT.ray_cast(Vector((0, SY, zf(y0) + dz)) + d * .4, -d)[0] for dz in (0, .008, .016)]; r = max((q - Vector((0, SY, q.z))).length for q in h if q is not None); ring.append(r * 1.035 + .0045)
+    a = 2 * PI * i / NK; d = Vector((math.sin(a), -math.cos(a), 0)); y0 = -.09 * math.cos(a) + SY; h = [BT.ray_cast(Vector((0, SY, zf(y0) + dz)) + d * .4, -d)[0] for dz in (0, .008, .016)]; r = max((q - Vector((0, SY, q.z))).length for q in h if q is not None); ring.append(r * 1.012 + .0035)
 ring = np.array(ring)
 for _ in range(6): ring = (np.roll(ring, 1) + 2 * ring + np.roll(ring, -1)) / 4
-HK = ztop + .010; PK, FK, KK = [], [], []; nz = 22; PR = [(0, 1.0), (.012, 1.012)] + [(t, (1 - t ** 2.7) ** (1 / 2.5) * (1.014 - .01 * t)) for t in 1 - np.linspace(.94, 0, nz) ** 1.6]
+HK = ztop + .010; PK, FK, KK = [], [], []; nz = 22; PR = [(0, 1.0), (.012, 1.012)] + [(t, (1 - t ** 2.25) ** (1 / 2.25) * (1.010 - .05 * t)) for t in 1 - np.linspace(.94, 0, nz) ** 1.6]
 for t, q in PR:
     for i in range(NK):
         a = 2 * PI * i / NK; r = ring[i] * q; x, y = r * math.sin(a), SY - r * math.cos(a); zb = zf(-.09 * math.cos(a) + SY); naht = min(abs(((a / PI * 3 + .0) % 1) - k) for k in (0, 1)); PK.append((x, y, zb + (HK - zb) * t)); KK.append(lin("#1d1e24") * (.45 if naht < .02 else 2.6 if .03 < naht < .05 else 1.0) * (.75 if t < .02 else 1))
@@ -75,7 +75,12 @@ for e in (-1, 1):   # sznurowadła, język, pasek z boku
         SC.rohr(z_, [.0017] * 9, "#15161b", 8)
 for q, auf, vorn, r_ in NAG:   # paznokcie
     p = np.array(q[-1]); ri = p - np.array(q[-3]); ri = ri / np.linalg.norm(ri); r0 = -vorn - ri * float(np.dot(-vorn, ri)); r0 = r0 / np.linalg.norm(r0); HD.rohr([p + r0 * .0036 - ri * .003, p + r0 * .0034 + ri * .0036], [.0036, .0033], "#f6d8cb", 14)
-TP = Netz(); TB = []   # kieszeń kangurka: płat nad brzuchem z obszytą krawędzią
+KN = Netz(); KN.rohr([(0, SY, HK - .001), (0, SY, HK + .0015)], [.0055, .0045], "#24262d", 20)   # guzik i oczka wentylacyjne
+KB = BVHTree.FromPolygons([Vector(p) for p in PK[:b0]], FK[:(len(PR) - 1) * NK])
+for a in [2 * PI * (i + .5) / 6 for i in range(6)]:
+    d_ = Vector((math.sin(a), -math.cos(a), .55)).normalized(); h, n_ = KB.ray_cast(Vector((0, SY, HK - .055)) + d_ * .4, -d_)[:2]
+    if h: n_ = n_ if n_.dot(d_) > 0 else -n_; t_ = n_.cross(Vector((0, 0, 1))).normalized(); s_ = n_.cross(t_); KN.rohr([tuple(h + n_ * .0004 + (t_ * math.cos(w) + s_ * math.sin(w)) * .0028) for w in np.linspace(0, 2 * PI, 15)], [.0008] * 15, "#3a3d47", 8, False)
+KN.fertig("knopf"); TP = Netz(); TB = []   # kieszeń kangurka: płat nad brzuchem z obszytą krawędzią
 HT0 = BVHTree.FromPolygons([Vector(p) for p in PH], [[k * NA + i, k * NA + (i + 1) % NA, (k + 1) * NA + (i + 1) % NA, (k + 1) * NA + i] for k in range(len(fine) - 1) for i in range(NA)])
 def tk(u, v): z = -.068 + .032 * v; b_ = .066 - .026 * max(0, v - .25) / .75; x = (2 * u - 1) * b_; h = HT0.ray_cast(Vector((x, -.6, z)), Vector((0, 1, 0)))[0]; return (x, (h.y if h else -.06) - (.0030 if 0 < u < 1 and v < 1 else .0002), z)
 for j in range(13):
