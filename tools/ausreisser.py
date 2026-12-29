@@ -19,4 +19,19 @@ def serie(i):
     while a - 1 in g: a -= 1
     while b + 1 in g: b += 1
     return b - a + 1
-z = [i for i in sorted(g) if g[i] >= 20 and serie(i) <= 2 or g[i] > 1200]; print(f"klatek {len(F)}, zepsute: {[(i, g[i]) for i in z] or 'brak'}"); sys.exit(bool(z))
+# B-107 na GPU: pas powielony pięciokrotnie, czasem identycznie przez kilka
+# kolejnych klatek. Wtedy porównanie z sąsiadami nie znajduje środka serii.
+# Przy wysokości 96 jeden pas odpowiada 19,2 wiersza. Pomiń jednolite tła.
+step = round(H / 5)
+half = step // 2
+bands = set()
+for start in range(0,len(F),64):
+    x=F[start:start+64]
+    same=np.abs(x[:,step:]-x[:,:-step]).mean((1,2,3))
+    diff=np.abs(x[:,half:]-x[:,:-half]).mean((1,2,3))
+    for j in np.flatnonzero((same < 6) & (diff > 16)):
+        bands.add(start+int(j))
+z = [i for i in sorted(g) if g[i] >= 20 and serie(i) <= 2 or g[i] > 1200]
+for i in bands: g[i]=W*H
+z=sorted(set(z) | bands)
+print(f"klatek {len(F)}, zepsute: {[(i, g[i]) for i in z] or 'brak'}"); sys.exit(bool(z))
