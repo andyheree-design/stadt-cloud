@@ -11,6 +11,7 @@ def teil(m0, maske, name, ort):  # kopia siatki tylko z trójkątami, których �
 # ── głowa: klucze z monte14 + cztery tylko do mowy (auf, rund, breit, wach); powieki w mowie zostają w spoczynku
 def spitz(p): x, y, z = p.T; d = np.zeros_like(p); w = np.exp(-((x / .021) ** 2 + ((z - LIP) / .0125) ** 2)) * ss(-y, .088, .112); d[:, 1] = -.0048 * w; return d
 MEHR = {"auf": (lambda p: kiefer(p, 13) + oben(p, .0046) + ecken(p, -.0005, .0008), RUHE), "rund": (lambda p: kiefer(p, 2.5) + ecken(p, -.0085, 0) + spitz(p), RUHE), "breit": (lambda p: kiefer(p, 1) + oben(p, .0022) + ecken(p, .0070, .0030), RUHE), "wach": (lambda p: braue(p, .003, .0045), .12)}
+exec(next(z.strip() for z in open(os.path.join(HIER, "monte14.py"), encoding="utf-8") if z.strip().startswith("import json; w_ =")))   # form() czyta w_, q_, C_ w chwili wywołania, a monte_kappe je nadpisuje
 globals().pop("KA", None)   # KN i KA nadpisuje monte_kappe: glatt() liczy je od nowa
 haut = nimm("haut"); grund = np.empty(len(haut.data.vertices) * 3); nm["haut"].data.shape_keys.key_blocks["Basis"].data.foreach_get("co", grund); grund = grund.reshape(-1, 3) / 25 + NULL; KQ = KDTree(n); [KQ.insert(p, i) for i, p in enumerate(B + rand)]; KQ.balance(); wo = [KQ.find(p) for p in grund]; ZU = np.array([w[1] for w in wo]); assert max(w[2] for w in wo) < 1e-5, "eksport: wierzchołki głowy nie pasują"
 for k, (g, l_) in MEHR.items(): q = met(alles(ruhe(O) - lid(O, RUHE) + lid(O, l_) + glatt(g(O))) + rand)[ZU]; haut.shape_key_add(name=k).data.foreach_set("co", q.astype(np.float32).ravel())
