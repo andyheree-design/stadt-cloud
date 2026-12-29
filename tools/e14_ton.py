@@ -27,5 +27,5 @@ for _ in range(6):
     if abs(d) < .1: break
 o = np.pad(o, (0, n - len(o))); P = ROOT / "public/stadt/e14v"; P.mkdir(exist_ok=True); sf.write(P / "mix.wav", np.stack([o, o], 1), SR, subtype="PCM_16"); tp = 20 * np.log10(np.abs(resample_poly(o, 4, 1)).max())
 k = int(.05 * SR); env = np.array([np.sqrt(np.mean(o[i:i + k] ** 2)) for i in range(0, n - k, k)]); leise = max((len(s) for s in "".join("." if v < db(-45) else "#" for v in env).split("#")), default=0) * .05
-(P / "timeline.json").write_text(json.dumps(dict(fps=FPS, frames=N, audio=None, blitz=[shots[1]["s"]], lines=[dict(art=l["art"], key=l["key"], s=fr(l["at"]), e=fr(l["at"] + l["dauer"]), words=l["words"]) for l in L], shots=shots), ensure_ascii=False, indent=1), encoding="utf-8")
+(P / "timeline.json").write_text(json.dumps(dict(fps=FPS, frames=N, audio=None, ohne_ruf=True, blitz=[shots[1]["s"]], lines=[dict(art=l["art"], key=l["key"], s=fr(l["at"]), e=fr(l["at"] + l["dauer"]), words=l["words"]) for l in L], shots=shots), ensure_ascii=False, indent=1), encoding="utf-8")
 print(f"{N / FPS:.2f} s, {I(o):.1f} LUFS, szczyt {tp:.1f} dB, głos {lufs(vo[still > 0]) - lufs((mu + fx)[still > 0]):.0f} dB nad resztą, najdłuższa cisza {leise:.2f} s"); print([(q["id"], round((q["e"] - q["s"]) / 60, 2)) for q in shots]); assert abs(I(o) - F.ZIEL) < .4 and tp < -1.9 and leise < .4

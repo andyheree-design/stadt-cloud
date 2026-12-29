@@ -21,8 +21,8 @@ def stich(pts, f=NT, q=.011, an=.055, aus=.035):  # szew z pojedynczych ściegó
             if s <= L[i + 1] or i == len(P) - 2: return P[i].lerp(P[i + 1], max(0, min(1, (s - L[i]) / max(1e-6, L[i + 1] - L[i]))))
     s = 0
     while s + an <= L[-1] + 1e-6: rl([bei(s), bei(s + an)], q, f, k=4); s += an + aus
-def text(t, h, p, r=(0, 0, 0), f=W, m="papier", dick=.03, font="Anton-Regular.ttf"):  # napis z brył, środek w p
-    c = bpy.data.curves.new("txt", "FONT"); c.body = t; c.size = h * S; c.extrude = dick * S / 2; c.bevel_depth = min(.006, h * .012) * S; c.space_character = 1.12; c.bevel_resolution = 1; c.resolution_u = 3; c.align_x, c.align_y = "CENTER", "CENTER"; q = os.path.join(os.environ.get("SCHRIFT", ""), font)
+def text(t, h, p, r=(0, 0, 0), f=W, m="papier", dick=.03, font="Anton-Regular.ttf", weit=1.12, kante=.006):  # napis z brył, środek w p
+    c = bpy.data.curves.new("txt", "FONT"); c.body = t; c.size = h * S; c.extrude = dick * S / 2; c.bevel_depth = min(kante, h * .012) * S; c.space_character = weit; c.bevel_resolution = 1; c.resolution_u = 3; c.align_x, c.align_y = "CENTER", "CENTER"; q = os.path.join(os.environ.get("SCHRIFT", ""), font)
     if os.path.exists(q): c.font = bpy.data.fonts.load(q, check_existing=True)
     else: print("BRAK czcionki", q)
     o = bpy.data.objects.new("txt", c); bpy.context.collection.objects.link(o); bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bm = bmesh.new(); bm.from_mesh(me); bpy.data.objects.remove(o); assert len(bm.faces) > 20, "pusty napis " + t; return neu(bm, m, f, v(p), r, winkel=35)
@@ -51,7 +51,7 @@ def ben_torso():
         zipper([(e * .775, -.385, Z + .040), (e * .535, -.090, Z + .040)], breit=.036); schieber((e * .56, -.12, Z + .045), .09, e * .62)
     # naszywki: tarcza „BEN”, okrągła z miastem, mała metka
     SCH = [(-.17, .17), (.17, .17), (.18, -.02), (.12, -.13), (0, -.20), (-.12, -.13), (-.18, -.02)]
-    with mit(v((.50, .09, Z + .002))): pf([(x * 1.14, y * 1.13) for x, y in SCH], .035, W); pf(SCH, .05, SW); text("BEN", .19, (0, .045, .058), f=GB, dick=.02); [box(.045 * S, .05 * S * (1 + i % 2), .012 * S, W, v(((i - 1.5) * .055, -.075 + .012 * (i % 2), .056)), m="papier", rad=0) for i in range(4)]
+    with mit(v((.50, .09, Z + .002))): pf([(x * 1.14, y * 1.13) for x, y in SCH], .035, W); pf(SCH, .05, SW); text("BEN", .185, (.012, .050, .056), f=GB, dick=.010, weit=1.42, kante=.0008); [box(.045 * S, .05 * S * (1 + i % 2), .012 * S, W, v(((i - 1.5) * .055, -.075 + .012 * (i % 2), .056)), m="papier", rad=0) for i in range(4)]
     with mit(v((-.50, .10, Z + .002))):
         zyl(.185 * S, .036 * S, W, v((0, 0, .015)), (PI / 2, 0, 0), m="stoff", n=36); zyl(.165 * S, .046 * S, "#2f8fe6", v((0, 0, .018)), (PI / 2, 0, 0), m="stoff", n=36); [box(w * S, hh * S, .014 * S, f, v((x, -.10 + hh / 2, .046)), m="papier", rad=.001, seg=1) for x, w, hh, f in ((-.095, .05, .11, W), (-.04, .05, .19, GB), (.018, .05, .14, W), (.075, .055, .10, "#ff4a4a"))]; ball(.030 * S, "#fff1a8", v((.085, .075, .046)), m="papier", s=(1, 1, .3), sub=2)
     rf(.13, .085, .03, .01, GB, p=(.80, -.875, Z + .035)); text("STADT", .055, (.80, -.875, Z + .056), f=SW, dick=.01)
@@ -97,7 +97,7 @@ def ben_bein_u():
     rb(.9, .78, .9, .19, "hose", (0, -.14, 0), falt=lambda x, y, z: hosenfalt(x, y - .6, z) * (1.9 if y < -.1 else 1.0), n=20); Z = .458
     for d in (-.024, .024): stich([(.462, .18, d), (.466, -.1, d), (.462, -.30, d)], NT)
     pf([(-.23, .075), (-.10, .10), (.08, .085), (.22, .10), (.25, -.02), (.19, -.10), (.02, -.085), (-.13, -.11), (-.25, -.05)], .012, "#f0bd98", "papier", (-.02, .05, Z - .002)); [rl([(-.25 + .02 * sin(i * 2.3), .125 - i * .030, Z + .010), (-.02, .118 - i * .030 + .010 * sin(i * 1.7), Z + .024), (.215 + .02 * sin(i * 1.3), .128 - i * .030, Z + .010)], .0085, "#dbe8f8", "papier", 4) for i in range(6)]; [rl([(x, y, Z + .008), (x + .02 * sin(x * 40), y + e * .055, Z + .018)], .007, "#cfe0f5", "papier", 4) for e, y0 in ((1, .135), (-1, -.045)) for i in range(9) for x, y in [(-.23 + i * .055, y0)]]  # dziura na kolanie
-    rf(.955, .20, .955, .06, HELL, "stoff", (0, -.415, 0), n=10, falt=lambda x, y, z: .010 * sin(math.atan2(z, x) * 6)); [ring(.955, .955, y, .026, "#dfeafb") for y in (-.325, -.505)]; y = -.375  # wywinięcie: jasna lewa strona dżinsu, but zostaje widoczny
+    rf(.955, .20, .955, .06, HELL, "stoff", (0, -.415, 0), n=10, falt=lambda x, y, z: .010 * sin(math.atan2(z, x) * 6)); y = -.375  # wywinięcie: jasna lewa strona dżinsu, but zostaje widoczny
     stich([(-.42, y, .490), (.42, y, .490)], NT); stich([(.42, y, -.490), (-.42, y, -.490)], NT); [stich([(e * .490, y, -.40), (e * .490, y, .40)], NT) for e in (-1, 1)]; rf(.03, .21, .12, .012, W, p=(.482, -.415, 0))
 def ben_sitz():
     rb(.9, .9, 1.7, .24, "hose", (0, -.48, .42), falt=hosenfalt, n=18); rb(.84, 1.2, .84, .2, "hose", (0, -1.18, .92), falt=hosenfalt, n=16); rf(.95, .24, .95, .07, HELL, "stoff", (0, -1.68, .92), n=8); [stich([(.462, -.30 + d, -.3), (.462, -.30 + d, 1.05)], NT) for d in (-.024, .024)]; stich([(-.4, -1.62, 1.402), (.4, -1.62, 1.402)], NT)
@@ -132,7 +132,7 @@ def ben_haar():
     for i, (x, z, k) in enumerate(((-.30, .52, 1.25), (-.05, .56, 1.30), (.18, .50, 1.22), (-.16, .30, 1.20), (.10, .26, 1.24))): strang((x, .64, z - .10), (x + .04, 1.02, z + .18), (x + .22, .98, z - .02), .060, .8, .08, k)  # jaśniejsze pasemka
     for e in (-1, 1): [strang(P_(e * (1.22 + i * .13), .60, .36), P_(e * (1.22 + i * .13), .70, .10), P_(e * (1.24 + i * .13), .655, -.10 - .05 * i), .075, .5, .2, .86 + .08 * i) for i in range(3)]  # baczki
 def ben_kopf():  # głowa z uszami, nosem, obojczykiem brody i kolczykiem
-    K.kopf(); n = len(M.TEILE); [B(.020, "haut", (q * .036, -.150, .655), (1.1, .7, .7), .42, sub=2) for q in (-1, 1)]; ball(.026 * S, "#f2f5fa", v((.672, -.150, .0)), m="chrom", s=(1, 1, .8), sub=2)
+    K.kopf(); n = len(M.TEILE); [B(.020, "haut", (q * .036, -.150, .655), (1.1, .7, .7), .42, sub=2) for q in (-1, 1)]; ball(.026 * S, "#f2f5fa", v((.640, -.118, .035)), m="chrom", s=(1, 1, .8), sub=2)
 NAMEN = [ben_torso, ben_oberarm, ben_unterarm, ben_uhr, ben_bein_o, ben_bein_u, ben_sitz, ben_schuh, ben_haar, ben_kopf]
 M.MOD.clear(); M.MOD.update({**{f.__name__: f for f in NAMEN}, "ben_hand0": lambda: hand_(.4), "ben_hand1": lambda: hand_(.07)}); M.OHNE_BODEN = True
 if __name__ == "__main__": M.alle()
