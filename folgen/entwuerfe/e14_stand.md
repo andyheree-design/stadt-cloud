@@ -13,3 +13,10 @@ Potem: montaż ujęć → podgląd 10 s do użytkownika → ocena → pełny ren
 
 Kolejność teraz: 1) podobieństwo A kształt → B skóra, brwi → C ubranie; 2) komponent sceny (GLTFLoader + MeshoptDecoder) i 16 miejsc w silniku, jeden arkusz; 3) wybór klipów; 4) podgląd 10 s.
 Arkusze stills pobierać przez `tools/folge.py` → `api()` (na laptopie nie ma `gh`).
+
+## 29.12, ok. 20:00
+- Pomiar: neutralna twarz mieści się w granicach, poza wargami (+44/+23 %) i nosem (ok. 5 mm za krótki). Wielkie odchyłki z `monte_final` brały się z min (uśmiech), nie z kształtu.
+- Zmienione: `monte_form.json` (nos, wargi), `monte14.py` (uśmiech węższy, powieki .80, wargi, skóra cieplejsza, 2× więcej brwi), `monte_kappe.py` (daszek wygięty), `monte_export.py` („breit” o połowę mniejszy). Przebieg `gesicht_a` → `out/job/gesicht_a`, `out/gesicht_a.log`. Po akceptacji: `python -X utf8 tools/held.py`.
+- Miejsca w silniku: `src/videos/stadt/Ort14.tsx` (Ort14, Himmel14, Sonne14, KADRY14), próba `python -X utf8 tools/klatki.py Ort14Probe 0-22` → `out/klatki/Ort14Probe`.
+- Klipy: 10 ujęć M ma wav i `lippen` (39,7 s): wer_redet, frueher, braucht_man, sorten, auto, meerblick, toaster, brennt_nase, camper, oh_nein. Zgodność słów niesprawdzona.
+- UWAGA: `folgen/e14.json` ma jeszcze STARĄ historię; przepisać według `e14_wzor.md` przed montażem.

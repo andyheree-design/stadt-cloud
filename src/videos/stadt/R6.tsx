@@ -38,6 +38,7 @@ export type R6Pose = {
   tanz?: number;    // 0..1 taniec całym ciałem (Tanz12), takt = beat
   stil?: number;    // rodzaj kroku 0..7
   zug?: [number, number, number]; // różnica pozy sprzed 0,07 s: przedramiona i głowa ciągną się za ruchem
+  /** ręce prosto na boki, kąt w radianach (0 = wzdłuż ciała, 1,57 = poziomo) */ seit?: number;
   six7?: number;    // 0..1 gest „67” (dłonie przed sobą, na zmianę góra/dół)
 };
 
@@ -440,7 +441,7 @@ export const rig = (pose: R6Pose, t: number, buff = 0) => {
   const shake = (pose.shake ?? 0) * Math.sin(t * 55) * 0.05 + Math.sin(dph) * 0.12 * dance;
   const talk = (pose.talk ?? 0) * (Math.sin(t * 13) * 0.07 + Math.sin(t * 7.3) * 0.05);
   const up = pose.armsUp ?? 0;
-  let rArmX = -swing - up * 2.8, rArmZ = up * 0.25, lArmX = swing - up * 2.8, lArmZ = -up * 0.25;
+  let rArmX = -swing - up * 2.8, rArmZ = up * 0.25 + (pose.seit ?? 0), lArmX = swing - up * 2.8, lArmZ = -up * 0.25 - (pose.seit ?? 0);
   if (dance) { rArmX = rArmX * (1 - dance) - (1.6 + Math.sin(dph) * 1.2) * dance; lArmX = lArmX * (1 - dance) - (1.6 - Math.sin(dph) * 1.2) * dance; rArmZ += 0.3 * dance; lArmZ -= 0.3 * dance; }
   if (pose.point) { rArmX = rArmX * (1 - pose.point) - (1.5 + 0.2 * Math.max(0, Math.sin(t * 7.5)) ** 3) * pose.point; }
   if (pose.wave) { rArmX = rArmX * (1 - pose.wave) - 2.9 * pose.wave; rArmZ = rArmZ * (1 - pose.wave) + (0.35 + Math.sin(t * 12) * 0.35) * pose.wave; }
