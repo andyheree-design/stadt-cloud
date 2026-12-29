@@ -33,6 +33,10 @@ if FOLGE:
     if qf["roh"]: zle("B-90", "czasy szacowane, nie z nagrania: folge_ton.py stimme → folge.py plan → folge_ton.py mix")
     if qf["brak"]: zle("B-90", f"klocki zamiast modeli: {', '.join(qf['brak'])}")
 elif EPN >= 14: zle("B-90", f"brak folgen/{ep}.json: od E14 odcinki powstają na wspólnym silniku")
+if EPN >= 14:   # B-104: każde miejsce ma źródło w życiu osoby, nie w filmie-wzorze
+    import re as re104; r104 = pathlib.Path(__file__).resolve().parent.parent; f104, t104 = r104 / f"folgen/{ep}.json", r104 / f"src/videos/stadt/Stadt{E}.tsx"
+    w104 = json.loads(f104.read_text(encoding="utf-8")).get("welt", {}) if f104.exists() else {}; o104 = set(re104.findall(r'ort: "(\w+)"', t104.read_text(encoding="utf-8"))) if t104.exists() else set()
+    if o104 - set(w104): zle("B-104", f"miejsca bez źródła w życiu osoby (pole welt w folgen/{ep}.json): {sorted(o104 - set(w104))}")
 if EPN >= 14:   # B-102: główna postać to Ben, nie chłopak przepisany z filmu-wzoru
     q102 = pathlib.Path(__file__).resolve().parent.parent / f"src/videos/stadt/Stadt{E}.tsx"
     if q102.exists() and "CAST.ben" not in q102.read_text(encoding="utf-8"): zle("B-102", f"{q102.name}: główną postacią musi być Ben (CAST.ben)")
