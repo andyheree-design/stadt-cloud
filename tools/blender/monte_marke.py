@@ -24,13 +24,13 @@ AT = BVHTree.FromPolygons([Vector(p) for p in AR.P], AR.F); OT_ = BVHTree.FromPo
 def vorn(baum, cx, cz, br, ho, ab=.0012):
     def f(u, v): x, z = cx + (u - .5) * br, cz + (v - .5) * ho; h = baum.ray_cast(Vector((x, -.6, z)), Vector((0, 1, 0)))[0]; return Vector((x, (h.y if h else -.06) - ab, z))
     return f
-vh = MK.height / MK.width; aufdruck("druck_brust", MK, vorn(HT, 0, -.012, .100, .100 * vh * .80)); kb = .046; kz = zf(-.09) + .45 * (HK - zf(-.09)); aufdruck("druck_kappe", MK, vorn(KT, 0, kz, kb, kb * vh * .92, .0010), faden=True)
+vh = MK.height / MK.width; aufdruck("druck_brust", MK, vorn(HT, 0, .009, .098, .074)); kb = .046; kz = zf(-.09) + .45 * (HK - zf(-.09)); aufdruck("druck_kappe", MK, vorn(KT, 0, kz, kb, kb * vh * .92, .0010), faden=True)
 def am_rohr(k, rad, a0, spann, t0, t1, ab=.0011, dreh=False):  # wzdłuż rękawa/nogawki: u = wzdłuż, v = wokół
-    k = [Vector(q) for q in k]; up = Vector((.13, .9, .3)).normalized()
+    k = [Vector(q) for q in k]; zi = Vector(a0).normalized()  # a0 = strona rękawa, na której leży napis
     def f(u, v):
-        s_ = (t0 + (t1 - t0) * u) * (len(k) - 1); i = min(len(k) - 2, int(s_)); g = s_ - i; p = k[i].lerp(k[i + 1], g); t = (k[min(len(k) - 1, i + 2)] - k[max(0, i - 1)]).normalized(); q = (up - t * up.dot(t)).normalized(); w = t.cross(q); a = a0 + (v - .5) * spann; r = rad[i] * (1 - g) + rad[i + 1] * g + ab; return p + (q * math.cos(a) + w * math.sin(a)) * r
+        s_ = (t0 + (t1 - t0) * u) * (len(k) - 1); i = min(len(k) - 2, int(s_)); g = s_ - i; p = k[i].lerp(k[i + 1], g); t = (k[min(len(k) - 1, i + 2)] - k[max(0, i - 1)]).normalized(); q = (zi - t * zi.dot(t)).normalized(); w = q.cross(t); a = (v - .5) * spann; r = rad[i] * (1 - g) + rad[i + 1] * g + ab; return p + (q * math.cos(a) + w * math.sin(a)) * r
     return f
 for nm_, (k, r) in ROHRE.items():
-    if nm_ == "arm1": aufdruck("druck_arm", zeile("GET ON MY LVL"), am_rohr(k, r, ARMW, 1.25, .16, .90), 90, 16)
-    if nm_ == "bein0": aufdruck("druck_bein", zeile("GET ON MY LVL"), am_rohr(k, r, BEINW, .85, .22, .95), 60, 14)
+    if nm_ == "arm1": aufdruck("druck_arm", zeile("GET ON MY LVL"), am_rohr(k, r, (.62, -.78, .15), .95, .14, .86, .0016), 90, 16)
+    if nm_ == "bein0": aufdruck("druck_bein", zeile("GET ON MY LVL"), am_rohr(k, r, (-.45, -.89, 0), .55, .30, .97, .0016), 60, 14)
 o_ = [o for o in S.collection.objects]

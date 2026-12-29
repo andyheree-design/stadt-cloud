@@ -26,8 +26,8 @@ lage(lambda d: linie(d, kurve((-.013, mz - .0145), (0, mz - .0175), (.013, mz - 
 def tupfen(d, n, fl, r0, r1):
     for _ in range(n):
         x, z = fl(); x_, y_ = px(x, z); r = (r0 + (r1 - r0) * RG.random()) * MMZ; d.ellipse([x_ - r, y_ - r, x_ + r, y_ + r], fill=int(120 + 135 * RG.random()))
-lage(lambda d: tupfen(d, 2600, lambda: (RG.normal(0, .026), RG.uniform(nzu - .008, ez + .012)), .10, .24), "#c99078", .24, .8); lage(lambda d: tupfen(d, 170, lambda: (RG.uniform(-.06, .06), RG.uniform(mz - .03, ez + .02)), .2, .5), "#b9745a", .38, 1.2)
-bartfl = lambda: next(q for q in iter(lambda: (RG.uniform(-.062, .062), RG.uniform(mz - .052, nzu - .003)), None) if q[1] < mz - .010 or abs(q[0]) > .032 or q[1] > mz + .010); lage(lambda d: tupfen(d, 5200, bartfl, .10, .20), "#8c6a52", .42, .7)
+lage(lambda d: tupfen(d, 1500, lambda: (RG.normal(0, .026), RG.uniform(nzu - .008, ez + .012)), .10, .24), "#d09a82", .15, .9); lage(lambda d: tupfen(d, 60, lambda: (RG.uniform(-.06, .06), RG.uniform(mz - .03, ez + .02)), .2, .5), "#b9745a", .38, 1.2)
+bartfl = lambda: next(q for q in iter(lambda: (RG.uniform(-.062, .062), RG.uniform(mz - .052, nzu - .003)), None) if q[1] < mz - .010 or abs(q[0]) > .032 or q[1] > mz + .010); lage(lambda d: tupfen(d, 5200, bartfl, .10, .20), "#9a7a62", .26, .8)
 for x, z, r in ((.055, .2505, .75), (.0217, .2326, .5), (-.030, .2230, .4), (.041, .2010, .45), (-.012, .1700, .4)): lage(lambda d: d.ellipse([px(x, z)[0] - r * MMZ, px(x, z)[1] - r * MMZ, px(x, z)[0] + r * MMZ, px(x, z)[1] + r * MMZ], fill=255), "#7a4634", .8, 1)
 # tatuaż-dłoń na policzku, pismo na skroni
 def hand_t(d):
@@ -43,14 +43,23 @@ lage(schlaefe, "#4a6b7c", .85, 1.0)
 FT = next(p for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", "C:/Windows/Fonts/georgiab.ttf") if os.path.exists(p)); sz = lambda th, z: ((.5 + th / (2 * PI)) * TW, (1 - (z - Z0) / (Z1 - Z0)) * TH)
 GF = ImageFont.truetype(os.path.join(os.environ.get("SCHRIFT", "C:/Windows/Fonts"), "UnifrakturCook-Bold.ttf") if os.environ.get("SCHRIFT") else FT, int(32 * MMZ))
 def frak(d, dick=0):  # „Stadt” gotykiem, przez całą szyję
-    x0, y0, x1, y1 = GF.getbbox("STADT", stroke_width=0); t_ = Image.new("L", (x1 - x0 + 80, y1 - y0 + 80), 0); ImageDraw.Draw(t_).text((40 - x0, 40 - y0), "STADT", fill=255, font=GF, stroke_width=int(2 + dick), stroke_fill=255); b_ = int(2.05 / (2 * PI) * TW); t_ = t_.resize((b_, int(29 * MMZ)), Image.LANCZOS); cx, cy = sz(0, .1335); d._image.paste(t_, (int(cx - b_ / 2), int(cy - t_.height / 2)))
+    x0, y0, x1, y1 = GF.getbbox("STADT", stroke_width=0); t_ = Image.new("L", (x1 - x0 + 80, y1 - y0 + 80), 0); ImageDraw.Draw(t_).text((40 - x0, 40 - y0), "STADT", fill=255, font=GF, stroke_width=int(2 + dick), stroke_fill=255); b_ = int(2.05 / (2 * PI) * TW); t_ = t_.resize((b_, int(29 * MMZ)), Image.LANCZOS); cx, cy = sz(0, .1245); d._image.paste(t_, (int(cx - b_ / 2), int(cy - t_.height / 2)))
 lage(lambda d: frak(d, 14), "#77706e", .5, 12); lage(frak, "#141a1e", .97, 1.0)
+def ranken(d):  # gęste ornamenty między napisem a kołnierzem i po bokach szyi (własny rysunek)
+    r_ = np.random.default_rng(14)
+    for _ in range(64):
+        th, z = r_.uniform(-2.3, 2.3), r_.uniform(.088, .158)
+        if abs(th) < 1.12 and .108 < z < .141: continue
+        x0, y0 = sz(th, z); dr, w0, L_ = r_.choice((-1, 1)), r_.uniform(0, 6.28), r_.uniform(5, 9) * MMZ; q = [(x0 + L_ * (1 - t) * math.cos(w0 + dr * t * 8), y0 + L_ * (1 - t) * math.sin(w0 + dr * t * 8)) for t in np.linspace(0, .93, 46)]
+        for i in range(len(q) - 1): d.line([q[i], q[i + 1]], fill=255, width=max(1, int((1.5 - 1.1 * i / 45) * MMZ)))
+        for i in (4, 11, 18): vx, vy = q[i][0] - x0, q[i][1] - y0; d.polygon([q[i], (q[i][0] + vx * .55 - vy * .22, q[i][1] + vy * .55 + vx * .22), (q[i][0] + vx * .8, q[i][1] + vy * .8), (q[i][0] + vx * .4 + vy * .25, q[i][1] + vy * .4 - vx * .25)], fill=235)
+lage(ranken, "#8b8480", .45, 14); lage(ranken, "#2b363c", .80, 1.1)
 def lorbeer(d):
     for e in (-1, 1):
         for i in range(17):
-            t = i / 16; th, z = e * (.10 + 1.25 * t), .090 + .036 * t ** 1.6; a_ = math.atan2(.9 * t ** .6 + .15, e)
+            t = i / 16; th, z = e * (.10 + 1.25 * t), .082 + .036 * t ** 1.6; a_ = math.atan2(.9 * t ** .6 + .15, e)
             for s in (-1, 1): x0, y0 = sz(th, z); b_ = a_ + s * .62 * e; l_ = 8.6 * MMZ; vx, vy = math.cos(b_) * l_, -math.sin(b_) * l_; d.polygon([(x0, y0), (x0 + vx * .5 - vy * .2, y0 + vy * .5 + vx * .2), (x0 + vx, y0 + vy), (x0 + vx * .5 + vy * .2, y0 + vy * .5 - vx * .2)], fill=255)
-        d.line([sz(e * (.10 + 1.25 * t), .097 + .036 * t ** 1.6) for t in np.linspace(0, 1, 40)], fill=255, width=int(.8 * MMZ))
+        d.line([sz(e * (.10 + 1.25 * t), .089 + .036 * t ** 1.6) for t in np.linspace(0, 1, 40)], fill=255, width=int(.8 * MMZ))
 lage(lorbeer, "#222b30", .92, 1.1); lage(lambda d: d.text(sz(0, .084), "XII · XXIX", fill=255, font=ImageFont.truetype(FT, int(6.5 * MMZ)), anchor="mm"), "#2a3338", .9, 1)
 GH = ImageFont.truetype(os.path.join(os.environ.get("SCHRIFT", ""), "UnifrakturCook-Bold.ttf"), int(17 * MMZ))
 for th, t_, z_ in ((1.85, "Buxtehude", .136), (-1.85, "Get on my lvl", .136), (1.8, "Loyalität", .110), (-1.8, "Familie", .110)):
@@ -58,8 +67,8 @@ for th, t_, z_ in ((1.85, "Buxtehude", .136), (-1.85, "Get on my lvl", .136), (1
 def fleck(x, z, rx, rz, farbe, k):  # rumieniec: policzki, nos, uszy, broda
     global bild_
     cx, cy = px(x, z); yy, xx = np.mgrid[0:TH, 0:TW]; g = np.exp(-(((xx - cx) / (rx * 1000 * MMX)) ** 2 + ((yy - cy) / (rz * 1000 * MMZ)) ** 2))[..., None] * k; bild_ = bild_ * (1 - g * (1 - np.array([int(farbe[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)))
-for e in (-1, 1): fleck(e * .043, nzu + .006, .017, .014, "#ff9f8c", .42); fleck(e * .012, nzu + .004, .010, .009, "#ff9a86", .30)
-fleck(0, nzu + .008, .013, .010, "#ff9a86", .42); fleck(0, mz - .030, .018, .010, "#ffb09c", .30); [fleck(e * ex, ez + .002, .019, .011, "#d9998a", .42) for e in (-1, 1)]
+for e in (-1, 1): fleck(e * .043, nzu + .006, .017, .014, "#f7a696", .17); fleck(e * .012, nzu + .004, .009, .008, "#f2a08e", .10)
+fleck(0, nzu + .008, .012, .009, "#f2a08e", .13); fleck(0, mz - .030, .018, .010, "#f6b3a2", .14); [fleck(e * ex, ez + .002, .019, .011, "#cf9486", .34) for e in (-1, 1)]
 bild_ = np.clip(bild_, 0, 1); IMG = os.path.join(os.path.dirname(HIER), "..", "out", "monte", "haut_tex.png"); os.makedirs(os.path.dirname(IMG), exist_ok=True); Image.fromarray((bild_ * 255).astype(np.uint8)).save(IMG)
 u_ = kopf.data.uv_layers["UV"]; lo = np.empty(len(kopf.data.loops), int); kopf.data.loops.foreach_get("vertex_index", lo); pv = np.empty(len(kopf.data.vertices) * 3); kopf.data.vertices.foreach_get("co", pv); pv = pv.reshape(-1, 3) / 25 + NULL; U_, W_ = uvp(pv[:, 0], pv[:, 1], pv[:, 2]); u_.data.foreach_set("uv", np.c_[U_[lo], W_[lo]].ravel())
 uu = np.empty(len(lo) * 2); u_.data.foreach_get("uv", uu); uu = uu.reshape(-1, 2)
