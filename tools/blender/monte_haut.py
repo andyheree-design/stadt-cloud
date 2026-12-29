@@ -49,7 +49,7 @@ def ranken(d):  # gęste ornamenty między napisem a kołnierzem i po bokach szy
     r_ = np.random.default_rng(14)
     for _ in range(150):
         th, z = r_.uniform(-2.3, 2.3), r_.uniform(.088, .158)
-        if abs(th) < 1.12 and .110 < z < .139: continue
+        if abs(th) < 1.12 and z > .110 or z > .150: continue
         x0, y0 = sz(th, z); dr, w0, L_ = r_.choice((-1, 1)), r_.uniform(0, 6.28), r_.uniform(5, 9) * MMZ; q = [(x0 + L_ * (1 - t) * math.cos(w0 + dr * t * 8), y0 + L_ * (1 - t) * math.sin(w0 + dr * t * 8)) for t in np.linspace(0, .93, 46)]
         for i in range(len(q) - 1): d.line([q[i], q[i + 1]], fill=255, width=max(1, int((1.5 - 1.1 * i / 45) * MMZ)))
         for i in (4, 11, 18): vx, vy = q[i][0] - x0, q[i][1] - y0; d.polygon([q[i], (q[i][0] + vx * .55 - vy * .22, q[i][1] + vy * .55 + vx * .22), (q[i][0] + vx * .8, q[i][1] + vy * .8), (q[i][0] + vx * .4 + vy * .25, q[i][1] + vy * .4 - vx * .25)], fill=235)
