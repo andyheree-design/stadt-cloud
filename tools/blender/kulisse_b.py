@@ -5,55 +5,79 @@ from mathutils.bvhtree import BVHTree
 from kulisse_b_teile import *
 
 # ───────── 1. scena z kręgiem żarówek ─────────
+# ───────── Klocki z prawdziwego otoczenia Montego (B-104): akwarium, plastry LED, ściana czapek, koszulki, komputer ─────────
+def misch(a, b, k): return "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - k) + int(b[i:i + 2], 16) * k):02x}" for i in (1, 3, 5))
+def hexe(x, y, z, r, f="#eaf3ff", st=3.2, q=.013, dreh_=(0, 0, 0)):
+    with mit((x, y, z), dreh_): rohr([(cos(PI * i / 3) * r, sin(PI * i / 3) * r, 0) for i in range(6)], q, f, m=f"leucht:{st}", k=6, zu=True)
+def wabe(x0, y0, z, r, nx, ny, an, f="#2c303a", dreh_=(0, 0, 0), f2="#343945"):  # panele akustyczne w plastry, an = które świecą obrysem
+    with mit((x0, y0, z), dreh_):
+        for i in range(nx):
+            for j in range(ny):
+                x, y = i * 1.5 * r, (j + (i % 2) * .5) * 1.7320508 * r; zyl(r * .955, .035, (f, f2)[(i + j * 2) % 3 == 0], (x, y, 0), (PI / 2, 0, 0), m="stoff", n=6, fase=.006)
+                if (i, j) in an: hexe(x, y, .024, r * .90)
+def aquarium(p, w, h, d, sd=4):  # niebieskie światło, koralowce, rybki (węzeł „fische”)
+    R = random.Random(sd); N = 10; K_ = ["#b46cff", "#ff7fc0", "#7de0ff", "#f4f0ff", "#8dff9a", "#ffb35c", "#6f7cff"]
+    with mit(p):
+        [box(w - .05, h / N + .003, .010, misch("#a9dcff", "#1a34c4", (i / (N - 1)) ** .8), (0, h - (i + .5) * h / N, -d / 2 + .03), m="leucht:1.15", rad=0) for i in range(N)]; box(w - .05, .05, d - .06, "#cfd6ff", (0, .03, 0), m="sand", rad=.01)
+        for i in range(int(w * 9)):
+            x = -w / 2 + .10 + (w - .2) * (i + .5) / int(w * 9); hh = .10 + .26 * abs(sin(i * 1.9 + sd)) * h; ball(.075 + R.random() * .06, ("#5b4d92", "#4a58a8", "#7a5aa8")[i % 3], (x, .06 + hh * .35, -.06 + R.random() * .08), m="stein", s=(1.1, hh * 5.0, .9), sub=2, rau=.18, seed=i); c = K_[i % 7]; y = .10 + hh * .85
+            if i % 3 == 0: [rohr([(x, y - .04, .02), (x + .04 * cos(a), y + .05, .02 + .03 * sin(a)), (x + .085 * cos(a), y + .11 + .03 * (j % 2), .02 + .05 * sin(a))], .010, c, m="glut:.55", k=6) for j, a in enumerate([k * 1.05 for k in range(6)])]
+            elif i % 3 == 1: [ball(.028, c, (x + .045 * cos(k * 1.26), y + .02 * (k % 2), .05 + .03 * sin(k * 1.26)), m="glut:.5", s=(1, .8, 1), sub=2) for k in range(6)]
+            else: dreh([(0, 0), (.018, .0), (.020, .05), (.075, .085), (.082, .095), (0, .088)], c, (x, y - .02, .05), m="glut:.5", n=18)
+        with knoten("fische", (0, h / 2, 0)):
+            for i in range(9):
+                x, y, c, e = -w * .40 + w * .80 * R.random(), h * (.42 + .46 * R.random()), ("#ff8a1f", "#ffe03a", "#2f8bff", "#ffffff")[i % 4], (1, -1)[i % 2]; ball(.040, c, (x, y, .10), m="glut:.45", s=(1.35, .72, .35), sub=2); flaeche(lambda u, v: (x - e * (.045 + .040 * v), y + (u - .5) * (.02 + .07 * v), .10), 2, 1, c, "glut:.45"); ball(.007, "#0a0c14", (x + e * .034, y + .006, .112), m="lack", sub=1); e == 1 and ball(.013, "#ffffff", (x + .01, y, .113), m="glut:.4", s=(.5, 1.9, .2), sub=1)
+        [ball(.006 + .005 * R.random(), "#e8f6ff", (-w * .30 + .02 * sin(i * 2) + (i % 2) * w * .55, .15 + i * h / 26, .08), m="leucht:1.6", sub=1) for i in range(22)]
+        flaeche(lambda u, v: ((u - .5) * w, h * v, d / 2), 1, 1, "#dff2ff", "glas"); box(w + .05, .10, d + .04, "#111319", (0, h + .04, 0), m="lack", rad=.012); box(w, .05, d + .02, "#111319", (0, -.02, 0), m="lack", rad=.01); [box(.028, h, d, "#15171d", (e * w / 2, h / 2, 0), m="lack", rad=.006) for e in (-1, 1)]; box(w - .08, .018, .03, "#eaf6ff", (0, h - .018, d / 2 - .04), m="leucht:4.5", rad=.004)
+def trikot(p, f, f2, nr, s=1.0):  # koszulka koszykarska na wieszaku, bez logo klubu
+    P = [(-.055, .24), (-.115, .30), (-.165, .30), (-.150, .16), (-.185, .08), (-.180, -.33), (.180, -.33), (.185, .08), (.150, .16), (.165, .30), (.115, .30), (.055, .24), (0, .215)]
+    with mit(p, (0, 0, 0), s): loft([[(x * k, y * k, z) for x, y in P] for z, k in ((-.022, .97), (-.010, 1), (.012, 1), (.022, .97))], f, m="stoff", winkel=30); [rohr([(e * x, y, .020) for x, y in Q], .009, f2, m="stoff", k=6) for e in (-1, 1) for Q in ([(.165, .30), (.150, .16), (.185, .08)], [(0, .215), (.055, .24), (.115, .30)])]; [box(.36, .016, .046, f2, (0, y, 0), m="stoff", rad=.004) for y in (-.27, -.30)]; tafel(nr, .20, .20, (0, .0, .0245), bg=f, fg="#ffffff", font=GY.FETT); rohr([(-.14, .30, 0), (0, .355, 0), (.14, .30, 0)], .007, "#20242e", m="lack", k=6); rohr([(0, .355, 0), (0, .40, 0), (.02, .42, 0)], .004, "#c9ced8", m="chrom", k=6)
+def kappenregal(x0, x1, Y, z, t=.26, s=1.10, sd=1):  # czarne czapki na białych półkach, światło od spodu
+    R = random.Random(sd); n = max(1, round((x1 - x0) / .30))
+    box(x1 - x0 + .06, Y[-1] - Y[0] + .52, .03, "#dfe8ff", ((x0 + x1) / 2, (Y[0] + Y[-1]) / 2 + .20, z + .015), m="glut:.42", rad=.004)
+    for y in Y:
+        box(x1 - x0 + .06, .030, t, "#f3f5fa", ((x0 + x1) / 2, y - .015, z + t / 2), m="lack", rad=.006); box(x1 - x0, .012, .020, "#f4faff", ((x0 + x1) / 2, y - .036, z + t - .03), m="leucht:4", rad=.002, seg=1)
+        for i in range(n): kappe((x0 + (x1 - x0) * (i + .5) / n, y + .003, z + t / 2 + .01), s, (R.random() - .5) * .45, mk=("weiss", "weiss", "weiss", "gold", "rot")[(i * 2 + int(y * 7)) % 5])
+def rechner(p, dy=0):  # komputer z szybą i kolorowymi wiatrakami
+    with mit(p, (0, dy, 0)):
+        box(.26, .52, .48, "#14161c", (0, .26, 0), m="lack", rad=.015); box(.20, .46, .012, "#0c0f18", (0, .26, .240), m="lack", rad=.004)
+        for i, f in enumerate(("#ff3fa8", "#8a5cff", "#38c8ff")): torus(.062, .008, f, (0, .10 + i * .155, .250), m="leucht:3.5", n=30, k=6); [box(.010, .050, .006, "#c9d2ff", (.028 * cos(a), .10 + i * .155 + .028 * sin(a), .248), (0, 0, a + .9), m="glut:.5", rad=0) for a in [k * PI / 3 for k in range(6)]]
+        flaeche(lambda u, v: ((u - .5) * .22, .02 + .48 * v, .262), 1, 1, "#dfe9ff", "glas")
+def zockerstuhl(p, dy=0, f2="#38a8ff"):
+    with mit(p, (0, dy, 0)): box(.60, .14, .56, "#16181e", (0, .50, .05), m="leder", rad=.05, seg=4); box(.56, .98, .15, "#1a1c23", (0, 1.08, -.22), (-.10, 0, 0), m="leder", rad=.06, seg=4); [box(.10, .86, .19, "#101217", (e * .27, 1.06, -.19), (-.10, 0, 0), m="leder", rad=.045, seg=4) for e in (-1, 1)]; [rohr([(e * .215, .66, -.10), (e * .225, 1.10, -.135), (e * .205, 1.50, -.18)], .009, f2, m="glut:.6", k=6) for e in (-1, 1)]; box(.34, .19, .10, "#111319", (0, 1.44, -.13), (-.10, 0, 0), m="leder", rad=.045, seg=4); [box(.09, .05, .34, "#14161c", (e * .36, .76, .04), m="gummi", rad=.02) for e in (-1, 1)]; [zyl(.02, .24, "#2a2f3a", (e * .36, .62, .02), m="metall", n=14) for e in (-1, 1)]; zyl(.035, .36, "#3a404d", (0, .28, .02), m="metall", n=18); [rohr([(0, .10, .02), (cos(a) * .30, .06, .02 + sin(a) * .30)], .022, "#1d2027", m="lack", k=8) for a in [k * 2 * PI / 5 for k in range(5)]]
+
+# ───────── hook: pokój, z którego Monte nadaje ─────────
 def buehne14():
-    PZ = -4.7; flaeche(lambda u, v: ((u - .5) * 16, -.002, 5 - 10 * v), 40, 26, "#27345e", "buehne", (16, 10)); [box(.022, .006, 7.4, "#c98a3a", (sin(a) * 7.6, .001, PZ + cos(a) * 7.6), (0, a, 0), m="gold", rad=.002, seg=1) for a in [-1.15 + i * .1 for i in range(24)]]; [torus(r, .010, "#c98a3a", (0, .001, PZ), (PI / 2, 0, 0), m="gold", n=120, k=4) for r in (5.6, 8.2)]
-    with knoten("kurtyna", (0, 8.2, -4.9)): vorhang(lambda u, v: -5.6 + 11.2 * u, .2, 8.2, -4.9, 26, .13, "#f2431f", glut=.30)
-    wand(14, 9, "#3a0a10", (0, 4, -5.2), m="samt", ra=1); knoten("licht_a"); knoten("licht_b")
-    for r, y, h, f, g in ((3.95, 0, .26, "#8d1626", "#a11c30"), (3.15, .26, .24, "#9b1a2c", "#b82438")):  # podest ze światłami
-        dreh([(0, y + h), (r - .05, y + h), (r, y + h - .04), (r, y)], f, (0, 0, PZ), m="lack", n=96); dreh([(0, y + h + .003), (r - .16, y + h + .003)], g, (0, 0, PZ), m="samt", n=96); torus(r - .02, .028, GOLD, (0, y + h - .012, PZ), (PI / 2, 0, 0), m="gold", n=120, k=8); torus(r + .005, .020, GOLD, (0, y + .03, PZ), (PI / 2, 0, 0), m="gold", n=120, k=6)
-        for i in range(47): a = -1.2 + i * 2.4 / 46; ball(.036, GOLD, (sin(a) * r, y + h * .52, PZ + cos(a) * r), m="gold", s=(1, 1, .5), sub=1); blink(i, (sin(a) * (r + .022), y + h * .52, PZ + cos(a) * (r + .022)), .030, "#ffdf9a", 5)
-    CY, CR, RZ = 1.60, .84, -2.05
-    with mit((0, CY, RZ)):  # krąg z promieniami
-        for i in range(40): a0, a1 = 2 * PI * i / 40, 2 * PI * (i + 1) / 40; flaeche(lambda u, v: (lambda a: (cos(a) * CR * v, sin(a) * CR * v, -.02 + .012 * (i % 2)))(a1 + (a0 - a1) * u), 1, 4, ("#ffbe45", "#cf6a1a")[i % 2], "glut:.22")
-        dreh([(CR - .06, -.05), (CR - .06, .05), (CR - .035, .085), (CR + .0, .055), (CR + .09, .055), (CR + .125, .09), (CR + .155, .05), (CR + .155, -.05), (CR - .06, -.05)], GOLD, r=(PI / 2, 0, 0), m="gold", n=110); torus(CR - .10, .012, "#fff0c0", (0, 0, .01), m="gold", n=90, k=6); ball(.13, GOLD, (0, 0, 0), m="gold", s=(1, 1, .3), sub=3)
-        for i in range(36): a = 2 * PI * i / 36; zyl(.045, .02, "#b97a1c", (cos(a) * (CR + .045), sin(a) * (CR + .045), .062), (PI / 2, 0, 0), m="gold", n=14); blink(i, (cos(a) * (CR + .045), sin(a) * (CR + .045), .088), .036)
-        [rohr([(e * .62, -.80, -.05), (e * .72, -1.06, -.02), (e * .95, -1.10, .02)], .045, GOLD, m="gold", k=10) for e in (-1, 1)]; box(1.5, .10, .5, "#7a1422", (0, -1.07, 0), m="lack", rad=.03); box(1.56, .03, .55, GOLD, (0, -1.02, 0), m="gold", rad=.012)
-        kappe((0, CR + .13, .02), 2.7, 0, GOLD, None, .12, "gold", "#b97a1c")  # we wzorze: złota korona na kręgu; tu: złota czapka
-    with mit((0, 3.50, RZ + .02)):  # znak nad kręgiem
-        w, h = 1.62, 1.24; nx, ny = 15, 12
-        with knoten("schild", (0, .62, 0)): box(w, h, .16, "#b3141f", m="lack", rad=.04); box(w - .22, h - .22, .03, "#d92430", (0, 0, .075), m="lack", rad=.02); marke_("creme", .84, (0, 0, .098), st=1.3); [box(w + .02, .035, .19, GOLD, (0, e * h / 2, 0), m="gold", rad=.012) for e in (-1, 1)]; [box(.035, h, .19, GOLD, (e * w / 2, 0, 0), m="gold", rad=.012) for e in (-1, 1)]; [rohr([(e * .6, h / 2, 0), (e * .6, 5, 0)], .012, GOLD, m="gold", k=6) for e in (-1, 1)]
-        P = [(-w / 2 + .055 + (w - .11) * i / (nx - 1), h / 2 - .055) for i in range(nx)] + [(w / 2 - .055, h / 2 - .055 - (h - .11) * i / (ny - 1)) for i in range(1, ny)] + [(w / 2 - .055 - (w - .11) * i / (nx - 1), -h / 2 + .055) for i in range(1, nx)] + [(-w / 2 + .055, -h / 2 + .055 + (h - .11) * i / (ny - 1)) for i in range(1, ny - 1)]; [blink(i, (x, y, .10), .030) for i, (x, y) in enumerate(P)]
-    for e in (-1, 1):  # boczne kotary spięte złotym sznurem, słupki z żarówkami, puszki GÖNRGY na podeście
-        def x_(u, v, e=e): y = .02 + 7.98 * v; inn = 1.36 + .34 * (y / 1.75) ** 2 if y < 1.75 else 1.70 - 1.35 * min(1, (y - 1.75) / 3.4) ** .75; aus = 2.6 + 1.5 * min(1, abs(y - 1.75) / 1.6); return e * (inn + (aus - inn) * u)
-        with knoten(("kurtyna_l", "kurtyna_r")[e > 0], (e * 4.1, 8, -2.95)): vorhang(x_ if e > 0 else (lambda u, v: x_(1 - u, v)), .02, 8, -2.95, 13, .10, "#d01c1c", nv=40, glut=.14); torus(.40, .035, GOLD, (e * 2.12, 1.75, -2.95), (PI / 2, 0, 0), m="gold", n=30, k=8); ball(.075, GOLD, (e * 1.76, 1.71, -2.74), m="gold", sub=2); dreh([(.02, 0), (.055, -.05), (.07, -.24), (0, -.24)], GOLD, (e * 1.76, 1.67, -2.74), m="gold", n=14)
-        rohr([(e * 1.46, .26, -2.30), (e * 1.46, 4.6, -2.30)], .055, GOLD, m="gold", k=14); zyl(.12, .08, GOLD, (e * 1.46, .30, -2.30), m="gold", n=22); [blink(i, (e * 1.46, .48 + i * .165, -2.235)) for i in range(24)]
-        zyl(.20, .50, "#8d1626", (e * .80, .50, -1.55), m="lack", n=36); [torus(.20, .014, GOLD, (e * .80, yy, -1.55), (PI / 2, 0, 0), m="gold", n=36, k=6) for yy in (.28, .74)]; dose(("raspberry", "blaubeere")[e > 0], (e * .80, .75, -1.55), .72, e * -.12, 44)
-        a = e * .235; gon_("gold", .54, (sin(a) * 3.99, .13, PZ + cos(a) * 3.99 + .012), (0, a, 0), .9)
-    mikro((.70, 0, -.55), 1.08, -.3); [dose(s, (x, .5, z), .17, .3, 20) for s, x, z in (("tropical", -.52, -1.75), ("acai", -.42, -1.70), ("cherry", .48, -1.74))]
-    with knoten("strahlen", (0, 6.4, -2.55)): [flaeche(lambda u, v: (x + (zx - x) * v + cos(2 * PI * u) * (.06 + .62 * v), 6.4 - 5.6 * v, -2.55 + sin(2 * PI * u) * .10), 20, 1, "#ffe3b0", "strahl") for x, zx in ((-1.9, -.35), (1.9, .35), (-.7, -.1), (.7, .1))]
-    for i in range(33): x = -2.9 + i * .18; flaeche(lambda u, v: (x + (.5 - u) * .18, 5.6 - .55 * v - .10 * sin(PI * u) * v, -1.95 + .03 * sin(2 * PI * u)), 5, 3, ("#d4202a", "#b3141f")[i % 2], "samt", (.18, .55))
+    Z = -2.45; boden(12, 11, "#6b4a35", "holz", (0, -.004, 2)); [box(.012, .004, 11, "#3a261a", (-5 + i * .25, 0, 2), m="holz", rad=0) for i in range(41)]; zyl(1.62, .016, "#1c2030", (0, .006, -.1), m="stoff", n=80); torus(1.60, .013, "#4a7dff", (0, .016, -.1), (PI / 2, 0, 0), m="leucht:2.6", n=90, k=6); torus(1.2, .008, "#8a5cff", (0, .016, -.1), (PI / 2, 0, 0), m="leucht:1.6", n=80, k=5)
+    wand(12, 4.6, "#2b3040", (0, 2.3, Z), m="putz"); [wand(11, 4.6, "#2b3040", (e * 3.4, 2.3, 2), (0, -e * PI / 2, 0), m="putz") for e in (-1, 1)]; wand(12, 11, "#20232d", (0, 4.4, 2), (PI / 2, 0, 0), m="putz"); box(12, .10, .05, "#15171d", (0, .05, Z + .03), m="lack"); box(12, .022, .022, "#5a7dff", (0, 4.30, Z + .05), m="leucht:3", rad=.003)
+    wabe(-2.6, 2.72, Z + .03, .235, 15, 4, {(3, 0), (4, 1), (5, 1), (6, 0), (8, 1), (9, 1), (10, 0), (6, 2), (8, 2)})
+    box(2.16, .84, .56, "#15171d", (-1.10, .42, Z + .31), m="lack", rad=.015); [box(.68, .70, .015, "#1f222b", (-1.80 + i * .70, .42, Z + .595), m="lack", rad=.01) for i in range(3)]; box(2.16, .016, .02, "#3fa0ff", (-1.10, .855, Z + .595), m="leucht:4", rad=.003); aquarium((-1.10, .90, Z + .31), 2.10, 1.12, .50)
+    kappenregal(.16, 2.26, (1.42, 1.80, 2.18), Z); [trikot((x, .97, Z + .10), f, g_, n, .95) for x, f, g_, n in ((.42, "#5b2ea6", "#ffc62e", "23"), (.86, "#c4202c", "#ffffff", "8"), (1.30, "#1f4fb8", "#ffffff", "30"), (1.74, "#17181d", "#ff3b3b", "1"))]; box(2.2, .02, .03, "#9aa3b4", (1.20, 1.375, Z + .11), m="chrom", rad=.006)
+    with mit((-1.10, 2.50, Z + .10)): box(1.02, .50, .05, "#101218", m="lack", rad=.02); marke_("weiss", .56, (0, 0, .032), st=2.2); rahmen(0, 0, 1.02, .50, .03, .016, "#5a9dff", "leucht:3.5")
+    box(.62, .50, .52, "#1a1d25", (-.93, .25, -1.15), m="lack", rad=.02); box(.62, .016, .02, "#ff3fa8", (-.93, .47, -.885), m="leucht:3", rad=.002); rechner((-.93, .50, -1.15), .25); kopfhoerer((-.70, .51, -.98), .9, (0, .4, 0))
+    box(.62, .50, .52, "#1a1d25", (.93, .25, -1.15), m="lack", rad=.02); box(.62, .016, .02, "#38c8ff", (.93, .47, -.885), m="leucht:3", rad=.002); [dose(q, (.74 + (i % 3) * .19, .50, -1.22 + (i // 3) * .20), .30, .2 * sin(i * 3), 30) for i, q in enumerate(("raspberry", "tropical", "acai", "cherry", "blaubeere", "raspberry"))]; controller((.80, .53, -.93), 1.0, (.2, .4, 0)); zockerstuhl((.52, 0, -1.72), -.35); topf(-2.15, -1.6, 1.3)
+    with knoten("licht_a"): [torus(.09, .010, "#ffffff", (e * 1.02, 2.05, -.2), m="leucht:4", n=30, k=6) for e in ()] or ball(.002, "#ffffff", (0, 4.2, -2), m="leucht:1", sub=1)
 
 # ───────── 6–8. sklep z czapkami ─────────
 def laden14():
-    Z = -2.45; boden(9, 8.4, "#ffffff", "schach", (0, 0, 1.6)); wand(9, 1.0, "#fbf7ec", (0, .5, Z), m="fliesen"); wand(9, 2.1, "#fdf9ee", (0, 2.02, Z), m="fliesen"); wand(9, 1.6, "#73866a", (0, 3.9, Z), m="putz"); box(9, .10, .10, "#6b3f22", (0, .05, Z + .04), m="lackholz")
-    for e in (-1, 1): wand(8, 4.8, "#f3e8cf", (e * 3.9, 2.4, 1.4), (0, -e * PI / 2, 0), m="putz"); box(.05, .14, 8, "#a9703c", (e * 3.86, 3.05, 1.4), m="lackholz")
-    wand(9, 8.4, "#fff8e8", (0, 4.7, 1.6), (PI / 2, 0, 0), m="putz"); box(9, .16, .16, "#8a5530", (0, 3.09, Z + .07), m="lackholz", rad=.02); box(9, .05, .20, GOLD, (0, 3.19, Z + .09), m="gold", rad=.012); box(9, .05, .12, "#b57a43", (0, 2.98, Z + .05), m="lackholz")
-    box(9, .055, .42, "#8a5530", (0, .99, Z + .20), m="lackholz", rad=.02); box(9, .02, .44, GOLD, (0, .955, Z + .20), m="gold", rad=.006)
-    N = [(-1.02, 1.44), (1.02, 1.44), (-2.72, 1.44), (2.72, 1.44)]; FY = (1.05, 1.47, 1.88, 2.26); halb = lambda w, y: w / 2 - .04 if y < 2.02 else math.sqrt(max(0, (w / 2) ** 2 - (y - 2.02) ** 2)) - .05
+    Z = -2.45; boden(9, 8.4, "#7d8596", "platten", (0, 0, 1.6)); wand(9, 4.8, "#252933", (0, 2.4, Z), m="putz"); wabe(-3.0, 2.98, Z + .05, .23, 18, 3, {(6, 0), (7, 0), (8, 1), (9, 0), (10, 1), (11, 0), (12, 0), (5, 1), (13, 1)}); box(9, .018, .03, "#4a8dff", (0, .10, Z + .08), m="leucht:3.5", rad=.003); box(9, .10, .10, "#15171d", (0, .05, Z + .04), m="lackholz")
+    for e in (-1, 1): wand(8, 4.8, "#2b303c", (e * 3.9, 2.4, 1.4), (0, -e * PI / 2, 0), m="putz"); box(.05, .14, 8, "#15171d", (e * 3.86, 3.05, 1.4), m="lackholz")
+    wand(9, 8.4, "#1f222b", (0, 4.7, 1.6), (PI / 2, 0, 0), m="putz"); box(9, .07, .22, "#15171d", (0, 2.80, Z + .10), m="lack", rad=.01); box(9, .016, .02, "#f2f8ff", (0, 2.758, Z + .19), m="leucht:4", rad=.002)
+    box(9, .055, .42, "#15171d", (0, .99, Z + .20), m="lackholz", rad=.02); box(9, .016, .02, "#4a8dff", (0, .955, Z + .40), m="leucht:3.5", rad=.002)
+    N = [(-1.02, 1.44), (1.02, 1.44), (-2.72, 1.44), (2.72, 1.44)]; FY = (1.05, 1.47, 1.88, 2.26); halb = lambda w, y: w / 2 - .04
     for x, w in N:  # łukowe nisze w złotej ramie (we wzorze lustra)
-        P = bogenform(w, 1.03, 2.02); n = len(P)
+        P = [(-w / 2, 1.03), (-w / 2, 2.66), (w / 2, 2.66), (w / 2, 1.03)]; n = len(P)
         with mit((x, 0, Z + .012)):
-            for i in range(n): a, b = P[i], P[(i + 1) % n]; flaeche(lambda u, v: ((a, b)[u > .5][0] * v, 1.6 + ((a, b)[u > .5][1] - 1.6) * v, 0), 1, 3, "#dff7ec", "glut:.30")
-            rohr([(p, q, .03) for p, q in P], .035, GOLD, m="gold", k=10); rohr([(p * .93, 1.03 + (q - 1.03) * .97, .018) for p, q in P], .010, "#fff2cf", m="leucht:2.2", k=6)
-            for y in FY: hw = halb(w, y); box(hw * 2, .028, .27, "#c98f56", (0, y - .014, .15), m="lackholz", rad=.008); box(hw * 2, .010, .02, "#fff0c8", (0, y - .034, .27), m="leucht:2.5", rad=.002, seg=1)
-    for x in (-.86, .86, -2.35, 2.35): zyl(.05, .05, GOLD, (x, 3.63, Z + .02), (PI / 2, 0, 0), m="gold"); rohr([(x, 3.63, Z), (x, 3.63, Z + .2), (x, 3.58, Z + .26)], .018, GOLD, m="gold", k=8); ball(.145, "#fff4d8", (x, 3.45, Z + .28), m="leucht:2.6", sub=3); torus(.07, .014, GOLD, (x, 3.575, Z + .28), (PI / 2, 0, 0), m="gold", n=24, k=6)
-    box(1.04, .84, .06, "#12141b", (0, 3.72, Z + .06), m="lack", rad=.03); rahmen(0, 3.72, 1.04, .84, Z + .09, .018); marke_("gold", .54, (0, 3.72, Z + .096), st=1.2)
+            for i in range(n): a, b = P[i], P[(i + 1) % n]; flaeche(lambda u, v: ((a, b)[u > .5][0] * v, 1.6 + ((a, b)[u > .5][1] - 1.6) * v, 0), 1, 3, "#dbe6ff", "glut:.42")
+            rohr([(p, q, .03) for p, q in P], .028, "#15171d", m="lack", k=10); rohr([(p * .93, 1.03 + (q - 1.03) * .97, .018) for p, q in P], .010, "#f2f8ff", m="leucht:4", k=6)
+            for y in FY: hw = halb(w, y); box(hw * 2, .028, .27, "#f3f5fa", (0, y - .014, .15), m="lackholz", rad=.008); box(hw * 2, .010, .02, "#f4faff", (0, y - .034, .27), m="leucht:2.5", rad=.002, seg=1)
+    box(1.04, .84, .06, "#12141b", (0, 3.34, Z + .10), m="lack", rad=.03); rahmen(0, 3.34, 1.04, .84, Z + .13, .016, "#5a9dff", "leucht:3.5"); marke_("weiss", .54, (0, 3.34, Z + .136), st=2)
     for i in range(27):  # puszki GÖNRGY na półce (we wzorze kolorowe butelki)
         x = -3.05 + i * .235
         if abs(x) > .05: dose(i * 5 + i // 6, (x, 1.018, Z + .335), .20 + .012 * (i % 2), .25 * sin(i * 2.2), 20)
-    for e in (-1, 1): [(box(.60, .70, .05, "#f3ead6", (e * (1.05 + i * .66), .50, Z + .06), m="lack", rad=.02), box(.46, .56, .02, "#fff8e8", (e * (1.05 + i * .66), .50, Z + .088), m="lack", rad=.015), ball(.022, GOLD, (e * (.80 + i * .66), .55, Z + .11), m="gold", sub=2)) for i in range(4)]
-    tafel("Digga!", .44, .20, (0, 2.60, Z + .02), bg="#1b0d12", fg="#ff5a6a", font=GY.RUND, st=2.0, dick=.02); rahmen(0, 2.60, .44, .20, Z + .03, .012, "#ff5a6a", "leucht:3"); tafel("Onkel Monte", .36, .15, (0, 2.32, Z + .02), bg="#f6ead0", fg="#2a1a12", font=GY.RUND, dick=.02, rahmen="#8a5530")
-    [hemd((e * 1.98, 1.62, Z + .46), 1.15) for e in (-1, 1)]; [rohr([(e * 1.70, 2.09, Z + .46), (e * 2.26, 2.09, Z + .46)], .012, GOLD, m="gold", k=8) for e in (-1, 1)]; [rohr([(e * q, 2.09, Z + .46), (e * q, 2.09, Z)], .010, GOLD, m="gold", k=6) for e in (-1, 1) for q in (1.74, 2.22)]
+    for e in (-1, 1): [(box(.60, .70, .05, "#1b1e26", (e * (1.05 + i * .66), .50, Z + .06), m="lack", rad=.02), box(.46, .56, .02, "#242833", (e * (1.05 + i * .66), .50, Z + .088), m="lack", rad=.015), ball(.022, GOLD, (e * (.80 + i * .66), .55, Z + .11), m="gold", sub=2)) for i in range(4)]
+    tafel("Digga!", .44, .20, (0, 2.60, Z + .02), bg="#1b0d12", fg="#ff5a6a", font=GY.RUND, st=2.0, dick=.02); rahmen(0, 2.60, .44, .20, Z + .03, .012, "#ff5a6a", "leucht:3"); tafel("Onkel Monte", .36, .15, (0, 2.32, Z + .02), bg="#101218", fg="#ffffff", font=GY.RUND, dick=.02, rahmen="#15171d")
+    [trikot((e * 1.98, 1.66, Z + .46), f, "#ffffff", n, 1.25) for e, f, n in ((-1, "#5b2ea6", "23"), (1, "#c4202c", "8"))]; [rohr([(e * 1.70, 2.09, Z + .46), (e * 2.26, 2.09, Z + .46)], .012, GOLD, m="gold", k=8) for e in (-1, 1)]; [rohr([(e * q, 2.09, Z + .46), (e * q, 2.09, Z)], .010, GOLD, m="gold", k=6) for e in (-1, 1) for q in (1.74, 2.22)]
     R = random.Random(2); FM = ["weiss", "weiss", "weiss", "gold", "rot"]; PL = []
     for x, w in N:
         for y in FY: hw = halb(w, y); n = max(1, int(hw * 2 / .285)); PL += [(x + (i - (n - 1) / 2) * (hw * 2 / n), y, abs(x) > 2) for i in range(n)]
@@ -79,9 +103,9 @@ def haeuschen(x, z, w, d, h, wf, df, sch=None, fl=False):  # dom na makiecie; sc
         if sch: tafel(sch[0], w * .98, .062, (0, .072, d / 2 + .022), bg=sch[1], fg=sch[2], font=GY.RUND, dick=.012); [box(w / 5 * .98, .006, .05, ("#d9232f", "#ffffff")[i % 2], (-w * .4 + i * w / 5, .034, d / 2 + .028), (.5, 0, 0), m="stoff", rad=0) for i in range(5)]
         if fl: rohr([(0, h, 0), (0, h + .24, 0)], .005, GOLD, m="gold", k=6); flaeche(lambda u, v: (.15 * u, h + .13 + .10 * v + .01 * sin(u * 5), .014 * sin(u * 6)), 8, 1, "#cf2430", "stoff"); marke_("creme", .07, (.075, h + .183, .018))
 def buero14():
-    Z = -2.7; boden(9, 8.4, "#8a5a34", "holz", (0, -.003, 1.4)); [box(.012, .004, 8.4, "#5a3820", (-4.4 + i * .22, .0, 1.4), m="holz", rad=0) for i in range(40)]; box(3.6, .016, 3.0, "#b01e2c", (0, .006, -.6), m="stoff", rad=.006)
-    wand(9, 4.6, "#128078", (0, 2.3, Z), m="putz"); [box(.012, 3.2, .006, "#0f6f69", (-4 + i * .5, 2.5, Z + .004), m="putz", rad=0) for i in range(17)]; wand(9, .95, "#5d3520", (0, .475, Z + .02), m="lackholz"); [box(.50, .62, .025, "#74452a", (-3.9 + i * .60, .46, Z + .035), m="lackholz", rad=.02) for i in range(14)]; box(9, .06, .09, "#8a5530", (0, .97, Z + .05), m="lackholz", rad=.02); box(9, .14, .06, "#4a2a18", (0, .07, Z + .05), m="lackholz", rad=.015)
-    box(9, .22, .24, "#5d3520", (0, 3.30, Z + .12), m="lackholz", rad=.03); wand(9, 8.4, "#e9dcc0", (0, 4.4, 1.4), (PI / 2, 0, 0), m="putz"); [wand(8.4, 4.4, "#128078", (e * 3.9, 2.2, 1.4), (0, -e * PI / 2, 0), m="putz") for e in (-1, 1)]
+    Z = -2.7; boden(9, 8.4, "#8a5a34", "holz", (0, -.003, 1.4)); [box(.012, .004, 8.4, "#5a3820", (-4.4 + i * .22, .0, 1.4), m="holz", rad=0) for i in range(40)]; box(3.6, .016, 3.0, "#2a2350", (0, .006, -.6), m="stoff", rad=.006)
+    wand(9, 4.6, "#2b3040", (0, 2.3, Z), m="putz"); [box(.012, 3.2, .006, "#232734", (-4 + i * .5, 2.5, Z + .004), m="putz", rad=0) for i in range(17)]; wand(9, .95, "#15171d", (0, .475, Z + .02), m="lackholz"); [box(.50, .62, .025, "#1f222b", (-3.9 + i * .60, .46, Z + .035), m="lackholz", rad=.02) for i in range(14)]; box(9, .06, .09, "#8a5530", (0, .97, Z + .05), m="lackholz", rad=.02); box(9, .14, .06, "#4a2a18", (0, .07, Z + .05), m="lackholz", rad=.015)
+    box(9, .22, .24, "#15171d", (0, 3.30, Z + .12), m="lackholz", rad=.03); wand(9, 8.4, "#1f222b", (0, 4.4, 1.4), (PI / 2, 0, 0), m="putz"); [wand(8.4, 4.4, "#2b3040", (e * 3.9, 2.2, 1.4), (0, -e * PI / 2, 0), m="putz") for e in (-1, 1)]
     with knoten("girlande", (0, 3.16, Z + .30)): kette((-2.6, 3.16, Z + .30), (0, 3.16, Z + .30), 9, .20, .034); kette((0, 3.16, Z + .30), (2.6, 3.16, Z + .30), 9, .20, .034)
     with mit((-.98, 1.98, Z + .02)):  # okno z widokiem
         aufkleber("berg", 1.02, 1.16, (0, 0, .0), st=.9); [box(1.18, .09, .10, "#f7f2e6", (0, e * .61, .04), m="lack", rad=.015) for e in (-1, 1)]; [box(.09, 1.3, .10, "#f7f2e6", (e * .55, 0, .04), m="lack", rad=.015) for e in (-1, 1)]; box(.04, 1.16, .06, "#f7f2e6", (0, 0, .03), m="lack", rad=.01); box(1.02, .035, .06, "#f7f2e6", (0, .12, .03), m="lack", rad=.01); box(1.3, .05, .20, "#fffaf0", (0, -.67, .09), m="lack", rad=.015); goldkappe((.36, -.645, .10), .85, -.3); [dose(s, (x, -.645, .11), .20, .2, 20) for s, x in (("raspberry", -.02), ("tropical", .10))]; topf(-.36, .10, .45, -.645, "#d9673c")
@@ -89,7 +113,7 @@ def buero14():
     marke_("gold", .40, (0, 2.72, Z + .03), st=1.0); tafel("1,49 € Freunde", .42, .13, (0, 2.36, Z + .02), bg="#c01f2a", fg="#fff6e2", font=GY.RUND, dick=.02)
     with mit((1.18, 0, Z + .32)):  # komoda: złota czapka, mikrofon, słuchawki, pad, zwinięte plany
         box(1.5, .92, .50, "#7a4526", (0, .52, 0), m="lackholz", rad=.02); box(1.56, .05, .55, "#93572f", (0, 1.0, 0), m="lackholz", rad=.015); [(box(.44, .74, .02, "#8d5230", (-.48 + i * .48, .52, .255), m="lackholz", rad=.02), box(.34, .62, .012, "#6e3d20", (-.48 + i * .48, .52, .268), m="lackholz", rad=.02), ball(.018, GOLD, (-.32 + i * .48, .55, .285), m="gold", sub=2)) for i in range(3)]; goldkappe((-.62, 1.025, .02), .95, .2); mikro((-.40, 1.025, .10), 1.05, 2.6, True); kopfhoerer((-.14, 1.045, .08), 1.25, (-.15, -.35, 0)); controller((.10, 1.045, .14), 1.25, (.25, .3, 0)); [zyl(.032, .42, "#f7f2e4", (.30 + i * .05, 1.055 + (i % 2) * .05, -.05), (0, .4 + i * .12, PI / 2), m="papier", n=16) for i in range(4)]
-    with mit((-1.28, 0, Z + .55)): box(1.5, .24, .78, "#b81b29", (0, .30, 0), m="leder", rad=.07, seg=4); box(1.5, .62, .22, "#cb2230", (0, .68, -.30), (-.08, 0, 0), m="leder", rad=.09, seg=4); [box(.66, .15, .62, "#d92a36", (e * .34, .47, .06), m="leder", rad=.06, seg=4) for e in (-1, 1)]; [box(.18, .46, .80, "#b81b29", (e * .76, .44, 0), m="leder", rad=.08, seg=4) for e in (-1, 1)]; kissen(.34, .72, -.06, .40, "#17181d", .3, .2, "weiss")
+    with mit((-1.28, 0, Z + .55)): box(1.5, .24, .78, "#15171d", (0, .30, 0), m="leder", rad=.07, seg=4); box(1.5, .62, .22, "#1c1f27", (0, .68, -.30), (-.08, 0, 0), m="leder", rad=.09, seg=4); [box(.66, .15, .62, "#23262f", (e * .34, .47, .06), m="leder", rad=.06, seg=4) for e in (-1, 1)]; [box(.18, .46, .80, "#15171d", (e * .76, .44, 0), m="leder", rad=.08, seg=4) for e in (-1, 1)]; kissen(.34, .72, -.06, .40, "#17181d", .3, .2, "weiss")
     kamera((-.86, 0, -.95), 1.02, .55)
     TY = .60
     with knoten("modell", (0, TY, 1.12)), mit((0, 0, 1.12)):  # makieta miasta na stole
@@ -167,22 +191,23 @@ def palette(p, nx, nz, ny, h, dy=0):  # paleta puszek
 def garage14():
     ZF = -1.55; boden(44, 30, "#74829f", "asphalt", (0, 0, 1), .7); [box(.05, .004, 5.2, "#e9ab32", (x, .002, 1.4), m="papier", rad=0) for x in (-3.55, 0, 3.55)]; [box(3.4, .004, .05, "#e9ab32", (e * 1.78, .002, 4.0), m="papier", rad=0) for e in (-1, 1)]
     himmelwand("garagenhimmel", 34, -.4, 30, .95, 3); R = random.Random(3); [ball(1.6 + R.random() * 1.8, R.choice(["#3da345", "#4fb850", "#2f8d3d"]), (-24 + i * 1.7, -.4, -16 + R.random() * 5), m="blatt", s=(1.2, 1, 1), sub=2, rau=.08, seed=i) for i in range(29)]
-    H1, H2 = 2.05, 4.45; f, g = "#1d2741", "#2a3656"
-    for x, w in ((0, .52), (-3.72, .50), (3.72, .50)): box(w, H2 + .5, .5, f, (x, (H2 + .5) / 2, ZF - .25), m="lack", rad=.02); [box(.055, 1.55, .03, "#ff2638", (x + q, .98 + y, ZF + .012), m="leucht:3.5", rad=.01) for y in (0, 2.42) for q in ((-.19, .19) if x == 0 else (0,))]
-    for y, h in ((H1 + .19, .38), (H2 + .26, .52)): box(8.0, h, .58, f, (0, y, ZF - .24), m="lack", rad=.02); [box(8.02, .028, .60, GOLD, (0, y + e * (h / 2 - .02), ZF - .24), m="gold", rad=.006) for e in (-1, 1)]
+    H1, H2 = 2.05, 4.45; f, g = "#26292f", "#33373f"
+    for x, w in ((0, .52), (-3.72, .50), (3.72, .50)): box(w, H2 + .5, .5, f, (x, (H2 + .5) / 2, ZF - .25), m="lack", rad=.02); [box(.055, 1.55, .03, "#eaf3ff", (x + q, .98 + y, ZF + .012), m="leucht:3.5", rad=.01) for y in (0, 2.42) for q in ((-.19, .19) if x == 0 else (0,))]
+    for y, h in ((H1 + .19, .38), (H2 + .26, .52)): box(8.0, h, .58, f, (0, y, ZF - .24), m="lack", rad=.02); [box(8.02, .028, .60, "#dfe6f0", (0, y + e * (h / 2 - .02), ZF - .24), m="chrom", rad=.006) for e in (-1, 1)]
     [gon_("gold", .78, (e * 1.86, H1 + .19, ZF + .056), st=.9) for e in (-1, 1)]; marke_("weiss", .25, (0, 3.35, ZF + .012), st=1.2); marke_("weiss", .25, (0, 1.72, ZF + .012), st=1.2); tafel("Yallah", .30, .13, (0, 1.38, ZF + .012), bg="#1b0d12", fg="#ff5a6a", font=GY.RUND, st=2.0)
-    box(8.3, .10, .9, "#27324f", (0, H2 + .57, ZF - .20), m="lack", rad=.02); box(8.32, .03, .92, GOLD, (0, H2 + .63, ZF - .20), m="gold", rad=.008)
-    with knoten("schild", (0, H2 + .64, ZF + .02)): box(4.5, .98, .16, "#0d1017", (0, H2 + 1.13, ZF + .02), m="lack", rad=.02); tafel("MONTES GARAGE", 4.4, .92, (0, H2 + 1.13, ZF + .103), bg="#0d1017", fg="#ffd27a", mk="#e4202e", st=.7); rahmen(0, H2 + 1.13, 4.5, .98, ZF + .10, .05); [birne((-2.1 + i * .30, H2 + 1.68, ZF + .10), .03, "#ffe2a0", 4, 2) for i in range(15)]
-    for e in (-1, 1): box(3.2, H2 + .5, .4, f, (e * 5.55, (H2 + .5) / 2, ZF - .35), m="lack", rad=.02); [box(2.7, .20, .05, g, (e * 5.5, .25 + i * .225, ZF - .13), (.12, 0, 0), m="lack", rad=.012) for i in range(20)]; [box(2.7, .014, .02, GOLD, (e * 5.5, .47 + i * .45, ZF - .085), m="gold", rad=.002, seg=1) for i in range(9)]
+    box(8.3, .10, .9, "#1b1d22", (0, H2 + .57, ZF - .20), m="lack", rad=.02); box(8.32, .03, .92, "#dfe6f0", (0, H2 + .63, ZF - .20), m="chrom", rad=.008)
+    with knoten("schild", (0, H2 + .64, ZF + .02)): box(4.5, .98, .16, "#0d1017", (0, H2 + 1.13, ZF + .02), m="lack", rad=.02); tafel("MONTES GARAGE", 4.4, .92, (0, H2 + 1.13, ZF + .103), bg="#0d1017", fg="#ffffff", mk="#e4202e", st=.7); rahmen(0, H2 + 1.13, 4.5, .98, ZF + .10, .05); [birne((-2.1 + i * .30, H2 + 1.68, ZF + .10), .03, "#ffe2a0", 4, 2) for i in range(15)]
+    for e in (-1, 1): box(3.2, H2 + .5, .4, f, (e * 5.55, (H2 + .5) / 2, ZF - .35), m="lack", rad=.02); [box(2.7, .20, .05, g, (e * 5.5, .25 + i * .225, ZF - .13), (.12, 0, 0), m="lack", rad=.012) for i in range(20)]; [box(2.7, .014, .02, "#dfe6f0", (e * 5.5, .47 + i * .45, ZF - .085), m="chrom", rad=.002, seg=1) for i in range(9)]
     kuehlschrank((-3.72, 0, ZF + .22), .66, 1.75, .42, 4, 4, .12); kuehlschrank((3.72, 0, ZF + .22), .66, 1.75, .42, 4, 4, -.12)  # automaty z puszkami przy filarach
     P = [(-1.86, 0), (1.86, 0), (-1.86, H1 + .38), (1.86, H1 + .38)]; W, TI = 3.2, 5.2
     for i, (x, y) in enumerate(P):  # podświetlone boksy
         h = H1 if i < 2 else H2 - H1 - .38; zb = ZF - TI; zm = ZF - TI / 2; wand(W + .2, h, "#e9f2f8", (x, y + h / 2, zb), m="lack"); [wand(TI, h, "#d3e2ee", (x + e * (W / 2 + .02), y + h / 2, zm), (0, -e * PI / 2, 0), m="lack") for e in (-1, 1)]; boden(W + .1, TI, "#aebccb", "lack", (x, y + .006, zm)); wand(W + .1, TI, "#eef6fb", (x, y + h - .004, zm), (PI / 2, 0, 0), m="lack")
-        [box(W * .82, .03, .10, "#f2fbff", (x, y + h - .025, ZF - .55 - k * .85), m="leucht:4", rad=.006) for k in range(5)]; [box(.03, .03, TI - .3, "#f2fbff", (x + e * (W / 2 - .02), y + h - .05, zm), m="leucht:3", rad=.004, seg=1) for e in (-1, 1)]; [box(.02, h, .012, "#b9cad8", (x - W / 2 + W * k / 4, y + h / 2, zb + .006), m="lack", rad=0) for k in range(5)]; box(W, .06, .03, "#ff2638", (x, y + .10, zb + .02), m="leucht:2", rad=.004)
+        [box(W * .82, .03, .10, "#f2fbff", (x, y + h - .025, ZF - .55 - k * .85), m="leucht:4", rad=.006) for k in range(5)]; [box(.03, .03, TI - .3, "#f2fbff", (x + e * (W / 2 - .02), y + h - .05, zm), m="leucht:3", rad=.004, seg=1) for e in (-1, 1)]; [box(.02, h, .012, "#b9cad8", (x - W / 2 + W * k / 4, y + h / 2, zb + .006), m="lack", rad=0) for k in range(5)]; box(W, .06, .03, "#eaf3ff", (x, y + .10, zb + .02), m="leucht:2", rad=.004)
         (marke_("rot", .86, (x, y + h * .56, zb + .03), st=1.3) if i in (0, 3) else gon_("rot", 1.5, (x, y + h * .62, zb + .03), st=1.3))  # neon marki
         if i < 2: s = -1 if i == 0 else 1; palette((x + s * 1.22, y, ZF - 3.9), 3, 2, 3, .34, 0); palette((x - s * 1.25, y, ZF - 4.3), 3, 2, 2, .34, 0)
         else: [dose(k * 2 + i, (x + e * (1.40 - .10 * (k % 2)), y + .008, ZF - .40 - k * .32), .46, .2, 18) for e in (-1, 1) for k in range(3)]; box(W, .05, .04, "#cfe6f5", (x, y + .74, ZF - .05), m="chrom", rad=.012); flaeche(lambda u, v: (x + (u - .5) * W, y + .74 * v, ZF - .05), 1, 1, "#d9eefb", "glas")
-        with knoten(f"tor{i}", (x, y + h, ZF - .06)): n = 7; [(box(W + .02, h / n - .012, .05, (g, "#243050")[k % 2], (x, y + h * (k + .5) / n, ZF - .06), m="lack", rad=.012), box(W - .3, .014, .02, GOLD, (x, y + h * (k + .5) / n, ZF - .03), m="gold", rad=.002, seg=1)) for k in range(n)]; box(.5, .035, .05, GOLD, (x, y + .16, ZF - .02), m="gold", rad=.01); marke_("weiss", .62, (x, y + h * .56, ZF - .012), st=.5)
+        [hexe(x - W * .36 + k * .30, y + h * .52 + (k % 2) * .26, zb + .025, .165, st=3.0) for k in range(9) if k not in (3, 4, 5)]; [hexe(x + (k - 2) * .56, y + h - .035, ZF - 1.2 - (k % 2) * .5, .30, st=3.6, dreh_=(PI / 2, 0, 0)) for k in range(5)]
+        with knoten(f"tor{i}", (x, y + h, ZF - .06)): n = 7; [(box(W + .02, h / n - .012, .05, (g, "#2b2f37")[k % 2], (x, y + h * (k + .5) / n, ZF - .06), m="lack", rad=.012), box(W - .3, .014, .02, "#dfe6f0", (x, y + h * (k + .5) / n, ZF - .03), m="chrom", rad=.002, seg=1)) for k in range(n)]; box(.5, .035, .05, "#dfe6f0", (x, y + .16, ZF - .02), m="chrom", rad=.01); marke_("weiss", .62, (x, y + h * .56, ZF - .012), st=.5)
         with knoten(f"auto{i}", (x, y, ZF - 1.45)), mit((x, y + .008, ZF - 1.45)): sportwagen(i, f"auto{i}")
     ortstafel((-2.55, 0, .55), .35, 1.0, 1.0)
 
@@ -229,14 +254,14 @@ def berg(x, z, s, h, sd):
 
 # ───────── 37–46. kuchnia i bar ─────────
 def kueche14():
-    Z = -2.05; boden(8, 7, "#ffffff", "schach", (0, 0, 1.2)); FS = ["#f4a9b8", "#f7bcc8", "#a9b9dc", "#b7c5e4"]
-    [box(.36, 3.9, .04, FS[(0, 1)[i % 2] if i < 11 else 2 + i % 2], (-3.8 + i * .36, 1.95, Z), m="lack", rad=.006, seg=1) for i in range(22)]; wand(8, .55, "#7fd9c4", (0, 1.22, Z + .025), m="fliesen"); box(8, .03, .05, "#ef6f8d", (0, 1.50, Z + .03), m="lack", rad=.008); box(8, .016, .055, "#f7f3ea", (0, 1.525, Z + .03), m="chrom", rad=.004)
-    [wand(7, 4, ("#f4a9b8", "#b7c5e4")[e > 0], (e * 3.6, 2, 1.2), (0, -e * PI / 2, 0), m="lack") for e in (-1, 1)]; wand(8, 7, "#fdf3e6", (0, 3.9, 1.2), (PI / 2, 0, 0), m="putz"); box(8, .10, .16, "#f7f3ea", (0, 3.32, Z + .08), m="lack", rad=.02); box(8, .025, .05, "#ef6f8d", (0, 3.24, Z + .10), m="leucht:1.6", rad=.006)
+    Z = -2.05; boden(8, 7, "#5a5f6b", "platten", (0, 0, 1.2)); FS = ["#2b2e37", "#31353f", "#2b2e37", "#363a45"]
+    [box(.36, 3.9, .04, FS[(0, 1)[i % 2] if i < 11 else 2 + i % 2], (-3.8 + i * .36, 1.95, Z), m="lack", rad=.006, seg=1) for i in range(22)]; wand(8, .55, "#454b58", (0, 1.22, Z + .025), m="fliesen"); box(8, .03, .05, "#8a5a34", (0, 1.50, Z + .03), m="lack", rad=.008); box(8, .016, .055, "#f7f3ea", (0, 1.525, Z + .03), m="chrom", rad=.004)
+    [wand(7, 4, ("#343843", "#343843")[e > 0], (e * 3.6, 2, 1.2), (0, -e * PI / 2, 0), m="lack") for e in (-1, 1)]; wand(8, 7, "#e6e3dc", (0, 3.9, 1.2), (PI / 2, 0, 0), m="putz"); box(8, .10, .16, "#f7f3ea", (0, 3.32, Z + .08), m="lack", rad=.02); box(8, .025, .05, "#8a5a34", (0, 3.24, Z + .10), m="leucht:1.6", rad=.006)
     for x0, x1 in ((-4, -1.02), (-.24, 4)):  # zabudowa po obu stronach lodówki
-        w, m = x1 - x0, (x0 + x1) / 2; box(w, .84, .58, "#8fe0cd", (m, .42, Z + .30), m="lack", rad=.02); box(w, .055, .66, "#fbf6ea", (m, .895, Z + .32), m="keramik", rad=.02); [box(w, .012, .015, "#e8edf2", (m, .885 + i * .018, Z + .652), m="chrom", rad=.004, seg=1) for i in range(2)]; box(w, .10, .52, "#2a2f3e", (m, .05, Z + .33), m="lack", rad=.01); k = int(w / .60); [(box(w / k - .07, .60, .02, "#a4ead9", (x0 + w * (i + .5) / k, .47, Z + .595), m="lack", rad=.025), box(.22, .02, .03, "#e8edf2", (x0 + w * (i + .5) / k, .69, Z + .612), m="chrom", rad=.008)) for i in range(k)]
+        w, m = x1 - x0, (x0 + x1) / 2; box(w, .84, .58, "#1d2028", (m, .42, Z + .30), m="lack", rad=.02); box(w, .055, .66, "#3a3f4b", (m, .895, Z + .32), m="keramik", rad=.02); [box(w, .012, .015, "#e8edf2", (m, .885 + i * .018, Z + .652), m="chrom", rad=.004, seg=1) for i in range(2)]; box(w, .10, .52, "#2a2f3e", (m, .05, Z + .33), m="lack", rad=.01); k = int(w / .60); [(box(w / k - .07, .60, .02, "#a4ead9", (x0 + w * (i + .5) / k, .47, Z + .595), m="lack", rad=.025), box(.22, .02, .03, "#e8edf2", (x0 + w * (i + .5) / k, .69, Z + .612), m="chrom", rad=.008)) for i in range(k)]
     kuehlschrank((-.63, 0, Z + .34), .74, 2.16, .62, 5, 5, 0, "#d3202c", "kuehltuer", .22)  # podświetlona lodówka z rzędami puszek
     for y in (1.66, 2.10, 2.54):  # półki z butelkami i puszkami
-        box(2.5, .035, .24, "#8fb4dc", (1.36, y, Z + .14), m="lack", rad=.012); box(2.5, .012, .02, "#ffffff", (1.36, y - .02, Z + .262), m="leucht:1.4", rad=.003, seg=1); [box(.03, .10, .18, "#7ba3cf", (x, y - .06, Z + .11), m="lack", rad=.01) for x in (.2, 1.3, 2.4)]
+        box(2.5, .035, .24, "#7a4d2c", (1.36, y, Z + .14), m="lack", rad=.012); box(2.5, .012, .02, "#ffffff", (1.36, y - .02, Z + .262), m="leucht:1.4", rad=.003, seg=1); [box(.03, .10, .18, "#5d3a20", (x, y - .06, Z + .11), m="lack", rad=.01) for x in (.2, 1.3, 2.4)]
         for i in range(15): (dose(i, (.20 + i * .165, y + .018, Z + .16), .25, .2 * sin(i * 3), 18) if y < 1.7 else flasche((.20 + i * .165, y + .018, Z + .14 + .02 * (i % 2)), 1.12))
     box(.84, .84 * MKV * .80, .03, "#7c1420", (-.63, 2.64, Z + .05), m="lack", rad=.015); rahmen(-.63, 2.64, .84, .84 * MKV * .80, Z + .065, .016, "#ff5a6a", "leucht:2.5"); marke_("rot", .54, (-.63, 2.64, Z + .08), st=2.6)
     tafel("Eiskalt genießen", .62, .15, (.36, 2.94, Z + .04), bg="#c01f2a", fg="#fff6e2", font=GY.RUND, dick=.02)
@@ -246,7 +271,7 @@ def kueche14():
     for i, x in enumerate((-.85, .30, 1.45)):
         with knoten(f"lampe{i}", (x, 3.9, -.95)): rohr([(x, 3.9, -.95), (x, 3.02, -.95)], .008, "#20242e", m="gummi", k=6); dreh([(.03, .22), (.05, .16), (.20, .02), (.21, 0), (.195, .005), (.045, .14), (0, .15)], ("#ffc93c", "#ef5f6f", "#55cbb4")[i], (x, 2.82, -.95), m="lack", n=36); ball(.065, "#fff0c8", (x, 2.86, -.95), m="leucht:5", sub=2)
     # blat z przodu: toster, tost, talerz, butelka, Magerquark, krem orzechowy, puszki
-    TY, TZ = .70, .82; [box(3.4, .065, .155, ("#7d4a2a", "#87522f", "#74431f")[i % 3], (0, TY - .033, TZ - .31 + i * .157), m="lackholz", rad=.008, seg=2) for i in range(5)]; box(3.42, .05, .03, "#a9703c", (0, TY - .03, TZ + .405), m="lackholz", rad=.012); box(3.2, TY - .07, .62, "#ef6f8d", (0, (TY - .07) / 2, TZ), m="lack", rad=.02); [box(.03, TY - .16, .02, "#f7bcc8", (-1.5 + i * .2, (TY - .07) / 2, TZ + .315), m="lack", rad=.006, seg=1) for i in range(16)]
+    TY, TZ = .70, .82; [box(3.4, .065, .155, ("#7d4a2a", "#87522f", "#74431f")[i % 3], (0, TY - .033, TZ - .31 + i * .157), m="lackholz", rad=.008, seg=2) for i in range(5)]; box(3.42, .05, .03, "#a9703c", (0, TY - .03, TZ + .405), m="lackholz", rad=.012); box(3.2, TY - .07, .62, "#8a5a34", (0, (TY - .07) / 2, TZ), m="lack", rad=.02); [box(.03, TY - .16, .02, "#f7bcc8", (-1.5 + i * .2, (TY - .07) / 2, TZ + .315), m="lack", rad=.006, seg=1) for i in range(16)]
     toaster((.31, TY, .78))
     with knoten("teller", (-.05, TY, .98)), mit((-.05, TY, .98)): dreh([(0, .006), (.09, .006), (.10, 0), (.115, 0), (.175, .024), (.178, .030), (.115, .012), (0, .012)], "#fdfbf5", m="keramik", n=48); torus(.160, .003, "#e4202e", (0, .0245, 0), (PI / 2, 0, 0), m="lack", n=48, k=5)
     with knoten("flasche", (-.34, TY, .66)), mit((-.34, TY, .66), (0, 0, 0), 1.45): dreh([(0, 0), (.040, 0), (.045, .006), (.045, .16), (.041, .185), (.019, .235), (.015, .30), (.018, .305), (.018, .318), (.012, .32), (0, .318)], "#fffaf0", m="keramik", n=44); dreh([(.0458, .030), (.0458, .148)], "#14161c", m="papier", n=44); flaeche(lambda u, v: (sin((u - .5) * 1.5) * .0464, .040 + .098 * v, cos((u - .5) * 1.5) * .0464), 14, 1, "#ffffff", "bild:marke_weiss"); [torus(.0461, .0012, GOLD, (0, y, 0), (PI / 2, 0, 0), m="gold", n=44, k=4) for y in (.030, .148)]
@@ -391,8 +416,8 @@ def baue(name):
 # ───────── klatki próbne z gotowego GLB (Cycles) ─────────
 ZU = {"weg": ("tor0", "tor1", "tor2", "tor3"), "tuer": .95}
 KAM = {  # k = [(kamera, cel, kąt pionowy, co jest inaczej)], key = położenie, moc, barwa
-    "buehne14": dict(k=[((0, 1.30, 5.0), (0, 1.32, 0), 27, {}), ((0, 1.5, 7.0), (0, 1.80, 0), 34, {})], key=(-2.6, 3.8, 4.2, 190, "#ffedd2"), fill=70, rim=170, welt=("#ffe9e0", .55)),
-    "laden14": dict(k=[((0, 1.35, 5.0), (0, 1.42, 0), 30, {}), ((0, 1.5, 6.6), (0, 1.75, 0), 32, {"weg": ("stufe1", "stufe2", "stufe3")})], key=(-2.4, 3.9, 3.8, 200, "#fff3e2"), fill=110, rim=90, welt=("#f8f8ff", 1.0)),
+    "buehne14": dict(k=[((0, 1.30, 5.0), (0, 1.32, 0), 27, {}), ((0, 1.5, 7.0), (0, 1.80, 0), 34, {})], key=(-2.6, 3.8, 4.2, 190, "#ffedd2"), fill=70, rim=170, welt=("#c9d6ff", .75)),
+    "laden14": dict(k=[((0, 1.35, 5.0), (0, 1.42, 0), 30, {}), ((0, 1.5, 6.6), (0, 1.75, 0), 32, {"weg": ("stufe1", "stufe2", "stufe3")})], key=(-2.4, 3.9, 3.8, 200, "#fff3e2"), fill=110, rim=90, welt=("#d8e2ff", .95)),
     "buero14": dict(k=[((0, 2.15, 4.9), (0, 1.25, 0), 32, {})], key=(-2.6, 3.9, 3.4, 200, "#ffeed6"), fill=95, rim=90, welt=("#eef4ff", .85)),
     "garage14": dict(k=[((0, 1.7, 13.0), (0, 2.6, 0), 40, ZU), ((-.6, 1.25, 4.6), (-1.75, .9, -1.5), 34, ZU), ((.3, 1.25, 4.6), (1.75, .9, -1.5), 34, {"weg": ZU["weg"]}), ((0, 1.5, 6.6), (0, 2.0, 0), 40, {"weg": ("tor0", "tor1"), "tuer": .95})], key=(-4, 6, 6, 520, "#fff1dc"), fill=240, rim=0, welt=("#bcd6ff", .75)),
     "daszek14": dict(k=[((.2, 1.45, 5.4), (.15, 1.32, 0), 32, {}), ((6.5, 7.5, 9.5), (-1.6, .2, -3.6), 44, {})], sonne=(-.5, .85, .62, 3.6, "#fff2da"), fill=0, rim=0, welt=("#a9d2ff", .85)),
