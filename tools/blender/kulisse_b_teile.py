@@ -22,7 +22,7 @@ def rausch(n=512, a=1.8, sx=1.0, sy=1.0, lo=1, seed=0):  # szum bez szwu, 0..1; 
 def grau(a): return Image.fromarray((np.clip(np.repeat(a[..., None], 3, 2), 0, 1) * 255).astype(np.uint8), "RGB")
 def nmap(h, st):
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * st; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * st; n = np.dstack([-gx, gy, np.ones_like(h)]); n /= np.linalg.norm(n, axis=2, keepdims=True); return Image.fromarray(((n * .5 + .5) * 255).astype(np.uint8), "RGB")
-def t_holz(): h = rausch(512, 1.35, .10, 1.6, 1, 3) * .75 + rausch(512, 1.0, .04, 3, 6, 4) * .25; return .62 + .45 * h, h, 5
+def t_holz(): h = rausch(512, 1.35, 1.6, .10, 1, 3) * .75 + rausch(512, 1.0, 3, .04, 6, 4) * .25; return .70 + .38 * h, h, 5
 def t_putz(): h = rausch(512, 1.1, lo=3, seed=5); return .90 + .12 * h, h, 3
 def t_stoff(): yy, xx = np.mgrid[0:512, 0:512]; w = .5 + .25 * np.sin(xx * PI / 4) * np.cos(yy * PI / 8) + .25 * np.sin(yy * PI / 4); h = .55 * w + .45 * rausch(512, 1.2, lo=2, seed=6); return .80 + .22 * h, h, 3
 def t_stein(): h = rausch(512, .7, lo=5, seed=8); return .82 + .2 * h, h, 2.5
@@ -44,7 +44,7 @@ def bunt(maske, farbe): a = Image.new("RGBA", maske.size, hx(farbe) + (0,)); a.p
 def verlauf(w, h, stufen):  # [(0 góra … 1 dół, kolor)]
     y = np.linspace(0, 1, h); s = np.array([q[0] for q in stufen]); c = np.array([hx(q[1]) for q in stufen], float); return np.repeat(np.stack([np.interp(y, s, c[:, i]) for i in range(3)], 1)[:, None], w, 1)
 def himmel(stufen, wolken, staerke, hor, seed):  # tło: niebo + chmury; pod linią hor morze; w poziomie bez szwu
-    n = 1024; a = verlauf(n, n, stufen); w = rausch(n, 1.75, .9, 2.2, 1, seed); w = np.clip((w - .52) / .30, 0, 1) ** 1.3; yy = np.linspace(0, 1, n)[:, None]; w = w * np.clip((hor - yy) / .10, 0, 1) * staerke; licht = np.clip(rausch(n, 1.6, .6, 1.5, 2, seed + 1), 0, 1)[..., None]; a = a * (1 - w[..., None]) + (np.array(hx(wolken), float) * (.86 + .22 * licht)) * w[..., None]
+    n = 1024; a = verlauf(n, n, stufen); w = rausch(n, 1.75, 2.0, 1.0, 1, seed); w = np.clip((w - .52) / .30, 0, 1) ** 1.3; yy = np.linspace(0, 1, n)[:, None]; w = w * np.clip((hor - yy) / .10, 0, 1) * staerke; licht = np.clip(rausch(n, 1.6, 1.5, .8, 2, seed + 1), 0, 1)[..., None]; a = a * np.where(yy > hor, .80 + .42 * rausch(n, 1.2, 3.0, .5, 6, seed + 2), 1)[..., None]; a = a * (1 - w[..., None]) + (np.array(hx(wolken), float) * (.86 + .22 * licht)) * w[..., None]
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB")
 def wasserbild(tief, hell, linie, st=1.0, seed=20):  # siatka światła na wodzie
     a, b = rausch(512, 1.9, lo=3, seed=seed), rausch(512, 1.9, lo=3, seed=seed + 1); l = np.clip(1 - np.abs(a - .5) * 22, 0, 1) ** 1.6 * .8 + np.clip(1 - np.abs(b - .5) * 26, 0, 1) ** 2 * .6; g = rausch(512, 2.2, seed=seed + 2)[..., None]; c = np.array(hx(tief)) * (1 - g) + np.array(hx(hell)) * g; l = np.clip(l * st, 0, 1)[..., None]; return Image.fromarray(np.clip(c * (1 - l) + np.array(hx(linie)) * l, 0, 255).astype(np.uint8), "RGB")
@@ -92,7 +92,7 @@ def bild(n):
     return BI[n]
 
 # ───────── materiały: (szorstkość, metal, lakier, tekstura, powtórzeń na metr, siła reliefu) ─────────
-STOFF = {"lack": (.30, 0, 1, None, 1, 0), "chrom": (.14, 1, 0, None, 1, 0), "metall": (.30, .85, 0, None, 1, 0), "gold": (.26, .9, 0, None, 1, 0), "holz": (.55, 0, .15, "holz", .8, .5), "lackholz": (.38, 0, .5, "holz", .7, .25), "putz": (.92, 0, 0, "putz", .7, .4), "stoff": (.92, 0, 0, "stoff", 5, .6), "samt": (.72, 0, 0, "stoff", 7, .25), "kappe": (.88, 0, 0, "stoff", 9, .5), "leder": (.40, 0, .15, "leder", 1.2, .5), "papier": (.8, 0, 0, None, 1, 0), "keramik": (.20, 0, .7, None, 1, 0), "plastik": (.42, 0, 0, None, 1, 0), "gummi": (.8, 0, 0, None, 1, 0), "blatt": (.6, 0, 0, None, 1, 0),
+STOFF = {"lack": (.30, 0, 1, None, 1, 0), "chrom": (.14, 1, 0, None, 1, 0), "metall": (.30, .85, 0, None, 1, 0), "gold": (.26, .9, 0, None, 1, 0), "holz": (.55, 0, .15, "holz", .8, .5), "lackholz": (.38, 0, .5, "holz", .7, .25), "putz": (.92, 0, 0, "putz", .7, .4), "stoff": (.92, 0, 0, "stoff", 5, .6), "samt": (.72, 0, 0, "stoff", 7, .25), "kappe": (.88, 0, 0, "stoff", 9, .5), "leder": (.45, 0, .1, "leder", 1.2, .10), "buehne": (.55, 0, .05, "holz", .7, .25), "papier": (.8, 0, 0, None, 1, 0), "keramik": (.20, 0, .7, None, 1, 0), "plastik": (.42, 0, 0, None, 1, 0), "gummi": (.8, 0, 0, None, 1, 0), "blatt": (.6, 0, 0, None, 1, 0),
     "stein": (.9, 0, 0, "stein", .8, .6), "asphalt": (.78, 0, 0, "stein", .6, .35), "sand": (.95, 0, 0, "sand", .45, .8), "gras": (.95, 0, 0, "stein", 1.5, .8), "fliesen": (.18, 0, .5, "fliesen", 1.6, .8), "platten": (.45, 0, .1, "platten", .8, .6), "schach": (.12, 0, .6, "schach", 1.1, .4), "glas": (.05, 0, .5, None, 1, 0), "strahl": (1, 0, 0, None, 1, 0)}
 def material(k):
     if k in bpy.data.materials: return bpy.data.materials[k]
@@ -108,8 +108,8 @@ def material(k):
         return mt
     r, me, la, tx, _, rel = STOFF[t[0]]; I["Roughness"].default_value = r; I["Metallic"].default_value = me; I["Coat Weight"].default_value = la; I["Coat Roughness"].default_value = .08
     if tx: c, n = tex(tx); L.new(bildn(c).outputs[0], I["Base Color"]); q = N.new("ShaderNodeNormalMap"); q.inputs["Strength"].default_value = rel; L.new(bildn(n).outputs[0], q.inputs["Color"]); L.new(q.outputs[0], I["Normal"])
-    if t[0] == "glas": I["Alpha"].default_value = .16
-    if t[0] == "strahl": I["Alpha"].default_value = .07; I["Emission Color"].default_value = lin("#ffd9a0"); I["Emission Strength"].default_value = .8
+    if t[0] == "glas": I["Alpha"].default_value = .07
+    if t[0] == "strahl": I["Alpha"].default_value = .025; I["Emission Color"].default_value = lin("#ffc890"); I["Emission Strength"].default_value = .8
     return mt
 
 # ───────── części i węzły ─────────
@@ -119,7 +119,7 @@ class knoten:
     def __enter__(s): KN.append(s.n)
     def __exit__(s, *a): KN.pop()
 _neu = M.neu; RU = random.Random(3)
-key = lambda m, f: f"{m}:{f}" if m.split(":")[0] in ("leucht", "glut") else m
+key = lambda m, f: f"{m}:{f}" if m.split(":")[0] in ("leucht", "glut") and m.count(":") < 2 else m
 def skala(m): return STOFF[m][4] if m in STOFF else 1
 def neu(bm, mat, farbe, p=(0, 0, 0), r=(0, 0, 0), glatt=True, winkel=40):
     if mat == "leucht": mat = "leucht:3"
@@ -158,9 +158,9 @@ def blink(i, p, q=.034, f="#fff0c4", st=6):  # żarówka sceny: matowa bańka zo
 def kette(a, b, n, tief, q=.035, f="#ffd98a", st=4):
     P = [tuple(a[k] + (b[k] - a[k]) * t - (tief * 4 * t * (1 - t) if k == 1 else 0) for k in range(3)) for t in [i / (n * 2) for i in range(n * 2 + 1)]]; rohr(P, .007, "#2a2320", m="gummi", k=5)
     for x, y, z in P[1::2]: zyl(q * .45, q * .9, "#3a2c20", (x, y - q * .4, z), m="gummi", n=8); birne((x, y - q * 1.5, z), q, f, st, 2)
-def vorhang(x, y0, y1, z, falten, tief, f, m="samt", nv=14):  # x(u, v) → poziome położenie
+def vorhang(x, y0, y1, z, falten, tief, f, m="samt", nv=14, glut=0):  # x(u, v) → poziome położenie
     d = lambda u, v: sin(u * falten * 2 * PI) * (.7 + .3 * sin(u * falten * 1.7 + 2)); dunkel = lambda u, v: "#" + "".join(f"{int(max(0, min(255, c * (.74 + .30 * (.5 + .5 * d(u, v)))))):02x}" for c in hx(f))
-    return flaeche(lambda u, v: (x(u, v), y0 + (y1 - y0) * v, z + tief * d(u, v) * (.55 + .45 * (1 - v))), falten * 8, nv, dunkel, m, (4, y1 - y0), 80)
+    return flaeche(lambda u, v: (x(u, v), y0 + (y1 - y0) * v, z + tief * d(u, v) * (.55 + .45 * (1 - v))), falten * 8, nv, dunkel, f"glut:{glut}:{f}" if glut else m, (4, y1 - y0), 80)
 def topf(x, z, s=1, y=0, tf="#d9673c", art=0):  # roślina w doniczce
     with mit((x, y, z), (0, x * 3, 0), s):
         dreh([(0, 0), (.12, 0), (.17, .24), (.18, .28), (.15, .28), (.14, .24), (0, .24)], tf, m="keramik", n=28)
