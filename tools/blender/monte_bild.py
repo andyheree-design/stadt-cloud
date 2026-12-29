@@ -1,5 +1,6 @@
 # klatki próbne (wewnątrz monte14.py): Monte z miastem na czapce, Cycles
-import glob; OB = os.path.join(os.path.dirname(HIER), "..", "out", "monte"); os.makedirs(OB, exist_ok=True); eigen = list(S.collection.objects)
+import glob; OB = os.path.join(os.path.dirname(HIER), "..", "out", "monte"); os.makedirs(OB, exist_ok=True); [S.collection.objects.unlink(o) for o in list(S.collection.objects) if o.type in ("LIGHT", "CAMERA") or o.name.startswith("auge.")]; eigen = [o for o in S.collection.objects if o.type == "MESH"]
+for o in eigen: o.hide_render = False
 for o in eigen:
     mt = o.data.materials[0]; mt.use_nodes = True; N, LN = mt.node_tree.nodes, mt.node_tree.links; b = next(q for q in N if q.type == "BSDF_PRINCIPLED"); a = N.new("ShaderNodeVertexColor"); a.layer_name = "Col"; LN.new(a.outputs[0], b.inputs["Base Color"]) if not o.name.startswith("haut") else None; t_ = o.name.split(".")[0]; b.inputs["Roughness"].default_value = {"haut": .48, "auge": .08, "zahn": .2, "emblem": .7, "kette": .22, "ring": .15, "haende": .5, "schuhe": .5}.get(t_, .85)
     if t_ in ("kette",): b.inputs["Metallic"].default_value = .9
