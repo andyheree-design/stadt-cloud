@@ -29,6 +29,8 @@ def tupfen(d, n, fl, r0, r1):
 lage(lambda d: tupfen(d, 1500, lambda: (RG.normal(0, .026), RG.uniform(nzu - .008, ez + .012)), .10, .24), "#d8a690", .10, 1.0); lage(lambda d: tupfen(d, 60, lambda: (RG.uniform(-.06, .06), RG.uniform(mz - .03, ez + .02)), .2, .5), "#b9745a", .38, 1.2)
 bartfl = lambda: next(q for q in iter(lambda: (RG.uniform(-.062, .062), RG.uniform(mz - .052, nzu - .003)), None) if q[1] < mz - .010 or abs(q[0]) > .032 or q[1] > mz + .010); lage(lambda d: tupfen(d, 5200, bartfl, .10, .20), "#b08d76", .13, .9)
 for x, z, r in ((.055, .2505, .75), (.0217, .2326, .5), (-.030, .2230, .4), (.041, .2010, .45), (-.012, .1700, .4)): lage(lambda d: d.ellipse([px(x, z)[0] - r * MMZ, px(x, z)[1] - r * MMZ, px(x, z)[0] + r * MMZ, px(x, z)[1] + r * MMZ], fill=255), "#7a4634", .8, 1)
+lage(lambda d: tupfen(d, 9000, lambda: (RG.uniform(-.075, .075), RG.uniform(mz - .05, ez + .05)), .12, .26), "#c98d78", .30, .7)   # pory jak we wzorze
+for i, z in enumerate((.036, .045, .054)): lage(lambda d: linie(d, [(x, ez + z + .0016 * math.cos(x * 60 + i)) for x in np.linspace(-.036 + .004 * i, .036 - .003 * i, 30)], .7), "#b87862", .38, 4)
 # tatuaż-dłoń na policzku, pismo na skroni
 def hand_t(d):
     cx, cz = -ex - .0175, ez - .0255; P_ = lambda a, b: (cx + a * .001, cz + b * .001)
