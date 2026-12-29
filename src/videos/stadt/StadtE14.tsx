@@ -40,7 +40,7 @@ type Szene = { ort: Ort14Name; k: (t: number, u: number) => K14; junge?: (t: num
 const zeile = (key: string) => { const l = TL.lines.find((x) => x.key === key); if (!l) throw new Error("brak kwestii " + key); return l; };
 const spricht = (f: number) => TL.lines.some((l) => l.art === "lektor" && l.words.some((w) => f >= w.s && f < w.e)), mundLektor = (f: number) => (spricht(f) ? Math.round(1.5 + 1.5 * Math.sin(f * 0.75)) : undefined);
 const MONTE_BLICK: [number, [number, number]][] = [[0, [0, 0.03]], [1.15, [-0.34, 0]], [1.5, [0, 0.02]], [3.1, [0.3, 0.04]], [3.4, [0, 0.02]]];
-const monteLive = (K: Record<string, Lippen14>, f: number) => { const t = (f - zeile("frueher").s) / 60; return <Held14 pose={[[0, "ruhe"], [0.12, "zeig"], [1.3, "offen"], [2.6, "hoch"]]} mimik={[[0, "neutral"], [0.3, "wach"], [1.4, "neutral"], [3.3, "grins"]]} blick={MONTE_BLICK} mund={lippenBei(K.frueher, t)} t={t} />; };
+const monteLive = (K: Record<string, Lippen14>, f: number) => { const t = (f - zeile("frueher").s) / 60; return <Held14 pose={[[0, "ruhe"], [0.12, "zeig"], [1.3, "offen"], [2.6, "zeig"]]} mimik={[[0, "neutral"], [0.3, "wach"], [1.4, "neutral"], [3.3, "grins"]]} blick={MONTE_BLICK} mund={lippenBei(K.frueher, t)} t={t} />; };
 /** hook: 0,45 s brzeg daszka z domkami i oko pod nim, potem 0,5 s odjazdu z mocnym hamowaniem do całej figurki */
 const HOOK = (t: number): K14 => { const u = aus3((t - 0.45) / 0.5), d = Math.exp(Math.log(0.66) + (Math.log(4.15) - Math.log(0.66)) * u) * (1 - 0.03 * Math.max(0, t - 0.95)), l: V3 = [0.09 * (1 - u), 1.525 + (1.02 - 1.525) * u, 0.4 * (1 - u)]; return { l, p: [l[0] + 0.05 * (1 - u), l[1] - 0.02 * (1 - u) + 0.06 * u, l[2] + d], fov: 30 }; };
 const SCHIRM: V3 = [0.445, 2.95, -2.165];

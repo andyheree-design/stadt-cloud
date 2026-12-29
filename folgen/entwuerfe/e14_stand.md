@@ -20,3 +20,10 @@ Arkusze stills pobierać przez `tools/folge.py` → `api()` (na laptopie nie ma 
 - Miejsca w silniku: `src/videos/stadt/Ort14.tsx` (Ort14, Himmel14, Sonne14, KADRY14), próba `python -X utf8 tools/klatki.py Ort14Probe 0-22` → `out/klatki/Ort14Probe`.
 - Klipy: 10 ujęć M ma wav i `lippen` (39,7 s): wer_redet, frueher, braucht_man, sorten, auto, meerblick, toaster, brennt_nase, camper, oh_nein. Zgodność słów niesprawdzona.
 - UWAGA: `folgen/e14.json` ma jeszcze STARĄ historię; przepisać według `e14_wzor.md` przed montażem.
+
+## 29.12, ok. 20:20: podgląd 10 s zmontowany, bez lektora
+- Podobieństwo A/B/C zrobione i w silniku (14 z 16 cech w granicy). Brwi i rzęsy leżą na skórze (`treffer` w monte14.py), daszek jaśniejszy i niżej z przodu, zęby bez szpar.
+- 16 miejsc sprawdzonych w silniku (`out/ort14_klein.jpg`); statue14 i garage14 poprawione w kodzie, niewyrenderowane ponownie.
+- Słowa 10 klipów zgodne ze scenariuszem.
+- `src/videos/stadt/StadtE14.tsx` (kompozycja `E14Vorschau`), czasy w `public/stadt/e14v/timeline.json` (lektor SZACOWANY), 6 ujęć, 10,25 s. Klatki: `python -X utf8 tools/klatki.py E14Vorschau <klatki> <pliki>`; arkusz `out/e14_klein.jpg`.
+- CZEKA NA ZGODĘ użytkownika: tekst lektora + płatne nagranie głosu. Potem: głos → prawdziwe czasy → dźwięk → render 10 s → ocena → reszta ujęć.
