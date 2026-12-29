@@ -6,7 +6,7 @@ T=$(mktemp -d); mkdir "$T/b" "$T/s"; curl -sSfL --retry 5 --retry-all-errors htt
 PY=$(ls "$T"/b/5.3/python/bin/python3* | head -1); "$PY" -m pip -q install pillow 2>/dev/null || { "$PY" -m ensurepip -q; "$PY" -m pip -q install pillow; }
 export SCHRIFT="$T/s"; mkdir -p wynik out/kulisse_a public/stadt/w14; B=("$T/b/blender" -b --factory-startup --python-exit-code 3 -P tools/blender/kulisse_a.py --)
 R=0; F="^(MODELL|KNOTEN|TEILE|GROSS|BILD)|Error|assert|line [0-9]+, in"
-for n in $1; do
+for n in ${1//bild/}; do  # „bild” to nie model (B-101)
   V=$n; if [ "$n" = absturz14 ]; then V="strasse14 absturz14"; fi
   "${B[@]}" bau $V > "wynik/bau_$n.txt" 2>&1 || R=3
   { grep -E "$F" "wynik/bau_$n.txt" || true; } | cut -c1-1000 | tail -20
