@@ -99,8 +99,9 @@ def raus(datei, namen):
     for o, k in zip(ob, namen): o.name = k + "_"; o.select_set(True)
     bpy.context.view_layer.objects.active = ob[0]; p = os.path.join(W14, datei + ".glb"); bpy.ops.export_scene.gltf(filepath=p, export_format="GLB", use_selection=True, export_yup=True, export_vertex_color="ACTIVE", export_animations=False, export_morph=True, export_morph_normal=True); print("MODELL", datei, os.path.getsize(p) // 1024, "kB", len(namen), "części")
 # brwi z włosów jadą dokładnie tak jak skóra pod nimi: przesunięcie [wewnątrz, na zewnątrz] w pionie i w przód dla każdego klucza
-kb_ = haut.data.shape_keys.key_blocks; gr_ = np.array([tuple(q.co) for q in kb_["Basis"].data]); bi_ = {}
-for t_, xb in (("i", .022), ("a", .048)): c = met(B[KD.find((xb, -.12, BRZ))[1]]); bi_[t_] = int(np.argmin(((gr_ - c) ** 2).sum(1)))
-INFO["brauenweg"] = {k.name: [round(float(k.data[bi_[t_]].co[a_] - gr_[bi_[t_]][a_]) * v_, 5) for a_, v_ in ((2, 1), (1, -1)) for t_ in ("i", "a")] for k in kb_ if k.name != "Basis"}; INFO["brauenbreite"] = round(float(abs(gr_[bi_["a"]][0] - gr_[bi_["i"]][0])), 4)
+kb_ = haut.data.shape_keys.key_blocks; gr_ = np.array([tuple(q.co) for q in kb_["Basis"].data]); bv_ = np.array([tuple(v_.co) for v_ in EX_["braue1"].data.vertices])[::7]; NQ = KDTree(len(gr_)); [NQ.insert(q, i) for i, q in enumerate(gr_)]; NQ.balance(); xs_ = np.quantile(bv_[:, 0], (.3, .7)); wz_ = [np.array(sorted({NQ.find(q)[1] for q in t})) for t in (bv_[bv_[:, 0] < xs_[0]], bv_[bv_[:, 0] > xs_[1]])]; wg_ = {}
+for k in kb_:
+    if k.name != "Basis": D_ = np.array([tuple(q.co) for q in k.data]) - gr_; wg_[k.name] = [round(float(np.median(D_[w_][:, a_])) * v_, 5) for a_, v_ in ((2, 1), (1, -1)) for w_ in wz_]
+INFO["brauenweg"] = wg_; INFO["brauenbreite"] = round(float(np.mean(gr_[wz_[1]][:, 0]) - np.mean(gr_[wz_[0]][:, 0])), 4); print("BRAUEN", INFO["brauenbreite"], wg_); assert abs(wg_["boese"][0]) > 1e-4, "eksport: brwi nie ruszają się z kluczem boese"
 raus("monte_kopf", ["haut", "auge"] + [k for k, w_o in TEILE.items() if w_o == "kopf" and k not in ("haut", "auge")]); raus("monte_haar", ["haar_oben"] + [k for k, w_o in TEILE.items() if w_o == "haar"]); raus("monte_koerper", [k for k, w_o in TEILE.items() if w_o == "koerper"]); raus("monte_glieder", [k for k in EX_ if k.startswith(("arm", "bein"))]); json.dump(INFO, open(os.path.join(W14, "monte.json"), "w"))
 print("HELD", {k: v for k, v in INFO.items() if k not in ("arme", "beine")}, "naegel", INFO["arme"][0]["naegel"], INFO["arme"][1]["naegel"])

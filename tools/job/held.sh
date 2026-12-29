@@ -6,7 +6,7 @@ T=$(mktemp -d); mkdir "$T/b"; curl -sSfL --retry 5 --retry-all-errors https://do
 curl -sSfL --retry 5 --retry-all-errors -o "$T/h.zip" https://download.blender.org/demo/asset-bundles/human-base-meshes/human-base-meshes-bundle-v1.4.1.zip; unzip -q "$T/h.zip" -d "$T/h"; PY=$(ls "$T"/b/5.3/python/bin/python3* | head -1); "$PY" -m pip -q install pillow 2>/dev/null || { "$PY" -m ensurepip -q; "$PY" -m pip -q install pillow; }; H=$(find "$T/h" -name human_base_meshes_bundle.blend | head -1)
 mkdir -p out wynik; F=https://raw.githubusercontent.com/google/fonts/main/ofl; curl -sSfL -o "$T/UnifrakturCook-Bold.ttf" $F/unifrakturcook/UnifrakturCook-Bold.ttf; curl -sSfL -o "$T/Anton-Regular.ttf" $F/anton/Anton-Regular.ttf; export SCHRIFT="$T"
 rm -f public/stadt/w14/monte*; "$T/b/blender" -b "$H" --python-exit-code 1 -P tools/blender/monte14.py -- $1 > wynik/blender.txt 2>&1 || KOD=$?
-grep -E "^(MIARY|NOWA|LID|KAPPE|MIMIKA|MODELL|TEILE|WARGA|KLUCZE|SKORA|HELD|BILD)|Error|assert|line [0-9]+, in|Traceback" wynik/blender.txt | grep -v "gql\|login_man" | cut -c1-600 | tail -30
+grep -E "^(MIARY|BRAUEN|NOWA|LID|KAPPE|MIMIKA|MODELL|TEILE|WARGA|KLUCZE|SKORA|HELD|BILD)|Error|assert|line [0-9]+, in|Traceback" wynik/blender.txt | grep -v "gql\|login_man" | cut -c1-600 | tail -30
 [ -z "${KOD:-}" ] || { tail -5 wynik/blender.txt; echo "Blender: błąd eksportu"; exit 1; }; test -s public/stadt/w14/monte.json
 mkdir "$T/p"; cp tools/blender/held_pack.mjs "$T/p/"; (cd "$T/p"; npm init -y >/dev/null; npm i --no-audit --no-fund --silent @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 meshoptimizer@0.22 sharp)
 for n in monte_kopf monte_haar monte_koerper monte_glieder; do node "$T/p/held_pack.mjs" "public/stadt/w14/$n.glb" "wynik/$n.glb"; done

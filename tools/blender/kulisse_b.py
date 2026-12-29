@@ -343,6 +343,16 @@ def leeren():
     for m in list(bpy.data.materials): bpy.data.materials.remove(m)
     M.TEILE.clear(); WZ.clear(); WZ["raum"] = (Vector((0, 0, 0)), None)
 LICHT = ("leucht", "glas", "strahl", "bild"); WEIT = 14; DOCH = ("bild:plaid", "bild:pool", "bild:dose_")  # LICHT bez cienia, DOCH mimo to z cieniem
+def klein(p):  # normalne jako int8 (KHR_mesh_quantization, three czyta sam): 8 bajtów mniej na wierzchołek
+    import json, struct
+    b = open(p, "rb").read(); n = struct.unpack("<I", b[12:16])[0]; j = json.loads(b[20:20 + n]); D = b[28 + n:]; BV = j["bufferViews"]; T = [D[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]] for v in BV]
+    for i in {q["attributes"]["NORMAL"] for m in j["meshes"] for q in m["primitives"]}:
+        a = j["accessors"][i]; k = a["bufferView"]; v = np.frombuffer(T[k], "<f4", a["count"] * 3, a.get("byteOffset", 0)).reshape(-1, 3); o = np.zeros((len(v), 4), np.int8); o[:, :3] = np.round(np.clip(v, -1, 1) * 127); T[k] = o.tobytes(); a.update(componentType=5120, normalized=True, byteOffset=0); a.pop("min", 0); a.pop("max", 0); BV[k]["byteStride"] = 4
+    o = b""
+    for v, t in zip(BV, T): v["byteOffset"] = len(o); v["byteLength"] = len(t); o += t + b"\0" * (-len(t) % 4)
+    j["buffers"] = [{"byteLength": len(o)}]
+    for k in ("extensionsUsed", "extensionsRequired"): j[k] = sorted(set(j.get(k, [])) | {"KHR_mesh_quantization"})
+    h = json.dumps(j, separators=(",", ":"), ensure_ascii=False).encode(); h += b" " * (-len(h) % 4); open(p, "wb").write(struct.pack("<4sII", b"glTF", 2, 28 + len(h) + len(o)) + struct.pack("<I4s", len(h), b"JSON") + h + struct.pack("<I4s", len(o), b"BIN\0") + o)
 def baue(name):
     leeren(); t0 = time.time(); SZENEN[name](); G = {}
     for o in M.TEILE: o.data.materials.clear(); o.data.materials.append(material(o["mat"])); o.data.polygons.foreach_set("material_index", [0] * len(o.data.polygons)); G.setdefault(o["kn"], []).append(o)
@@ -375,7 +385,7 @@ def baue(name):
         p, el = WZ[k]; q = C3.to_3x3() @ p; e = (C3.to_3x3() @ WZ[el][0]) if el else Vector((0, 0, 0)); o.data.transform(Matrix.Translation(-q)); o.location = q - e
         if el: o.parent = obs[el]; o.matrix_parent_inverse = Matrix.Identity(4)
     p = os.path.join(OUT, name + ".glb"); bpy.ops.export_scene.gltf(filepath=p, export_format="GLB", export_yup=True, export_materials="EXPORT", export_vertex_color="ACTIVE", export_animations=False, export_apply=False, export_cameras=False, export_lights=False)
-    kb = os.path.getsize(p) // 1024; print(f"MODELL {name}: {sum(len(o.data.polygons) for o in obs.values())} ścian, {kb} kB, węzły {sorted(obs)}, {time.time() - t0:.0f} s", flush=True)
+    klein(p); kb = os.path.getsize(p) // 1024; print(f"MODELL {name}: {sum(len(o.data.polygons) for o in obs.values())} ścian, {kb} kB, węzły {sorted(obs)}, {time.time() - t0:.0f} s", flush=True)
     if kb > 6144: print(f"ZADUZO {name}: {kb} kB > 6 MB", flush=True)
 
 # ───────── klatki próbne z gotowego GLB (Cycles) ─────────

@@ -12,5 +12,7 @@ try:
         s = calendar.timegm(time.strptime(r["run_started_at"], "%Y-%m-%dT%H:%M:%SZ")); e = calendar.timegm(time.strptime(r["updated_at"], "%Y-%m-%dT%H:%M:%SZ"))
         if s > t0: print(f"  {u(s)} {r['display_title'][:38]:38s} {r['conclusion'] or r['status']:12s} {((e if r['status'] == 'completed' else time.time()) - s) / 60:.0f} min")
 except Exception as x: print("  chmura: brak odpowiedzi", str(x)[:80])
-N = [(p.stat().st_mtime, p) for d in ("public/stadt/w14", "folgen", "tools", "src/videos/stadt", "out/job") for p in (ROOT / d).rglob("*") if p.is_file() and "__pycache__" not in str(p)]; N = sorted((x for x in N if x[0] > t0), reverse=True); print(f"Nowe pliki ({len(N)}):"); [print("  ", u(t), p.relative_to(ROOT), f"{p.stat().st_size // 1024} KB") for t, p in N[:22]]
+N = [(p.stat().st_mtime, p) for d in ("public/stadt/w14", "folgen", "tools", "src/videos/stadt", "out/job") for p in (ROOT / d).rglob("*") if p.is_file() and "__pycache__" not in str(p)]; N = [x for x in N if x[0] > t0]; G = {}
+for t, p in N: k = str(p.relative_to(ROOT).parent if "out" in p.relative_to(ROOT).parts[:1] else p.relative_to(ROOT)); a = G.setdefault(k, [0, 0]); a[0] = max(a[0], t); a[1] += 1
+print(f"Nowe pliki ({len(N)}):"); [print("  ", u(t), k, f"({n})" if n > 1 else "") for k, (t, n) in sorted(G.items(), key=lambda x: -x[1][0])[:16]]
 print("Blokada git:", "zajęta" if (ROOT / ".git/stadt.lock").exists() else "wolna")

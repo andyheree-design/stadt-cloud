@@ -10,7 +10,8 @@ c = O / "cuts.json"
 if c.exists(): L = json.loads(c.read_text())
 else:
     from scenedetect import detect, ContentDetector
-    L = [(a.get_seconds(), b.get_seconds()) for a, b in detect(F, ContentDetector(threshold=22, min_scene_len=12))] or [(0, len(V) / FPS)]; c.write_text(json.dumps(L))
+    K = O / "klein.mp4"; subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", F, "-an", "-vf", "scale=180:-2", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20", str(K)], check=True)   # mała kopia: wykrywanie cięć wielokrotnie szybciej
+    L = [(a.seconds, b.seconds) for a, b in detect(str(K), ContentDetector(threshold=22, min_scene_len=12))] or [(0, len(V) / FPS)]; c.write_text(json.dumps(L))
 g = V.mean(3, dtype=np.float32); D = np.abs(np.diff(g, axis=0)).mean((1, 2)); bew = [float(D[int(a * FPS) + 1:max(int(a * FPS) + 2, int(b * FPS) - 1)].mean()) if int(b * FPS) - int(a * FPS) > 3 else 0. for a, b in L]
 wahl = [int(x) for x in sys.argv[3].split(",")] if len(sys.argv) > 3 else sorted({0, min(1, len(L) - 1), max(0, len(L) - 2), len(L) - 1, *np.argsort(bew)[-6:].tolist()})
 A = Image.new("RGB", (N * W, len(wahl) * H))
