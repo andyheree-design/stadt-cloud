@@ -45,11 +45,11 @@ bpy.ops.mesh.primitive_torus_add(major_radius=CR, minor_radius=.55, major_segmen
 for i in range(30): a = 2 * PI * i / 30; bpy.ops.mesh.primitive_uv_sphere_add(radius=.33, segments=16, ring_count=8, location=(CR * math.cos(a), 12.6, CZ + CR * math.sin(a))); koerper(bpy.context.object, "#fff0c8", .3, 0, 5)
 w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.85, .88, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .42; S.world = w
 def licht(ort, ziel, gr, watt, farbe): l = bpy.data.objects.new("l", bpy.data.lights.new("l", "AREA")); l.data.size = gr; l.data.energy = watt; l.data.color = farbe; l.location = ort; l.rotation_euler = (Vector(ziel) - Vector(ort)).to_track_quat("-Z", "Y").to_euler(); S.collection.objects.link(l)
-licht((-9, -16, 8), (0, 0, 0), 5, 3700, (1, .94, .86)); licht((10, -13, 2), (0, 0, -.5), 9, 900, (.93, .92, 1)); licht((0, -15, -6), (0, 0, .5), 8, 520, (1, .94, .90)); licht((-10, 9, 7), (0, 0, 1), 4, 1500, (1, .80, .55)); licht((10, 9, 6), (0, 0, 1), 4, 1500, (1, .85, .65))
+licht((-9, -16, 8), (0, 0, 0), 5, 3700, (1, .94, .86)); licht((10, -13, 2), (0, 0, -.5), 9, 900, (.93, .92, 1)); licht((0, -15, -6), (0, 0, .5), 8, 680, (1, .94, .90)); licht((-10, 9, 7), (0, 0, 1), 4, 1500, (1, .80, .55)); licht((10, 9, 6), (0, 0, 1), 4, 1500, (1, .85, .65))
 S.view_settings.view_transform = "Khronos PBR Neutral"; S.render.engine = "CYCLES"; S.cycles.samples = 64 if "voll" in ARG else 32; S.cycles.use_denoising = True; S.render.resolution_x, S.render.resolution_y = (1080, 1920) if "voll" in ARG else (720, 1280)
 MIM = [k.name for k in nm["haut"].data.shape_keys.key_blocks][1:]; print("MIMIKA", MIM)
 # kadry jak we wzorze: 1 = ujęcie 1 (GIG), 2 = ujęcie 42 (zbliżenie), 3 = ujęcie 49 (cała postać), 4 = miasto na czapce
-for i, (loc, ziel, win, ke, bl, st_) in enumerate((((0, -21, -.4), (0, 0, -2.0), 36, {"grins": .85}, -.22, 0), ((-2.6, -13.5, .8), (0, 0, .15), 36, {"siu": .28, "froh": .25, "zu": .20}, -.17, 0), ((3.2, -25, .8), (0, 0, -3.2), 36, {"grins": .5}, -.17, 0), ((3.0, -17, 4.6), (0, 0, 1.6), 42, {}, .02, 1))):
+for i, (loc, ziel, win, ke, bl, st_) in enumerate((((0, -22.5, -.4), (0, 0, -2.2), 36, {"grins": .85}, -.22, 0), ((-2.6, -13.5, .8), (0, 0, .15), 36, {"siu": .28, "froh": .25, "zu": .20}, -.17, 0), ((3.2, -25, .8), (0, 0, -3.2), 36, {"grins": .5}, -.17, 0), ((3.0, -17, 4.6), (0, 0, 1.6), 42, {}, .02, 1))):
     for o in STADT: o.hide_render = not st_
     for t in ("haut", "zahn", "schlund"):
         for k in MIM: nm[t].data.shape_keys.key_blocks[k].value = ke.get(k, 0)
