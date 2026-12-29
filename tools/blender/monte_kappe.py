@@ -14,7 +14,7 @@ NB, MB, LB = 41, 27, .080; b0 = len(PK)  # daszek: góra i spód
 for seite in (0, 1):
     for i in range(NB):
         u = -1 + 2 * i / (NB - 1); a = u * .90; r = np.interp(a % (2 * PI), np.arange(NK + 1) * 2 * PI / NK, np.append(ring, ring[0])) * (.985); x0, y0 = r * math.sin(a), SY - r * math.cos(a); zb = zf(y0) + .004; lae = LB * (1 - abs(u) ** 2.6) ** .55
-        for j in range(MB): s_ = j / (MB - 1); x = x0 * (1 + .05 * s_ * (1 - u * u)); y = y0 - lae * s_; PK.append((x, y, zb - .009 * s_ ** 1.5 - .046 * u * u * (.16 + .84 * s_) - seite * .0034 * (1 if j else 0) + .0028 * math.sin(PI * s_) * (1 - u * u))); KK.append(lin("#1b1c22" if not seite else "#121317") * (2.6 if j % 4 == 3 and not seite else 1))
+        for j in range(MB): s_ = j / (MB - 1); x = x0 * (1 + .05 * s_ * (1 - u * u)); y = y0 - lae * s_; PK.append((x, y, zb - .017 * s_ ** 1.5 - .046 * u * u * (.16 + .84 * s_) - seite * .0034 * (1 if j else 0) + .0028 * math.sin(PI * s_) * (1 - u * u))); KK.append(lin("#2c2e38" if not seite else "#1d1e25") * (2.6 if j % 4 == 3 and not seite else 1))
 for se in (0, 1): FK += [[b0 + se * NB * MB + i * MB + j, b0 + se * NB * MB + (i + 1) * MB + j, b0 + se * NB * MB + (i + 1) * MB + j + 1, b0 + se * NB * MB + i * MB + j + 1] for i in range(NB - 1) for j in range(MB - 1)]
 FK += [[b0 + i * MB + MB - 1, b0 + (i + 1) * MB + MB - 1, b0 + NB * MB + (i + 1) * MB + MB - 1, b0 + NB * MB + i * MB + MB - 1] for i in range(NB - 1)]
 netz("kappe", np.array(PK), FK, np.array(KK)); FRONT = min(p[1] for p in PK[:NK * 6]); print("KAPPE", "denko z", round(HK, 4), "promień", ring.min().round(4), ring.max().round(4), "przód", round(FRONT, 4))
