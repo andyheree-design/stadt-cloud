@@ -15,6 +15,16 @@ exec(next(z.strip() for z in open(os.path.join(HIER, "monte14.py"), encoding="ut
 globals().pop("KA", None)   # KN i KA nadpisuje monte_kappe: glatt() liczy je od nowa
 haut = nimm("haut"); grund = np.empty(len(haut.data.vertices) * 3); nm["haut"].data.shape_keys.key_blocks["Basis"].data.foreach_get("co", grund); grund = grund.reshape(-1, 3) / 25 + NULL; KQ = KDTree(n); [KQ.insert(p, i) for i, p in enumerate(B + rand)]; KQ.balance(); wo = [KQ.find(p) for p in grund]; ZU = np.array([w[1] for w in wo]); assert max(w[2] for w in wo) < 1e-5, "eksport: wierzchołki głowy nie pasują"
 for k, (g, l_) in MEHR.items(): q = met(alles(ruhe(O) - lid(O, RUHE) + lid(O, l_) + glatt(g(O))) + rand)[ZU]; haut.shape_key_add(name=k).data.foreach_set("co", q.astype(np.float32).ravel())
+# powieka domknięta naprawdę (klucz „zu” z rzeźby zostawia szparę): brzegi szpary z promieni, górna powieka jedzie po gałce do dolnej
+OR = ruhe(O); RT = BVHTree.FromPolygons([Vector(p) for p in OR], f); LX = np.linspace(EX - .021, EX + .021, 43); LO, LU = [], []
+for x in LX:
+    zz = np.arange(EZ - .016, EZ + .014, .0003); yy = np.array([(lambda h: h[0].y if h[0] is not None else 9.)(RT.ray_cast(Vector((x, -.4, z)), Vector((0, 1, 0)))) for z in zz]); g_ = np.minimum(yy, np.linspace(yy[0], yy[-1], len(zz)) + 9 * (yy[0] > 1)); offen_ = zz[yy > np.linspace(yy[0], yy[-1], len(zz)) + .0035]; LO.append(offen_.max() if len(offen_) > 2 else np.nan); LU.append(offen_.min() if len(offen_) > 2 else np.nan)
+LO, LU = np.array(LO), np.array(LU); ok_ = ~np.isnan(LO); assert ok_.sum() > 15, "eksport: nie widać szpary oka"; LW = np.where(ok_, LO - LU, 0); LM = np.interp(LX, LX[ok_], ((LO + LU) / 2)[ok_]); LOx = np.interp(LX, LX[ok_], LO[ok_]); LW = np.convolve(np.pad(LW, 2, mode="edge"), np.ones(5) / 5, "valid"); print("LID szpara", round(float(LW.max()), 4), "szer", round(float(LX[ok_][-1] - LX[ok_][0]), 4))
+ax_, z_ = np.abs(OR[:, 0]), OR[:, 2]; wg, zm_, zo_ = [np.interp(ax_, LX, q, left=l, right=l) for q, l in ((LW, 0), (LM, 9), (LOx, 9))]; k_ = ss(z_, zm_ - .0004, zm_ + .0004) * ss(z_, zo_ + .0150, zo_ + .0010) * ss(-O[:, 1], .078, .088); dl = np.zeros_like(O); dl[:, 2] = -(wg + .0012) * k_ * (wg > 0)
+q = alles(OR + dl); r_ = .0147 * 1.0
+for a_ in auge:
+    v0 = q - a_; ab = np.linalg.norm(v0, axis=1); nah = (k_ > .02) & (ab < r_ + .0016) & (v0[:, 1] < .002); aus_ = (NO * v0).sum(1) > 0; soll = np.where(aus_, r_ + .0016, r_ + .0007); q[nah] = a_ + v0[nah] * (np.maximum(ab, soll) / np.maximum(ab, 1e-6))[nah][:, None]
+haut.shape_key_add(name="lidzu").data.foreach_set("co", met(q + rand)[ZU].astype(np.float32).ravel()); LIDWEG = float(LW.max() * 1.16 * MK_)
 print("KLUCZE", [k.name for k in haut.data.shape_keys.key_blocks], "WYS", round(MK_, 4))
 # tekstura skóry w trzech wycinkach 1024 (umowa: ≤ 1024 px): twarz i szyja gęsto z przodu, reszta rzadko
 quell = np.asarray(Image.open(IMG).convert("RGB"), np.float32); FA, FB = (.85, 1.75, .143, .340), (.55, 2.95, .070, .158)
@@ -34,7 +44,7 @@ ul.data.foreach_set("uv", un.ravel()); print("SKORA wycinki", zahl)
 for k in ("zahn", "schlund", "haar", "wimpern", "braue0", "braue1", "kappe", "knopf", "druck_kappe"): nimm(k)
 am = nm["auge"].data.copy(); am.transform(Matrix.Scale(MK_ / 25, 4)); neu("auge", am)
 W = []   # włosy pod czapką: widać je tylko, gdy ją zdejmie
-for i in RNG.choice(oben_, min(len(oben_), 4200), replace=False): vo_ = float(ss(np.array([-Y[i]]), .02, .1)[0]); kl_ = noise.noise(Vector((X[i] * 70, Y[i] * 70, 3))); k2_ = noise.noise(Vector((X[i] * 140, Y[i] * 140, 9))); W.append((B[i] - NO[i] * .0008, NO[i] * (.42 + .2 * RR.random()) + np.array([X[i] * 2 + kl_ * .7 + (RR.random() - .5) * .35, -.75 * vo_ + .25 * (1 - vo_) + k2_ * .4, .22]), (kl_ * .3, -.1, -.45), (.0052 + .0030 * vo_) * (.7 + .6 * RR.random()), .00042, lin(RR.choice(("#6f5641", "#7d634c", "#5d4735", "#8b7057", "#665040")))))
+for i in RNG.choice(oben_, 6500): vo_ = float(ss(np.array([-Y[i]]), .02, .1)[0]); kl_ = noise.noise(Vector((X[i] * 70, Y[i] * 70, 3))); k2_ = noise.noise(Vector((X[i] * 140, Y[i] * 140, 9))); W.append((B[i] - NO[i] * .0008 + np.array([RR.random() - .5, RR.random() - .5, 0]) * .0032, NO[i] * (.42 + .2 * RR.random()) + np.array([X[i] * 2 + kl_ * .7 + (RR.random() - .5) * .35, -.75 * vo_ + .25 * (1 - vo_) + k2_ * .4, .22]), (kl_ * .3, -.1, -.45), (.0062 + .0038 * vo_) * (.6 + .7 * RR.random()), .00048, lin(RR.choice(("#6d5b48", "#7f6b55", "#59493a", "#94805f", "#665544")))))
 ho_ = straehnen(W, "haar_oben"); m = ho_.data.copy(); m.transform(TM); neu("haar_oben", m)
 # ── tułów
 for k in ("hoodie", "stoff", "band", "tasche", "kette", "druck_brust"): nimm(k)
@@ -66,7 +76,7 @@ for s_, e in enumerate((-1, 1)):
     teil(nm["hosen"].data, s1, f"bein{s_}_hose", hu); o = teil(nm["schuhe"].data, s1, f"bein{s_}_schuh", fu)
     for v_ in o.data.vertices: v_.co.z = max(v_.co.z, -fu[2] + .0005 * (v_.co.z + fu[2] < -.02))
 teil(nm["druck_bein"].data, lambda c: True, "bein0_druck", met(np.array(ROHRE["bein0"][0][0])))
-INFO.update({"augen": [film(met(a)) for a in auge], "hals": film(met((0, .012, .130))), "halsZ": [round(float(met((0, 0, z))[2]), 4) for z in (.098, .152)], "kappe": film(met((0, SY, float(zf(-.09))))), "denko": round(float(met((0, 0, HK))[2]), 4), "brauen": [film(met(B[KD.find((e * .037, -.12, BRZ))[1]])) for e in (-1, 1)], "schirm": [film(met(np.array(q) / 25 + NULL)) for q in S["schirm"]], "hueft": film(met((0, .006, -.055)))}); json.dump(INFO, open(os.path.join(W14, "monte.json"), "w"))
+INFO.update({"lidweg": round(LIDWEG, 4), "augen": [film(met(a)) for a in auge], "hals": film(met((0, .012, .130))), "halsZ": [round(float(met((0, 0, z))[2]), 4) for z in (.098, .152)], "kappe": film(met((0, SY, float(zf(-.09))))), "denko": round(float(met((0, 0, HK))[2]), 4), "brauen": [film(met(B[KD.find((e * .037, -.12, BRZ))[1]])) for e in (-1, 1)], "schirm": [film(met(np.array(q) / 25 + NULL)) for q in S["schirm"]], "hueft": film(met((0, .006, -.055)))}); json.dump(INFO, open(os.path.join(W14, "monte.json"), "w"))
 def raus(datei, namen):
     bpy.ops.object.select_all(action="DESELECT"); ob = [EX_[k] for k in namen]; [setattr(o.data, "name", k) for o, k in zip(ob, namen)]; [o.data.uv_layers.remove(o.data.uv_layers[0]) for o, k in zip(ob, namen) if k != "haut" and "druck" not in k for _ in range(len(o.data.uv_layers))]
     for o, k in zip(ob, namen): o.name = k + "_"; o.select_set(True)
