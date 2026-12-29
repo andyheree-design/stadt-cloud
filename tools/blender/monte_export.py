@@ -34,7 +34,7 @@ ul.data.foreach_set("uv", un.ravel()); print("SKORA wycinki", zahl)
 for k in ("zahn", "schlund", "haar", "wimpern", "braue0", "braue1", "kappe", "knopf", "druck_kappe"): nimm(k)
 am = nm["auge"].data.copy(); am.transform(Matrix.Scale(MK_ / 25, 4)); neu("auge", am)
 W = []   # włosy pod czapką: widać je tylko, gdy ją zdejmie
-for i in RNG.choice(oben_, min(len(oben_), 2600), replace=False): vo_ = float(ss(np.array([-Y[i]]), .02, .1)[0]); kl_ = noise.noise(Vector((X[i] * 60, Y[i] * 60, 3))); W.append((B[i] - NO[i] * .001, NO[i] * .55 + np.array([X[i] * 3 + kl_ * .3, -.55 * vo_ + .35 * (1 - vo_), .35]), (kl_ * .2, -.15 * vo_, -.35), .0082 + .0040 * vo_ + RR.random() * .002, .00075, lin(RR.choice(T1))))
+for i in RNG.choice(oben_, min(len(oben_), 4200), replace=False): vo_ = float(ss(np.array([-Y[i]]), .02, .1)[0]); kl_ = noise.noise(Vector((X[i] * 70, Y[i] * 70, 3))); k2_ = noise.noise(Vector((X[i] * 140, Y[i] * 140, 9))); W.append((B[i] - NO[i] * .0008, NO[i] * (.42 + .2 * RR.random()) + np.array([X[i] * 2 + kl_ * .7 + (RR.random() - .5) * .35, -.75 * vo_ + .25 * (1 - vo_) + k2_ * .4, .22]), (kl_ * .3, -.1, -.45), (.0052 + .0030 * vo_) * (.7 + .6 * RR.random()), .00042, lin(RR.choice(("#6f5641", "#7d634c", "#5d4735", "#8b7057", "#665040")))))
 ho_ = straehnen(W, "haar_oben"); m = ho_.data.copy(); m.transform(TM); neu("haar_oben", m)
 # ── tułów
 for k in ("hoodie", "stoff", "band", "tasche", "kette", "druck_brust"): nimm(k)
