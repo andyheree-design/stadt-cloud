@@ -33,7 +33,7 @@ def flaeche(n, P, farbe, rau=.6, leucht=0):
     if leucht: b.inputs["Emission Color"].default_value = (*lin(farbe), 1); b.inputs["Emission Strength"].default_value = leucht
     m.materials.append(q); return o
 # scena jak ujęcie „GIG” ze wzoru: kurtyna, promienie, złoty krąg z żarówkami; ciepłe tło = kontrast do czarnego ubrania
-flaeche("boden", [(-60, -60, -11.62), (60, -60, -11.62), (60, 14, -11.62), (-60, 14, -11.62)], "#8e2436", .35)
+flaeche("boden", [(-60, -60, -11.62), (60, -60, -11.62), (60, 17, -11.62), (-60, 17, -11.62)], "#8e2436", .35)
 for i in range(48): x_ = -36 + i * 1.5; flaeche("vorhang", [(x_, 14.6 + .9 * (i % 2), -12), (x_ + 1.5, 14.6 + .9 * ((i + 1) % 2), -12), (x_ + 1.5, 14.6 + .9 * ((i + 1) % 2), 40), (x_, 14.6 + .9 * (i % 2), 40)], "#e0452c", .7)
 CZ, CR = .9, 8.2
 for i in range(40): a0, a1 = 2 * PI * i / 40, 2 * PI * (i + 1) / 40; flaeche("strahl", [(0, 13.4, CZ), (CR * math.cos(a0), 13.4, CZ + CR * math.sin(a0)), (CR * math.cos((a0 + a1) / 2) , 13.4, CZ + CR * math.sin((a0 + a1) / 2)), (CR * math.cos(a1), 13.4, CZ + CR * math.sin(a1))], "#ffb52e" if i % 2 else "#ff7a1f", .7, .35)
