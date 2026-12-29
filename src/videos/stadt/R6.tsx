@@ -18,7 +18,7 @@ export type R6Look = {
   jacket?: string; belt?: string | false; beard?: string; sole?: string;
   /** styl „wzór” (Roblox story): głowa-kostka, płaska twarz, gładkie tekstury bez szumu */ block?: boolean;
   /** E08: masa mięśni (1 = kulturysta), skala głowy, wąsy, długa broda */ buff?: number; head?: number; mustache?: string; longBeard?: string;
-  /** E08 v2: modele R7 */ hd?: boolean; eye?: string; lashes?: boolean; freckles?: boolean; wrinkles?: boolean; plugs?: string;
+  /** E08 v2: modele R7 */ hd?: boolean; /** E14: własny komplet części z ben14.py */ eigen?: "ben"; eye?: string; lashes?: boolean; freckles?: boolean; wrinkles?: boolean; plugs?: string;
   /** zgodność wstecz */ shirtDetail?: "none" | "tie" | "apron" | "bag" | "stripes"; detailColor?: string;
 };
 export type R6Pose = {

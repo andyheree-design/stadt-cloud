@@ -20,7 +20,7 @@ export type Spec8 = { cam: Cam; fx: keyof typeof FX; fxo?: any; acts?: Act8[]; p
   town?: { center?: [number, number]; wide?: boolean; fog?: [number, number]; dz?: number }; capY?: number; noTafel?: boolean; noCars8?: boolean; kadr?: "plan"; still?: boolean; punch?: boolean; far?: number };
 
 // ───────── obsada (hd = modele R7) ─────────
-CAST.ben = { hd: true, skin: "#f6cfa8", shirt: "#e8202a", pants: "#2c4f8f", shoes: "#ffffff", sole: "#e8202a", face: "smile", hat: "spiky", hatColor: "#6b3d1a", cloth: "hoodie", accent: "#ffffff", eye: "#2f8f5a", freckles: true };
+CAST.ben = { hd: true, eigen: "ben", skin: "#f6cfa8", shirt: "#e8202a", pants: "#2c4f8f", shoes: "#e8202a", sole: "#ffffff", face: "smile", hat: "spiky", hatColor: "#6b3d1a", cloth: "hoodie", accent: "#ffffff", eye: "#2f8f5a", freckles: true };
 CAST.bodyb = { hd: true, skin: "#d9935a", hair: "#1c1410", beard: "#2a1c14", shirt: "#15171c", pants: "#2f7bff", shoes: "#f2f2f2", sole: "#ff3f3f", face: "angry", hat: "fade", hatColor: "#1c1410", cloth: "tank", bareArms: true, accent: "#ffd23f", print: "GYM", buff: 1, acc: ["chain", "watch"], eye: "#5a3b22" };
 CAST.baby = { hd: true, skin: "#fbdcc2", shirt: "#8fd3ff", pants: "#bfe6ff", shoes: "#ffffff", sole: "#8fd3ff", face: "smile", hat: "none", cloth: "tee", accent: "#ffffff", print: "BABY", head: 1.5, belt: false, eye: "#3f8fe0", lashes: true };
 CAST.fahrer = { hd: true, skin: "#eebd92", hair: "#7a7a80", mustache: "#7d7d84", shirt: "#9fcdf5", pants: "#1d2a5c", shoes: "#241a14", face: "sad", hat: "postcap", hatColor: "#1d2a5c", hatAccent: "#ffc21a", cloth: "uniform", accent: "#1d2a5c", print: "BUS 67", eye: "#3f6fa8", wrinkles: true, plugs: "#ff8a1f" };
