@@ -3,7 +3,8 @@
 # Zmienne: COMP, FROM, TO, CHUNK (100), CONC (auto), GL (angle-egl; zapas swangle)
 set -u; mkdir -p /out
 # Bezpiecznik kosztów: pod sam się usuwa po MAXH godzinach albo 20 min po końcu (RunPod wstrzykuje RUNPOD_API_KEY i RUNPOD_POD_ID)
-kill_self(){ [ -n "${KAGGLE:-}" ] && return; [ -z "${RUNPOD_API_KEY:-}" ] && { sync; shutdown -h now; return; }; curl -s https://api.runpod.io/graphql -H "Content-Type: application/json" -H "Authorization: Bearer $RUNPOD_API_KEY" -d "{\"query\":\"mutation{podTerminate(input:{podId:\\\"$RUNPOD_POD_ID\\\"})}\"}"; }
+kill_self(){ [ -n "${KAGGLE:-}" ] && return; [ -z "${RUNPOD_API_KEY:-}" ] && { sync; shutdown -h now; return; }
+  for i in 1 2 3; do curl -s -o /dev/null -X DELETE -H "Authorization: Bearer $RUNPOD_API_KEY" "https://api.runpod.io/v2/pods/$RUNPOD_POD_ID"; curl -s -o /dev/null https://api.runpod.io/graphql -H "Content-Type: application/json" -H "Authorization: Bearer $RUNPOD_API_KEY" -d "{\"query\":\"mutation{podTerminate(input:{podId:\\\"$RUNPOD_POD_ID\\\"})}\"}"; sleep 20; done; }  # nowe API + stare (29.12.2026: nowe klucze działają tylko w /v2)
 ( sleep $(( ${MAXH:-2} * 3600 )); echo "$(date +%T) LIMIT CZASU - usuwam pod" >> /out/status.txt; kill_self ) &
 [ -z "${KAGGLE:-}" ] && { cd /out; nohup python3 -m http.server 8000 >/dev/null 2>&1 & }
 fail(){ [ -n "${KAGGLE:-}" ] && { log "BLAD KONCOWY"; exit 1; }; log "BLAD KONCOWY - wylaczam za 15 min"; sleep 900; kill_self; sleep infinity; }
@@ -17,7 +18,8 @@ curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null 2>&1 && apt
 git clone -q --depth 1 https://github.com/andyheree-design/stadt-cloud /app && cd /app
 npm ci --no-audit --no-fund >/dev/null 2>&1; npx remotion browser ensure --chrome-mode=chrome-for-testing >/dev/null 2>&1
 npx remotion bundle cloud/index.ts --out-dir=build >/dev/null 2>&1 || { log "BLAD bundle"; fail; }
-log "setup ok node $(node -v)"
+log "setup ok node $(node -v) rdzenie $(nproc)"
+npx remotion gpu --gl=${GL:-angle-egl} --chrome-mode=chrome-for-testing > /out/gpu.txt 2>&1; log "karta: $(grep -i "GL_RENDERER\|renderer" /out/gpu.txt | head -1 | cut -c1-120)"
 CHUNK=${CHUNK:-100}; CONC=${CONC:-$(( $(nproc) > 16 ? 16 : $(nproc) ))}; GL=${GL:-angle-egl}
 render(){ npx remotion render build "$COMP" "$3" --frames=$1-$2 --gl=$GL --chrome-mode=chrome-for-testing --concurrency=$CONC --muted --codec=h264 --crf=16 --pixel-format=yuv420p --timeout=240000 --log=error 2>>/out/err.txt; }
 # P = ile osobnych procesów renderu naraz. CPU (swangle): wiele kart w JEDNEJ przeglądarce dzieli jeden

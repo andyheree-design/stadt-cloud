@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Render na JEDNEJ płatnej karcie RunPod (API v2). python -X utf8 tools/gpu.py <Kompozycja> <od> <do> <wyjście.mp4> <limit $> [P=3] [CONC=4] [CHUNK=55]
+Płatne: tylko za zgodą użytkownika na kwotę. Trzy bezpieczniki: finally kasuje maszynę, limit czasu z limitu $, maszyna kasuje się sama po MAXH h.
+python -X utf8 tools/gpu.py stop = skasuj wszystkie maszyny o nazwie stadt-*; python -X utf8 tools/gpu.py ile = co działa i ile wydano.
+Klucz ~/.runpod_key (poza repo); działa TYLKO w /v2, GraphQL odpowiada 401."""
+import json, pathlib, subprocess, sys, time, urllib.error, urllib.request
+sys.stdout.reconfigure(encoding="utf-8", line_buffering=True); R = pathlib.Path(__file__).resolve().parent.parent; KEY = pathlib.Path.home().joinpath(".runpod_key").read_text().strip(); UA = {"User-Agent": "stadt-render/1.0"}
+WAHL = [("NVIDIA GeForce RTX 5090", "SECURE"), ("NVIDIA GeForce RTX 5090", "COMMUNITY")]
+def api(m, p, d=None):
+    q = urllib.request.Request("https://api.runpod.io/v2/" + p, json.dumps(d).encode() if d else None, {**UA, "Content-Type": "application/json", "Authorization": "Bearer " + KEY}, method=m)
+    try: t = urllib.request.urlopen(q, timeout=60).read(); return json.loads(t) if t else {}
+    except urllib.error.HTTPError as e: return {"FEHLER": e.code, "t": e.read()[:300].decode("utf-8", "replace")}
+def pods(): r = api("GET", "pods"); assert "pods" in r, r; return r["pods"]
+def weg(i):
+    for _ in range(6):
+        api("DELETE", "pods/" + i)
+        try:
+            if i not in [p["id"] for p in pods()]: print("maszyna skasowana, nic nie nalicza"); return
+        except Exception as e: print("kontrola kasowania:", e)
+        time.sleep(5)
+    print(f"!!! MASZYNA {i} NADAL ISTNIEJE - skasować ręcznie w panelu RunPod")
+def hol(i, f, t=60): return urllib.request.urlopen(urllib.request.Request(f"https://{i}-8000.proxy.runpod.net/{f}", headers=UA), timeout=t).read()
+def main(comp, a, b, aus, limit, P=3, C=4, CH=55):
+    a, b, CH, limit = int(a), int(b), int(CH), float(limit); assert not [p for p in pods() if str(p.get("name", "")).startswith("stadt-")], "inna maszyna stadt-* już działa"
+    sha = subprocess.run(["git", "rev-parse", "origin/main"], cwd=R, capture_output=True, text=True, check=True).stdout.strip()
+    cmd = f"bash -c 'apt-get update -qq && apt-get install -y -qq curl python3 ca-certificates >/dev/null; curl -fsSL https://raw.githubusercontent.com/andyheree-design/stadt-cloud/{sha}/cloud/pod_start.sh | bash'"; pod = None
+    for g, cl in WAHL:
+        r = api("POST", "pods", dict(name=f"stadt-{comp.lower()}", image="nvidia/cuda:12.4.1-runtime-ubuntu22.04", cloud=cl, gpu=dict(id=g, count=1), disk=30, ports=["8000/http"], args=cmd, env={k: str(v) for k, v in dict(COMP=comp, FROM=a, TO=b, CHUNK=CH, P=P, CONC=C, MAXH=1, NVIDIA_DRIVER_CAPABILITIES="all").items()}))
+        if "id" in r: pod = r; break
+        print(g, cl, r)
+    if not pod: sys.exit("brak wolnej karty - nic nie uruchomiono, nic nie kosztuje")
+    i, t0 = pod["id"], time.time()
+    try:
+        x = api("GET", "pods/" + i); preis = next((float(x[k]) for k in ("costPerHr", "cost", "price") if isinstance(x.get(k), (int, float))), 1.6); mx = min(55 * 60, limit / max(preis, 1.6) * 3600 * .9); print(f"{g} {cl} {preis} $/h, najdłużej {mx / 60:.0f} min; pola: {sorted(x)}")
+        T = pathlib.Path(aus).with_suffix(""); T.mkdir(parents=True, exist_ok=True); [q.unlink() for q in T.glob("part_*.mp4")]; brak = {n: f"part_{n:06d}.mp4" for n in range(a, b + 1, CH)}; alt = ""; fertig = 0
+        while brak:
+            if time.time() - t0 > mx: sys.exit("limit czasu - przerywam")
+            time.sleep(12)
+            try: s = hol(i, "status.txt", 20).decode("utf-8", "replace")
+            except Exception: s = alt
+            if s != alt: print(s[len(alt):].strip()); alt = s
+            if "BLAD KONCOWY" in s:
+                for f in ("err.txt", "gpu.txt"):
+                    try: print(f, hol(i, f).decode("utf-8", "replace")[-900:])
+                    except Exception: pass
+                sys.exit("błąd na maszynie")
+            for n, f in list(brak.items()):
+                if f"OK {n}-" not in s: continue
+                try: d = hol(i, f, 120); (T / f).write_bytes(d); del brak[n]
+                except Exception as e: print("pobieranie", f, e)
+        try: (T / "gpu.txt").write_bytes(hol(i, "gpu.txt"))
+        except Exception: pass
+        m = (time.time() - t0) / 60; print(f"FERTIG {m:.1f} min od zamówienia, ok. {m / 60 * preis:.2f} $")
+    finally: weg(i)
+    (T / "liste.txt").write_text("".join(f"file '{q.name}'\n" for q in sorted(T.glob("part_*.mp4")))); subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(T / "liste.txt"), "-c", "copy", str(aus)], check=True)
+    n = int(subprocess.run(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", str(aus)], capture_output=True, text=True).stdout.strip().strip(",")); print("klatek", n); assert n == b - a + 1, f"brakuje klatek: {n} z {b - a + 1}"
+if sys.argv[1:2] == ["stop"]: [weg(p["id"]) for p in pods() if str(p.get("name", "")).startswith("stadt-")]
+elif sys.argv[1:2] == ["ile"]: print([(p["id"], p.get("name"), p.get("status")) for p in pods()], api("GET", "billing/pods").get("metadata", {}).get("totals"))
+else: main(*sys.argv[1:])
