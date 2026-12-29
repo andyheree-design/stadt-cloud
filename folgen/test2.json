@@ -13,7 +13,7 @@
    "ALE nauczyciel zabrał Benowi telefon",
    "DLATEGO Ben daje mu szóstkę",
    "ALE teraz nauczyciel siedzi obok i odpisuje od niego",
-   "DLATEGO oblewają obaj, więc Ben musi się naprawdę nauczyć",
+   "DLATEGO oblewają obaj, więc Ben uczy się naprawdę, a nauczyciel zamieszkuje u niego jak młodszy brat",
    "ALE uratowany nauczyciel stawia mu szóstkę za ściąganie",
    "DLATEGO Ben znowu wyciąga tabliczkę z oceną"
   ]
@@ -67,18 +67,18 @@
     {
      "n": "schild",
      "p": [
-      -0.52,
-      1.45,
-      2.3
+      -0.3,
+      0.55,
+      2.45
      ],
-     "w": 0.26,
-     "h": 0.3,
+     "w": 0.3,
+     "h": 0.34,
      "text": "6",
      "fg": "#d3161f",
      "zu": [
-      -0.52,
-      1.55,
-      2.3
+      -0.3,
+      0.62,
+      2.45
      ],
      "bis": 0.3
     }
@@ -205,7 +205,7 @@
   },
   {
    "id": "direktorin",
-   "text": "Unsere Direktorin sitzt seit März in der 3b. Sie darf nicht aufs Klo.",
+   "text": "Unsere Direktorin sitzt seit März in der 3b. Sie muss fragen, ob sie aufs Klo darf. Darf sie nicht.",
    "widac": "Dyrektorka zgłasza się w klasie 3b",
    "ort": "klasse",
    "kadr": "halb",
@@ -237,13 +237,22 @@
      "s": 0.8
     }
    ],
-   "dinge": [],
+   "dinge": [
+    {
+     "n": "pult",
+     "p": [
+      0,
+      0,
+      2.42
+     ]
+    }
+   ],
    "tafel": "KLASSE 3b",
-   "mowa": "Unsere Direktorin sitzt seit März in der drei b. Sie darf nicht aufs Klo.",
+   "mowa": "Unsere Direktorin sitzt seit März in der drei b. Sie muss fragen, ob sie aufs Klo darf. Darf sie nicht.",
    "schnitt": [
     {
      "ab": 8,
-     "widac": "Dyrektorka zaciska nogi, Lena kręci głową",
+     "widac": "Dyrektorka zaciska nogi i zgłasza się",
      "kadr": "nah",
      "figuren": [
       {
@@ -259,22 +268,42 @@
        }
       }
      ],
+     "dinge": [],
+     "tafel": "KLASSE 3b"
+    },
+    {
+     "ab": 15,
+     "widac": "Lena kręci głową z tabliczką NEIN",
+     "kadr": "nah",
+     "figuren": [
+      {
+       "c": "lena8",
+       "wo": [
+        0,
+        2.0
+       ],
+       "face": "evil",
+       "pose": {
+        "cross": 0.9
+       }
+      }
+     ],
      "dinge": [
       {
        "n": "schild",
        "p": [
         0,
         0.46,
-        2.4
+        2.35
        ],
        "w": 0.4,
-       "h": 0.16,
-       "text": "KLO: NEIN!",
+       "h": 0.18,
+       "text": "NEIN!",
        "bg": "#d3161f",
        "fg": "#ffffff"
       }
      ],
-     "tafel": "KLASSE 3b"
+     "tafel": ""
     }
    ]
   },
@@ -403,7 +432,16 @@
      }
     }
    ],
-   "dinge": [],
+   "dinge": [
+    {
+     "n": "pult",
+     "p": [
+      0,
+      0,
+      2.42
+     ]
+    }
+   ],
    "tafel": "GUTEN MORGEN",
    "schnitt": [
     {
@@ -428,7 +466,7 @@
   },
   {
    "id": "kippelt",
-   "text": "Er kippelt. Er petzt. Und er schreibt alles von mir ab.",
+   "text": "Er kippelt. Er petzt. Er schreibt alles von mir ab.",
    "widac": "Krause buja się w ławce i pokazuje palcem na Bena",
    "ort": "klasse",
    "kadr": "halb",
@@ -460,7 +498,16 @@
      }
     }
    ],
-   "dinge": [],
+   "dinge": [
+    {
+     "n": "pult",
+     "p": [
+      0,
+      0,
+      2.42
+     ]
+    }
+   ],
    "schnitt": [
     {
      "ab": 4,
@@ -496,16 +543,282 @@
        "n": "schild",
        "p": [
         -0.16,
-        0.46,
-        2.35
+        0.62,
+        2.4
        ],
        "w": 0.42,
        "h": 0.2,
        "text": "6 + 7 = 12",
        "bg": "#fffdf2"
+      },
+      {
+       "n": "pult",
+       "p": [
+        0,
+        0,
+        2.42
+       ]
       }
      ],
      "ruch": "seitlich"
+    }
+   ]
+  },
+  {
+   "id": "fussball",
+   "text": "Beim Fußball will ihn keiner. Also kriege ich ihn. Wir verlieren 0 zu 9.",
+   "widac": "Mieszkańcy z komentarzy wybierają drużynę, Krause stoi sam",
+   "ort": "schulhof",
+   "kadr": "ganz",
+   "figuren": [
+    {
+     "c": "krause",
+     "wo": [
+      0,
+      1.9
+     ],
+     "face": "sad"
+    },
+    {
+     "ew": 3,
+     "wo": [
+      -0.75,
+      1.2
+     ],
+     "face": "grin",
+     "r": 0.5,
+     "pose": {
+      "cross": 0.8
+     }
+    },
+    {
+     "ew": 7,
+     "wo": [
+      0.75,
+      1.2
+     ],
+     "face": "grin",
+     "r": -0.5,
+     "pose": {
+      "cross": 0.8
+     }
+    }
+   ],
+   "dinge": [],
+   "mowa": "Beim Fußball will ihn keiner. Also kriege ich ihn. Wir verlieren null zu neun.",
+   "schnitt": [
+    {
+     "ab": 5,
+     "widac": "Krause wpada na Bena z radości",
+     "kadr": "halb",
+     "figuren": [
+      {
+       "c": "ben",
+       "wo": [
+        -0.4,
+        2.0
+       ],
+       "face": "sad",
+       "pose": {
+        "facepalm": 0.9
+       }
+      },
+      {
+       "c": "krause",
+       "wo": [
+        0.4,
+        2.0
+       ],
+       "face": "happy",
+       "aktion": "jubeln"
+      }
+     ],
+     "dinge": []
+    },
+    {
+     "ab": 9,
+     "widac": "Piłka mija Krausego, wynik 0:9",
+     "kadr": "ganz",
+     "figuren": [
+      {
+       "c": "krause",
+       "wo": [
+        0.35,
+        1.9
+       ],
+       "face": "shock",
+       "pose": {
+        "armsUp": 0.8
+       }
+      },
+      {
+       "c": "ben",
+       "wo": [
+        -0.5,
+        1.7
+       ],
+       "face": "cry",
+       "pose": {
+        "facepalm": 0.8
+       }
+      }
+     ],
+     "dinge": [
+      {
+       "n": "spielball",
+       "p": [
+        0.9,
+        0.3,
+        2.3
+       ],
+       "zu": [
+        -0.9,
+        1.0,
+        1.2
+       ],
+       "s": 0.5,
+       "dreh": [
+        4,
+        0,
+        6
+       ]
+      },
+      {
+       "n": "schild",
+       "p": [
+        0,
+        1.62,
+        1.2
+       ],
+       "w": 0.6,
+       "h": 0.24,
+       "text": "0 : 9",
+       "bg": "#111111",
+       "fg": "#ffe03a"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "klingel",
+   "text": "Um 15 Uhr klingelt es. Herr Krause. Er will spielen.",
+   "widac": "Krause z tornistrem pod drzwiami Bena",
+   "ort": "strasse",
+   "kadr": "ganz",
+   "figuren": [
+    {
+     "c": "krause",
+     "wo": [
+      0.15,
+      1.9
+     ],
+     "face": "happy",
+     "aktion": "hand"
+    }
+   ],
+   "dinge": [],
+   "mowa": "Um fünfzehn Uhr klingelt es. Herr Krause. Er will spielen.",
+   "schnitt": [
+    {
+     "ab": 5,
+     "widac": "Zbliżenie: Krause szeroko uśmiechnięty, piłka pod pachą",
+     "kadr": "nah",
+     "figuren": [
+      {
+       "c": "krause",
+       "wo": [
+        0,
+        2.0
+       ],
+       "face": "grin",
+       "pose": {
+        "wave": 1
+       }
+      }
+     ],
+     "dinge": [
+      {
+       "n": "spielball",
+       "p": [
+        0.4,
+        0.45,
+        2.2
+       ],
+       "zu": [
+        0.4,
+        0.7,
+        2.2
+       ],
+       "s": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nudeln",
+   "text": "Mama macht ihm Nudeln. In meiner Schüssel.",
+   "widac": "Mama podaje Krausemu miskę Bena",
+   "ort": "zimmer",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "mama12",
+     "wo": [
+      -0.42,
+      1.9
+     ],
+     "face": "happy",
+     "r": 0.5,
+     "aktion": "hand"
+    },
+    {
+     "c": "krause",
+     "wo": [
+      0.42,
+      2.0
+     ],
+     "face": "happy",
+     "r": -0.4
+    }
+   ],
+   "dinge": [
+    {
+     "n": "nudeln",
+     "p": [
+      -0.1,
+      0.36,
+      2.25
+     ],
+     "zu": [
+      0.22,
+      0.36,
+      2.25
+     ],
+     "s": 1.1
+    }
+   ],
+   "schnitt": [
+    {
+     "ab": 4,
+     "widac": "Ben z pustym talerzem",
+     "kadr": "nah",
+     "figuren": [
+      {
+       "c": "ben",
+       "wo": [
+        0,
+        2.0
+       ],
+       "face": "shock",
+       "dann": [
+        0.5,
+        "angry"
+       ]
+      }
+     ],
+     "dinge": []
     }
    ]
   },
@@ -601,7 +914,16 @@
      }
     }
    ],
-   "dinge": [],
+   "dinge": [
+    {
+     "n": "pult",
+     "p": [
+      0,
+      0,
+      2.42
+     ]
+    }
+   ],
    "schnitt": [
     {
      "ab": 7,
@@ -662,29 +984,49 @@
     {
      "n": "schild",
      "p": [
-      -0.26,
-      0.45,
-      2.3
+      -0.38,
+      1.42,
+      2.0
      ],
-     "w": 0.24,
-     "h": 0.26,
+     "w": 0.3,
+     "h": 0.32,
      "text": "5",
-     "fg": "#d3161f"
+     "fg": "#d3161f",
+     "zu": [
+      -0.38,
+      1.48,
+      2.0
+     ],
+     "bis": 0.3
     },
     {
      "n": "schild",
      "p": [
-      0.26,
-      0.45,
-      2.3
+      0.38,
+      1.42,
+      2.0
      ],
-     "w": 0.24,
-     "h": 0.26,
+     "w": 0.3,
+     "h": 0.32,
      "text": "5",
-     "fg": "#d3161f"
+     "fg": "#d3161f",
+     "zu": [
+      0.38,
+      1.48,
+      2.0
+     ],
+     "bis": 0.3
+    },
+    {
+     "n": "pult",
+     "p": [
+      0,
+      0,
+      2.42
+     ]
     }
    ],
-   "tafel": "TEST 1"
+   "tafel": ""
   },
   {
    "id": "test2",
@@ -710,16 +1052,22 @@
      "n": "schild",
      "p": [
       0,
-      0.45,
-      2.4
+      1.36,
+      2.0
      ],
-     "w": 0.28,
+     "w": 0.3,
      "h": 0.3,
      "text": "6",
-     "fg": "#d3161f"
+     "fg": "#d3161f",
+     "zu": [
+      0,
+      1.4200000000000002,
+      2.0
+     ],
+     "bis": 0.3
     }
    ],
-   "tafel": "TEST 2"
+   "tafel": ""
   },
   {
    "id": "achtzig",
@@ -781,14 +1129,23 @@
        }
       }
      ],
-     "dinge": [],
+     "dinge": [
+      {
+       "n": "pult",
+       "p": [
+        0,
+        0,
+        2.42
+       ]
+      }
+     ],
      "tafel": null
     }
    ]
   },
   {
    "id": "lernen",
-   "text": "Also lerne ich. Zum ersten Mal in meinem Leben. 21 Tage lang.",
+   "text": "Also lerne ich. Freiwillig. 21 Tage lang.",
    "widac": "Ben przy biurku w nocy, stos książek rośnie",
    "ort": "zimmer",
    "kadr": "halb",
@@ -835,30 +1192,197 @@
      ]
     }
    ],
-   "mowa": "Also lerne ich. Zum ersten Mal in meinem Leben. Einundzwanzig Tage lang.",
+   "mowa": "Also lerne ich. Freiwillig. Einundzwanzig Tage lang.",
+   "schnitt": []
+  },
+  {
+   "id": "tag3",
+   "text": "Tag drei. Ich lerne. Herr Krause spielt mit meinen Autos.",
+   "widac": "Ben nad książką, Krause jeździ autkiem za nim",
+   "ort": "zimmer",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "ben",
+     "wo": [
+      -0.42,
+      2.0
+     ],
+     "face": "angry",
+     "pose": {
+      "headScratch": 0.8
+     }
+    },
+    {
+     "c": "krause",
+     "wo": [
+      0.45,
+      1.6
+     ],
+     "face": "happy",
+     "aktion": "hand"
+    }
+   ],
+   "dinge": [],
    "schnitt": [
     {
      "ab": 4,
-     "widac": "Dymiąca głowa Bena",
+     "widac": "Krause z autkiem Bena",
      "kadr": "nah",
      "figuren": [
       {
-       "c": "ben",
+       "c": "krause",
        "wo": [
         0,
         2.0
        ],
+       "face": "grin",
+       "pose": {
+        "wave": 0.7
+       }
+      }
+     ],
+     "dinge": [
+      {
+       "n": "auto",
+       "p": [
+        -0.35,
+        0.5,
+        2.3
+       ],
+       "zu": [
+        0.3,
+        0.55,
+        2.3
+       ],
+       "s": 0.09,
+       "r": [
+        0,
+        1.57,
+        0
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mama",
+   "text": "Tag sieben. Er sagt jetzt Mama zu meiner Mama.",
+   "widac": "Krause macha do mamy, Ben łapie się za głowę",
+   "ort": "zimmer",
+   "kadr": "ganz",
+   "figuren": [
+    {
+     "c": "krause",
+     "wo": [
+      0.5,
+      1.9
+     ],
+     "face": "happy",
+     "r": -0.6,
+     "aktion": "rufen"
+    },
+    {
+     "c": "mama12",
+     "wo": [
+      0,
+      1.5
+     ],
+     "face": "shock"
+    },
+    {
+     "c": "ben",
+     "wo": [
+      -0.55,
+      1.9
+     ],
+     "face": "angry",
+     "pose": {
+      "facepalm": 0.9
+     }
+    }
+   ],
+   "dinge": [],
+   "schnitt": [
+    {
+     "ab": 6,
+     "widac": "Mama zaskoczona, Ben łapie się za głowę",
+     "kadr": "halb",
+     "figuren": [
+      {
+       "c": "mama12",
+       "wo": [
+        0.4,
+        1.9
+       ],
+       "face": "shock"
+      },
+      {
+       "c": "ben",
+       "wo": [
+        -0.42,
+        2.0
+       ],
        "face": "angry",
        "pose": {
-        "shake": 0.7
+        "facepalm": 0.9
        }
       }
      ],
      "dinge": []
+    }
+   ]
+  },
+  {
+   "id": "tag12",
+   "text": "Tag zwölf. Er erklärt mir Brüche. Mit Pizza. Zum ersten Mal verstehe ich ihn.",
+   "widac": "Krause tłumaczy ułamki na pizzy",
+   "ort": "zimmer",
+   "kadr": "halb",
+   "figuren": [
+    {
+     "c": "krause",
+     "wo": [
+      0.42,
+      1.95
+     ],
+     "face": "happy",
+     "r": -0.5,
+     "pose": {
+      "point": 1.2
+     }
     },
     {
-     "ab": 9,
-     "widac": "Kalendarz: dzień 21",
+     "c": "ben",
+     "wo": [
+      -0.42,
+      2.0
+     ],
+     "face": "smile",
+     "r": 0.4
+    }
+   ],
+   "dinge": [
+    {
+     "n": "pizza",
+     "p": [
+      0,
+      0.2,
+      2.3
+     ],
+     "zu": [
+      0,
+      0.26,
+      2.3
+     ],
+     "s": 1.15
+    }
+   ],
+   "schnitt": [
+    {
+     "ab": 4,
+     "widac": "Pizza podzielona na ćwiartki",
      "kadr": "detail",
      "figuren": [],
      "dinge": [
@@ -869,11 +1393,10 @@
         1.0,
         2.2
        ],
-       "w": 0.55,
-       "h": 0.55,
-       "text": "TAG|21",
+       "w": 0.7,
+       "h": 0.42,
+       "text": "1/4 + 1/4|= 1/2",
        "bg": "#fffdf2",
-       "fg": "#d3161f",
        "zu": [
         0,
         1.03,
@@ -881,6 +1404,30 @@
        ]
       }
      ]
+    },
+    {
+     "ab": 8,
+     "widac": "Ben rozumie, oczy szeroko",
+     "kadr": "nah",
+     "figuren": [
+      {
+       "c": "ben",
+       "wo": [
+        0,
+        2.0
+       ],
+       "face": "shock",
+       "dann": [
+        0.45,
+        "happy"
+       ],
+       "sprung": {
+        "h": 0.12,
+        "n": 1
+       }
+      }
+     ],
+     "dinge": []
     }
    ]
   },
@@ -920,23 +1467,31 @@
      "n": "schild",
      "p": [
       -0.3,
-      0.46,
-      2.35
+      0.62,
+      2.4
      ],
-     "w": 0.5,
-     "h": 0.24,
+     "w": 0.42,
+     "h": 0.2,
      "text": "6 + 7 = 13",
      "bg": "#fffdf2",
      "zu": [
       0.12,
-      0.46,
-      2.35
+      0.62,
+      2.4
      ],
      "ab": 0.3,
      "bis": 0.8
+    },
+    {
+     "n": "pult",
+     "p": [
+      0,
+      0,
+      2.42
+     ]
     }
    ],
-   "tafel": "LETZTER TEST"
+   "tafel": ""
   },
   {
    "id": "eins",
@@ -971,29 +1526,49 @@
     {
      "n": "schild",
      "p": [
-      -0.26,
-      0.45,
-      2.3
+      -0.38,
+      1.42,
+      2.0
      ],
-     "w": 0.24,
-     "h": 0.26,
+     "w": 0.3,
+     "h": 0.32,
      "text": "1",
-     "fg": "#2e9e4f"
+     "fg": "#2e9e4f",
+     "zu": [
+      -0.38,
+      1.48,
+      2.0
+     ],
+     "bis": 0.3
     },
     {
      "n": "schild",
      "p": [
-      0.26,
-      0.45,
-      2.3
+      0.38,
+      1.42,
+      2.0
      ],
-     "w": 0.24,
-     "h": 0.26,
+     "w": 0.3,
+     "h": 0.32,
      "text": "1",
-     "fg": "#2e9e4f"
+     "fg": "#2e9e4f",
+     "zu": [
+      0.38,
+      1.48,
+      2.0
+     ],
+     "bis": 0.3
+    },
+    {
+     "n": "pult",
+     "p": [
+      0,
+      0,
+      2.42
+     ]
     }
    ],
-   "tafel": "1 + 1 = FREI",
+   "tafel": "",
    "ruch": "schnapp"
   },
   {
@@ -1133,7 +1708,7 @@
   },
   {
    "id": "behaelt",
-   "text": "Mein Handy behält er auch.",
+   "text": "Mein Handy behält er auch. Und schöne Grüße an Mama.",
    "widac": "Krause robi selfie telefonem Bena",
    "ort": "klasse",
    "kadr": "nah",
@@ -1164,6 +1739,37 @@
       1.1,
       2.35
      ]
+    }
+   ],
+   "schnitt": [
+    {
+     "ab": 5,
+     "widac": "Krause macha słodko, Ben osłupiały",
+     "kadr": "halb",
+     "figuren": [
+      {
+       "c": "lehrer11",
+       "wo": [
+        0.4,
+        1.9
+       ],
+       "face": "wink",
+       "r": -0.4,
+       "pose": {
+        "wave": 1
+       }
+      },
+      {
+       "c": "ben",
+       "wo": [
+        -0.42,
+        2.0
+       ],
+       "face": "shock",
+       "r": 0.4
+      }
+     ],
+     "dinge": []
     }
    ]
   },
@@ -1224,23 +1830,98 @@
       {
        "n": "schild",
        "p": [
-        -0.52,
-        1.45,
-        2.3
+        -0.3,
+        0.55,
+        2.45
        ],
-       "w": 0.26,
-       "h": 0.3,
+       "w": 0.3,
+       "h": 0.34,
        "text": "6",
        "fg": "#d3161f",
        "zu": [
-        -0.52,
-        1.55,
-        2.3
+        -0.3,
+        0.62,
+        2.45
        ],
        "bis": 0.3
       }
      ],
      "tafel": "NOTE FÜR|HERRN KRAUSE:"
+    }
+   ]
+  },
+  {
+   "id": "schluss",
+   "text": "Um 15 Uhr klingelt es. Herr Krause. Er fragt, ob Mama da ist.",
+   "widac": "Krause znów z tornistrem pod drzwiami",
+   "ort": "strasse",
+   "kadr": "ganz",
+   "figuren": [
+    {
+     "c": "krause",
+     "wo": [
+      0.15,
+      1.9
+     ],
+     "face": "happy",
+     "aktion": "hand"
+    }
+   ],
+   "dinge": [],
+   "mowa": "Um fünfzehn Uhr klingelt es. Herr Krause. Er fragt, ob Mama da ist.",
+   "schnitt": [
+    {
+     "ab": 5,
+     "widac": "Krause z kwiatkiem uśmiecha się niewinnie",
+     "kadr": "nah",
+     "figuren": [
+      {
+       "c": "krause",
+       "wo": [
+        0,
+        2.0
+       ],
+       "face": "smile",
+       "dann": [
+        0.4,
+        "wink"
+       ],
+       "pose": {
+        "wave": 0.8
+       }
+      }
+     ],
+     "dinge": []
+    },
+    {
+     "ab": 8,
+     "widac": "Ben i mama w drzwiach, Ben łapie się za twarz",
+     "kadr": "halb",
+     "figuren": [
+      {
+       "c": "ben",
+       "wo": [
+        -0.42,
+        2.0
+       ],
+       "face": "angry",
+       "pose": {
+        "facepalm": 1
+       }
+      },
+      {
+       "c": "mama12",
+       "wo": [
+        0.42,
+        1.9
+       ],
+       "face": "happy",
+       "pose": {
+        "wave": 0.9
+       }
+      }
+     ],
+     "dinge": []
     }
    ]
   }

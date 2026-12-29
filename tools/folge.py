@@ -58,10 +58,11 @@ def szene(u, prev):
     if art == "zurueck": d0, d1 = d1, d0
     if art == "steht": d1 = d0
     sx = {"push": .12, "seitlich": .32}.get(art, .05); A = [c[0] + sx, ch, c[2] + d0]; B = [c[0] - (sx if art == "seitlich" else 0), ch, c[2] + (d0 if art == "seitlich" else d1)]; l = [c[0], lh, c[2]]
-    return dict(ort=u["ort"], abend=u.get("abend", False), tafel=u.get("tafel"), figuren=figs, dinge=[{**x, "p": list(x["p"])} for x in dg], menge=u.get("menge", []), kamera=dict(a=A, b=B, l0=l, l1=l, fov=u.get("fov", fov), art=art), capY=u.get("napis", .77 if k != "detail" else .74), plan=k == "total", kadr=k)
+    return dict(ort=u["ort"], abend=u.get("abend", False), tafel=u.get("tafel") or ("" if u["ort"] == "klasse" else None), figuren=figs, dinge=[{**x, "p": list(x["p"])} for x in dg], menge=u.get("menge", []), kamera=dict(a=A, b=B, l0=l, l1=l, fov=u.get("fov", fov), art=art), capY=u.get("napis", .77 if k != "detail" else .74), plan=k == "total", kadr=k)
 def napis_y(S, mod):
     """wysokość napisu, która nie zasłania tabliczki ani twarzy; brak wolnego miejsca → błąd planu"""
     K = S["kamera"]; R = [r for d in S["dinge"] if d["n"] == "schild" or d["n"].startswith("?") for b in "ab" if (r := rechteck(d, K, b, mod)) and r[0] < .9 and r[1] > -.9]
+    if S["ort"] == "klasse" and S["tafel"]: R += [r for b in "ab" if (r := rechteck(dict(n="schild", p=[0, 1.99, -1.89], w=1.9, h=.7), K, b, mod))]  # napis na tablicy
     for a in S["figuren"]:
         for b in "ab":
             s = a.get("s", 1); g = a["p"]; x, y, t = rzut(K[b], K["l0"], K["fov"], [g[0], g[1] + KOPF * s, g[2]])
@@ -89,7 +90,7 @@ def pruefe(D, L, mod, cast):
                 r = rechteck(d, K, b, mod)
                 if not r or r[1] < -1 or r[0] > 1: continue
                 if d["n"] == "schild" and (r[0] < -1 or r[1] > 1 or r[3] > .97): z(f"tabliczka „{d.get('text')}” ucięta ({'początek' if b == 'a' else 'koniec'} ujęcia)"); break
-                if S["kadr"] != "detail" and d["p"][2] > .8 and (r[3] - r[2] > 1.1 or r[1] - r[0] > 2.4): z(f"rekwizyt {d['n']} zasłania kadr ({50 * (r[3] - r[2]):.0f} % wysokości)"); break
+                if S["kadr"] != "detail" and d["n"] != "pult" and d["p"][2] > .8 and (r[3] - r[2] > 1.1 or r[1] - r[0] > 2.4): z(f"rekwizyt {d['n']} zasłania kadr ({50 * (r[3] - r[2]):.0f} % wysokości)"); break
         y = napis_y(S, mod)
         if y is None: z("napis zasłania tabliczkę albo twarz, nie ma wolnego pasa")
         else: S["capY"] = y
@@ -147,7 +148,7 @@ def plan(ep):
     for l in h.stdout.splitlines():
         if l.startswith("FAIL"): e.append("historia: " + l[5:])
     if h.returncode and not any(x.startswith("historia") for x in e): e.append("hit_check: " + (h.stdout + h.stderr)[-200:])
-    if not 34 <= sek <= 95: e.append(f"długość {sek:.0f} s")
+    if not 62 <= sek <= 95: e.append(f"B-92: długość {sek:.0f} s; TikTok płaci tylko za filmy dłuższe niż 60 s (cel 62–95)")
     print("Modele do zrobienia: " + (", ".join(f"{k} ({', '.join(v)})" for k, v in brak.items()) or "żadne")); [print("BŁĄD " + x) for x in e]; print("PLAN OK" if not e else f"PLAN: {len(e)} błędów"); return {**D, "ujecia": [{**q, "text": q["text"] if "_" not in q["id"] else "↳ " + q["widac"]} for q in UJ]}, T, e
 def api(p, roh=False):
     T = re.search(r"password=(.+)", subprocess.run(["git", "credential", "fill"], input="protocol=https\nhost=github.com\n\n", capture_output=True, text=True, cwd=ROOT).stdout).group(1).strip()

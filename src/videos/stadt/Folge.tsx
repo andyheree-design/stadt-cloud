@@ -50,7 +50,7 @@ const Ding: React.FC<{ d: DingF; u: number; t: number; f: number }> = ({ d, u, t
 
 const Zimmer: React.FC<{ laden?: boolean; t: number; tafel?: string }> = ({ laden, t, tafel }) => <><Modell12 n="wz_boden" /><mesh position={[0, -0.03, 4.2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[7, 3.4]} /><meshStandardMaterial color="#a8683a" roughness={0.8} /></mesh><Modell12 n="wz_decke" />{laden && [-1.75, 0, 1.75].map((x) => <Regal12 key={x} p={[x, 0, -1.72]} s={0.72} sp={2} re={3} k={3 + Math.round(x)} marke={false} />)}<Modell12 n="wz_wand" p={[0, 0, -2.0]} />{!laden && <Modell12 n="wz_schrank" p={[-1.15, 0, -1.6]} />}<Modell12 n="wz_lampe" p={[1.55, 0, -1.3]} r={[0, 0, 0.04 * Math.sin(t * 2)]} />{tafel && <Schild p={[0, 2.25, -1.85]} w={2.1} h={0.55} text={tafel} bg="#d3161f" fg="#ffffff" rand="#ffffff" hell />}</>;
 const Ort: React.FC<{ S: SzeneF; t: number; f: number }> = ({ S, t, f }) => S.ort === "strasse" ? <><Strasse11 L={S.abend ? 0.2 : 1} t={t} neu frei /><Stadt12 t={t} /></> : S.ort === "zimmer" || S.ort === "laden" ? <Zimmer laden={S.ort === "laden"} t={t} tafel={S.tafel} />
-  : <Buehne12 S={{ ort: S.ort, art: "push", cam: null as any, buehne: S.ort as any, tafel: S.tafel }} f={f - 1e6 /* poza oknami tańca E12 */} t={t} />;
+  : <Buehne12 S={{ ort: S.ort, art: "push", cam: null as any, buehne: S.ort as any, tafel: S.tafel ?? undefined }} f={f - 1e6 /* poza oknami tańca E12 */} t={t} />;
 
 export const Folge: React.FC<{ TL: any }> = ({ TL }) => {
   const f = useCurrentFrame(), t = f / 60, [ok, setOk] = useState(false), [h] = useState(() => delayRender("fonty i modele", { timeoutInMilliseconds: 110000 })), G = useMemo(() => gruppen(TL.lines), [TL]);
