@@ -8,8 +8,10 @@ if (Array.isArray(J.comps)) {
   fs.mkdirSync("stills", { recursive: true });
   for (const e of J.comps.filter((_, i) => i % Number(parts) === Number(part))) {
     const [c, f = "0"] = e.split("@");
+    try { // zła klatka nie kasuje arkusza: przyczyna trafia do <klatka>.txt, a tools/folge.py ją wypisuje
     const composition = await selectComposition({ serveUrl, id: c, chromiumOptions: { gl: "swangle" } });
     await renderStill({ serveUrl, composition, frame: Number(f), output: `stills/${e.replace("@", "_")}.png`, chromiumOptions: { gl: "swangle" }, timeoutInMilliseconds: 300000 }); console.log(c, "OK");
+    } catch (x) { if (!J.weiter) throw x; fs.writeFileSync(`stills/${e.replace("@", "_")}.txt`, String(x?.message ?? x).slice(0, 300)); console.log(e, "BŁĄD", x?.message); }
   }
   process.exit(0);
 }

@@ -44,7 +44,7 @@ const Ding: React.FC<{ d: DingF; u: number; t: number; f: number }> = ({ d, u, t
   if (d.n.startsWith("extra:")) { const X = EXTRA[d.n.slice(6)]; if (!X) throw new Error("brak w folgeExtra: " + d.n); return <group position={p} rotation={r} scale={s}><X u={u} t={t} f={f} text={d.text} /></group>; }
   if (d.n === "schild") return <group position={p} rotation={r} scale={s}><Schild p={[0, 0, 0]} w={d.w ?? 1.2} h={d.h ?? 0.5} text={d.text ?? "?"} bg={d.bg ?? "#ffffff"} fg={d.fg ?? "#14161d"} rand="#14161d" hell /></group>;
   if (d.n === "tafel") return <Tafel text={d.text ?? "?"} p={p} s={s} />;
-  if (d.n === "regal") return <Regal12 p={p} r={r} s={s} sp={3} re={3} k={3} marke={false} />;
+  if (d.n === "regal") return <Regal12 p={p} r={r} s={s} sp={2} re={3} k={3} marke={false} />;
   if (MODELLE.has(d.n)) return <Modell12 n={d.n} p={p} r={r} s={s} />;
   const w = d.w ?? 0.6, h = d.h ?? 0.5; return <group position={p} rotation={r} scale={s}><mesh position={[0, h / 2, 0]} castShadow receiveShadow><boxGeometry args={[w, h, Math.min(w, 0.6)]} /><meshStandardMaterial color="#b9bec8" roughness={0.9} /></mesh><Schild p={[0, h / 2, Math.min(w, 0.6) / 2 + 0.02]} w={w * 0.9} h={Math.min(h * 0.5, 0.3)} text={d.n.replace(/^\?/, "").toUpperCase()} bg="#ffe03a" fg="#14161d" rand="#14161d" hell /></group>; };
 

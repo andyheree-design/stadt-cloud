@@ -24,9 +24,19 @@ if not m:
     print(f"PREFLIGHT: nieznana kompozycja '{comp}'"); sys.exit(1)
 ep = f"e{m.group(1)}"; E = f"E{m.group(1)}"; EPN = int(m.group(1))  # B-35: numer odcinka raz — `m` bywa nadpisane niżej
 
+FOLGE = (ROOT / f"folgen/{ep}.json").exists()  # B-90: odcinek na wspólnym silniku (tools/folge.py); kadry, postacie, modele i historię sprawdza jego własny plan
+if FOLGE:
+    rf = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "tools/folge.py"), "plan", ep], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if rf.returncode: zle("B-90", "folge.py plan: " + " | ".join(l for l in (rf.stdout + rf.stderr).splitlines() if l.startswith("BŁĄD") or "Error" in l)[:900])
+    qf = json.loads((ROOT / f"public/stadt/{ep}/timeline.json").read_text(encoding="utf-8"))
+    if qf["roh"]: zle("B-90", "czasy szacowane, nie z nagrania: folge_ton.py stimme → folge.py plan → folge_ton.py mix")
+    if qf["brak"]: zle("B-90", f"klocki zamiast modeli: {', '.join(qf['brak'])}")
+elif EPN >= 14: zle("B-90", f"brak folgen/{ep}.json: od E14 odcinki powstają na wspólnym silniku")
+
 # B-07: kompozycja musi być w Root.tsx
 for rt in ("src/Root.tsx", "cloud/Root.tsx"):  # B-37: chmura (render/stills) bundluje cloud/index.ts → cloud/Root.tsx
-    if f'id="{comp}"' not in (ROOT / rt).read_text(encoding="utf-8"):
+    rt_ = (ROOT / rt).read_text(encoding="utf-8")
+    if f'id="{comp}"' not in rt_ and not (FOLGE and "Object.entries(FOLGEN)" in rt_ and re.search(rf"\b{ep}\b", (ROOT / "src/videos/stadt/folgen.ts").read_text(encoding="utf-8"))):
         zle("B-07", f"{comp} nie jest zarejestrowany w {rt}")
 
 # B-03/B-04: timeline — Huss na starcie (≤8 s) i w puencie (ostatnie 25%), pokrycie ujęciami bez dziur
@@ -132,7 +142,7 @@ else:
         dw = re.search(r"^##[^\n]*Dowody[^\n]*\n(.*?)(?=^## |\Z)", t, re.M | re.S)
         nd = len(re.findall(r"^\s*[-*]\s+.*\d", dw.group(1), re.M)) if dw else 0
         if nd < 3: zle("B-28", f"{docs[0].name}: sekcja „## Dowody” ma {nd} referencji z liczbami (min. 3)")
-        scr = Path.home() / f"JARVIS-STUDIO/output/stadt/{ep}/script.txt"; scc = scr.with_name("script_check.txt")
+        scr = ROOT / f"public/stadt/{ep}/script.txt" if FOLGE else Path.home() / f"JARVIS-STUDIO/output/stadt/{ep}/script.txt"; scc = scr.with_name("script_check.txt")
         if scr.exists() and scc.exists():  # wersja z PLANT/TWIST/LOVED: ocena na niej, ale tylko gdy słowa są te same co w nagraniu (mem może przecinać zdanie)
             wl = lambda q: sorted(re.findall(r"\w+", " ".join(l for l in q.read_text(encoding="utf-8").splitlines() if not re.match(r"[A-Z_]+:", l)).lower()))
             if wl(scr) != wl(scc): zle("B-28", "script_check.txt ma inne słowa niż script.txt")
@@ -173,15 +183,15 @@ for f in [ROOT / "src/videos/stadt/Caption.tsx", ROOT / "src/videos/stadt/kadrAu
     if bad: zle("B-30", f"{f.name}: napis w strefie UI TikToka y={bad} (dozwolone 0,125–0,656)")
 # B-34: od E07 tylko własna muzyka — zakaz music_orig / muzyki wyciętej z cudzych TikToków (prawa autorskie)
 if EPN >= 7:
-    b = Path(__file__).resolve().parent / f"builder/stadt_{ep}_build.py"  # ten sam plik, ktory liczy miks w chmurze
+    b = Path(__file__).resolve().parent / ("folge_ton.py" if FOLGE else f"builder/stadt_{ep}_build.py")  # ten sam plik, ktory liczy miks w chmurze
     if not b.exists(): b = Path.home() / f"remotion-shorts/tools/stadt_{ep}_build.py"
     if not b.exists(): zle("B-34", f"brak {b.name} (builder odcinka)")
     elif re.search(r"music_orig|demucs|tiktok_music", b.read_text(encoding="utf-8"), re.I):
         zle("B-34", f"{b.name}: cudza muzyka (music_orig/demucs) — tylko własna")
 # B-18/B-19/B-21: kadr — głowy z zapasem, postać w kadrze, napisy poza twarzami (tools/kadr.sh)
 # B-53/B-54 (od E09): stopy na ziemi i akcja w każdym ujęciu (tools/stopy.sh), równolegle z kadrem
-stopy = subprocess.Popen(f"bash tools/stopy.sh {ep} --test", shell=True, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace") if int(re.sub(r"\D", "", ep) or 0) >= 9 else None
-r = subprocess.run(f"bash tools/kadr.sh {ep}", shell=True, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+stopy = subprocess.Popen(f"bash tools/stopy.sh {ep} --test", shell=True, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace") if EPN >= 9 and not FOLGE else None
+r = subprocess.run("exit 0" if FOLGE else f"bash tools/kadr.sh {ep}", shell=True, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
 if stopy:
     so = stopy.communicate(timeout=180)[0].strip()
     if stopy.returncode or f"STOPY {ep}: OK" not in so: zle("B-53/54", "stopy: " + " | ".join(so.splitlines()[-6:])[:600])
@@ -216,7 +226,7 @@ if int(re.sub(r"\D", "", E) or 0) >= 12:
     import time
     ew = ROOT / "public/stadt/einwohner.json"; code_ = "".join(f.read_text(encoding="utf-8") for f in (ROOT / "src/videos/stadt").glob(f"*{E.upper()[-2:]}.tsx")) + (shots_src.read_text(encoding="utf-8") if shots_src.exists() else "")
     if not ew.exists() or time.time() - ew.stat().st_mtime > 48 * 3600: zle("B-67", "spis mieszkańców starszy niż 48 h — python tools/einwohner.py")
-    if "Einwohner" not in code_: zle("B-67", "w ujęciach nie ma mieszkańców z komentarzy (komponent Einwohner)")
+    if '"ew"' not in (ROOT / f"folgen/{ep}.json").read_text(encoding="utf-8") if FOLGE else "Einwohner" not in code_: zle("B-67", "w ujęciach nie ma mieszkańców z komentarzy (komponent Einwohner)")
 
 # B-24: emoji w komentarzach (CommentJail) renderuje się jako krzaczek
 if shots_src.exists():

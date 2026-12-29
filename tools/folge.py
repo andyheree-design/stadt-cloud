@@ -87,7 +87,7 @@ def skrypt(D):
 def plan(ep):
     D = json.loads((ROOT / f"folgen/{ep}.json").read_text(encoding="utf-8")); P = ROOT / "public/stadt" / ep; P.mkdir(parents=True, exist_ok=True); vo = P / "vo.json"; V = {x["key"]: x for x in json.loads(vo.read_text(encoding="utf-8"))} if vo.exists() else {}
     ids = [u["id"] for u in D["ujecia"]]; assert len(set(ids)) == len(ids), "powtórzone id ujęcia"
-    t, L, lines, prev = 0.0, [], [], None; echt = all(i in V and V[i]["text"] == u["text"] for i, u in zip(ids, D["ujecia"]))
+    t, L, lines, UJ = 0.0, [], [], []; echt = all(i in V and V[i]["text"] == u["text"] for i, u in zip(ids, D["ujecia"]))
     for u in D["ujecia"]:
         W = u["text"].split(); s0 = t
         if echt: v = V[u["id"]]; ws = [(w["s"] + t, w["e"] + t) for w in v["words"]]; dur = v["dur"]
@@ -95,9 +95,15 @@ def plan(ep):
             dur = len(u["text"]) / ZN_S; ges = sum(len(w) + 1 for w in W); q = t; ws = []
             for w in W: d = dur * (len(w) + 1) / ges; ws.append((q, q + d * .95)); q += d
         lines.append(dict(line=len(lines) + 1, art="lektor", key=u["id"], file=V[u["id"]]["file"] if echt else None, s=round(t * FPS), e=round((t + dur) * FPS), words=[dict(t=w, s=round(a * FPS), e=round(b * FPS)) for w, (a, b) in zip(W, ws)]))
-        t += dur + u.get("pauza", PAUZA); S = szene(u, prev); prev = S; L.append(dict(id=u["id"], line=len(lines), s=round(s0 * FPS), e=round(t * FPS), szene=S))
-    e, brak = pruefe(D, L, modele(), obsada()); alt = json.loads((P / "timeline.json").read_text(encoding="utf-8")) if (P / "timeline.json").exists() else {}
-    T = dict(fps=FPS, frames=L[-1]["e"], roh=not echt, ohne_ruf=not D["historia"].get("mem"), audio=alt.get("audio") if echt else None, lines=lines, shots=L, sfx=D.get("sfx", []), brak=brak)
+        t += dur + u.get("pauza", PAUZA)
+        # "schnitt": [{"ab": numer słowa od 0, "widac": …, zmienione pola}] = następne ujęcie w tym samym zdaniu; reszta pól zostaje z ujęcia przed cięciem
+        teile = [(s0, u)]
+        for c in u.get("schnitt", []): teile.append((ws[c["ab"]][0] - .03, {**{k: v for k, v in teile[-1][1].items() if k not in ("schnitt", "widac", "ruch", "blick", "hoch", "fov")}, **c, "id": f"{u['id']}_{len(teile) + 1}"}))
+        for k, (a, q) in enumerate(teile): UJ.append(q); L.append(dict(id=q["id"], line=len(lines), s=round(a * FPS), e=round((teile[k + 1][0] if k + 1 < len(teile) else t) * FPS), szene=szene(q, None)))
+    e, brak = pruefe({**D, "ujecia": UJ}, L, modele(), obsada()); sr = L[-1]["e"] / FPS / len(L)
+    if sr > 1.4: lg = sorted(L, key=lambda q: q["s"] - q["e"])[:6]; e.append(f"B-12: średnie ujęcie {sr:.2f} s (max 1,40); dodaj „schnitt” w: " + ", ".join(f"{q['id']} {(q['e'] - q['s']) / FPS:.1f} s" for q in lg))
+    alt = json.loads((P / "timeline.json").read_text(encoding="utf-8")) if (P / "timeline.json").exists() else {}
+    T = dict(fps=FPS, frames=L[-1]["e"], roh=not echt, ohne_ruf=not D["historia"].get("mem"), audio=alt.get("audio") if echt else None, lines=lines, shots=L, sfx=alt.get("sfx", []) if echt else [], brak=brak)
     (P / "timeline.json").write_text(json.dumps(T, ensure_ascii=False, indent=1), encoding="utf-8"); (P / "script.txt").write_text(skrypt(D), encoding="utf-8")
     alle = sorted(p.parent.name for p in (ROOT / "public/stadt").glob("*/timeline.json") if '"szene"' in p.read_text(encoding="utf-8"))
     (SRC / "folgen.ts").write_text("// pisze tools/folge.py — nie edytować\n" + "".join(f'import {x} from "../../../public/stadt/{x}/timeline.json";\n' for x in alle) + "export const FOLGEN: Record<string, any> = { " + ", ".join(alle) + " };\n", encoding="utf-8")
@@ -107,7 +113,7 @@ def plan(ep):
         if l.startswith("FAIL"): e.append("historia: " + l[5:])
     if h.returncode and not any(x.startswith("historia") for x in e): e.append("hit_check: " + (h.stdout + h.stderr)[-200:])
     if not 34 <= sek <= 95: e.append(f"długość {sek:.0f} s")
-    print("Modele do zrobienia: " + (", ".join(f"{k} ({', '.join(v)})" for k, v in brak.items()) or "żadne")); [print("BŁĄD " + x) for x in e]; print("PLAN OK" if not e else f"PLAN: {len(e)} błędów"); return D, T, e
+    print("Modele do zrobienia: " + (", ".join(f"{k} ({', '.join(v)})" for k, v in brak.items()) or "żadne")); [print("BŁĄD " + x) for x in e]; print("PLAN OK" if not e else f"PLAN: {len(e)} błędów"); return {**D, "ujecia": [{**q, "text": q["text"] if "_" not in q["id"] else "↳ " + q["widac"]} for q in UJ]}, T, e
 def api(p, roh=False):
     T = re.search(r"password=(.+)", subprocess.run(["git", "credential", "fill"], input="protocol=https\nhost=github.com\n\n", capture_output=True, text=True, cwd=ROOT).stdout).group(1).strip()
     r = urllib.request.Request(p if p.startswith("http") else "https://api.github.com/repos/andyheree-design/stadt-cloud/" + p, headers={"Authorization": f"Bearer {T}"}); r.add_unredirected_header("Authorization", f"Bearer {T}"); r.headers.pop("Authorization", None)
@@ -118,16 +124,20 @@ def roh(ep):
     if e and "--trotzdem" not in sys.argv: sys.exit("Najpierw popraw plan (albo --trotzdem).")
     kl = {q["id"]: (round(q["s"] + .22 * (q["e"] - q["s"])), round(q["s"] + .9 * (q["e"] - q["s"]))) for q in T["shots"]}; comp = "Stadt" + ep[0].upper() + ep[1:]
     if "--bild" not in sys.argv:
-        (ROOT / "stills.json").write_text(json.dumps({"comps": [f"{comp}@{f}" for ab in kl.values() for f in ab], "try": int(time.time())}), encoding="utf-8")
+        (ROOT / "stills.json").write_text(json.dumps({"comps": [f"{comp}@{f}" for ab in kl.values() for f in ab], "weiter": True, "try": int(time.time())}), encoding="utf-8")
         g = lambda *a: subprocess.run(["git", *a], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip(); assert g("branch", "--show-current") == "main", "arkusz rusza tylko z gałęzi main"
-        g("add", "folgen", f"public/stadt/{ep}", "src/videos/stadt", "cloud/Root.tsx", "stills.json", "tools"); g("commit", "-qm", f"{ep}: szkic (arkusz klatek)"); g("push", "-q"); sha = g("rev-parse", "HEAD"); t0 = time.time(); r = None
+        g("add", "folgen", f"public/stadt/{ep}", "src/videos/stadt", "cloud/Root.tsx", "src/Root.tsx", "stills.json", "tools"); g("commit", "-qm", f"{ep}: szkic (arkusz klatek)"); g("push", "-q"); sha = g("rev-parse", "HEAD"); t0 = time.time(); r = None
         while time.time() - t0 < 1500:
             time.sleep(12); q = api(f"actions/workflows/stills.yml/runs?head_sha={sha}&per_page=1")["workflow_runs"]; r = q[0] if q else None
             if r and r["status"] == "completed": break
-        assert r and r["status"] == "completed", "arkusz nie skończył się w 25 min"; Z = ROOT / f"out/roh/{ep}"; Z.mkdir(parents=True, exist_ok=True); [p.unlink() for p in Z.glob("*.png")]
+        assert r and r["status"] == "completed", "arkusz nie skończył się w 25 min"; Z = ROOT / f"out/roh/{ep}"; Z.mkdir(parents=True, exist_ok=True); [p.unlink() for p in Z.glob("*.*")]
         for a in api(f"actions/runs/{r['id']}/artifacts")["artifacts"]:
             if a["name"].startswith("stills_"): zipfile.ZipFile(io.BytesIO(api(a["archive_download_url"], True))).extractall(Z)
         print(f"chmura: {r['conclusion']}, {(time.time() - t0) / 60:.1f} min")
+        if r["conclusion"] != "success":
+            for j in api(f"actions/runs/{r['id']}/jobs")["jobs"]:
+                if j["conclusion"] == "failure": print(j["name"], "|", " | ".join(x[29:240] for x in api(f"actions/jobs/{j['id']}/logs", True).decode("utf-8", "replace").splitlines() if "Error" in x or "##[error]" in x)[:700]); break
+            sys.exit("Szkic nie powstał — przyczyna wyżej.")
     Z = ROOT / f"out/roh/{ep}"; w, h, th, sp = 150, 267, 62, 5; F = ImageFont.truetype("arial.ttf", 13); n = len(kl); B = Image.new("RGB", (sp * (2 * w + 10), -(-n // sp) * (h + th)), "white"); d = ImageDraw.Draw(B); fehlt, starr = [], []
     for i, (q, u) in enumerate(zip(T["shots"], D["ujecia"])):
         x, y = i % sp * (2 * w + 10), i // sp * (h + th); im = []
@@ -143,7 +153,7 @@ def roh(ep):
             if d.textlength(zeile + " " + wd, F) > 2 * w - 6: z.append(zeile); zeile = wd
             else: zeile = (zeile + " " + wd).strip()
         d.text((x + 4, y + h + 3), "\n".join(z + [zeile]), fill="black", font=F)
-    out = ROOT / f"out/roh_{ep}.jpg"; B.save(out, quality=85); print(out); print("brak klatek:", fehlt or "0", "| ujęcia prawie nieruchome:", starr or "0"); sys.exit(bool(fehlt))
+    out = ROOT / f"out/roh_{ep}.jpg"; B.save(out, quality=85); print(out); [print("BŁĄD klatki", p.stem, "|", p.read_text(encoding="utf-8")) for p in Z.glob("*.txt")]; print("brak klatek:", fehlt or "0", "| ujęcia prawie nieruchome:", starr or "0"); sys.exit(bool(fehlt))
 if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[1] not in ("plan", "roh"): sys.exit(__doc__)
     if sys.argv[1] == "plan": sys.exit(bool(plan(sys.argv[2])[2]))
