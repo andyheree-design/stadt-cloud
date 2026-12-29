@@ -5,7 +5,7 @@ for o in eigen:
     if o.name.split(".")[0] in DRUCK: continue
     mt = o.data.materials[0]; mt.use_nodes = True; N, LN = mt.node_tree.nodes, mt.node_tree.links; b = next(q for q in N if q.type == "BSDF_PRINCIPLED"); a = N.new("ShaderNodeVertexColor"); a.layer_name = "Col"; LN.new(a.outputs[0], b.inputs["Base Color"]) if not o.name.startswith("haut") else None; t_ = o.name.split(".")[0]; b.inputs["Roughness"].default_value = {"haut": .48, "auge": .08, "zahn": .2, "emblem": .7, "kette": .22, "ring": .15, "haende": .5, "schuhe": .5}.get(t_, .85)
     if t_ in ("kette",): b.inputs["Metallic"].default_value = .9
-    if t_ in ("haut", "haende"): b.inputs["Subsurface Weight"].default_value = .12; b.inputs["Subsurface Radius"].default_value = (.12, .04, .02)
+    if t_ in ("haut", "haende"): b.inputs["Subsurface Weight"].default_value = .08; b.inputs["Subsurface Radius"].default_value = (.12, .04, .02)
 for o in eigen:
     if o.name.split(".")[0] not in ("haut", "haende", "hoodie", "aermel", "hosen", "kappe", "tasche"): continue
     N, LN = o.data.materials[0].node_tree.nodes, o.data.materials[0].node_tree.links; b = next(q for q in N if q.type == "BSDF_PRINCIPLED"); st = o.name.startswith(("haut", "haende")); g = N.new("ShaderNodeTexCoord"); t = N.new("ShaderNodeTexNoise"); t.inputs["Scale"].default_value = 9 if st else 22; t.inputs["Detail"].default_value = 8; t.inputs["Roughness"].default_value = .72; u = N.new("ShaderNodeBump"); u.inputs["Strength"].default_value = .42 if st else .30; u.inputs["Distance"].default_value = .035; LN.new(g.outputs["Object"], t.inputs["Vector"]); LN.new(t.outputs[0], u.inputs["Height"]); LN.new(u.outputs[0], b.inputs["Normal"])
@@ -45,7 +45,7 @@ bpy.ops.mesh.primitive_torus_add(major_radius=CR, minor_radius=.55, major_segmen
 for i in range(30): a = 2 * PI * i / 30; bpy.ops.mesh.primitive_uv_sphere_add(radius=.33, segments=16, ring_count=8, location=(CR * math.cos(a), 12.6, CZ + CR * math.sin(a))); koerper(bpy.context.object, "#fff0c8", .3, 0, 5)
 w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.85, .88, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .55; S.world = w
 def licht(ort, ziel, gr, watt, farbe): l = bpy.data.objects.new("l", bpy.data.lights.new("l", "AREA")); l.data.size = gr; l.data.energy = watt; l.data.color = farbe; l.location = ort; l.rotation_euler = (Vector(ziel) - Vector(ort)).to_track_quat("-Z", "Y").to_euler(); S.collection.objects.link(l)
-licht((-9, -16, 8), (0, 0, 0), 7, 4000, (1, .95, .89)); licht((10, -13, 2), (0, 0, -.5), 9, 1500, (.93, .92, 1)); licht((0, -15, -6), (0, 0, .5), 8, 1500, (1, .94, .90)); licht((-10, 9, 7), (0, 0, 1), 4, 1500, (1, .80, .55)); licht((10, 9, 6), (0, 0, 1), 4, 1500, (1, .85, .65))
+licht((-9, -16, 8), (0, 0, 0), 7, 3300, (1, .95, .89)); licht((10, -13, 2), (0, 0, -.5), 9, 1500, (.93, .92, 1)); licht((0, -15, -6), (0, 0, .5), 8, 1050, (1, .94, .90)); licht((-10, 9, 7), (0, 0, 1), 4, 1500, (1, .80, .55)); licht((10, 9, 6), (0, 0, 1), 4, 1500, (1, .85, .65))
 S.view_settings.view_transform = "Khronos PBR Neutral"; S.render.engine = "CYCLES"; S.cycles.samples = 64 if "voll" in ARG else 32; S.cycles.use_denoising = True; S.render.resolution_x, S.render.resolution_y = (1080, 1920) if "voll" in ARG else (720, 1280)
 MIM = [k.name for k in nm["haut"].data.shape_keys.key_blocks][1:]; print("MIMIKA", MIM)
 # kadry jak we wzorze: 1 = ujęcie 1 (GIG), 2 = ujęcie 42 (zbliżenie), 3 = ujęcie 49 (cała postać), 4 = miasto na czapce
