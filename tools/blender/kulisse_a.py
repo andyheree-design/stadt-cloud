@@ -504,7 +504,12 @@ def dosen14_oben():
 def statue14():
     Z = Image.new("RGB", (360, 300), "#15161b"); ImageDraw.Draw(Z).rectangle([6, 6, 353, 293], outline="#e8b53c", width=9); M = MK.copy(); M.thumbnail((230, 240)); Z.paste("#f2c14a", ((360 - M.width) // 2, (300 - M.height) // 2), M); anfang("goen", {"znak": Z}); G_, G2 = "metall:#e8b53c", "metall:#c9922a"; TEX["schild0"] = TEX["schild0"][:2] + (.3, .5, .15)
     zyl("stein:#efe8da", 2.6, .24, (0, .12, 0), n=48); zyl("stein:#d8cfbd", 2.3, .24, (0, .36, 0), n=48); dreh("glanz:#8e1220", [(1.9, .48), (1.75, .7), (1.75, 1.25), (1.95, 1.45), (0, 1.45)], 48); [dreh(G_, [(r_, y - .05), (r_ + .07, y), (r_, y + .05)], 48) for r_, y in ((1.78, .72), (1.92, 1.42), (2.3, .47))]; [bei((0, 1.0, 0), lambda: schild("goen", 1.5, (0, 0, 1.76), t=.06, seite="#e2b24c"), a) for a in (0, PI)]; fertig("sockel")
-    zyl(G2, 1.72, .3, (0, 1.6, 0), n=48); [dose(k, .2, (1.5 * sin(a), 1.45, 1.5 * cos(a)), 0, 14, gold=True) for k, a in enumerate(np.arange(.9, 5.5, .55))]; bei((0, 1.95, 0), lambda: bei((0, 0, 0), lambda: kappe_klein((0, 0, -.35), 12.5, G_, G2, G2, True), (-.13, 0, 0)), .62); fertig("statue"); raus("statue14")
+    zyl(G2, 1.72, .3, (0, 1.6, 0), n=48); [dose(k, .2, (1.5 * sin(a), 1.45, 1.5 * cos(a)), 0, 14, gold=True) for k, a in enumerate(np.arange(.9, 5.5, .55))]; bei((0, 1.95, 0), lambda: bei((0, 0, 0), lambda: kappe_klein((0, 0, -.35), 12.5, G_, G2, G2, True), (-.13, 0, 0)), .62); fertig("statue")
+    flach("platten", -14, 14, 16, -18, 0); fertig("plac")
+    atlas({k: SCHILDER[k]() for k in ("get", "diggi", "yallah", "goen_v")}, "laden")
+    for x, z, ry, st, wand, sch, mk, ds in ((0, -6.6, 0, 2, "putz:#ffd9a0", "get", ("stoff:#e0202c", "stoff:#fff6ea"), "goen_v"), (-6.4, -6.2, .2, 3, "putz:#f4a9b4", "diggi", ("stoff:#0f5f9c", "stoff:#fff6ea"), None), (6.4, -6.2, -.2, 2, "putz:#cfe8c8", "yallah", ("stoff:#17181d", "stoff:#e2b24c"), None)):
+        with mit((x, 0, z), ry): geschaeft(6.2, st, wand, sch, mk, d=5, balkon=st > 2)
+    fertig("laeden"); raus("statue14")
 
 # ───────── bart14 ─────────
 def altbau(w, st, wand, dach, seed, laden=None, d=6, h0=3.4, hs=2.6, schief=.0, holz="holz"):
@@ -590,23 +595,44 @@ def absturz14():
     def fen(f, w=1.2, h=1.7): vorn("glas_haus", 0, 0, w, h, 0, (0, 0, .5, .5)); [box(f, .1, h + .1, .14, (e * w / 2, 0, 0)) for e in (-1, 0, 1)]; [box(f, w + .1, .1, .14, (0, e * h / 2, 0)) for e in (-1, .3, 1)]
     for i in range(4): a(lambda i=i: fen(("lack:#fff8ea", "metall:#d9a544", "lack:#c4121f")[i % 3], 1.0 + .2 * (i % 3), 1.5 + .2 * (i % 2)))
     for f in ("#3fae2a", "#ffc21e", "#d5dae0"): a(hoch(.75, lambda f=f: auto(f)))
-    a(hoch(1.5, laster)); [a(hoch(2.2 + .5 * i, lambda i=i: palme(4.4 + i * .6, .6 * (-1) ** i, i))) for i in range(3)]; [a(lambda i=i: dose(i, .42 + .16 * (i % 3), (0, -(.42 + .16 * (i % 3)) / .394, 0), 0, 24)) for i in range(6)]
+    a(hoch(1.5, laster)); [a(lambda i=i: paneel(2.2 + .3 * i, 1.4 + .2 * i)) for i in range(3)]; [a(lambda i=i: dose(i, .42 + .16 * (i % 3), (0, -(.42 + .16 * (i % 3)) / .394, 0), 0, 24)) for i in range(6)]
     for k, w in (("get", 4.2), ("digga", 3), ("goen", 3.6), ("ort", 1.8), ("marke", 2.2)): a(lambda k=k, w=w: schild(k, w, t=.2, beide=True, seite="#e2b24c"))
     a(hoch(2.4, lambda: laterne(4.4))); a(hoch(1.2, lambda: schirm("stoff:#e0202c"))); a(hoch(1.0, lambda: automat(0))); a(hoch(1.7, bude)); a(hoch(.45, bank)); a(lambda: bei((0, 0, -.6), lambda: (markise(3.4, .5, "stoff:#e0202c", L_), box("glanz:#1b1d24", 3.5, .1, .1, (0, .5, 0))))); a(lambda: kappe_klein((0, 0, 0), 4))
     for i in range(3): a(lambda i=i: (box(dd[i], 2.2, .14, 1.7), [box("holz", .1, .12, 2.0 + .2 * k, (-.9 + k * .6, -.12, 0)) for k in range(4)], [box(dd[i], .26, .1, .3, (1.2, -.05 + .04 * k, -.7 + k * .34), (.2 * k, .3 * k, .2)) for k in range(4)]))
     assert 40 <= len(T) <= 60, len(T); g = random.Random(77)
-    for i, f in enumerate(T): w = i * 2.399; r = 2.6 + 9.5 * math.sqrt((i + .5) / len(T)) * g.uniform(.8, 1.1); knoten(f"t{i:02d}", lambda: (f(), splitt(g)), (cos(w) * r * .8, 4.5 + g.random() * 13, -13 + sin(w) * r * .9), (g.random() * 6.28, g.random() * 6.28, g.random() * 6.28))
-    print("TEILE", len(T)); raus("absturz14")
+    for i, f in enumerate(T): w = i * 2.399; r = 2.6 + 9.5 * math.sqrt((i + .5) / len(T)) * g.uniform(.8, 1.1); knoten(f"t{i:02d}", lambda: (bei((0, 0, 0), f, 0, .5), verbrauch(g), truemmer(random.Random(500 + i), 24)), (cos(w) * r * .8, 4.5 + g.random() * 13, -13 + sin(w) * r * .9), (g.random() * 6.28, g.random() * 6.28, g.random() * 6.28))
+    # dodatkowe chmury drobnicy t55…: 6 siatek współdzielonych (prawie nie ważą), rozrzucone w górnych 2/3 kadru
+    def chmura(i): g_ = random.Random(900 + i); truemmer(g_, 26, 2.6); bei((0, 0, 0), T[(3, 8, 17, 23, 31, 33)[i]], (g_.random(), g_.random(), g_.random()), .38)
+    C = [vorlage(f"chmura{i}", lambda: chmura(i)) for i in range(6)]; g2 = random.Random(5)
+    for i in range(44):
+        d = 13 + 23 * ((i * .618) % 1); e = math.radians(10 + 36 * (i + g2.random()) / 44); h = math.radians(-18 + 36 * ((i * .381 + .1) % 1))
+        setze(f"t{55 + i:02d}", C[i % 6], (.5 + d * math.tan(h), 1.25 + d * math.tan(e), 6.2 - d), (g2.random() * 6.28, g2.random() * 6.28, g2.random() * 6.28))
+    print("TEILE", len(T) + 44); raus("absturz14")
 
-def splitt(g, n=11):  # odpryski wokół kawału: kliny betonu, cegły, deski, szyby
+def verbrauch(g):  # zużywa z g tyle losowań, co dawne odpryski → punkty obrotu t00…t54 bez zmian
+    for _ in range(11):
+        for i in range(6): g.random()
+        k = g.randrange(6); g.random()
+        if k < 3: [g.random() for i in range(20)]
+        elif k == 3: g.randrange(3)
+        elif k == 4: g.randrange(3); g.random()
+        else: g.randrange(2)
+def paneel(w, h):  # panel słoneczny z ramą i podziałem
+    box("glanz:#1c3766", w, h, .06)
+    for i in range(5): box("metall:#d5dae0", .035, h, .02, (-w / 2 + i * w / 4, 0, .04), ohne="h")
+    for i in range(4): box("metall:#d5dae0", w, .035, .02, (0, -h / 2 + i * h / 3, .04), ohne="h")
+def truemmer(g, n, weit=2.6):  # drobne odłamki: beton, cegły, listwy, szkło, panele, okienka
     for _ in range(n):
-        a, b, r = g.random() * 6.28, g.uniform(-1, 1), g.uniform(1.5, 3.4); c = math.sqrt(1 - b * b); w = (g.random() * 6.28, g.random() * 6.28, g.random() * 6.28)
-        with mit((r * c * cos(a), r * b, r * c * sin(a)), w):
-            k = g.randrange(6); q_ = g.uniform(.16, .42)
-            if k < 3: m = ("beton", "backstein", "beton")[k]; P = [(cos(i * 1.2566 + .4 * g.random()) * q_ * g.uniform(.6, 1.1), sin(i * 1.2566 + .4 * g.random()) * q_ * g.uniform(.6, 1.1)) for i in range(5)]; netz(m, [(x, y, .07) for x, y in P] + [(x * .8, y * .8, -.07) for x, y in P], [[0, 1, 2, 3, 4], [9, 8, 7, 6, 5]] + [[i, i + 5, (i + 1) % 5 + 5, (i + 1) % 5] for i in range(5)], [(x, y) for x, y in P] * 2)
-            elif k == 3: box(g.choice(("glanz:#c4512e", "putz:#efdfc2", "metall:#d9a544")), .34, .13, .16)
-            elif k == 4: box(g.choice(("holz", "putz:#fff6ea", "glanz:#1b1d24")), .09, g.uniform(.7, 1.5), .09)
-            else: box(g.choice(("glanz:#7db4e0", "glanz:#2c4a6e")), q_ * 1.3, q_, .02)
+        a, b, r = g.random() * 6.28, g.uniform(-1, 1), g.uniform(.4, weit); c = math.sqrt(1 - b * b); w = (g.random() * 6.28, g.random() * 6.28, g.random() * 6.28)
+        with mit((r * c * cos(a), r * b * .75, r * c * sin(a)), w):
+            k = g.randrange(8); s = g.uniform(.09, .22)
+            if k < 2: P = [(cos(i * 1.57 + .5 * g.random()) * s * g.uniform(.6, 1.1), sin(i * 1.57 + .5 * g.random()) * s * g.uniform(.6, 1.1)) for i in range(4)]; netz(("beton", "backstein")[k], [(x, y, .04) for x, y in P] + [(x * .8, y * .8, -.04) for x, y in P], [[0, 1, 2, 3], [7, 6, 5, 4]] + [[i, i + 4, (i + 1) % 4 + 4, (i + 1) % 4] for i in range(4)], [(x, y) for x, y in P] * 2)
+            elif k == 2: box(g.choice(("glanz:#c4512e", "putz:#efdfc2", "metall:#d9a544", "putz:#fff6ea")), .18, .07, .09)
+            elif k == 3: box(g.choice(("holz", "putz:#fff6ea", "glanz:#1b1d24", "metall:#d5dae0")), .045, g.uniform(.35, .75), .045)
+            elif k == 4: netz(g.choice(("glanz:#7db4e0", "glanz:#bfe2f6")), [(-s, -s * .7, 0), (s * 1.2, -s * .3, 0), (-s * .2, s * 1.3, 0)], [[0, 1, 2]], [(0, 0)] * 3)
+            elif k == 5: paneel(s * 2.6, s * 1.7)
+            elif k == 6: f = g.choice(("lack:#fff8ea", "lack:#c4121f", "glanz:#1b1d24")); vorn("glas_haus", 0, 0, .3, .42, 0, (0, 0, .5, .5)); [box(f, .04, .46, .05, (e * .15, 0, 0)) for e in (-1, 0, 1)]; [box(f, .34, .04, .05, (0, e * .21, 0)) for e in (-1, 1)]
+            else: box(g.choice(("putz:#ffb347", "putz:#f4a9b4", "putz:#e8ded0", "beton")), s * 2.2, s * 1.6, .05)
 
 # ───────── zapis i klatka próbna ─────────
 def schlank(f):  # zbędne UV przy materiałach bez tekstury precz (ok. 20 % pliku)
@@ -627,7 +653,7 @@ def raus(name):
     bpy.context.view_layer.update(); f = os.path.join(OUT, name + ".glb"); bpy.ops.export_scene.gltf(filepath=f, export_format="GLB", export_yup=True, export_animations=False, export_cameras=False, export_lights=False, export_image_format="AUTO", export_apply=False); schlank(f); O = bpy.context.scene.objects
     mb = os.path.getsize(f) / 1e6; bi = sum(os.path.getsize(p) for m in BM if m in TEX for p in TEX[m][:2] if p) / 1e6; print(f"MODELL {name}: {mb:.2f} MB (tekstury {bi:.2f}), {len(O)} węzłów, {sum(len(o.data.polygons) for o in O)} ścian, {len(BM)} materiałów", flush=True); print("KNOTEN", name, " ".join(sorted(o.name for o in O))[:900], flush=True); print("GROSS", sorted(((len(o.data.vertices) * 32 // 1000, o.name) for o in O), reverse=True)[:8]); assert mb <= 6, f"{name} {mb:.2f} MB > 6 MB"
 # nazwa: [(kamera, cel, kąt pionowy, ukryty węzeł)]
-KAM = {"strasse14": [((.5, 1.25, 6.2), (.05, 3.3, -8), 58, ""), ((2.2, 6, 4), (-.5, 7.5, -20), 58, "")], "wiese14": [((0, 1.45, 4.9), (0, 3.4, -10), 60, "")], "live14": [((-.35, 1.7, 5.0), (.2, 3.2, -2.3), 60, "")], "dosen14": [((0, 2.2, 10.5), (0, 6.6, -5), 60, ""), ((33, 2.2, 10.5), (33, 6.6, -5), 60, "")], "dosen14_oben": [((0, 27, 23), (0, 11, -26), 56, "")], "statue14": [((0, 1.9, 9), (0, 3.4, -3), 55, "")], "bart14": [((.2, 1.6, 6.2), (.2, 3.4, -4), 62, "schaum"), ((1.6, 5.2, 6.4), (-.1, 1.5, -3.2), 58, "")], "absturz14": [((.5, 1.25, 6.2), (.05, 5.3, -8), 62, ""), ((0, 9, 3), (0, 9, -12), 62, "")]}
+KAM = {"strasse14": [((.5, 1.25, 6.2), (.05, 3.3, -8), 58, ""), ((2.2, 6, 4), (-.5, 7.5, -20), 58, "")], "wiese14": [((0, 1.45, 4.9), (0, 3.4, -10), 60, "")], "live14": [((-.35, 1.7, 5.0), (.2, 3.2, -2.3), 60, "")], "dosen14": [((0, 2.2, 10.5), (0, 6.6, -5), 60, ""), ((33, 2.2, 10.5), (33, 6.6, -5), 60, "")], "dosen14_oben": [((0, 27, 23), (0, 11, -26), 56, "")], "statue14": [((0, 1.9, 10), (0, 3.4, -3), 58, "")], "bart14": [((.2, 1.6, 6.2), (.2, 3.4, -4), 62, "schaum"), ((1.6, 5.2, 6.4), (-.1, 1.5, -3.2), 58, "")], "absturz14": [((.5, 1.25, 6.2), (.05, 5.3, -8), 62, ""), ((0, 9, 3), (0, 9, -12), 62, "")]}
 def welt(S):
     W = bpy.data.worlds.new("W"); S.world = W; W.use_nodes = True; N, L = W.node_tree.nodes, W.node_tree.links; N.clear(); tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); cr = N.new("ShaderNodeValToRGB"); bg = N.new("ShaderNodeBackground"); o = N.new("ShaderNodeOutputWorld"); L.new(tc.outputs["Generated"], sp.inputs[0]); L.new(sp.outputs[2], cr.inputs[0]); e = cr.color_ramp.elements; e[0].position = 0; e[0].color = lin("#cfe8fb") + [1]; e[1].position = 1; e[1].color = lin("#0a49b4") + [1]
     for p, c in ((.10, "#8cc6f2"), (.35, "#2f83dc")): z = e.new(p); z.color = lin(c) + [1]
@@ -635,7 +661,7 @@ def welt(S):
 def bild(name):
     global D
     V = mathutils.Vector; T3 = lambda p: V((p[0], -p[2], p[1])); bpy.ops.wm.read_factory_settings(use_empty=True); BM.clear(); D = {}; S = bpy.context.scene; bpy.ops.import_scene.gltf(filepath=os.path.join(OUT, name + ".glb"))
-    if name == "statue14": [setattr(o, "location", o.location + V((0, 3, 0))) for o in S.objects if not o.parent]; flach("weg", -40, 40, 14, -40, 0) if "weg" in TEX else flach("stein:#e8e2d6", -40, 40, 14, -40, 0); fertig("grund")
+    if name == "statue14": [setattr(o, "location", o.location + V((0, 3, 0))) for o in S.objects if not o.parent];
     if name == "absturz14": bpy.ops.import_scene.gltf(filepath=os.path.join(OUT, "strasse14.glb"))
     G_ = "matt:#9a9da3"; dreh(G_, [(0, .78), (.2, .8), (.24, 1.1), (.25, 1.35), (.1, 1.46), (.07, 1.5), (0, 1.5)], 16); kugel(G_, .15, (0, 1.65, 0)); [rohr(G_, [(e * .11, .84, 0), (e * .12, .0, 0)], .085, 10) for e in (-1, 1)]; [rohr(G_, [(e * .25, 1.38, 0), (e * .36, 1.05, .02), (e * .38, .8, .06)], .055, 8) for e in (-1, 1)]; fertig("manekin")
     welt(S); s = bpy.data.lights.new("S", "SUN"); s.energy = 4.6; s.angle = .02; s.color = (1, .93, .82); so = bpy.data.objects.new("S", s); S.collection.objects.link(so); so.rotation_euler = V((-.32, -.85, 1.05)).to_track_quat("Z", "Y").to_euler(); c = bpy.data.cameras.new("K"); K = bpy.data.objects.new("K", c); S.collection.objects.link(K); S.camera = K; c.sensor_fit = "VERTICAL"; c.clip_end = 900; r = S.render; r.engine = "CYCLES"; r.resolution_x, r.resolution_y, r.resolution_percentage = 540, 960, 100; r.image_settings.file_format = "PNG"; S.view_settings.view_transform = "Khronos PBR Neutral"; S.view_settings.exposure = .15
