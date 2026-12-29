@@ -50,6 +50,7 @@ S.view_settings.view_transform = "Khronos PBR Neutral"; S.render.engine = "CYCLE
 MIM = [k.name for k in nm["haut"].data.shape_keys.key_blocks][1:]; print("MIMIKA", MIM)
 # kadry jak we wzorze: 1 = ujęcie 1 (GIG), 2 = ujęcie 42 (zbliżenie), 3 = ujęcie 49 (cała postać), 4 = miasto na czapce
 for i, (loc, ziel, win, ke, bl, st_) in enumerate((((0, -22.5, -.4), (0, 0, -2.2), 36, {"grins": .85}, -.22, 0), ((-2.6, -13.5, .8), (0, 0, .15), 36, {"siu": .28, "froh": .25, "zu": .20}, -.17, 0), ((3.2, -25, .8), (0, 0, -3.2), 36, {"grins": .5}, -.17, 0), ((3.0, -17, 4.6), (0, 0, 1.6), 42, {}, .02, 1))):
+    if any(x.isdigit() for x in ARG) and str(i) not in ARG: continue   # równolegle: jeden kadr na maszynę
     for o in STADT: o.hide_render = not st_
     for t in ("haut", "zahn", "schlund"):
         for k in MIM: nm[t].data.shape_keys.key_blocks[k].value = ke.get(k, 0)

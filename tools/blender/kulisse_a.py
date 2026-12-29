@@ -504,7 +504,7 @@ def dosen14_oben():
 def statue14():
     Z = Image.new("RGB", (360, 300), "#e8b53c"); M = MK.copy(); M.thumbnail((240, 260)); Z.paste("#7a4a0c", ((360 - M.width) // 2, (300 - M.height) // 2), M); anfang("goen", {"znak": Z}); G_, G2 = "metall:#e8b53c", "metall:#c9922a"; TEX["schild0"] = TEX["schild0"][:2] + (.3, .5, .15)
     zyl("stein:#efe8da", 2.6, .24, (0, .12, 0), n=48); zyl("stein:#d8cfbd", 2.3, .24, (0, .36, 0), n=48); dreh("glanz:#8e1220", [(1.9, .48), (1.75, .7), (1.75, 1.25), (1.95, 1.45), (0, 1.45)], 48); [dreh(G_, [(r_, y - .05), (r_ + .07, y), (r_, y + .05)], 48) for r_, y in ((1.78, .72), (1.92, 1.42), (2.3, .47))]; [bei((0, 1.0, 0), lambda: schild("goen", 1.5, (0, 0, 1.76), t=.06, seite="#e2b24c"), a) for a in (0, PI)]; fertig("sockel")
-zyl(G2, 1.72, .3, (0, 1.6, 0), n=48); [dose(k, .2, (1.5 * sin(a), 1.45, 1.5 * cos(a)), 0, 14, gold=True) for k, a in enumerate(np.arange(.9, 5.5, .55))]; kappe_klein((0, 1.85, -.35), 11.5, G_, G_, G2, True); fertig("statue"); raus("statue14")
+    zyl(G2, 1.72, .3, (0, 1.6, 0), n=48); [dose(k, .2, (1.5 * sin(a), 1.45, 1.5 * cos(a)), 0, 14, gold=True) for k, a in enumerate(np.arange(.9, 5.5, .55))]; kappe_klein((0, 1.85, -.35), 11.5, G_, G_, G2, True); fertig("statue"); raus("statue14")
 
 # ───────── bart14 ─────────
 def altbau(w, st, wand, dach, seed, laden=None, d=6, h0=3.4, hs=2.6, schief=.0, holz="holz"):
