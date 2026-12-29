@@ -115,22 +115,42 @@ def pruefe(D, L, mod, cast):
     if len({q["szene"]["ort"] for q in L}) < 3: e.append("mniej niż 3 miejsca")
     rt = max(({"k": k, "n": len(list(g))} for k, g in __import__("itertools").groupby(L, key=lambda q: (q["szene"]["ort"], q["szene"]["kadr"]))), key=lambda q: q["n"])
     if rt["n"] > 2: e.append(f"{rt['n']} ujęcia z rzędu z tym samym miejscem i kadrem {rt['k']}")
+    if D.get("person"):   # odcinek „auf dem Kopf von X”: liczby z hitów wzoru (docs/NOWY-FORMAT/WZOR-KOPF.md)
+        O = [u for u in D["ujecia"] if u.get("orig")]; txt = " ".join(u["text"] for u in D["ujecia"]).lower(); dl = L[-1]["e"] / FPS
+        if len(O) < 7: e.append(f"B-94: tylko {len(O)} oryginalnych wypowiedzi (min. 7)")
+        if len({u["orig"] for u in O[:-1]}) < len(O) - 1: e.append("B-94: ta sama wypowiedź dwa razy (wolno tylko powtórzyć pierwszą na końcu)")
+        t1 = next((q["s"] / FPS for q in L if q["line"] == D["ujecia"].index(O[0]) + 1), 99) if O else 99
+        if t1 > 4: e.append(f"B-94: pierwszy klip dopiero w {t1:.1f} s (max 4)")
+        if "folgt" not in txt and "abonniert" not in txt: e.append("B-94: brak zdania „jeder, der mir folgt, wird Einwohner”")
+        if not D["ujecia"][-1].get("orig"): e.append("B-94: ostatnie zdanie musi należeć do osoby (oryginalny klip)")
+        if (h := sum(any(a["c"] == D["person"]["figur"] for a in q["szene"]["figuren"]) or q["szene"].get("held") for q in L)) < .4 * n: e.append(f"B-94: osoba widoczna w {h}/{n} ujęć (min. 40 %)")
     if tot[0] == "detail" and not D["ujecia"][0].get("figuren"): e.append("pierwsze ujęcie bez człowieka")
     return e, brak
+ZITATE = pathlib.Path.home() / "tiktok-ref/zitate"
+def klip(name):
+    """oryginalna wypowiedź „konto/nazwa” z tools/zitate.py → długość w sekundach; samo nagranie zostaje na dysku, do repo trafia tylko gotowy miks"""
+    import wave
+    f = ZITATE / f"{name}.wav"
+    if not f.exists(): sys.exit(f"brak klipu {name} — najpierw tools/zitate.py schnitt")
+    with wave.open(str(f)) as w: return w.getnframes() / w.getframerate()
 def skrypt(D):
     h = D["historia"]; o = [f"POMYSL: {h['pomysl']}/10", f"CEL: {h['cel']}", f"STAWKA: {h['stawka']}", *[f"PROBA: {p}" for p in h["proby"]], f"ZWROT: {h['zwrot']}", *[f"KROK: {k}" for k in h["kroki"]], *([f"MEM: {h['mem']}"] if h.get("mem") else [])]
     return "\n".join([u["text"] for u in D["ujecia"]] + o) + "\n"
 def plan(ep):
     D = json.loads((ROOT / f"folgen/{ep}.json").read_text(encoding="utf-8")); P = ROOT / "public/stadt" / ep; P.mkdir(parents=True, exist_ok=True); vo = P / "vo.json"; V = {x["key"]: x for x in json.loads(vo.read_text(encoding="utf-8"))} if vo.exists() else {}
     ids = [u["id"] for u in D["ujecia"]]; assert len(set(ids)) == len(ids), "powtórzone id ujęcia"
-    t, L, lines, UJ = 0.0, [], [], []; echt = all(i in V and V[i]["text"] == u["text"] for i, u in zip(ids, D["ujecia"]))
+    t, L, lines, UJ = 0.0, [], [], []; echt = all(u.get("orig") or i in V and V[i]["text"] == u["text"] for i, u in zip(ids, D["ujecia"]))
     for u in D["ujecia"]:
         W = u["text"].split(); s0 = t
-        if echt: v = V[u["id"]]; ws = [(w["s"] + t, w["e"] + t) for w in v["words"]]; dur = v["dur"]
+        og = u.get("orig")   # oryginalny klip: „woerter” = [[od, do], …] w sekundach od początku klipu, po jednym na słowo napisu
+        if og:
+            dur = klip(og); ws = [(a + t, b + t) for a, b in u.get("woerter", [])]; assert not ws or len(ws) == len(W), f"{u['id']}: {len(ws)} czasów na {len(W)} słów"
+            if not ws: ges = sum(len(w) + 1 for w in W); c = [sum(len(w) + 1 for w in W[:n]) / ges * dur for n in range(len(W) + 1)]; ws = [(a + t, b + t) for a, b in zip(c, c[1:])]
+        elif echt: v = V[u["id"]]; ws = [(w["s"] + t, w["e"] + t) for w in v["words"]]; dur = v["dur"]
         else:
             dur = len(u["text"]) / ZN_S; ges = sum(len(w) + 1 for w in W); q = t; ws = []
             for w in W: d = dur * (len(w) + 1) / ges; ws.append((q, q + d * .95)); q += d
-        lines.append(dict(line=len(lines) + 1, art="lektor", key=u["id"], file=V[u["id"]]["file"] if echt else None, s=round(t * FPS), e=round((t + dur) * FPS), words=[dict(t=w, s=round(a * FPS), e=round(b * FPS)) for w, (a, b) in zip(W, ws)]))
+        lines.append(dict(line=len(lines) + 1, art="orig" if og else "lektor", key=u["id"], file=f"orig:{og}" if og else V[u["id"]]["file"] if echt else None, s=round(t * FPS), e=round((t + dur) * FPS), words=[dict(t=w, s=round(a * FPS), e=round(b * FPS)) for w, (a, b) in zip(W, ws)]))
         t += dur + u.get("pauza", PAUZA)
         # "schnitt": [{"ab": numer słowa od 0, "widac": …, zmienione pola}] = następne ujęcie w tym samym zdaniu; reszta pól zostaje z ujęcia przed cięciem
         teile = [(s0, u)]

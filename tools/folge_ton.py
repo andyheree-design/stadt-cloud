@@ -12,6 +12,7 @@ ROH = lambda ep: pathlib.Path.home() / f"JARVIS-STUDIO/output/stadt/{ep}/roh"
 def ff(a, af): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", af, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], input=a.astype(np.float32).tobytes(), capture_output=True, check=True).stdout, np.float32).copy()
 def lade(p): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).copy()
 def rand(y, i=.004, o=.02): y = y.copy(); n, m = int(i * SR), int(o * SR); y[:n] *= np.linspace(0, 1, n); y[-m:] *= np.linspace(1, 0, m); return y
+def quelle(f): return pathlib.Path.home() / "tiktok-ref/zitate" / (f[5:] + ".wav") if f.startswith("orig:") else ROOT / "public" / f
 def zahl(w):
     """Scribe pisze „23:50” albo „14”; porównujemy tylko słowa, które da się porównać"""
     return bool(re.search(r"\d", w))
@@ -25,7 +26,7 @@ def nagraj(ep, T):
     return lade(p), json.loads(g.read_text(encoding="utf-8"))
 def stimme(ep):
     import soundfile as sf
-    D = json.loads((ROOT / f"folgen/{ep}.json").read_text(encoding="utf-8"))["ujecia"]; y, W = nagraj(ep, [u.get("mowa", u["text"]) for u in D]); V = ROOT / f"public/stadt/{ep}/vo"; V.mkdir(parents=True, exist_ok=True); [f.unlink() for f in V.glob("*.wav")]; j, out = 0, []
+    D = json.loads((ROOT / f"folgen/{ep}.json").read_text(encoding="utf-8"))["ujecia"]; D = [u for u in D if not u.get("orig")]; y, W = nagraj(ep, [u.get("mowa", u["text"]) for u in D]); V = ROOT / f"public/stadt/{ep}/vo"; V.mkdir(parents=True, exist_ok=True); [f.unlink() for f in V.glob("*.wav")]; j, out = 0, []
     for u in D:
         # „mowa” = zapis dla lektora (np. „dreiundzwanzig Uhr fünfzig”), „text” = napis; słowa napisu rozkładają się wtedy proporcjonalnie
         T = u["text"].split(); S = u.get("mowa", u["text"]).split(); ws = W[j:j + len(S)]; j += len(S)
@@ -53,7 +54,7 @@ def mix(ep):
     sek = T["frames"] / FPS; N = int(SR * sek); M = pyln.Meter(SR); lufs = lambda a: M.integrated_loudness(np.tile(a, int(np.ceil(SR * 1.2 / len(a)))) if len(a) < SR * 1.2 else a); vo, fx, still = (np.zeros(N, np.float32) for _ in range(3)); VL = -14.6
     def put(bus, a, at, g=0.): i = max(0, int(at * SR)); a = a[:max(0, N - i)]; bus[i:i + len(a)] += a * db(g)
     K = "highpass=f=75,equalizer=f=220:t=q:w=1:g=-1.5,equalizer=f=3200:t=q:w=1:g=2,acompressor=threshold=0.1:ratio=3.5:attack=6:release=90:makeup=2"
-    for l in T["lines"]: a = ff(lade(ROOT / "public" / l["file"]), K); put(vo, rand(a * db(VL - lufs(a))), l["s"] / FPS); still[int(l["s"] / FPS * SR):int(l["e"] / FPS * SR)] = 1
+    for l in T["lines"]: a = ff(lade(quelle(l["file"])), K); put(vo, rand(a * db(VL - lufs(a))), l["s"] / FPS); still[int(l["s"] / FPS * SR):int(l["e"] / FPS * SR)] = 1
     sfx = []
     for s in T["shots"]:
         i, _, k = s["id"].partition("_"); u = D[i]; u = u["schnitt"][int(k) - 2] if k else u
