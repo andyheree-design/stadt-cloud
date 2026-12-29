@@ -3,9 +3,10 @@
 Płatne: tylko za zgodą użytkownika na kwotę. Trzy bezpieczniki: finally kasuje maszynę, limit czasu z limitu $, maszyna kasuje się sama po MAXH h.
 python -X utf8 tools/gpu.py stop = skasuj wszystkie maszyny o nazwie stadt-*; python -X utf8 tools/gpu.py ile = co działa i ile wydano.
 Klucz ~/.runpod_key (poza repo); działa TYLKO w /v2, GraphQL odpowiada 401."""
-import json, pathlib, subprocess, sys, time, urllib.error, urllib.request
+import os, json, pathlib, subprocess, sys, time, urllib.error, urllib.request
 sys.stdout.reconfigure(encoding="utf-8", line_buffering=True); R = pathlib.Path(__file__).resolve().parent.parent; KEY = pathlib.Path.home().joinpath(".runpod_key").read_text().strip(); UA = {"User-Agent": "stadt-render/1.0"}
 WAHL = [("NVIDIA GeForce RTX 5090", "SECURE"), ("NVIDIA GeForce RTX 5090", "COMMUNITY"), ("NVIDIA GeForce RTX 4090", "SECURE")]
+if os.environ.get("STADT_GPU")=="4090": WAHL = [("NVIDIA GeForce RTX 4090", "SECURE")]
 def api(m, p, d=None):
     q = urllib.request.Request("https://api.runpod.io/v2/" + p, json.dumps(d).encode() if d else None, {**UA, "Content-Type": "application/json", "Authorization": "Bearer " + KEY}, method=m)
     try: t = urllib.request.urlopen(q, timeout=60).read(); return json.loads(t) if t else {}
@@ -13,8 +14,8 @@ def api(m, p, d=None):
 def pods(): r = api("GET", "pods"); assert "pods" in r, r; return r["pods"]
 def weg(i):
     for _ in range(6):
-        api("DELETE", "pods/" + i)
         try:
+            api("DELETE", "pods/" + i)
             if i not in [p["id"] for p in pods()]: print("maszyna skasowana, nic nie nalicza"); return
         except Exception as e: print("kontrola kasowania:", e)
         time.sleep(5)

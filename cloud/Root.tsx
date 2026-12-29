@@ -49,7 +49,8 @@ export const RemotionRoot: React.FC = () => (
       {RIESE_PROBE.map((c, i) => <Composition key={i} id={"Riese" + (i + 1)} component={c} durationInFrames={1} fps={60} width={1080} height={1920} />)}
       {VERGLEICH.map((c, i) => <Composition key={i} id={"Vergleich" + (i + 1)} component={c} durationInFrames={1} fps={60} width={1080} height={1920} />)}
     <Composition id="Held14Probe" component={Held14Probe} durationInFrames={HELD14_PROBE_FRAMES} fps={60} width={1080} height={1920} />
-    <Composition id="E14Vorschau" component={StadtE14} durationInFrames={STADT_E14_FRAMES} fps={60} width={1080} height={1920} />
+    <Composition id="E14Vorschau" component={StadtE14} durationInFrames={659} fps={60} width={1080} height={1920} />
+    <Composition id="StadtE14" component={StadtE14} durationInFrames={STADT_E14_FRAMES} fps={60} width={1080} height={1920} />
     <Composition id="Ben14Probe" component={Ben14Probe} durationInFrames={BEN14.length} fps={60} width={1080} height={1920} />
     <Composition id="Ort14Probe" component={Ort14Probe} durationInFrames={KADRY14.length} fps={60} width={1080} height={1920} />
     <Composition id="StadtE11" component={StadtE11} durationInFrames={STADT_E11_FRAMES} fps={60} width={1080} height={1920} />
