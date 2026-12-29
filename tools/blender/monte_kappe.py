@@ -8,13 +8,13 @@ for _ in range(6): ring = (np.roll(ring, 1) + 2 * ring + np.roll(ring, -1)) / 4
 HK = ztop + .010; PK, FK, KK = [], [], []; nz = 22; PR = [(0, 1.0), (.012, 1.012)] + [(t, (1 - t ** 2.7) ** (1 / 2.5) * (1.014 - .01 * t)) for t in 1 - np.linspace(.94, 0, nz) ** 1.6]
 for t, q in PR:
     for i in range(NK):
-        a = 2 * PI * i / NK; r = ring[i] * q; x, y = r * math.sin(a), SY - r * math.cos(a); zb = zf(-.09 * math.cos(a) + SY); naht = min(abs(((a / PI * 3 + .0) % 1) - k) for k in (0, 1)); PK.append((x, y, zb + (HK - zb) * t)); KK.append(lin("#1d1e24") * (.45 if naht < .02 else 1.8 if naht < .055 else 1.0) * (.75 if t < .02 else 1))
+        a = 2 * PI * i / NK; r = ring[i] * q; x, y = r * math.sin(a), SY - r * math.cos(a); zb = zf(-.09 * math.cos(a) + SY); naht = min(abs(((a / PI * 3 + .0) % 1) - k) for k in (0, 1)); PK.append((x, y, zb + (HK - zb) * t)); KK.append(lin("#1d1e24") * (.45 if naht < .02 else 2.6 if .03 < naht < .05 else 1.0) * (.75 if t < .02 else 1))
 for k in range(len(PR) - 1): FK += [[k * NK + i, k * NK + (i + 1) % NK, (k + 1) * NK + (i + 1) % NK, (k + 1) * NK + i] for i in range(NK)]
 NB, MB, LB = 41, 27, .080; b0 = len(PK)  # daszek: góra i spód
 for seite in (0, 1):
     for i in range(NB):
         u = -1 + 2 * i / (NB - 1); a = u * 1.12; r = np.interp(a % (2 * PI), np.arange(NK + 1) * 2 * PI / NK, np.append(ring, ring[0])) * (.985); x0, y0 = r * math.sin(a), SY - r * math.cos(a); zb = zf(y0) + .004; lae = LB * (1 - abs(u) ** 2.6) ** .55
-        for j in range(MB): s_ = j / (MB - 1); x = x0 * (1 + .05 * s_ * (1 - u * u)); y = y0 - lae * s_; PK.append((x, y, zb - .013 * s_ ** 1.5 - .046 * u * u * (.25 + .75 * s_) - seite * .0034 * (1 if j else 0) + .0028 * math.sin(PI * s_) * (1 - u * u))); KK.append(lin("#1b1c22" if not seite else "#121317") * (1.75 if j % 4 == 3 and not seite else 1))
+        for j in range(MB): s_ = j / (MB - 1); x = x0 * (1 + .05 * s_ * (1 - u * u)); y = y0 - lae * s_; PK.append((x, y, zb - .013 * s_ ** 1.5 - .046 * u * u * (.25 + .75 * s_) - seite * .0034 * (1 if j else 0) + .0028 * math.sin(PI * s_) * (1 - u * u))); KK.append(lin("#1b1c22" if not seite else "#121317") * (2.6 if j % 4 == 3 and not seite else 1))
 for se in (0, 1): FK += [[b0 + se * NB * MB + i * MB + j, b0 + se * NB * MB + (i + 1) * MB + j, b0 + se * NB * MB + (i + 1) * MB + j + 1, b0 + se * NB * MB + i * MB + j + 1] for i in range(NB - 1) for j in range(MB - 1)]
 FK += [[b0 + i * MB + MB - 1, b0 + (i + 1) * MB + MB - 1, b0 + NB * MB + (i + 1) * MB + MB - 1, b0 + NB * MB + i * MB + MB - 1] for i in range(NB - 1)]
 netz("kappe", np.array(PK), FK, np.array(KK)); FRONT = min(p[1] for p in PK[:NK * 6]); print("KAPPE", "denko z", round(HK, 4), "promień", ring.min().round(4), ring.max().round(4), "przód", round(FRONT, 4))
@@ -56,7 +56,7 @@ def bogen(p, seg=8):  # gładka krzywa przez punkty (Catmull-Rom)
     return o + [p[-2]]
 AR, HD, HO, SC, KE = Netz(), Netz(), Netz(), Netz(), Netz(); HAUT = "#eab79c"
 def aermel(sch, ell, hand):
-    k = bogen([sch, ell, hand], 14); n_ = len(k); AR.rohr(k, [(.038 - .009 * i / n_) + .0016 * math.sin(i * 1.7) * (1 if i > 5 else .3) for i in range(n_)], "#202228", 20); AR.rohr([k[-3], k[-1]], [.0275, .0265], "#2b2d35", 20)
+    k = bogen([sch, ell, hand], 14); n_ = len(k); AR.rohr(k, [(.038 - .009 * i / n_) + .0011 * math.sin(i * 1.1 + 1.3 * math.sin(i * .7)) * (1 if i > 5 else .3) for i in range(n_)], "#202228", 20); AR.rohr([k[-3], k[-1]], [.0275, .0265], "#2b2d35", 20)
 def hand(c, auf, quer, vorn, zeig, seite):  # c = nadgarstek; auf = kierunek palców, quer = ku małemu palcowi, vorn = strona wewnętrzna
     c, auf, quer, vorn = (np.array(q, float) for q in (c, auf, quer, vorn)); m_ = c + auf * .026; HD.rohr([c, c + auf * .010, c + auf * .024, c + auf * .040], [.0150, .0185, .0215, .0190], HAUT, 16)
     for f in range(4):
@@ -67,7 +67,7 @@ def hand(c, auf, quer, vorn, zeig, seite):  # c = nadgarstek; auf = kierunek pal
     d_ = c + auf * .018 - quer * .017; HD.rohr(bogen([d_, d_ - quer * .010 + auf * .012 + vorn * .006, d_ - quer * (.004 if zeig else .012) + auf * .026 + vorn * .014], 5), [.0078] * 11, HAUT, 12)
 aermel((-.088, .008, .078), (-.150, -.020, .030), (-.158, -.070, .092)); hand((-.158, -.071, .096), (.05, -.05, 1), (-1, 0, .05), (0, -1, -.05), True, -1)
 aermel((.088, .008, .078), (.150, .004, .010), (.150, -.040, -.038)); hand((.150, -.042, -.044), (-.05, -.30, -.95), (0, .95, -.3), (-1, 0, .05), False, 1)
-for e in (-1, 1): k = bogen([(e * .050, .008, -.045), (e * .054, .004, -.095), (e * .056, .006, -.142)], 10); HO.rohr(k, [.054 - .016 * i / len(k) + .0022 * math.sin(i * 1.3 + e) for i in range(len(k))], "#30333c", 20); HO.rohr([(e * .056, .006, -.143), (e * .056, .006, -.150)], [.037, .036], "#24262d", 20)
+for e in (-1, 1): k = bogen([(e * .050, .008, -.045), (e * .054, .004, -.095), (e * .056, .006, -.142)], 10); HO.rohr(k, [.054 - .016 * i / len(k) + .0014 * math.sin(i * .9 + e) for i in range(len(k))], "#30333c", 20); HO.rohr([(e * .056, .006, -.143), (e * .056, .006, -.150)], [.037, .036], "#24262d", 20)
 for e in (-1, 1): SC.rohr([(e * .058, .030, -.166), (e * .058, .004, -.164), (e * .060, -.034, -.170), (e * .061, -.052, -.173)], [.027, .031, .027, .022], "#f3f3f0", 20); SC.rohr([(e * .058, .032, -.184), (e * .058, .004, -.184), (e * .060, -.036, -.184), (e * .061, -.056, -.184)], [.026, .031, .029, .023], "#c9ccd2", 20)
 UB = BVHTree.FromPolygons([Vector(p) for p in PH] + [Vector(p) for p in B], [[k * NA + i, k * NA + (i + 1) % NA, (k + 1) * NA + (i + 1) % NA, (k + 1) * NA + i] for k in range(len(fine) - 1) for i in range(NA)] + [[len(PH) + v_ for v_ in p.vertices] for p in me.polygons])
 kt = []

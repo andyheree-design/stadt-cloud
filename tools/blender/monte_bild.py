@@ -29,9 +29,9 @@ for i, (x, y, z) in enumerate(S["schirm"]): n_ = "bus" if i == 4 else "schirm"; 
 bo = bpy.data.meshes.new("boden"); bo.from_pydata([(-60, -60, -11.62), (60, -60, -11.62), (60, 60, -11.62), (-60, 60, -11.62)], [], [[0, 1, 2, 3]]); bo_ = bpy.data.objects.new("boden", bo); S.collection.objects.link(bo_); bm_ = bpy.data.materials.new("boden"); bm_.use_nodes = True; next(q for q in bm_.node_tree.nodes if q.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (.46, .36, .34, 1); bo.materials.append(bm_)
 w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.42, .62, .95, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .85; S.world = w
 for e_, r_, c_ in ((3.9, (1.0, 0, -.55), (1, .91, .78)), (1.6, (1.2, 0, 2.4), (.7, .85, 1)), (1.5, (1.75, 0, .25), (1, .93, .86))): l = bpy.data.objects.new("l", bpy.data.lights.new("l", "SUN")); l.data.energy = e_; l.data.color = c_; l.data.angle = .06; l.rotation_euler = r_; S.collection.objects.link(l)
-S.view_settings.view_transform = "Khronos PBR Neutral"; S.render.engine = "CYCLES"; S.cycles.samples = 48; S.cycles.use_denoising = True; S.render.resolution_x, S.render.resolution_y = 720, 1280
+S.view_settings.view_transform = "Khronos PBR Neutral"; S.render.engine = "CYCLES"; S.cycles.samples = 40; S.cycles.use_denoising = True; S.render.resolution_x, S.render.resolution_y = 720, 1280
 MIM = [k.name for k in nm["haut"].data.shape_keys.key_blocks][1:]; print("MIMIKA", MIM)
-for i, (loc, ziel, win, ke, bl) in enumerate((((1.6, -30, 2.2), (0, 0, -3.3), 38, {"froh": .9, "siu": .22}, .05), ((-3.2, -18, .9), (0, 0, .3), 33, {"froh": 1, "siu": .24}, .04), ((4.6, -14.5, 1.4), (0, 0, .5), 42, {"siu": .45}, .14), ((2.0, -11, 8.6), (0, .3, 2.0), 46, {}, .2))):
+for i, (loc, ziel, win, ke, bl) in enumerate((((1.6, -30, 2.2), (0, 0, -3.3), 38, {"grins": 1}, .05), ((-3.2, -18, .9), (0, 0, .3), 33, {"grins": 1}, .04), ((4.6, -14.5, 1.4), (0, 0, .5), 42, {"siu": .45}, .14), ((2.0, -11, 8.6), (0, .3, 2.0), 46, {}, .2))):
     for t in ("haut", "zahn", "schlund"):
         for k in MIM: nm[t].data.shape_keys.key_blocks[k].value = ke.get(k, 0)
     for q in augen_: q.rotation_euler = (-bl, 0, 0)
