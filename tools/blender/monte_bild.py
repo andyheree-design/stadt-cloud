@@ -15,14 +15,15 @@ def setze(n, x, y, z, s, r):
     for q, k in m_.items():
         k.parent = m_.get(q.parent, e)
 D0, R0 = S["denko"], S["promien"]; MY = (SY - NULL[1]) * 25; hs = sorted(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(W12, "haus_*.glb"))); print("DOMY", len(hs), "denko", D0, "promień", R0)
-for rr, anz, vers in ((.80, 17, 0), (.50, 10, 4)):
-    for i in range(anz): a = 2 * PI * (i + .5 * (vers > 0)) / anz; setze(hs[(i * 5 + vers) % len(hs)], R0 * rr * math.sin(a), MY - R0 * rr * math.cos(a), D0, .058, a)
-setze("turm", 0, MY, D0, .075, 0); [setze("baum", R0 * .655 * math.sin(a), MY - R0 * .655 * math.cos(a), D0, .06, a) for a in (2 * PI * (i + .25) / 13 for i in range(13))]
+for rr, anz, vers in ((.86, 15, 0), (.56, 9, 4)):
+    for i in range(anz): a = 2 * PI * (i + .5 * (vers > 0)) / anz; setze(hs[(i * 5 + vers) % len(hs)], R0 * rr * math.sin(a), MY - R0 * rr * math.cos(a), D0 - .015, .098 + .012 * ((i * 7) % 3), a)
+setze("turm", 0, MY, D0, .135, 0); [setze("baum", R0 * .72 * math.sin(a), MY - R0 * .72 * math.cos(a), D0, .09, a) for a in (2 * PI * (i + .25) / 11 for i in range(11))]
+for i, (x, y, z) in enumerate(S["schirm"]): setze(("schirm", "baum", "bus")[0 if i % 7 not in (3, 6) else 1 if i % 7 == 3 else 2], x, y, z, (.12, .09, .10)[0 if i % 7 not in (3, 6) else 1 if i % 7 == 3 else 2], i * .7)
 w = bpy.data.worlds.new("w"); w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.32, .55, .95, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .85; S.world = w
-for e_, r_, c_ in ((4.4, (.85, 0, -.6), (1, .9, .76)), (1.6, (1.2, 0, 2.4), (.7, .85, 1))): l = bpy.data.objects.new("l", bpy.data.lights.new("l", "SUN")); l.data.energy = e_; l.data.color = c_; l.data.angle = .06; l.rotation_euler = r_; S.collection.objects.link(l)
+for e_, r_, c_ in ((3.9, (1.0, 0, -.55), (1, .91, .78)), (1.6, (1.2, 0, 2.4), (.7, .85, 1)), (1.5, (1.75, 0, .25), (1, .93, .86))): l = bpy.data.objects.new("l", bpy.data.lights.new("l", "SUN")); l.data.energy = e_; l.data.color = c_; l.data.angle = .06; l.rotation_euler = r_; S.collection.objects.link(l)
 S.view_settings.view_transform = "Khronos PBR Neutral"; S.render.engine = "CYCLES"; S.cycles.samples = 48; S.cycles.use_denoising = True; S.render.resolution_x, S.render.resolution_y = 540, 960
 MIM = [k.name for k in nm["haut"].data.shape_keys.key_blocks][1:]; print("MIMIKA", MIM)
-for i, (loc, ziel, win, ke, bl) in enumerate((((2.2, -15, 4.6), (0, 0, .55), 43, {"hatschi": .55}, .42), ((0, -17, .6), (0, 0, -.2), 40, {"froh": .4}, 0), ((-8.5, -13, 2.5), (0, 0, .4), 40, {}, .3), ((3.2, -8.2, 6.2), (0, 1.5, 2.6), 46, {}, .45))):
+for i, (loc, ziel, win, ke, bl) in enumerate((((3.4, -15, 6.6), (0, 0, 1.0), 40, {"siu": .4}, .2), ((0, -17, 1.6), (0, 0, .35), 38, {"froh": .8}, .1), ((-8.5, -13, 3), (0, 0, .7), 38, {"boese": .7}, .1), ((3.0, -8.4, 7.6), (0, .6, 1.9), 48, {"zu": 0}, .26))):
     for t in ("haut", "zahn", "schlund"):
         for k in MIM: nm[t].data.shape_keys.key_blocks[k].value = ke.get(k, 0)
     for q in augen_: q.rotation_euler = (-bl, 0, 0)
