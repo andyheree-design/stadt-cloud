@@ -138,7 +138,7 @@ def rund_dose(E, w, h):  # płaski obrazek puszki z cieniowaniem walca (regały)
 def dosentex():
     E = [gonrgy.etikett(s) for s in SMAK]; fach = lambda d, y: d.rectangle([0, y, 512, y + 22], fill="#e9b83c")
     for k, e in enumerate(E):
-        tex(f"dose{k}", np.asarray(e), 1, .28, metall=.2, qual=82); tex(f"dosek{k}", np.asarray(e.resize((512, 512), Image.LANCZOS)), 1, .28, metall=.2, qual=80); J = Image.new("RGB", (512, 512), "#fff2d6"); d = ImageDraw.Draw(J); Z = rund_dose(e, 78, 200)
+        tex(f"dose{k}", np.asarray(e), 1, .28, metall=.2, qual=72); tex(f"dosek{k}", np.asarray(e.resize((512, 512), Image.LANCZOS)), 1, .28, metall=.2, qual=80); J = Image.new("RGB", (512, 512), "#fff2d6"); d = ImageDraw.Draw(J); Z = rund_dose(e, 78, 200)
         for r in range(2): [(d.ellipse([7 + i * 85, 14 + r * 256, 77 + i * 85, 40 + r * 256], fill="#cfd5da", outline="#8f98a1", width=3), J.paste(Z, (3 + i * 85, 30 + r * 256))) for i in range(6)]; fach(d, 232 + r * 256)
         tex(f"regal{k}", np.asarray(J), 1, .4, leucht=.25)
     J = Image.new("RGB", (512, 512), "#ffcf86"); d = ImageDraw.Draw(J)  # sklep Montego: puszki, czarne czapki, kartony
@@ -304,13 +304,13 @@ def markise(w, y, a, b, t=1.5, n=None, z=0):
     n = n or max(5, round(w / .5))
     for i in range(n): x0, x1 = -w / 2 + i * w / n, -w / 2 + (i + 1) * w / n; m = (a, b)[i % 2]; q(m, [(x0, y - .62, z + t), (x1, y - .62, z + t), (x1, y, z), (x0, y, z)]); vorn(m, (x0 + x1) / 2, y - .76, x1 - x0, .28, z + t + .01); netz(m, [((x0 + x1) / 2 + (x1 - x0) / 2 * cos(k), y - .9 - .13 * sin(k), z + t + .01) for k in np.linspace(0, PI, 7)], [list(range(7))[::-1]], [(0, 0)] * 7)
     for e in (-1, 1): netz(a, [(e * w / 2, y, z), (e * w / 2, y - .62, z + t), (e * w / 2, y - .62, z)], [[0, 1, 2]], [(0, 0)] * 3)
-def geschaeft(w, st, wand, sch, mark=("stoff:#e0202c", "stoff:#fff6ea"), d=9, einf="putz:#fff3dc", sims="putz:#fff3dc", balkon=False, laden=None, front="glanz:#22242c", h0=4.2, hs=3.1, dachsch=None, mitte=None):  # przód z = 0, do −d
+def geschaeft(w, st, wand, sch, mark=("stoff:#e0202c", "stoff:#fff6ea"), d=9, einf="putz:#fff3dc", sims="putz:#fff3dc", balkon=False, laden=None, front="glanz:#22242c", h0=4.2, hs=3.1, dachsch=None, mitte=None, blick=0):  # przód z = 0, do −d
     H = h0 + st * hs; nx = max(2, round(w / 2.7)); fw, fh = min(1.35, w / nx * .55), 1.9; X = [-w / 2 + (i + .5) * w / nx for i in range(nx)]; G_ = "metall:#e2b24c"
     for a, b in zip([-w / 2] + [x + fw / 2 for x in X], [x - fw / 2 for x in X] + [w / 2]): vorn(wand, (a + b) / 2, (h0 + H) / 2, b - a, H - h0, 0)
     for x in X:
         for j in range(st): y0 = h0 + j * hs; vorn(wand, x, y0 + .375, fw, .75, 0); vorn(wand, x, (y0 + .75 + fh + y0 + hs) / 2, fw, hs - .75 - fh, 0); fenster(x, y0 + .75, fw, fh, einf=einf, balkon=balkon and j % 2 == 0, laden=laden)
     for e, ry in ((-1, -PI / 2), (1, PI / 2)):
-        with mit((e * w / 2, 0, -d / 2), ry): vorn(wand, 0, H / 2, d, H, 0); [fenster(-d / 4 + i * d / 2, h0 + j * hs + .75, fw, fh, einf=einf, t=-.03) for i in range(2) for j in range(st)]
+        with mit((e * w / 2, 0, -d / 2), ry): vorn(wand, 0, H / 2, d, H, 0); [fenster(-d / 4 + i * d / 2, h0 + j * hs + .75, fw, fh, einf=einf, t=-.03) if blick in (0, e) else vorn("glas_haus", -d / 4 + i * d / 2, h0 + j * hs + 1.7, fw, fh, .02, (0, 0, .5, .5)) for i in range(2) for j in range(st)]
     bei((0, 0, -d), lambda: vorn(wand, 0, H / 2, w, H, 0), PI); flach("beton", -w / 2, w / 2, 0, -d, H); [box(sims, .5, st * hs, .14, (e * (w / 2 - .25), h0 + st * hs / 2, .06), ohne="hou") for e in (-1, 1)]; box(sims, w + .5, .3, .5, (0, h0 + .1, .15)); box(sims, w + .5, .5, d + .4, (0, H + .1, -d / 2 + .15)); box(sims, w + 1.1, .22, d + .9, (0, H + .45, -d / 2 + .2)); nd = round(w / .6); [box(sims, .2, .26, .3, (-w / 2 + .2 + i * (w - .4) / nd, H - .26, .2), ohne="ho") for i in range(nd + 1)]
     vorn("regal", 0, h0 / 2, w - .4, h0 - 1, -.9, (0, 0, round(w / 3), 1)); flach("holz", -w / 2, w / 2, 0, -.9, .1); flach("putz:#fff0cf", -w / 2, w / 2, 0, -.9, h0 - .5); n = max(3, round(w / 2.2)); n += 1 - n % 2; bw = w / n  # parter
     for i in range(n + 1): x = -w / 2 + i * bw + (.14 if i == 0 else -.14 if i == n else 0); box(front, .28, h0 - .3, .3, (x, (h0 - .3) / 2, -.05), ohne="hou"); box(G_, .34, .12, .36, (x, h0 - .62, -.05), ohne="h"); box(G_, .34, .16, .36, (x, .1, -.05), ohne="h")
@@ -390,8 +390,8 @@ def strasse14():
     for e in (-1, 1): box("platten", 14.5, .16, z0 - z1, (e * (b + 7.25), .08, (z0 + z1) / 2), ohne="u"); box("stein:#c9c6bf", .28, .2, z0 - z1, (e * (b + .14), .1, (z0 + z1) / 2), ohne="u")
     [flach(WM, x - .08, x + .08, z, z - 3, .012) for z in np.arange(z0 - 2, z1, -6.0) for x in (-2.9, 2.9)]; [flach(WM, x - .07, x + .07, z0, z1, .012) for x in (-.16, .16, -b + .35, b - .35)]; [flach(WM, -b + .6 + i, -b + 1.15 + i, -32.4, -35.6, .014) for i in range(12)]; flach("rasen", -230, 230, 60, -230, -.05); fertig("boden")
     ry = {-1: PI / 2, 1: -PI / 2}; X0 = 11; an = lambda e, z, f, x=X0: bei((e * x, .16, z), f, ry[e])
-    an(-1, -3, lambda: geschaeft(13, 4, "putz:#f4a9b4", "baecker", balkon=True, sims="putz:#fff3ea", dachsch="digga", mitte=("goenplakat", 5.2, 9.6))); an(1, -2, lambda: geschaeft(12, 5, "glanz:#262a36", "get", ("stoff:#17181d", "stoff:#e2b24c"), balkon=True, dachsch="goen", mitte=("marke", 3.0, 9.8), **SG))
-    an(-1, -17, lambda: geschaeft(13, 5, "putz:#ffc94d", "zocker", ("stoff:#e0202c", "stoff:#ffd24a"), laden="glanz:#2f7d52", dachsch="diggi")); an(1, -15.5, lambda: geschaeft(13, 6, "backstein", "meer", ("stoff:#0f5f9c", L_), balkon=True, dachsch="yallah")); fertig("haeuser_vorn")
+    an(-1, -3, lambda: geschaeft(13, 4, "putz:#f4a9b4", "baecker", balkon=True, sims="putz:#fff3ea", dachsch="digga", mitte=("goenplakat", 5.2, 9.6), blick=-1)); an(1, -2, lambda: geschaeft(12, 5, "glanz:#262a36", "get", ("stoff:#17181d", "stoff:#e2b24c"), balkon=True, dachsch="goen", mitte=("marke", 3.0, 9.8), blick=1, **SG))
+    an(-1, -17, lambda: geschaeft(13, 5, "putz:#ffc94d", "zocker", ("stoff:#e0202c", "stoff:#ffd24a"), laden="glanz:#2f7d52", dachsch="diggi", blick=-1)); an(1, -15.5, lambda: geschaeft(13, 6, "backstein", "meer", ("stoff:#0f5f9c", L_), balkon=True, dachsch="yallah", blick=1)); fertig("haeuser_vorn")
     turmhaus(-20, -33, 17, 16, 42, "ziegel", 1, 2, "vr", dk=1); gitterhaus(-21, -53, 18, 18, 62, "vr"); dosenhaus(0, 8.6, (-20.5, 0, -76), .55, 40, 4.2); turmhaus(-20, -98, 17, 18, 72, "beige", 4, 3, "vr"); turmhaus(-19, -120, 16, 18, 52, "orange", 5, 2, "vr")
     turmhaus(20, -32, 17, 17, 50, "beige", 6, 3, "vl", dk=0); dosenhaus(2, 8.2, (20, 0, -53), -.5, 40, 4.0); turmhaus(20, -75, 17, 18, 74, "weiss", 8, 3, "vl"); rundhaus(19, -98, 15, 18, 56, "glas_blau", "glanz:#dfe9f0"); turmhaus(20, -121, 17, 18, 60, "gold", 10, 2, "vl"); fertig("tuerme")
     for x, z, w, h, s in ((-42, -30, 18, 70, "weiss"), (-44, -62, 20, 88, "beige"), (-42, -95, 18, 64, "blau"), (43, -40, 19, 82, "orange"), (43, -72, 20, 60, "blau"), (42, -104, 19, 92, "sand"), (-30, -148, 17, 78, "gold"), (31, -148, 18, 70, "weiss"), (-52, -140, 20, 58, "orange"), (54, -138, 20, 62, "beige")): turmhaus(x, z, w, w, h, s, abs(x), 2, "v")
@@ -413,7 +413,7 @@ def strasse14():
     knoten("laster", laster, (5.1, .01, -8.0)); knoten("bus", linienbus, (-1.75, .01, -31)); knoten("dosenballon", lambda: ballon(1), (-6.5, 25, -44), .1); kappenrand(z=-15); fertig("kappe"); raus("strasse14")
 
 # ───────── wiese14: pierwsza klatka filmu ─────────
-def weg_x(z): return 2.6 + 1.5 * sin((z - 3) * .16) - .028 * (3 - z) ** 1.35 * (z < 3)  # środek ścieżki
+def weg_x(z): return 2.6 + 1.5 * sin((z - 3) * .16) - .028 * max(0, 3 - z) ** 1.35  # środek ścieżki
 def halme(n, x0, x1, z0, z1, h, br, g):  # źdźbła: trójkąty, omijają ścieżkę
     F = ("blatt:#5fae3a", "blatt:#7cc64a", "blatt:#4a9a32", "blatt:#9ad65a"); V = {f: [] for f in F}
     while n:
@@ -598,8 +598,22 @@ def absturz14():
     print("TEILE", len(T)); raus("absturz14")
 
 # ───────── zapis i klatka próbna ─────────
+def schlank(f):  # zbędne UV przy materiałach bez tekstury precz (ok. 20 % pliku)
+    import json, struct
+    b = open(f, "rb").read(); n = struct.unpack("<I", b[12:16])[0]; J = json.loads(b[20:20 + n]); B = b[28 + n:]; mt = [("Texture" in json.dumps(m)) for m in J["materials"]]
+    for m in J["meshes"]:
+        for p in m["primitives"]: mt[p["material"]] or p["attributes"].pop("TEXCOORD_0", None)
+    use = sorted({a for m in J["meshes"] for p in m["primitives"] for a in [*p["attributes"].values(), p["indices"]]}); neu = {a: i for i, a in enumerate(use)}; J["accessors"] = [J["accessors"][a] for a in use]
+    for m in J["meshes"]:
+        for p in m["primitives"]: p["attributes"] = {k: neu[v] for k, v in p["attributes"].items()}; p["indices"] = neu[p["indices"]]
+    V, out = [], bytearray(); vn = {}
+    for x in J["accessors"] + J.get("images", []):
+        v = x["bufferView"]
+        if v not in vn: w = dict(J["bufferViews"][v]); o = w.get("byteOffset", 0); w["byteOffset"] = len(out); out += B[o:o + w["byteLength"]]; out += b"\0" * (-len(out) % 4); vn[v] = len(V); V.append(w)
+        x["bufferView"] = vn[v]
+    J["bufferViews"] = V; J["buffers"] = [{"byteLength": len(out)}]; j = json.dumps(J, separators=(",", ":"), ensure_ascii=False).encode(); j += b" " * (-len(j) % 4); open(f, "wb").write(struct.pack("<4sII", b"glTF", 2, 28 + len(j) + len(out)) + struct.pack("<I4s", len(j), b"JSON") + j + struct.pack("<I4s", len(out), b"BIN\0") + out)
 def raus(name):
-    bpy.context.view_layer.update(); f = os.path.join(OUT, name + ".glb"); bpy.ops.export_scene.gltf(filepath=f, export_format="GLB", export_yup=True, export_animations=False, export_cameras=False, export_lights=False, export_image_format="AUTO", export_apply=False); O = bpy.context.scene.objects
+    bpy.context.view_layer.update(); f = os.path.join(OUT, name + ".glb"); bpy.ops.export_scene.gltf(filepath=f, export_format="GLB", export_yup=True, export_animations=False, export_cameras=False, export_lights=False, export_image_format="AUTO", export_apply=False); schlank(f); O = bpy.context.scene.objects
     mb = os.path.getsize(f) / 1e6; bi = sum(os.path.getsize(p) for m in BM if m in TEX for p in TEX[m][:2] if p) / 1e6; print(f"MODELL {name}: {mb:.2f} MB (tekstury {bi:.2f}), {len(O)} węzłów, {sum(len(o.data.polygons) for o in O)} ścian, {len(BM)} materiałów", flush=True); print("KNOTEN", name, " ".join(sorted(o.name for o in O))[:900], flush=True); print("GROSS", sorted(((len(o.data.vertices) * 32 // 1000, o.name) for o in O), reverse=True)[:8]); assert mb <= 6, f"{name} {mb:.2f} MB > 6 MB"
 # nazwa: [(kamera, cel, kąt pionowy, ukryty węzeł)]
 KAM = {"strasse14": [((.5, 1.25, 6.2), (.05, 3.3, -8), 58, ""), ((3, 9, 9), (-.5, 9, -20), 58, "")], "wiese14": [((-.1, 1.35, 4.4), (.2, 3.0, -10), 60, "")], "live14": [((-.15, 1.75, 5.2), (.35, 3.1, -2.3), 60, "")], "dosen14": [((0, 2.2, 10.5), (0, 6.6, -5), 60, ""), ((33, 2.2, 10.5), (33, 6.6, -5), 60, "")], "dosen14_oben": [((0, 25, 21), (0, 11, -26), 50, "")], "statue14": [((0, 1.9, 9), (0, 3.9, -3), 55, "")], "bart14": [((.2, 1.75, 4.9), (.2, 2.5, -3), 60, "schaum"), ((1.6, 5.2, 5.8), (-.3, .9, -2.6), 54, "")], "absturz14": [((.5, 1.25, 6.2), (.05, 5.3, -8), 62, ""), ((0, 9, 3), (0, 9, -12), 62, "")]}
