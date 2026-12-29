@@ -290,6 +290,68 @@ def gitterhaus(x, z, w, d, h, seiten="vlr"):  # szkło z białą kratą po skosi
                 if s in seiten: L, w_ = math.hypot(cx, cy), math.atan2(cy, cx); [box("glanz:#f4f7fa", L, .34, .3, (-a / 2 + (i + .5) * cx, (j + .5) * cy, .1), (0, 0, e * w_), ohne="hlr") for i in range(nx) for j in range(ny) for e in (-1, 1)]; [box("glanz:#dfe8ef", a, .3, .24, (0, j * cy, .08), ohne="hlr") for j in range(ny + 1)]
         [box("glanz:#f4f7fa", .5, h, .5, (e * w / 2, h / 2, g * d / 2), ohne="ou") for e in (-1, 1) for g in (-1, 1)]; box("glanz:#f4f7fa", w + .5, .8, d + .5, (0, h, 0)); dachzeug(w, d, h + .4, 5)
 
+# ───────── Buxtehude (B-104): miasto Montego zamiast nowojorskich wieżowców ze wzoru ─────────
+# Cegła ze schodkowym szczytem, mur pruski, czerwone dachy, kościół św. Piotra, pomnik zająca i jeża. Nazwy i miejsca wywołań zostają, zmienia się bryła.
+BALKEN = ("holz", "matt:#3a2418", "matt:#5a1f18", "matt:#1f3a2c"); GEFACH = ("putz:#fbf3e2", "putz:#ffe2a8", "putz:#f4c9a8", "backstein")
+hoch = lambda h: 15 + .24 * h  # dawna wysokość wieżowca → dom
+def hausfront(w, h, art, seed, giebel=True, voll=True):  # przód z = 0; szczyt nad h
+    g = random.Random(seed); fach = art == "fach"; ny = max(2, round(h / 3.2)); nx = max(2, round(w / 2.5)); sy, sx = h / ny, w / nx; wand = g.choice(GEFACH) if fach else ("backstein" if seed % 3 else "backhell"); bk = g.choice(BALKEN); wr = "lack:#ffffff"; T_ = .16
+    vorn(wand, 0, h / 2, w, h, 0)
+    def fe(x, y, a, b):
+        u = g.randrange(2) / 2; vorn(wr, x, y, a + .22, b + .22, .05); vorn("glas_haus", x, y, a, b, .07, (u, u, u + .5, u + .5)); vorn(wr, x, y, .07, b, .09); vorn(wr, x, y + b * .12, a, .07, .09)
+        if voll: box(wr if fach else "putz:#e9e2d4", a + .4, .10, .24, (x, y - b / 2 - .12, .10), ohne="h")
+        if voll and not fach: box("putz:#e9e2d4", a + .3, .20, .12, (x, y + b / 2 + .20, .05), ohne="h")
+    for j in range(ny):
+        for i in range(nx): fe(-w / 2 + (i + .5) * sx, j * sy + sy * .52, min(1.15, sx * .5), sy * .54)
+    if fach:
+        for j in range(ny + 1): box(bk, w + .1, .24, T_ * 1.5, (0, min(j * sy, h - .12) if j else .12, T_ / 2), ohne="h")
+        for i in range(nx + 1): box(bk, .20, h, T_, (-w / 2 + min(max(i * sx, .1), w - .1), h / 2, T_ / 2), ohne="hou")
+        for j in range(ny):
+            box(bk, w, .13, T_ * .8, (0, j * sy + sy * .20, T_ * .4), ohne="hlr")
+            for e in (-1, 1): L = math.hypot(sx * .30, sy * .9); box(bk, .15, L, T_ * .8, (e * (w / 2 - sx * .17), (j + .5) * sy, T_ * .4), (0, 0, e * math.atan2(sx * .24, sy * .9)), ohne="h")
+    else:
+        for j in range(1, ny): box("putz:#d8cfbd" if j % 2 else "backhell", w, .16, .12, (0, j * sy, .05), ohne="h")
+        [box("backstein", .34, h, .16, (e * (w / 2 - .17), h / 2, .06), ohne="hou") for e in (-1, 1)]
+    if not giebel: return
+    H = w * (.62 if fach else .60)
+    if fach:
+        netz(wand, [(-w / 2, h, 0), (w / 2, h, 0), (0, h + H, 0)], [[0, 1, 2]], [(0, 0), (w / 4, 0), (w / 8, H / 4)])
+        for k in (.0, .34, .66): a = w * (1 - k); box(bk, a, .22, T_, (0, h + H * k + .1, T_ / 2), ohne="h")
+        for i in range(-2, 3): x = i * w / 6; b = H * (1 - abs(x) / (w / 2)); b > .5 and box(bk, .18, b, T_, (x, h + b / 2, T_ / 2), ohne="hou")
+        for e in (-1, 1): L = math.hypot(w / 2, H); box(bk, L + .5, .34, .5, (e * w / 4, h + H / 2 + .05, .12), (0, 0, -e * math.atan2(H, w / 2)))
+        [fe(x, h + y, 1.0, 1.3) for x, y in ((-w * .13, H * .19), (w * .13, H * .19), (0, H * .50))]
+    else:  # schodkowy szczyt
+        n = 6
+        for k in range(n):
+            a = w * (1 - k / n) + .1; y = h + H * k / n; box("backstein" if wand == "backstein" else wand, a, H / n + .02, .5, (0, y + H / n / 2, -.24)); [box("putz:#f3ead8", w / n / 2 + .16, .16, .66, (e * (a / 2 - w / n / 4 - .02), y + H / n + .06, -.24)) for e in (-1, 1)]
+        box("putz:#f3ead8", w / n + .3, .18, .7, (0, h + H + .08, -.24)); [fe(x, h + y, .9, 1.4) for x, y in ((-w * .17, H * .18), (0, H * .18), (w * .17, H * .18), (0, H * .55))]; voll and (zyl("metall:#e2b24c", .55, .1, (0, h + H * .80, .06), (PI / 2, 0, 0), n=20), zyl("putz:#ffffff", .45, .12, (0, h + H * .80, .07), (PI / 2, 0, 0), n=20), box("matt:#17181d", .06, .34, .04, (0, h + H * .80 + .12, .15)), box("matt:#17181d", .26, .06, .04, (.1, h + H * .80, .15)))
+def satteldach(w, d, h, H, m="dach_rot", quer=None):  # grzbiet wzdłuż z; quer = drugi dach w poprzek
+    for e in (-1, 1):
+        L = math.hypot(w / 2, H); q(m, [(e * (w / 2 + .3), h - H * .3 / (w / 2), e * d / 2), (e * (w / 2 + .3), h - H * .3 / (w / 2), -e * d / 2), (0, h + H, -e * d / 2), (0, h + H, e * d / 2)], [(0, 0), (d / 4, 0), (d / 4, L / 4), (0, L / 4)])
+    rohr(m, [(0, h + H + .03, -d / 2), (0, h + H + .03, d / 2)], .16, 6)
+def giebelhaus(x, z, w, d, h, art, seed=0, seiten="vlr"):
+    with mit((x, 0, z)):
+        for s, a, b, ry in SEITEN(w, d):
+            with mit((0, 0, 0), ry), mit((0, 0, b / 2)):
+                if s in seiten: hausfront(a, h, art, seed, True, voll="v" == s or len(seiten) < 3)
+                else: vorn("backstein", 0, h / 2, a, h, 0)
+        r = .62 if art == "fach" else .60; satteldach(w, d - .5, h, w * r - .25, ("dach_rot", "dach_braun", "dach_rot")[seed % 3])
+        if any(k in seiten for k in "lr"):
+            with mit((0, 0, 0), PI / 2): satteldach(d, w - .5, h, d * r - .25, ("dach_rot", "dach_braun", "dach_rot")[seed % 3])
+        for e, k in ((-.24, .55), (.27, .40)): y = h + w * r * (1 - abs(e) * 2); box("backstein", 1.1, 3.0, .9, (e * w, y + .8, -d * .22)); box("putz:#e9e2d4", 1.4, .2, 1.2, (e * w, y + 2.35, -d * .22)); [zyl("matt:#8a4a34", .16, .5, (e * w + g_ * .28, y + 2.7, -d * .22), n=8) for g_ in (-1, 1)]
+def turmhaus(x, z, w, d, h, stil, seed=0, stufen=2, seiten="vlr", dk=None): giebelhaus(x, z, w, d, hoch(h), "fach" if (int(seed) + len(stil)) % 2 else "stein", int(seed), seiten)
+def gitterhaus(x, z, w, d, h, seiten="vlr"): giebelhaus(x, z, w, d, hoch(h), "fach", 7, seiten)
+def rundhaus(x, z, w, d, h, *a, **k): giebelhaus(x, z, w, d, hoch(h), "stein", 4, "vlr")
+def kirche(h=66):  # św. Piotra: ceglana wieża, wysoki hełm z miedzi, tarcze zegara; przód +z
+    b = 12; H = h * .46; K = "lack:#4fa88c"; hausfront(b, H, "stein", 1, False); [bei((e * b / 2, 0, -b / 2), lambda: hausfront(b, H, "stein", 1, False), e * PI / 2) for e in (-1, 1)]; [box("backhell", 1.3, H + 1.2, 1.3, (e * b / 2, H / 2, g_)) for e in (-1, 1) for g_ in (0, -b)]; box("putz:#f3ead8", b + 1.2, .5, b + 1.2, (0, H + .2, -b / 2))
+    for i in range(8): a, c = PI / 8 + i * PI / 4, PI / 8 + (i + 1) * PI / 4; P = [[(r * cos(t), y, r * sin(t) - b / 2) for t in (c, a)] for r, y in ((b * .60, H + .4), (b * .40, H + 6), (b * .16, H + 22), (.05, h))]; gitter(K, P, glatt=False)
+    for e in (-1, 1): [dreh(K, [(1.0, 0), (.05, 6.0)], 8, (e * b * .46, H + .4, -b / 2 + g_ * b * .46)) for g_ in (-1, 1)]
+    kugel("metall:#f0c040", .7, (0, h + .4, -b / 2)); box("metall:#f0c040", .18, 3, .18, (0, h + 2.2, -b / 2)); box("metall:#f0c040", 1.4, .18, .18, (0, h + 2.6, -b / 2)); zyl("metall:#f0c040", 2.5, .3, (0, H * .86, .15), (PI / 2, 0, 0), n=32); zyl("putz:#17181d", 2.2, .34, (0, H * .86, .17), (PI / 2, 0, 0), n=32); [box("metall:#f0c040", .18, .5, .06, (1.8 * sin(k * PI / 6), H * .86 + 1.8 * cos(k * PI / 6), .37), (0, 0, -k * PI / 6)) for k in range(12)]; box("metall:#f0c040", .2, 1.6, .06, (.0, H * .86 + .7, .40)); box("metall:#f0c040", 1.1, .2, .06, (.5, H * .86, .40))
+def hase_igel():  # „Hase und Igel”, bajka z Buxtehude: brąz na cokole
+    B_ = "metall:#b0793c"; box("stein:#cfc8bb", 1.5, .7, 1.0, (0, .35, 0), fase=.05); box("stein:#e2dccf", 1.65, .12, 1.15, (0, .74, 0), fase=.03); kugel(B_, .22, (-.32, 1.12, 0), (.85, 1.25, .8)); kugel(B_, .15, (-.28, 1.52, .06)); [rohr(B_, [(-.30 + e * .05, 1.62, .04), (-.34 + e * .07, 1.84, 0), (-.40 + e * .09, 2.05, -.05)], [.04, .05, .015], 7) for e in (-1, 1)]; [kugel(B_, .09, (-.32 + e * .12, .87, .12), (.8, .7, 1.7)) for e in (-1, 1)]; [rohr(B_, [(-.32 + e * .14, 1.25, .08), (-.32 + e * .2, 1.05, .2)], .045, 6) for e in (-1, 1)]; kugel(B_, .075, (-.28, 1.49, .19))
+    kugel(B_, .24, (.36, 1.02, 0), (1.05, .9, 1.0)); dreh(B_, [(.12, 0), (.03, .2), (0, .22)], 10, (.36, .97, .18), (PI / 2, 0, 0)); g = random.Random(4)
+    for i in range(70): a, c = g.random() * PI * 1.3 + PI * .85, g.uniform(.0, 1.25); p_ = np.array([cos(a) * sin(c + .2), cos(c), sin(a) * sin(c + .2) * 1.0]); rohr(B_, [np.array([.36, 1.02, 0]) + p_ * .21, np.array([.36, 1.02, 0]) + p_ * .34], [.016, .003], 4)
+
 # ───────── niskie domy przy ulicy ─────────
 def fenster(x, y, w, h, rahmen="lack:#fff8ea", einf="putz:#fff3dc", balkon=False, laden=None, t=.22):
     u = R.randrange(2) / 2; vorn("glas_haus", x, y + h / 2, w, h, -t, (u, u, u + .5, u + .5))
@@ -322,11 +384,17 @@ def geschaeft(w, st, wand, sch, mark=("stoff:#e0202c", "stoff:#fff6ea"), d=9, ei
     if sch: a = SCH[sch][2]; b = min(w * .82, 1.2 * a); schild(sch, b, (0, h0 + .15, .5))
     if mitte: k, b, y = mitte; schild(k, b, (0, y, .32), t=.3, seite="#e2b24c")
     if mark: markise(w - .5, h0 - .62, *mark, z=.12)
+    if not front.startswith("glanz:#262a36") and wand != "glanz:#262a36":  # Buxtehude: belki na tynku, dach ze szczytem
+        if wand.startswith("putz"):
+            bk = "matt:#4a2a1a"; [box(bk, w, .20, .10, (0, h0 + .3 + j * hs, .05), ohne="h") for j in range(st + 1)]; [box(bk, .17, H - h0, .10, (-w / 2 + .55 + i * (w - 1.1) / nx, (h0 + H) / 2, .05), ohne="hou") for i in range(nx + 1)]; [box(bk, .14, math.hypot(.8, hs * .85), .08, (e * (w / 2 - 1.0), h0 + (j + .5) * hs, .04), (0, 0, e * math.atan2(.8, hs * .85)), ohne="h") for e in (-1, 1) for j in range(st)]
+        with mit((0, H + .5, -1.2)): W_, G2 = w - .6, (w - .6) * .52; netz(wand, [(-W_ / 2, 0, 0), (W_ / 2, 0, 0), (0, G2, 0)], [[0, 1, 2]], [(0, 0), (W_ / 4, 0), (W_ / 8, G2 / 4)]); [box("matt:#4a2a1a", math.hypot(W_ / 2, G2) + .4, .30, .4, (e * W_ / 4, G2 / 2 + .05, .06), (0, 0, -e * math.atan2(G2, W_ / 2))) for e in (-1, 1)]; box("matt:#4a2a1a", W_ * .55, .18, .12, (0, G2 * .45, .04)); vorn("lack:#ffffff", 0, G2 * .24, 1.5, 1.7, .05); vorn("glas_haus", 0, G2 * .24, 1.25, 1.45, .07, (0, 0, .5, .5))
+        with mit((0, H + .5, -d / 2 - .6)): satteldach(w - .6, d - 1.4, 0, (w - .6) * .52 - .05)
     if dachsch: a = SCH[dachsch][2]; b = min(w * .8, 3.4 * a); schild(dachsch, b, (0, H + 1.1 + b / a / 2, -.4), beide=True, seite="#e2b24c"); [box("glanz:#1b1d24", .12, 1.4, .12, (e * b * .35, H + .7, -.55)) for e in (-1, 1)]
     for e in (-1, 1): box("glanz:#1b1d24", .1, .1, .5, (e * (w / 2 - .3), 3.0, .3)); kugel("leucht:#ffe2a0", .17, (e * (w / 2 - .3), 2.85, .52), n=10, k=6)
 
 # ───────── meble uliczne, zieleń, auta ─────────
-def palme(h=6.5, a=.9, seed=0):
+def palme(h=6.5, a=.9, seed=0): baum(h * .82, seed + 11)  # Buxtehude: lipy zamiast palm ze wzoru
+def palme_alt(h=6.5, a=.9, seed=0):
     g = random.Random(seed); n = 12; P = [(a * (i / n) ** 2, h * i / n, .25 * sin(i / n * 3)) for i in range(n + 1)]; rohr("rinde", P, [.24 - .10 * (i / n) + (.10 if i == 0 else 0) for i in range(n + 1)], 10, 1, h / 1.1); t = P[-1]; kugel("rinde", .26, t, (1, 1.1, 1), n=8, k=6)
     for i in range(17):
         w = i * 2.399 + g.random() * .3; L = 2.5 + g.random() * .5; st = .95 - 1.15 * (i / 17); f = ("blatt:#3c9a3a", "blatt:#5cbb45", "blatt:#2c7f35")[i % 3]
@@ -374,12 +442,13 @@ def kappenrand(r=205, h=62, z=0):  # brzeg czarnej czapki: horyzont miasta
     A = np.linspace(-PI * .98, -PI * .02, 73); pr = [(r - 26, -3), (r - 14, 2), (r - 7, h * .3), (r - 3, h * .62), (r, h * .86), (r + 5, h * .98), (r + 13, h), (r + 24, h * .9)]; gitter("kappenstoff", [[(a * cos(w), y, a * sin(w) + z) for w in A[::-1]] for a, y in pr], wu=70, wv=8)
     for a, y in ((r - 4.0, h * .60), (r - 1.9, h * .74), (r + 3, h * .965)): [box("stoff:#f4f2ea", 3.2, .6, .6, (a * cos(w), y, a * sin(w) + z), (0, -w - PI / 2, 0), ohne="h") for w in np.linspace(-PI * .85, -PI * .15, 96)]
     for w in A[6::12]: rohr("matt:#0a0b0e", [((a - .4) * cos(w), y, (a - .4) * sin(w) + z) for a, y in pr[1:]], .7, 6)
-def mittelturm(p, h=66):  # czarno-złota wieża z neonem na końcu ulicy; neon i tarcza to osobne węzły
-    with mit(p): klotz(17, 14, h * .22, 0, "gold"); klotz(13, 11, h * .5, h * .22, "schwarz"); klotz(10, 9, h * .16, h * .72 + .4, "gold"); zyl("metall:#d9a544", 3.2, 2, (0, h * .9, 0), n=20); schild("get", 12, (0, h * .17, 7.4), t=.4, seite="#d9a544"); schild("marke", 4.6, (0, h * .08, 7.3), t=.3)
+def mittelturm(p, h=66):  # wieża kościoła na końcu ulicy; neon i tarcza to osobne węzły
+    h = h * .72
+    with mit(p): bei((0, 0, 7), lambda: kirche(h)); schild("get", 9, (0, h * .17, 7.6), t=.4, seite="#d9a544")
     global D
     alt, D = D, {}; W = np.linspace(0, 2 * PI, 37)[:-1]; m, uv, _ = SCH["emblem"]; u = (uv[0] + uv[2]) / 2; v = (uv[1] + uv[3]) / 2; k = (uv[2] - uv[0]) / 2 * .985
     def tarche(): zyl("glanz:#101116", 4.4, 1.6, r=(PI / 2, 0, 0), n=36); netz(m, [(4.2 * cos(a), 4.2 * sin(a), .83) for a in W], [list(range(36))], [(u + k * cos(a), v + k * sin(a)) for a in W]); [kugel("leucht:#ffd070", .16, (4.45 * cos(a), 4.45 * sin(a), .75), n=6, k=4) for a in W]
-    knoten(nr("neon"), tarche, (p[0], p[1] + h * .9 + 4.4, p[2])); knoten(nr("neon"), lambda: schild("turm", 8.2, t=.5, seite="#d9a544"), (p[0], p[1] + h * .5, p[2] + 5.9)); D = alt
+    knoten(nr("neon"), tarche, (p[0], p[1] + h * .36, p[2] + 7.9)); D = alt  # czapka jako tarcza zegara
 SG = dict(einf="metall:#d9a544", sims="metall:#d9a544"); L_ = "stoff:#fff6ea"; WM = "glanz:#f6f6f2"
 AUTOF = (("gruen", "#3fae2a"), ("gelb", "#ffc21e"), ("silber", "#d5dae0"), ("schwarz", "#17181d"), ("rot", "#d8202e"))
 def autos(L):
@@ -404,7 +473,7 @@ def strasse14():
     for e, z in ((-1, -4.5), (1, -22.5), (-1, -36)): bei((e * 6.6, .16, z), lambda: beet(int(z)), PI / 2)
     for e, z in ((-1, -11.5), (-1, -15.5), (1, -28)): bei((e * 6.7, .16, z), lambda: schirm(("stoff:#e0202c", "stoff:#ffc21e")[int(z) % 2]), .4 * z)
     for e, z in ((-1, -1), (1, -18.6)): an(e, z, bank, 6.6)
-    bei((6.7, .16, -6.2), bude, -.8, .9); bei((-7.2, .16, -20.4), lambda: automat(0), .9); bei((-5.9, .16, -9.2), ortsschild, .2); bei((5.6, .16, -4.0), aufsteller, -.35); bei((6.6, .16, -11), lambda: palette(1), -.5); bei((5.2, .16, -36), ampel); bei((-5.2, .16, -40), ampel, PI)
+    bei((6.7, .16, -6.2), bude, -.8, .9); bei((-7.2, .16, -20.4), lambda: automat(0), .9); bei((-6.5, .16, 2.2), hase_igel, .8); bei((-5.9, .16, -9.2), ortsschild, .2); bei((5.6, .16, -4.0), aufsteller, -.35); bei((6.6, .16, -11), lambda: palette(1), -.5); bei((5.2, .16, -36), ampel); bei((-5.2, .16, -40), ampel, PI)
     FM = [(-5.4, -3), (5.4, -9.5), (-5.4, -24), (5.4, -23.4)]; [bei((x, .16, z), mast) for x, z in FM]; fertig("moebel"); P2 = [vorlage("palme0", lambda: palme(6.2, .5, 1)), vorlage("palme1", lambda: palme(7.4, -.5, 2))]; LA = vorlage("laterne", laterne); BA = vorlage("baum", lambda: baum(5.0, 3)); LL = [(e * 5.3, z) for z in (-6.5, -19.6, -31, -46, -62, -84) for e in (-1, 1)]
     for i, (e, z) in enumerate([(s, z) for z in (1.5, -13, -26.5, -39, -53, -70, -88, -106) for s in (-1, 1)]): setze(f"palme{i:02d}", P2[i % 2], (e * 5.7, .16, z - (1.5 if e > 0 else 0)), i * 1.3, .86 + .1 * (i % 3))
     for i, (x, z) in enumerate(LL): setze(f"laterne{i:02d}", LA, (x, .16, z))
@@ -435,9 +504,9 @@ def wiese14():
     [setze(nr("palme"), PA, (x, 0, z), x, s) for x, z, s in ((5.0, -11.5, 1.0), (-3.9, -26, 1.2), (5.6, -31, 1.2))]; bei((-2.75, 0, -6.4), ortsschild, .25); bei((4.6, 0, -16.5), bude, -.5); bei((1.7, 0, -7.6), lambda: aufsteller("preis"), -.2); bei((-2.9, 0, -9.6), bank, .7); bei((-3.4, 0, -14), lambda: automat(2), .35); [bei((x, 0, z), mast) for x, z in ((-4.0, -17), (4.6, -11.5))]
     for x in np.arange(-34, 35, 1.7): abs(x - weg_x(-40)) > 2 and (box("stein:#efe8da", .3, 1.0, .3, (x, .5, -40), ohne="hu"), box("stein:#efe8da", 1.8, .16, .4, (x, 1.05, -40), ohne="h"))
     fertig("moebel"); fahnen([((-4.0, 6.4, -17), PI), ((4.6, 6.4, -11.5), 0)], 1.7); flach("asphalt", -60, 60, -42, -50, .01); box("platten", 130, .2, 100, (0, .1, -100), ohne="uh"); fertig("vorplatz")
-    turmhaus(-14.5, -58, 13, 13, 40, "ziegel", 1, 3, "vr", dk=1); turmhaus(-28, -60, 13, 13, 56, "beige", 2, 3, "vr"); gitterhaus(-17, -82, 14, 14, 60, "vr"); turmhaus(15.5, -58, 13, 13, 62, "weiss", 3, 3, "vl"); dosenhaus(0, 6.4, (30, 0, -62), -.25, 36, 3.6); rundhaus(14, -82, 13, 14, 52); dosenhaus(2, 5.6, (-15, 0, -104), .1, 36, 3.6); turmhaus(9.5, -108, 11, 12, 58, "gold", 5, 2, "vl"); bei((-14.5, 0, -51.4), lambda: schild("goenplakat", 9, (0, 9, 0), t=.5, seite="#e2b24c")); bei((15.5, 0, -51.4), lambda: schild("marke", 6.4, (0, 10, 0), t=.5, seite="#e2b24c")); bei((-17, 0, -74.6), lambda: schild("digga", 10, (0, 40, 0), t=.5, seite="#e2b24c")); fertig("tuerme")
+    turmhaus(-14.5, -58, 13, 13, 40, "ziegel", 1, 3, "vr", dk=1); turmhaus(-28, -60, 13, 13, 56, "beige", 2, 3, "vr"); gitterhaus(-17, -82, 14, 14, 60, "vr"); turmhaus(15.5, -58, 13, 13, 62, "weiss", 3, 3, "vl"); dosenhaus(0, 6.4, (30, 0, -62), -.25, 36, 3.6); rundhaus(14, -82, 13, 14, 52); dosenhaus(2, 5.6, (-15, 0, -104), .1, 36, 3.6); turmhaus(9.5, -108, 11, 12, 58, "gold", 5, 2, "vl"); bei((-14.5, 0, -51.4), lambda: schild("goenplakat", 9, (0, 9, 0), t=.5, seite="#e2b24c")); bei((15.5, 0, -51.4), lambda: schild("marke", 6.4, (0, 10, 0), t=.5, seite="#e2b24c")); bei((-17, 0, -74.6), lambda: schild("digga", 9, (0, 22, 0), t=.5, seite="#e2b24c")); fertig("tuerme")
     for x, z, w, h, s in ((-46, -78, 16, 70, "orange"), (-30, -98, 16, 84, "weiss"), (-52, -110, 18, 60, "blau"), (31, -96, 16, 88, "beige"), (48, -84, 17, 66, "orange"), (52, -112, 18, 78, "sand")): turmhaus(x, z, w, w, h, s, abs(x), 2, "v")
-    mittelturm((0, 0, -132), 74); fertig("skyline"); neon("get_v", 2.4, (-6.4, 20, -52), arm=-1); neon("goen_v", 3.0, (7.0, 18, -52), arm=1); neon("bux_v", 2.4, (-20.2, 24, -53)); neon("goen_b", 2.8, (6.2, 34, -76), arm=1)
+    mittelturm((0, 0, -132), 74); fertig("skyline"); neon("get_v", 2.0, (-6.6, 13, -51), arm=-1); neon("goen_v", 2.2, (7.4, 13, -51), arm=1); neon("bux_v", 2.0, (-20.2, 14, -52)); bei((2.55, 0, -9.4), hase_igel, -.3); fertig("denkmal")
     knoten("dosenballon", lambda: ballon(1), (-11.5, 37, -62), .2); autos([(-7, .03, "gelb", -45, PI / 2), (8, .03, "gruen", -47.5, -PI / 2), (18, .03, "rot", -45, PI / 2)]); knoten("laster", laster, (0.5, .03, -47.8), -PI / 2); kappenrand(r=200, h=64, z=-10); fertig("kappe"); raus("wiese14")
 
 # ───────── live14 ─────────
@@ -456,7 +525,7 @@ def live14():
     fertig("haeuser"); turmhaus(-10, -36, 15, 14, 44, "beige", 1, 3, "vr", dk=1); gitterhaus(-27, -34, 16, 14, 52, "vr"); dosenhaus(0, 6.6, (4.5, 0, -36), .1, 40, 3.6); turmhaus(18, -38, 13, 14, 50, "weiss", 2, 3, "vl", dk=2); rundhaus(32, -34, 15, 14, 48); turmhaus(27, -56, 18, 14, 74, "orange", 3, 2, "v"); turmhaus(-24, -58, 18, 14, 78, "sand", 4, 2, "v"); mittelturm((-7, 0, -60), 62); fertig("tuerme")
     for x, y, z, k, b in ((3.75, 5.2, -4.4, "goen_v", 1.0), (4.95, 6.0, -4.0, "get_v", 1.0), (3.4, 9.0, -9.2, "bux_v", 1.3), (-3.0, 9.4, -17.0, "goen_v", 1.7), (-6.9, 8.6, -17.0, "get_v", 1.4), (5.3, 8.6, -17.0, "bux_v", 1.5)): neon(k, b, (x, y, z)); z > -10 and box("glanz:#1b1d24", .12, y + 2, .12, (x + b / 2 + .1, (y + 2) / 2, z - .1))
     [bei((x, 0, z), lambda: beet(int(x))) for x, z in ((-3.4, -4.6), (-3.4, -6.4), (3.6, -7.2))]; bei((-5.6, 0, -5.4), lambda: schirm("stoff:#e0202c"), .4); bei((-7.9, 0, -4.4), lambda: schirm("stoff:#ffc21e"), .1); bei((-2.3, 0, -3.4), lambda: laterne(4.4)); bei((4.6, 0, -8.6), lambda: laterne(4.4)); bei((-6.2, 0, -8.2), lambda: palme(6.6, .8, 1)); bei((3.2, 0, -11), lambda: palme(7.4, -.8, 2)); bei((-8.8, 0, -7.2), mast)
-    bei((2.75, 0, -3.1), lambda: automat(0), -.35); bei((-4.7, 0, -7.6), bude, .45); bei((-2.55, 0, -5.6), ortsschild, .2); bei((-1.75, 0, -2.6), aufsteller, .3); [lichterkette(-14, 14, 9.6, z) for z in (-8, -15.5)]; fertig("moebel"); fahnen([((-2.35, 3.5, -3.4), PI), ((4.65, 3.5, -8.6), 0), ((-8.8, 6.4, -7.2), 0)])
+    bei((2.75, 0, -3.1), lambda: automat(0), -.35); bei((-4.7, 0, -7.6), bude, .45); bei((-2.55, 0, -5.6), ortsschild, .2); bei((-1.2, 0, -7.4), hase_igel, .3); bei((-1.75, 0, -2.6), aufsteller, .3); [lichterkette(-14, 14, 9.6, z) for z in (-8, -15.5)]; fertig("moebel"); fahnen([((-2.35, 3.5, -3.4), PI), ((4.65, 3.5, -8.6), 0), ((-8.8, 6.4, -7.2), 0)])
     autos([(-11, -.03, "gruen", -12, PI / 2), (9.5, -.03, "gelb", -15.6, -PI / 2)]); knoten("laster", laster, (-2.0, -.03, -12.2), PI / 2); knoten("dosenballon", lambda: ballon(2), (-12, 21, -30), .3); raus("live14")
 
 # ───────── dosen14 ─────────
