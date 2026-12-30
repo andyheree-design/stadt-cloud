@@ -90,8 +90,8 @@ const zeit = (t: number) => { const I = (x: number, a: number) => { const k = kl
 
 // ── kamera: jedna ciągła jazda za Benem, bez cięć ─────────────────────────────
 /** [t, odległość, obrót wokół Bena, wysokość kamery, punkt patrzenia nad Benem (obie w odległościach), fov] */
-const FAHRT: number[][] = [[0, 0.098, 0.35, 0.32, 0.12, 42], [0.8, 0.16, 0.6, 0.55, 0.14, 48], [1.5, 0.27, 0.98, 0.45, 0.04, 54], [2.2, 0.21, 0.75, 0.12, 0.02, 52], [2.8, 0.155, 0.2, 0.0, 0.02, 52],
-  [3.4, 0.145, -0.22, 0.22, 0.02, 52], [4.05, 0.14, -0.1, 0.38, 0.02, 50], [4.55, 0.125, 0.15, 0.3, 0.06, 46], [5.2, 0.088, 0.4, 0.22, 0.1, 44], [6, 0.076, 0.55, 0.0, 0.17, 48]];
+const FAHRT: number[][] = [[0, 0.098, 0.35, 0.32, 0.12, 42], [0.8, 0.16, 0.6, 0.55, 0.14, 48], [1.5, 0.215, 0.95, 0.5, 0.05, 56], [2.2, 0.165, 0.72, 0.15, 0.02, 52], [2.8, 0.115, 0.2, 0.0, 0.02, 52],
+  [3.4, 0.105, -0.22, 0.22, 0.02, 52], [4.05, 0.105, -0.1, 0.38, 0.02, 50], [4.55, 0.11, 0.15, 0.3, 0.06, 46], [5.2, 0.088, 0.4, 0.22, 0.1, 44], [6, 0.076, 0.55, 0.0, 0.17, 48]];
 /** Catmull-Rom po kluczach: kamera nie staje na każdym kluczu */
 const spline = (j: number, t: number) => { let i = 0; while (i < FAHRT.length - 2 && t > FAHRT[i + 1][0]) i++;
   const a = FAHRT[i], b = FAHRT[i + 1], h = b[0] - a[0], k = klemm((t - a[0]) / h), k2 = k * k, k3 = k2 * k, steig = (n: number) => n <= 0 || n >= FAHRT.length - 1 ? 0 : (FAHRT[n + 1][j] - FAHRT[n - 1][j]) / (FAHRT[n + 1][0] - FAHRT[n - 1][0]);
@@ -115,22 +115,26 @@ const MASS: Record<Art, V3> = { haus: [0.33, 0.5, 0.3], auto: [0.75, 0.5, 1.55],
 const HOEHE_M: Record<string, number> = { baecker: 1.32, oma: 1.2, junge: 1.17, frau: 1.3, post: 1.3, hase: 1.3, igel: 0.85 };
 const wesen = (a: Art) => a === "r6" || a === "mensch" || a === "tier";
 /** miejsca w locie: [x, y na ekranie −1..1, głębia w odległościach kamera–Ben] */
-const P_HAUS: V3[] = [[-0.8, 0.55, 2.2], [0.85, 0.32, 2.5], [-0.85, -0.38, 1.9], [0.8, -0.6, 2.1], [-0.35, 0.82, 3.0], [0.42, 0.72, 3.2], [-0.55, 0.12, 3.2], [0.62, -0.02, 2.9], [-0.3, -0.78, 2.7], [0.36, -0.82, 3.2],
-  [0.02, 0.56, 3.5], [-1, 0.92, 1.7], [1.02, 0.86, 2.0], [-1.05, -0.9, 1.7], [0.08, -0.48, 3.5], [-0.66, -0.66, 3.1], [0.78, 0.62, 1.5], [0.22, 0.3, 3.5]];
-const P_WESEN: V3[] = [[-0.56, 0.34, 1.25], [0.6, 0.48, 1.35], [0.62, -0.24, 0.95], [-0.62, -0.28, 1.05], [-0.22, 0.6, 1.6], [0.3, -0.56, 1.25], [-0.36, -0.55, 1.85], [0.4, 0.22, 2.0], [-0.72, 0.68, 1.8], [0.14, 0.76, 2.1], [-0.46, 0.02, 2.3], [0.76, 0.02, 1.6], [-0.08, -0.7, 1.7]];
+const P_HAUS: V3[] = [[-0.9, 0.62, 2.4], [0.92, 0.36, 2.7], [-0.93, -0.36, 2.1], [0.9, -0.58, 2.3], [-0.48, 0.86, 3.1], [0.45, 0.8, 3.3], [-0.95, 0.1, 3.2], [0.95, -0.08, 3.0], [-0.55, -0.82, 2.8], [0.45, -0.85, 3.2],
+  [0.02, 0.93, 3.6], [-1.0, 0.95, 2.0], [1.02, 0.9, 2.3], [-1.02, -0.9, 2.0], [0.05, -0.93, 3.4], [-0.8, -0.64, 3.4], [0.82, 0.64, 1.8], [0.6, 0.55, 3.8], [-0.62, 0.45, 3.9], [0.7, -0.38, 3.9], [-0.68, -0.18, 4.1], [0.25, -0.68, 4.0], [-0.25, 0.7, 4.0], [1.0, -0.82, 2.6]];
+const P_WESEN: V3[] = [[-0.62, 0.34, 1.3], [0.64, 0.5, 1.4], [0.66, -0.26, 1.05], [-0.66, -0.3, 1.15], [-0.28, 0.62, 1.6], [0.32, -0.6, 1.3], [-0.38, -0.58, 1.8], [0.6, 0.16, 1.9], [-0.76, 0.68, 1.8], [0.16, 0.76, 2.0], [-0.6, 0.04, 2.2], [0.78, 0.02, 1.6], [-0.06, -0.72, 1.7]];
+/** w locie rzeczy kurczą się płynnie (perspektywa katastrofy: twarz i Ben muszą być widać) */
+const SKAL: Record<Art, number> = { haus: 0.58, auto: 0.7, baum: 0.55, laterne: 0.7, bank: 0.8, schild: 0.7, r6: 1, mensch: 1, tier: 1 };
+const skala = (o: Ding, t: number) => lerp(1, SKAL[o.art], weich((t - o.te) / 0.8));
 let DINGE: Ding[] | null = null;
 const dinge = () => { if (DINGE) return DINGE; const L: Ding[] = []; let nh = 0, nw = 0;
   const neu = (art: Art, wer: string, H: number, x: number, z: number, rotY: number) => { const i = L.length, r = (k: number) => zufall(i, k), lebt = wesen(art);
-    const platz: V3 = art === "haus" ? P_HAUS[nh++ % P_HAUS.length] : lebt ? P_WESEN[nw++ % P_WESEN.length] : [(r(8) - 0.5) * 2.1, (r(9) - 0.5) * 1.9, 1.3 + 1.8 * r(10)];
+    const platz: V3 = art === "haus" ? P_HAUS[nh++ % P_HAUS.length] : lebt ? P_WESEN[nw++ % P_WESEN.length] : [(i % 2 ? 1 : -1) * (0.55 + 0.55 * r(8)), (r(9) - 0.5) * 1.9, 2.4 + 2 * r(10)];
     // lądowanie: w polu widzenia kamery za Benem i po bokach, nigdy w butach (|x| 0,07–0,29 przy z < 0,21)
-    const tiefe = lebt ? 0.015 + 0.15 * r(11) : art === "haus" ? 0.09 + 0.26 * r(11) : 0.06 + 0.3 * r(11), quer = (i % 2 ? 1 : -1) * (lebt ? 0.022 + 0.45 * (0.03 + 0.42 * tiefe) * r(12) * 2 : art === "haus" ? 0.025 + 0.085 * r(12) : 0.04 + 0.15 * r(12));
+    const tiefe = lebt ? 0.015 + 0.15 * r(11) : art === "haus" ? 0.16 + 0.3 * r(11) : 0.06 + 0.3 * r(11), quer = (i % 2 ? 1 : -1) * (lebt ? 0.022 + 0.45 * (0.03 + 0.42 * tiefe) * r(12) * 2 : art === "haus" ? 0.025 + 0.085 * r(12) : 0.04 + 0.15 * r(12));
     const zx = ZIEL.x - 0.43 * tiefe + 0.9 * quer, zz0 = ZIEL.z - 0.9 * tiefe - 0.43 * quer, zz = Math.abs(zx) > 0.07 && Math.abs(zx) < 0.3 ? Math.max(zz0, 0.21 + 0.05 * r(13)) : zz0;
     const liegt = art === "haus" ? r(14) < 0.45 : !lebt && art !== "auto" && art !== "bank";
     L.push({ art, i, wer, H, h: MASS[art].map((v) => v * H) as V3, x, z, rotY, d: klemm(0.95 + 0.85 * (0.56 - z) + 0.12 * r(1), 0.9, 1.7), te: klemm(1.85 + 0.9 * (0.56 - z) + 0.3 * r(2), 1.85, 2.45), L: 4.38 + 0.95 * r(3), platz, ziel: [zx, zz],
       lage: liegt ? quat(0, (r(7) - 0.5) * 2, (i % 2 ? 1 : -1) * Math.PI / 2 * (art === "haus" ? 0.93 : 1)) : lebt ? quat(0, (r(7) - 0.5) * 1.2, 0) : quat(0, rotY + (r(7) - 0.5) * 1.4, (r(15) - 0.5) * 0.12),
       phi: r(4) * 6.28, drall: [(r(4) - 0.5) * 2.4, (r(5) - 0.5) * 2, (r(6) - 0.5) * 2.4], bricht: art === "haus" && i % 3 === 0 }); };
   const haus = (x: number, z: number, rotY: number, H: number) => neu("haus", "haus0" + (L.length % 8), H, x, z, rotY);
-  ([[-0.072, 0.25], [-0.08, 0.35], [-0.078, 0.455], [0.074, 0.235], [0.08, 0.33], [-0.15, 0.3], [0.14, 0.26]] as const).forEach(([x, z], i) => haus(x, z, x < 0 ? 1.1 : -1.1, 0.052 + 0.004 * (i % 4)));
+  ([[-0.056, 0.485], [-0.108, 0.47], [0.06, 0.44], [0.112, 0.48], [-0.072, 0.395], [-0.128, 0.385], [0.078, 0.37], [0.128, 0.39], [-0.076, 0.31], [-0.012, 0.335], [0.042, 0.27], [-0.142, 0.285], [0.14, 0.285]] as const)
+    .forEach(([x, z], i) => haus(x, z, x < 0 ? 0.8 : -0.8, 0.046 + 0.005 * (i % 4)));
   [...Array(9)].forEach((_, i) => { const a = 0.95 + (i / 8) * (2 * Math.PI - 1.9); haus(0.215 * Math.sin(a), -0.02 + 0.215 * Math.cos(a), a, 0.07 + 0.006 * ((i * 7) % 3)); });
   [0.6, -2.2].forEach((a) => haus(0.09 * Math.sin(a), -0.02 + 0.09 * Math.cos(a), a, 0.08));
   // najpierw postacie przy Benie (pierwsze miejsca w locie = blisko kamery)
@@ -165,7 +169,7 @@ const formation = (o: Ding, t: number) => { const K = fallKamera(t), p = v3(...K
   return p.addScaledVector(f, tief).addScaledVector(r, x * tv * 0.5625 * tief).addScaledVector(u, y * tv * tief); };
 /** wypycha rzecz z linii kamera–Ben i z samej kamery */
 const freiraum = (o: Ding, c: THREE.Vector3, t: number, k: number) => { const b = benStand(t).c, p = v3(...fallKamera(t).p), ab = b.clone().sub(p), L = ab.length(); ab.divideScalar(L);
-  const R = Math.max(o.h[0], o.h[1], o.h[2] * 0.7), rel = c.clone().sub(p), s = klemm(rel.dot(ab), 0, L), quer = rel.clone().addScaledVector(ab, -s), d = quer.length(), frei = R + 0.012;
+  const R = Math.max(o.h[0], o.h[1], o.h[2] * 0.7) * skala(o, t), rel = c.clone().sub(p), s = klemm(rel.dot(ab), 0, L), quer = rel.clone().addScaledVector(ab, -s), d = quer.length(), frei = R + 0.012;
   if (d >= frei + 0.01) return c; if (d < 1e-5) quer.set(-ab.z, 0, ab.x); return c.clone().addScaledVector(quer.normalize(), (smax(d, frei, 0.012) - d) * k); };
 
 /** stan rzeczy w chwili t: środek, obrót, czas od uderzenia w podłogę (<0 jeszcze nie) */
@@ -177,20 +181,20 @@ const rechne = (o: Ding, t: number) => {
     const wipp = Math.sin(Math.PI * klemm(n / 0.4)) * Math.sign(o.drall[0]), auf = wesen(o.art) ? weich((n - 0.14) / 0.34) : 1;
     const liegen = o.lage.clone().multiply(quat(-1.35, 0, 0)), Q = wesen(o.art) ? liegen.slerp(o.lage, auf) : o.lage.clone().multiply(quat(0.16 * wipp, 0, 0.12 * wipp));
     const jubel = wesen(o.art) ? 0.004 * Math.abs(Math.sin(7 * t + o.phi)) * weich((n - 0.55) / 0.3) : 0;
-    return { c: v3(o.ziel[0], BODEN + stuetz(o.h, Q) + hopp + jubel, o.ziel[1]), Q, auf: n }; }
+    return { c: v3(o.ziel[0], BODEN + SKAL[o.art] * stuetz(o.h, Q) + hopp + jubel, o.ziel[1]), Q, auf: n }; }
   const E = aufKappe(o, o.te), V = E.c.clone().sub(aufKappe(o, o.te - 0.02).c).divideScalar(0.02).clampLength(0, 0.4), tau = t - o.te;
   const flug = E.c.clone().addScaledVector(V, (1 - Math.exp(-4 * tau)) / 4), c = flug.lerp(formation(o, t), weich(tau / 0.75));
   // obrót: rozpędza się od zera; postacie tylko się kołyszą (nie koziołkują jak kłody)
   const w = zeit(t) - zeit(o.te), s = w * w / (w + 0.35), lebt = wesen(o.art);
   const Q = E.Q.clone().multiply(lebt ? quat(0.5 * Math.sin(2.6 * s + o.phi) - 0.5 * Math.sin(o.phi), o.drall[1] * 0.5 * s, 0.45 * Math.sin(2.1 * s + 2 * o.phi) - 0.45 * Math.sin(2 * o.phi)) : quat(o.drall[0] * s * 0.8, o.drall[1] * s, o.drall[2] * s * 0.8));
   if (lebt) Q.slerp(quat(0.35 * Math.sin(3 * w + o.phi), 0.9 * Math.sin(1.1 * w + o.phi), 0.4 * Math.sin(2.3 * w + o.phi)), weich((tau - 0.1) / 0.8));
-  const dauer = 0.8, k = weich((t - (o.L - dauer)) / dauer), rest = o.L - t;
+  const h = o.h.map((v) => v * skala(o, t)) as V3, dauer = 0.8, k = weich((t - (o.L - dauer)) / dauer), rest = o.L - t;
   if (k > 0) { const liegen = lebt ? o.lage.clone().multiply(quat(-1.35, 0, 0)) : o.lage; Q.slerp(liegen, k);
-    c.lerp(v3(o.ziel[0], BODEN + stuetz(o.h, liegen) + 0.42 * rest + 0.3 * rest * rest, o.ziel[1]), k); }
+    c.lerp(v3(o.ziel[0], BODEN + stuetz(h, liegen) + 0.42 * rest + 0.3 * rest * rest, o.ziel[1]), k); }
   // podłoga i twarz olbrzyma (nic przez nie nie przelatuje); freiraum znika przy lądowaniu
   c.z = smax(c.z, lerp(-1, 0.66, weich((c.y - 0.7) / 0.35)), 0.04);
   const f = freiraum(o, c, t, 1 - weich((t - (o.L - 0.25)) / 0.25));
-  f.y = lerp(smax(f.y, BODEN + stuetz(o.h, Q), 0.008), f.y, weich((t - (o.L - 0.12)) / 0.12));
+  f.y = lerp(smax(f.y, BODEN + stuetz(h, Q), 0.008), f.y, weich((t - (o.L - 0.12)) / 0.12));
   return { c: f, Q, auf: -1 };
 };
 
@@ -209,7 +213,7 @@ const Puff: React.FC<{ p: THREE.Vector3 | V3; s: number; o: number; farbe: strin
 /** uderzenie: kłęby rozchodzą się kręgiem i rosną, pod nimi fala po podłodze */
 const Aufprall: React.FC<{ x: number; z: number; n: number; r: number; i: number }> = ({ x, z, n, r, i }) => { if (n < 0 || n > 0.9) return null; const k = 1 - (1 - n / 0.9) ** 3, o = weich(n / 0.05) * (1 - weich((n - 0.2) / 0.7));
   return <>{[...Array(7)].map((_, j) => { const a = (j / 7) * 6.28 + i, q = r * (0.6 + 1.7 * k) * (0.8 + 0.4 * zufall(i, j)); return <Puff key={j} p={[x + Math.cos(a) * q, BODEN + r * (0.3 + 0.9 * k * zufall(i, j + 9)), z + Math.sin(a) * q]} s={r * (1 + 1.7 * k)} o={0.85 * o} farbe="#e6d8c2" dreh={a + k} />; })}
-    <mesh position={[x, BODEN + 0.001, z]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[r * (0.8 + 3 * k), r * (1.05 + 3.1 * k), 40]} /><meshBasicMaterial color="#cfefff" transparent opacity={0.8 * (1 - weich(n / 0.55))} depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} /></mesh></>; };
+    <mesh position={[x, BODEN + 0.001, z]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[r * (0.8 + 3 * k), r * (1.05 + 3.1 * k), 40]} /><meshBasicMaterial color="#cfefff" transparent opacity={0.45 * (1 - weich(n / 0.55))} depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} /></mesh></>; };
 
 // ── odłamki: dachówki, cegły, szyby, iskry, okruchy (InstancedMesh) ───────────
 type Stueck = { tb: number; quelle: () => THREE.Vector3; art: number; v: V3; s: number; dreh: V3; leben: number };
@@ -239,13 +243,13 @@ const Truemmer: React.FC<{ t: number }> = ({ t }) => { const R = useRef<(THREE.I
 const Smugen: React.FC<{ t: number }> = ({ t }) => { const m = useRef<THREE.InstancedMesh>(null), stark = weich((t - 2.75) / 0.4) * (1 - weich((t - 4.3) / 0.3)), N = 70;
   useLayoutEffect(() => { const K = fallKamera(t), p = v3(...K.p), f = v3(...K.l).sub(p), D = f.length(); f.divideScalar(D); const r = f.clone().cross(v3(0, 1, 0)).normalize(), u = r.clone().cross(f), tv = Math.tan(K.fov * Math.PI / 360), Q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, u, f.clone().negate())), M = new THREE.Matrix4();
     for (let i = 0; i < N; i++) { const tief = D * (0.8 + 1.8 * zufall(i, 60)), x = (i % 2 ? 1 : -1) * (0.3 + 0.75 * zufall(i, 61)), y = ((zufall(i, 62) + t * (1.6 + zufall(i, 63))) % 1) * 3 - 1.5;
-      M.compose(p.clone().addScaledVector(f, tief).addScaledVector(r, x * tv * 0.5625 * tief).addScaledVector(u, y * tv * tief), Q, v3(tief * 0.0022, tief * tv * (0.12 + 0.22 * zufall(i, 64)) * stark, tief * 0.0022)); m.current!.setMatrixAt(i, M); }
+      M.compose(p.clone().addScaledVector(f, tief).addScaledVector(r, x * tv * 0.5625 * tief).addScaledVector(u, y * tv * tief), Q, v3(tief * 0.0009, tief * tv * (0.05 + 0.12 * zufall(i, 64)) * stark, tief * 0.0009)); m.current!.setMatrixAt(i, M); }
     m.current!.instanceMatrix.needsUpdate = true; });
-  return <instancedMesh ref={m} args={[undefined, undefined, N]} frustumCulled={false} visible={stark > 0.01}><sphereGeometry args={[1, 6, 8]} /><meshBasicMaterial color="#e8f6ff" transparent opacity={0.55 * stark} depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} /></instancedMesh>; };
+  return <instancedMesh ref={m} args={[undefined, undefined, N]} frustumCulled={false} visible={stark > 0.01}><sphereGeometry args={[1, 6, 8]} /><meshBasicMaterial color="#e8f6ff" transparent opacity={0.4 * stark} depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} /></instancedMesh>; };
 /** warstwa chmur, przez którą wszyscy przelatują */
 const Wolken: React.FC<{ t: number }> = ({ t }) => { const an = weich((t - 2.5) / 0.5) * (1 - weich((t - 4.25) / 0.4)); if (an <= 0) return null; const p = v3(...fallKamera(t).p);
-  return <>{[...Array(64)].map((_, i) => { const vorn = i % 9 === 0, q = v3((zufall(i, 70) - 0.5) * 0.85 + 0.01 * Math.sin(t + i), 0.82 + 0.34 * zufall(i, 71), vorn ? 1.04 + 0.1 * zufall(i, 72) : 0.62 + 0.3 * zufall(i, 72)), s = 0.09 + 0.12 * zufall(i, 73);
-    return <Puff key={i} p={q} s={vorn ? s * 0.7 : s} o={an * (vorn ? 0.45 : 0.8) * weich((q.distanceTo(p) - 0.05) / 0.12)} farbe={i % 3 ? "#f4f8ff" : "#cddcf4"} dreh={i} />; })}</>; };
+  return <>{[...Array(30)].map((_, i) => { const vorn = false, q = v3((zufall(i, 70) - 0.5) * 0.85 + 0.01 * Math.sin(t + i), 0.82 + 0.34 * zufall(i, 71), vorn ? 1.04 + 0.1 * zufall(i, 72) : 0.6 + 0.2 * zufall(i, 72)), s = 0.08 + 0.1 * zufall(i, 73);
+    return <Puff key={i} p={q} s={vorn ? s * 0.7 : s} o={an * (vorn ? 0.3 : 0.45) * weich((q.distanceTo(p) - 0.05) / 0.12)} farbe={i % 3 ? "#f4f8ff" : "#cddcf4"} dreh={i} />; })}</>; };
 
 // ── czapka pęka szwami i świeci na krawędzi daszka ────────────────────────────
 let RISSE: { kern: THREE.TubeGeometry; hof: THREE.TubeGeometry; los: number }[] | null = null;
@@ -302,7 +306,7 @@ const Ding14: React.FC<{ o: Ding; t: number }> = ({ o, t }) => { const z = stand
       pose={{ walk: strampelt, strecke: w * 2.4 * tempo + ph, armsUp: luft ? 0.55 + 0.4 * Math.sin(13 * tempo * w + ph) : lerp(angst * (0.45 + 0.4 * Math.sin(12 * t + ph)), 0.7 + 0.3 * Math.sin(9 * t + ph), jubelt), wave: luft ? 0.45 + 0.45 * Math.sin(9 * w * tempo + 2 * ph) : 0,
         seit: luft ? 0.5 * Math.sin(11 * w * tempo + 3 * ph) : 0, kopf: [-0.6 * angst * (1 - weich((t - 0.85) / 0.3)) + (luft ? 0.3 * Math.sin(5 * w + ph) : -0.4 * jubelt), luft ? 0.35 * Math.sin(3.7 * w + 2 * ph) : 0], zug: luft ? [0.3 * Math.sin(13 * w + ph), -0.3 * Math.sin(11 * w + ph), 0.1] : [0, 0, 0], mouth: n > 0.55 ? 2 : t > 0.3 ? 3 : 0 }} />; }
   const R = o.art === "haus" ? o.H * 0.42 : wesen(o.art) ? 0.008 : o.H * 0.3;
-  return <><group position={z.c} quaternion={z.Q}>{inhalt}</group><Aufprall x={o.ziel[0]} z={o.ziel[1]} n={n} r={R} i={o.i} /></>; };
+  return <><group position={z.c} quaternion={z.Q} scale={skala(o, t)}>{inhalt}</group><Aufprall x={o.ziel[0]} z={o.ziel[1]} n={n} r={R * SKAL[o.art]} i={o.i} /></>; };
 
 /** podmienia macierz czapki w Held14 na naszą (marker siedzi w aufKappe: marker → grupa denka → grupa czapki).
  *  Podmiana w updateMatrixWorld, czyli tuż przed rysowaniem: ustawiona w layoutEffect ginęła (stopy Bena w daszku, czapka bez przechyłu). */
@@ -325,7 +329,7 @@ export const Fall14: React.FC<{ t: number; mund?: { auf: number; breit: number }
     zug: [0.3 * flail * Math.sin(13 * u) + klopf * (-0.55 + 0.35 * k), -0.3 * flail * Math.sin(11 * u) + klopf * (-0.55 - 0.35 * k), 0.1 * flail], mouth: t < 0.25 ? 0 : b.auf > 1.1 ? 2 : b.auf > 0.3 ? 0 : 3 };
   const staunt = mund ?? { auf: 0.8 * weich((t - 2.7) / 0.6) * (1 - weich((t - 5.1) / 0.4)), breit: -0.45 };
   return <>
-    <Held14 pose={[[0, "ruhe"], [0.04, "kappe"]]} mimik={[[0, "neutral"], [0.4, "wach"], [2.6, { wach: 1, rund: 0.6, auf: 0.5 }], [5.0, "grins"]]} blick={blick} blinzel={[0.7, 5.4]} leben={0} t={t} mund={staunt} kappe={t < 1.05 ? true : "hand"} aufKappe={<KappeFest t={t} />} />
+    <Held14 pose={[[0, "ruhe"], [0.55, "kappe"]]} mimik={[[0, "neutral"], [0.4, "wach"], [2.6, { wach: 1, rund: 0.6, auf: 0.5 }], [5.0, "grins"]]} blick={blick} blinzel={[0.7, 5.4]} leben={0} t={t} mund={staunt} kappe={t < 1.05 ? true : "hand"} aufKappe={<KappeFest t={t} />} />
     <Risse t={t} />
     {dinge().map((o) => <Ding14 key={o.i} o={o} t={t} />)}
     <group position={b.c} rotation={b.r}><group position={[0, -BEN_H / 2, 0]}><R6 look={{ ...CAST.ben, face: t < 0.25 ? "grin" : b.auf > 0.9 ? "happy" : "shock" }} t={t} position={[0, 0, 0]} scale={BEN_S} pose={pose} /></group></group>

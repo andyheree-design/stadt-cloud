@@ -62,7 +62,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Leute14Probe" component={Leute14Probe} durationInFrames={240} fps={60} width={1080} height={1920} />
     <Composition id="Auftakt14Probe" component={Auftakt14Probe} durationInFrames={190} fps={60} width={1080} height={1920} />
     <Composition id="Mensch14Probe" component={Mensch14Probe} durationInFrames={MENSCH14.length} fps={60} width={1080} height={1920} />
-    <Composition id="Fall14Probe" component={Fall14Probe} durationInFrames={300} fps={60} width={1080} height={1920} />
+    <Composition id="Fall14Probe" component={Fall14Probe} durationInFrames={360} fps={60} width={1080} height={1920} />
     <Composition id="StadtE11" component={StadtE11} durationInFrames={STADT_E11_FRAMES} fps={60} width={1080} height={1920} />
     {Object.entries(FOLGEN).map(([ep, TL]) => <Composition key={ep} id={"Stadt" + ep[0].toUpperCase() + ep.slice(1)} component={Folge as any} defaultProps={{ TL }} durationInFrames={TL.frames} fps={60} width={1080} height={1920} />)}
     <Composition id="StadtE13" component={StadtE13} durationInFrames={STADT_E13_FRAMES} fps={60} width={1080} height={1920} />
