@@ -11,5 +11,7 @@ def suche(p):
         d=min(np.abs(a[k:]-a[:-k]).mean()/s for k in (48,60,80,120)); Z.append(d); i+=1
     return np.array(Z)
 if __name__=="__main__":
-    Z=suche(sys.argv[1]); F=[int(i) for i in np.where(Z<0.3)[0]]; o=np.sort(Z)
+    Z=suche(sys.argv[1])
+    if not len(Z): print("brak klatek: pliku nie ma albo jest uszkodzony"); sys.exit(1)
+    F=[int(i) for i in np.where(Z<0.3)[0]]; o=np.sort(Z)
     print("klatek",len(Z),"powielonych",len(F),F,"najniższe",[round(float(x),2) for x in o[:len(F)+4]]); sys.exit(3 if F else 0)
