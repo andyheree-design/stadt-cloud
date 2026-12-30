@@ -30,9 +30,9 @@ def augapfel2():
             f1 = noise.noise(Vector((math.cos(ph) * 17, math.sin(ph) * 17, d * 380))); f2 = noise.noise(Vector((math.cos(ph) * 34, math.sin(ph) * 34, d * 800))); g = noise.noise(Vector((p[0] * 800, p[2] * 800, 3)))
             if d < .0029: k = lin("#060504")
             elif d < .0072:
-                t = (d - .0029) / .0043; k = lin("#76522f") * (1 - min(1, t * 1.8)) + lin("#686250") * min(1, t * 2.1)
+                t = (d - .0029) / .0043; k = lin("#6b5c3c") * (1 - min(1, t * 1.8)) + lin("#56655f") * min(1, t * 2.1)
                 k = k * np.clip(1 + .95 * f1 + .5 * f2, .45, 1.75)
-                o_ = float(ss(np.array([d]), .0056, .0068)[0]); k = k * (1 - o_) + lin("#211f19") * o_
+                o_ = float(ss(np.array([d]), .0056, .0068)[0]); k = k * (1 - o_) + lin("#171d1e") * o_
                 if d < .0033: k = k * .45
             else:
                 k = lin("#e9e0d6") * (1 - .08 * max(0, g)); v = min(1, max(0, (d - .0085) / .006)); k = k * (1 - v * .6) + lin("#d9aea2") * v * .6
