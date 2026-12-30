@@ -774,13 +774,7 @@ def kappe14():
     kugel("stoff:#2a2c34", 2.0, (KU["cx"], KU["ry"] + .3, KU["cz"]), (1, .62, 1), n=28, k=14); rohr("stoff:#c4c7ce", [(KU["cx"] + 2.05 * sin(a), KU["ry"] + .15, KU["cz"] + 2.05 * cos(a)) for a in np.linspace(0, 2 * PI, 40)], .14, 6)
     for a in (-.55, .55):
         o = kup(1.2, a * 1.35, .25); rohr("stoff:#c4c7ce", [o + np.array([cos(v) * .8, sin(v) * .7, 0]) for v in np.linspace(0, 2 * PI, 24)], .2, 6)
-    # daszek: łuk wystający z kopuły w stronę kamery, po bokach opada
-    Wd = np.linspace(-1.45, 1.45, 73)
-    def da(u, w, dy=0): p = kup(0, w); return np.array([p[0] * (1 + .03 * u), 13.6 - 8.5 * abs(w / 1.45) ** 2.2 - 2.8 * u + dy, p[2] - .6 + 13.0 * u * max(0, cos(w * 1.05)) ** .6])
-    for dy, m in ((0, "koper"), (-1.1, "stoff:#7f8598")): gitter(m, [[da(u, w, dy) for w in Wd] for u in np.linspace(0, 1, 9)], wu=14, wv=4)
-    gitter("stoff:#15161c", [[da(1, w, dy) + np.array([0, 0, z]) for w in Wd] for dy, z in ((0, 0), (-.3, .5), (-.8, .5), (-1.1, 0))])
-    rohr("stoff:#d9d4c4", [da(1, w, .05) + np.array([0, 0, .2]) for w in Wd], .26, 8); rohr("stoff:#d9d4c4", [da(1, w, -1.12) + np.array([0, 0, .2]) for w in Wd], .2, 8)
-    for u, dy in ((.86, .2), (.72, .2), (.86, -1.28), (.66, -1.28), (.46, -1.28)): [rohr("stoff:#d9d4c4", [da(u, w, dy), da(u, w + .024, dy)], .13, 5) for w in np.arange(-1.38, 1.36, .042)]
+    # bez drugiego daszka: ulica stoi już na daszku, kopuła wyrasta prosto z podłoża (30.12)
     fertig("kuppel")
     # domy: osobne węzły, obrót w środku podstawy, lekko pochylone na zewnątrz
     def laden_(w, st, wand, sch, **kw):
