@@ -1,20 +1,20 @@
 # czapka (wykonywane wewnątrz monte14.py): korona z płaskim denkiem, daszek, szwy, emblemat „M”; układ rzeźby po karykaturze
-BT = BVHTree.FromPolygons([Vector(p) for p in B], [list(p.vertices) for p in me.polygons]); NK = 192; SY = .012; ztop = float(B[:, 2].max()); zf = lambda y: .3100 - .016 * float(ss(np.array([y]), -.07, .07)[0])
+BT = BVHTree.FromPolygons([Vector(p) for p in B], [list(p.vertices) for p in me.polygons]); NK = 192; SY = .012; ztop = float(B[:, 2].max()); zf = lambda y: .3215 - .028 * float(ss(np.array([y]), -.07, .07)[0])
 ring = []
 for i in range(NK):
-    a = 2 * PI * i / NK; d = Vector((math.sin(a), -math.cos(a), 0)); y0 = -.09 * math.cos(a) + SY; h = [BT.ray_cast(Vector((0, SY, zf(y0) + dz)) + d * .4, -d)[0] for dz in (0, .008, .016)]; r = max((q - Vector((0, SY, q.z))).length for q in h if q is not None); ring.append(r * 1.006 + .0026)
+    a = 2 * PI * i / NK; d = Vector((math.sin(a), -math.cos(a), 0)); y0 = -.09 * math.cos(a) + SY; h = [BT.ray_cast(Vector((0, SY, zf(y0) + dz)) + d * .4, -d)[0] for dz in (0, .008, .016)]; r = max((q - Vector((0, SY, q.z))).length for q in h if q is not None); ring.append(r * 1.035 + .0052)
 ring = np.array(ring)
 for _ in range(6): ring = (np.roll(ring, 1) + 2 * ring + np.roll(ring, -1)) / 4
-HK = ztop + .019; PK, FK, KK = [], [], []; nz = 22; PR = [(0, 1.0), (.012, 1.012)] + [(t, (1 - t ** 2.25) ** (1 / 2.25) * (1.010 - .05 * t)) for t in 1 - np.linspace(.94, 0, nz) ** 1.6]
+HK = ztop + .046; PK, FK, KK = [], [], []; nz = 22; PR = [(0, 1.0), (.012, 1.012)] + [(t, (1 - t ** 2.9) ** (1 / 2.9) * (1.022 - .03 * t)) for t in 1 - np.linspace(.94, 0, nz) ** 1.6]
 for t, q in PR:
     for i in range(NK):
-        a = 2 * PI * i / NK; r = ring[i] * q; x, y = r * math.sin(a), SY - r * math.cos(a); zb = zf(-.09 * math.cos(a) + SY); naht = min(abs(((a / PI * 3 + .0) % 1) - k) for k in (0, 1)); PK.append((x, y, zb + (HK - zb) * t)); KK.append(lin("#1d1e24") * (.45 if naht < .02 else 2.6 if .03 < naht < .05 else 1.0) * (.75 if t < .02 else 1))
+        a = 2 * PI * i / NK; r = ring[i] * q * (1 + .075 * max(0, math.cos(a)) ** 2 * math.sin(PI * min(t, .9))); x, y = r * math.sin(a), SY - r * math.cos(a); zb = zf(-.09 * math.cos(a) + SY); naht = min(abs(((a / PI * 3 + .0) % 1) - k) for k in (0, 1)); PK.append((x, y, zb + (HK - zb) * t)); KK.append(lin("#1d1e24") * (.45 if naht < .02 else 2.6 if .03 < naht < .05 else 1.0) * (.75 if t < .02 else 1))
 for k in range(len(PR) - 1): FK += [[k * NK + i, k * NK + (i + 1) % NK, (k + 1) * NK + (i + 1) % NK, (k + 1) * NK + i] for i in range(NK)]
-NB, MB, LB = 41, 27, .074; b0 = len(PK)  # daszek: góra i spód
+NB, MB, LB = 41, 27, .060; b0 = len(PK)  # daszek: góra i spód
 for seite in (0, 1):
     for i in range(NB):
-        u = -1 + 2 * i / (NB - 1); a = u * .82; r = np.interp(a % (2 * PI), np.arange(NK + 1) * 2 * PI / NK, np.append(ring, ring[0])) * (.985); x0, y0 = r * math.sin(a), SY - r * math.cos(a); zb = zf(y0) + .004; lae = LB * (1 - abs(u) ** 2.6) ** .55
-        for j in range(MB): s_ = j / (MB - 1); x = x0 * (1 + .05 * s_ * (1 - u * u)); y = y0 - lae * s_; PK.append((x, y, zb - .010 * s_ ** 1.5 - .044 * u * u * (.16 + .84 * s_) - seite * .0034 * (1 if j else 0) + .0028 * math.sin(PI * s_) * (1 - u * u))); KK.append(lin("#2c2e38" if not seite else "#1d1e25") * (2.6 if j % 4 == 3 and not seite else 1))
+        u = -1 + 2 * i / (NB - 1); a = u * .98; r = np.interp(a % (2 * PI), np.arange(NK + 1) * 2 * PI / NK, np.append(ring, ring[0])) * (.985); x0, y0 = r * math.sin(a), SY - r * math.cos(a); zb = zf(y0) + .004; lae = LB * (1 - abs(u) ** 2.6) ** .55
+        for j in range(MB): s_ = j / (MB - 1); x = x0 * (1 + .05 * s_ * (1 - u * u)); y = y0 - lae * s_; PK.append((x, y, zb - .006 * s_ ** 1.5 - .034 * u * u * (.16 + .84 * s_) - seite * .0034 * (1 if j else 0) + .0028 * math.sin(PI * s_) * (1 - u * u))); KK.append(lin("#2c2e38" if not seite else "#1d1e25") * (2.6 if j % 4 == 3 and not seite else 1))
 for se in (0, 1): FK += [[b0 + se * NB * MB + i * MB + j, b0 + se * NB * MB + (i + 1) * MB + j, b0 + se * NB * MB + (i + 1) * MB + j + 1, b0 + se * NB * MB + i * MB + j + 1] for i in range(NB - 1) for j in range(MB - 1)]
 FK += [[b0 + i * MB + MB - 1, b0 + (i + 1) * MB + MB - 1, b0 + NB * MB + (i + 1) * MB + MB - 1, b0 + NB * MB + i * MB + MB - 1] for i in range(NB - 1)]
 netz("kappe", np.array(PK), FK, np.array(KK)); FRONT = min(p[1] for p in PK[:NK * 6]); print("KAPPE", "denko z", round(HK, 4), "promień", ring.min().round(4), ring.max().round(4), "przód", round(FRONT, 4))
