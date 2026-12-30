@@ -18,7 +18,6 @@ import { Umgebung } from "./Pbr11";
 import { FX14, Held14, heldInfo, ladeHeld, Licht14 } from "./Held14";
 import { ladeGlb, ladeOrt, Ort14 } from "./Ort14";
 import { Autos, Heli, Himmel, ladeAuftakt14, Licht, Unten, Voegel, Wolken as StadtWolken } from "./Auftakt14";
-import { ladeBenNeu } from "./BenNeu14";
 import * as B from "./finaleBahn";
 import "./StadtE08"; // B-49
 
@@ -39,7 +38,7 @@ const ladeDach = async () => { const L = new GLTFLoader(); L.setMeshoptDecoder(M
       for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { const x = X0 + i * R0, z = Z0 + k * R0, u = ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z)) / det, w = ((c.z - a.z) * (x - c.x) + (a.x - c.x) * (z - c.z)) / det;
         if (u >= -0.001 && w >= -0.001 && u + w <= 1.001) G[i * NZ + k] = Math.max(G[i * NZ + k], u * a.y + w * b.y + (1 - u - w) * c.y); } } });
   if (!netze) throw new Error("Fall14: brak siatki czapki"); HOCH = G; };
-export const ladeFall14 = () => Promise.all([ladeDach(), ladeBenNeu(), ladeMenschen(), ladeTiere(), ladeGlb(STADT).then((g) => { VORRAT = g; })]);
+export const ladeFall14 = () => Promise.all([ladeDach(), ladeMenschen(), ladeTiere(), ladeGlb(STADT).then((g) => { VORRAT = g; })]);
 
 const klemm = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x: number) => { const k = klemm(x); return k * k * (3 - 2 * k); }, lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), quat = (x = 0, y = 0, z = 0) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, "YXZ"));

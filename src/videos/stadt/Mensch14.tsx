@@ -1,5 +1,5 @@
 // Mieszkańcy miasta (E14). Modele: tools/blender/leute14.py → public/stadt/w14/mensch_<wer>[_klein].glb (przód +z, stopy y=0, metry).
-// Użycie: najpierw `await ladeMenschen()` (z delayRender), potem <Mensch14 wer t strecke lauf … />. Czysta funkcja propsów.
+// Użycie: najpierw `await ladeWeich()` (z delayRender), potem <MenschWeich14 wer t strecke lauf … />. Czysta funkcja propsów.
 // strecke = przebyte pełne cykle chodu (= droga / (SCHRITT * s)), lauf 0..1 = siła ruchu (0 stoi), geste domyślnie "keine" (frau: "tragen" — paczki).
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
@@ -13,11 +13,13 @@ import { FX14, Licht14 } from "./Held14";
 import "./e08Shots";
 import "./StadtE08"; // B-49: podmiana NaN/Inf w opaque_fragment
 
+import { CAST, R6, R6Look } from "./R6";
+import { ladeModelle } from "./Modell12";
 export const MENSCHEN = ["baecker", "oma", "junge", "frau", "post"] as const;
 export const SCHRITT = 0.52; // metry na pełny cykl przy s = 1
 type V3 = [number, number, number]; type Geste = "winken" | "jubel" | "tragen" | "panik" | "keine";
 const MODELE: Record<string, THREE.Group> = {}; let LADE: Promise<void> | undefined;
-export const ladeMenschen = () => (LADE ??= Promise.all(MENSCHEN.flatMap((w) => [w, `${w}_klein`]).map(async (name) => {
+const ladeWeich = () => (LADE ??= Promise.all(MENSCHEN.flatMap((w) => [w, `${w}_klein`]).map(async (name) => {
   const g = (await new GLTFLoader().loadAsync(staticFile(`stadt/w14/mensch_${name}.glb`))).scene;
   g.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh) { o.castShadow = true; o.receiveShadow = true; const mt = me.material as THREE.MeshStandardMaterial; if (mt.name === "oko") mt.envMapIntensity = 5; if (mt.name === "metal") mt.envMapIntensity = 4; } }); MODELE[name] = g;
 })).then(() => undefined));
@@ -26,11 +28,19 @@ const TAU = Math.PI * 2, clamp = (v: number) => Math.max(0, Math.min(1, v)), eas
 const mix = (a: number, b: number, u: number) => a + (b - a) * u, frac = (v: number) => ((v % 1) + 1) % 1;
 const KNOTEN = ["koerper", "kopf", "arm_l", "arm_r", "unterarm_l", "unterarm_r", "bein_l", "bein_r", "schienbein_l", "schienbein_r", "fuss_l", "fuss_r", "paczki"];
 
-export const Mensch14: React.FC<{ wer: string; t: number; strecke: number; lauf: number; p?: V3; yaw?: number; s?: number; geste?: Geste; klein?: boolean }> =
+/** B-114: mieszkańcy są klockowi jak w Roblox (R6/R7, model z Blendera); strecke = cykle kroku, lauf = 0..1. Miękka wersja niżej tylko w próbie. */
+const LOOKS: Record<string, R6Look> = { baecker: { ...CAST.murat, print: "BÄCKER", hd: true }, oma: { ...CAST.oma, hd: true }, junge: { ...CAST.kevin, hd: true }, frau: { ...CAST.lehrerin, hd: true }, post: { ...CAST.post, hd: true } };
+export const ladeMenschen = () => ladeModelle();
+export const Mensch14: React.FC<{ wer: string; t: number; strecke: number; lauf: number; p?: V3; yaw?: number; s?: number; geste?: Geste; klein?: boolean }> = ({ wer, t, strecke, lauf, p = [0, 0, 0], yaw = 0, s = 1, geste }) => {
+  const i = Math.max(0, MENSCHEN.indexOf(wer as (typeof MENSCHEN)[number])), c = t + i * 0.37, a = Math.max(0, Math.min(1, lauf)), los = geste === "panik", jub = geste === "jubel", q = (((c / 0.72) % 1) + 1) % 1, h = jub ? Math.max(0, Math.sin(Math.PI * Math.min(1, q / 0.62))) * 0.2 : 0;
+  return <R6 look={{ ...LOOKS[wer], face: los ? "shock" : jub || geste === "winken" ? "happy" : "smile" }} t={c} position={[p[0], p[1] + h * s, p[2]]} rotY={yaw} scale={s}
+    pose={{ walk: a, strecke, armsUp: los ? 0.85 + 0.12 * Math.sin(17 * c) : jub ? 0.7 + 0.25 * Math.sin(8.7 * c) : geste === "tragen" ? 0.12 : 0, wave: geste === "winken" ? 1 : 0, lean: 0.1 * a, zug: [0.12 * Math.sin(4 * c), -0.12 * Math.sin(4 * c), 0.05 * Math.cos(3 * c)], kopf: [los ? -0.15 : 0.04 * Math.sin(3 * c), 0.28 * Math.sin((los ? 5 : 1.4) * c)], blink: (c + i) % 2.7 < 0.09, talk: los ? 1 : 0, mouth: los ? 4 : undefined }} />;
+};
+const MenschWeich14: React.FC<{ wer: string; t: number; strecke: number; lauf: number; p?: V3; yaw?: number; s?: number; geste?: Geste; klein?: boolean }> =
 ({ wer, t, strecke, lauf, p = [0, 0, 0], yaw = 0, s = 1, geste, klein = false }) => {
   const name = klein ? `${wer}_klein` : wer;
   const m = useMemo(() => {
-    const src = MODELE[name]; if (!src) throw new Error(`Mensch14 ${name}: najpierw ladeMenschen()`);
+    const src = MODELE[name]; if (!src) throw new Error(`Mensch14 ${name}: najpierw ladeWeich()`);
     const g = src.clone(true), n: Record<string, { o: THREE.Object3D; p: THREE.Vector3 }> = {};
     for (const k of KNOTEN) { const o = g.getObjectByName(k); if (o) n[k] = { o, p: o.position.clone() }; }
     return { g, n };
@@ -112,12 +122,12 @@ export const MENSCH14: K[] = [
 const Kam: React.FC<{ p: V3; l: V3; fov: number }> = ({ p, l, fov }) => { const c = useThree((s) => s.camera) as THREE.PerspectiveCamera; c.fov = fov; c.aspect = 1080 / 1920; c.near = 0.05; c.far = 60; c.position.set(...p); c.lookAt(...l); c.updateProjectionMatrix(); c.updateMatrixWorld(); return null; };
 export const Mensch14Probe: React.FC = () => {
   const f = useCurrentFrame(), [da, setDa] = useState(false), [h] = useState(() => delayRender("Menschen", { timeoutInMilliseconds: 110000 }));
-  useEffect(() => { ladeMenschen().then(() => { setDa(true); requestAnimationFrame(() => continueRender(h)); }); }, [h]);
+  useEffect(() => { ladeWeich().then(() => { setDa(true); requestAnimationFrame(() => continueRender(h)); }); }, [h]);
   const k = MENSCH14[Math.min(f, MENSCH14.length - 1)], bg = "#bcd6e6", blisko = k.z.length === 1;
   return <AbsoluteFill style={{ background: bg }}>{da && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false }} camera={{ fov: 30, near: 0.05, far: 60 }}>
     <color attach="background" args={[bg]} /><Kam p={k.p} l={k.l} fov={k.fov} /><Umgebung k={0.12} /><Licht14 c={[0, blisko ? 0.9 : 2.2, 0]} R={blisko ? 1.4 : 3} />
     {k.z.map((z, i) => <React.Fragment key={z.wer + i + f}>
-      <Mensch14 wer={z.wer} t={z.t ?? 0.2} strecke={z.u ?? 0} lauf={z.lauf ?? 0} geste={z.geste} klein={z.klein} yaw={z.yaw ?? 0} p={[z.x, z.y, 0]} />
+      <MenschWeich14 wer={z.wer} t={z.t ?? 0.2} strecke={z.u ?? 0} lauf={z.lauf ?? 0} geste={z.geste} klein={z.klein} yaw={z.yaw ?? 0} p={[z.x, z.y, 0]} />
       <mesh position={[z.x, z.y - 0.012, 0]} receiveShadow><cylinderGeometry args={[0.45, 0.45, 0.02, 40]} /><meshStandardMaterial color="#b9ad9c" roughness={0.9} /></mesh>
     </React.Fragment>)}
     <Fx focus={null} {...FX14} /></ThreeCanvas>}</AbsoluteFill>;

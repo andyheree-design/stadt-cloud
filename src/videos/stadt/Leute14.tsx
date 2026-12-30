@@ -13,13 +13,12 @@ import { FX14, Held14, ladeHeld, Licht14 } from "./Held14";
 import { Himmel14, ladeGlb, ladeOrt, Glb14, Ort14, Sonne14 } from "./Ort14";
 import { KappenStadt } from "./StadtE14";
 import { ladeMenschen, Mensch14, MENSCHEN, SCHRITT } from "./Mensch14";
-import { ladeBenNeu } from "./BenNeu14";
 import HM from "./leute14_hoehe.json";
 
 type V3 = [number, number, number]; type XZ = [number, number];
 const klemm = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const AUTO = "stadt/m12/auto.glb";
-export const ladeLeute14 = () => Promise.all([ladeModelle(), ladeGlb(AUTO), ladeMenschen(), ladeBenNeu()]);
+export const ladeLeute14 = () => Promise.all([ladeModelle(), ladeGlb(AUTO), ladeMenschen()]);
 
 /** wysokość powierzchni czapki (układ aufKappe): siatka zmierzona promieniem na prawdziwym modelu monte_kopf.glb */
 const H = HM.H as (number | null)[][];
@@ -38,8 +37,10 @@ const tau = Math.PI * 2;
 const oval = (cx: number, cz: number, rx: number, rz: number, w: number, phi: number) => (t: number): XZ => { const a = phi + w * t + 0.3 * Math.sin(0.9 * t + phi * 3); return [cx + rx * Math.sin(a), cz + rz * Math.cos(a)]; };
 const steht = (x: number, z: number) => (): XZ => [x, z];
 
+/** daszek V3 jest 10 cm krótszy niż w V2: miejsca z przodu ściągnięte do nowej krawędzi */
+const vorn = (at: (t: number) => XZ) => (t: number): XZ => { const [x, z] = at(t), k = klemm((z - .42) / .06); return z > .42 ? [x * (1 - .15 * k), .42 + (z - .42) * .44] : [x, z]; };
 /** kolejność = bliskość kamery: pierwsze cztery dostają modele hd */
-export const KAPPE_LEUTE: Mensch[] = [
+export const KAPPE_LEUTE: Mensch[] = ([
   { art: "gucken", at: steht(.136, .614), s: .0205, wer: 4, phi: .3, dreh: .1 },
   { art: "wink", at: steht(-.118, .612), s: .0205, wer: 0, phi: 1.7, dreh: -.15 },
   { art: "paket", at: oval(.116, .581, .025, .012, 1.25, .4), s: .0205, wer: 6, phi: 2.2 },
@@ -51,8 +52,8 @@ export const KAPPE_LEUTE: Mensch[] = [
   { art: "lauf", at: oval(-.048, .185, .055, .016, -1.35, 4), s: .0200, wer: 9, phi: 5.2 },
   { art: "paket", at: oval(.01, .325, .095, .022, .72, 2.5), s: .0205, wer: 10, phi: 3.3 },
   { art: "wink", at: steht(.135, .178), s: .0195, wer: 8, phi: 4.6, dreh: .45 },
-  ...([[.152, .34, .5, 0], [.152, .29, 2.9, 11], [.109, -.62, 4.4, 2], [.109, -.52, 1.4, 5]] as const).map(([r, w, phi, wer], i): Mensch => ({ art: "lauf", at: oval(0, -.02, r, r, w, phi), s: .0195, wer, phi: i * 1.3 })),
-];
+  ...([[.128, .34, .5, 0], [.128, .29, 2.9, 11], [.109, -.62, 4.4, 2], [.109, -.52, 1.4, 5]] as const).map(([r, w, phi, wer], i): Mensch => ({ art: "lauf", at: oval(0, -.02, r, r, w, phi), s: .0195, wer, phi: i * 1.3 })),
+] as Mensch[]).map((m) => ({ ...m, at: vorn(m.at) }));
 
 const KLEIDER = ["#f06aa7", "#7cc3f5", "#f5a623", "#3cba54", "#8b5cf6", "#ff5a3d", "#ffd21f", "#23c4b0", "#e63946", "#f4f4f4", "#2f6fe0", "#b88ad6"];
 const BASIS = ["extra1", "extra2", "extra3", "kevin", "lena", "tourist", "post", "oma", "murat", "ich", "lehrerin", "mayor"];

@@ -27,7 +27,7 @@ const GLB = new Map<string, THREE.Group>();
 export const ladeAuftakt14 = () => Promise.all([ladeHeld(), ladeLeute14(), ...[...new Set([...HAEUSER, ...UNTEN])].map(async (u) => GLB.set(u, await ladeGlb(u)))]);
 
 // ---------- Ben ----------
-const Z0 = 0.4, ZE = 0.583, TB = 0.62, TE = 1.4, V0 = (ZE - Z0) / (TB + (TE - TB) / 2);
+const Z0 = 0.375, ZE = 0.535, TB = 0.62, TE = 1.4, V0 = (ZE - Z0) / (TB + (TE - TB) / 2);
 /** droga Bena po daszku (układ figurki): pełny bieg do TB, potem równe hamowanie do krawędzi */
 const benZ = (t: number) => (t < TB ? Z0 + V0 * t : t < TE ? Z0 + V0 * TB + V0 * ((t - TB) - (t - TB) ** 2 / (2 * (TE - TB))) : ZE);
 const benX = (t: number) => -0.008 * (1 - weich(t / 1.2));
@@ -42,8 +42,8 @@ const KEYS = (): K[] => [
   { t: 0, l: benMitte(0, 0.012), d: 0.118, a: 0.3, e: 0.09, fov: 42 },
   { t: 0.22, l: benMitte(0.22, 0.01), d: 0.128, a: 0.25, e: 0.17, fov: 43 },
   { t: 0.5, l: benMitte(0.5, 0.006), d: 0.165, a: 0.17, e: 0.15, fov: 44 },
-  { t: 0.86, l: [0, 1.56, 0.51], d: 0.5, a: 0.08, e: -0.03, fov: 46 },
-  { t: 1.2, l: [0, 1.51, 0.46], d: 0.72, a: 0.02, e: -0.12, fov: 46 },
+  { t: 0.86, l: [0, 1.555, 0.47], d: 0.5, a: 0.08, e: -0.03, fov: 46 },
+  { t: 1.2, l: [0, 1.48, 0.42], d: 0.72, a: 0.02, e: -0.12, fov: 46 },
   { t: 1.8, l: [0, 1.22, 0.14], d: 1.6, a: -0.03, e: -0.33, fov: 52 },
   { t: 2.55, l: [0, 0.95, 0], d: 2.38, a: -0.07, e: -0.27, fov: 52 },
   { t: AUFTAKT_DAUER, l: [0, 0.95, 0], d: 2.45, a: -0.11, e: -0.265, fov: 52 },
@@ -63,12 +63,12 @@ export const auftaktKamera14 = (t: number): { p: V3; l: V3; fov: number; near: n
 };
 
 // ---------- czapka ----------
-const auf = (x: number, z: number): V3 => [x, hoeheKappe(x, z) - 0.0012, z];
+export const auf = (x: number, z: number): V3 => { for (let k = 0; k < 24; k++) { const f = 1 - 0.02 * k, X = x * f, Z = -0.02 + (z + 0.02) * f; try { return [X, hoeheKappe(X, Z) - 0.0012, Z]; } catch { /* dalej do środka */ } } throw new Error(`Auftakt14: brak gruntu przy ${x}, ${z}`); };
 const GASSE: [number, number, number][] = [[-0.064, 0.25, 1], [0.066, 0.262, 3], [-0.07, 0.318, 4], [0.07, 0.33, 0], [-0.096, 0.392, 2], [0.098, 0.398, 5], [-0.102, 0.446, 0], [0.104, 0.452, 1]];
 const JUBEL: [number, number, string][] = [[-0.036, 0.405, "lena"], [0.042, 0.37, "kevin"], [-0.05, 0.338, "oma"], [0.034, 0.285, "murat"], [0.052, 0.47, "extra2"]];
 const Haus: React.FC<{ url: string; p: V3; r: number; s: number }> = ({ url, p, r, s }) => { const g = useMemo(() => GLB.get(url)!.clone(true), [url]); return <group position={p} rotation={[0, r, 0]} scale={s}><primitive object={g} /></group>; };
 /** układ jak KappenStadt ze StadtE14, ale tylny łuk ma mniejszy promień: przy R = 0,215 trzy domki wypadają poza zmierzoną czapkę i hoeheKappe rzuca błąd */
-const Dach: React.FC = () => { const n = HAEUSER.length;
+export const Dach: React.FC = () => { const n = HAEUSER.length;
   return <>{(heldInfo().schirm as V3[]).filter((q) => Math.abs(q[0]) > 0.05).map((q, i) => <Haus key={"s" + i} url={HAEUSER[i % n]} p={auf(q[0] * 0.92, q[2] - 0.035)} r={q[0] * 1.6} s={0.0092 + 0.0012 * (i % 3)} />)}
     {[...Array(11)].map((_, i) => { const a = 0.95 + (i / 10) * (2 * Math.PI - 1.9), R = i >= 3 && i <= 7 ? 0.188 : 0.215; return <Haus key={"k" + i} url={HAEUSER[(i * 3 + 1) % n]} p={auf(R * Math.sin(a), -0.02 + R * Math.cos(a))} r={a} s={0.0125 + 0.0015 * ((i * 7) % 3)} />; })}
     {[...Array(5)].map((_, i) => { const a = (i / 5) * Math.PI * 2 + 0.3, R = 0.09; return <Haus key={"o" + i} url={HAEUSER[(i * 2) % n]} p={auf(R * Math.sin(a), -0.02 + R * Math.cos(a))} r={a} s={0.0125 + 0.002 * (i % 2)} />; })}</>; };
@@ -78,13 +78,13 @@ const Kappe: React.FC<{ t: number }> = ({ t }) => {
   const boe = t > 1.08 ? Math.exp(-3.2 * (t - 1.08)) * weich((t - 1.08) / 0.09) : 0, schau = weich((t - 1.45) / 0.45);
   return <>
     <Dach />
-    {GASSE.map(([gx, gz, n], i) => <Haus key={i} url={HAEUSER[n]} p={auf(gx, gz)} r={-Math.sign(gx) * 1.35} s={0.0086} />)}
+    {GASSE.map(([gx, gz, n], i) => <Haus key={i} url={HAEUSER[n]} p={auf(gx, gz * 0.93)} r={-Math.sign(gx) * 1.35} s={0.0086} />)}
     <LeuteKappe t={t + 0.6} />
-    {JUBEL.map(([jx, jz], i) => <Mensch14 key={i} wer={["oma", "baecker", "junge", "post", "junge"][i]} t={t + i} strecke={0} lauf={0} p={auf(jx, jz)} s={0.0205} yaw={-Math.sign(jx) * 0.5} geste={i % 2 ? "jubel" : "winken"} />)}
+    {JUBEL.map(([jx, jz], i) => <Mensch14 key={i} wer={["oma", "baecker", "junge", "post", "junge"][i]} t={t + i} strecke={0} lauf={0} p={auf(jx, jz * 0.93)} s={0.0205} yaw={-Math.sign(jx) * 0.5} geste={i % 2 ? "jubel" : "winken"} />)}
     <R6 look={{ ...CAST.ben, face: t < 0.7 ? "grin" : "happy" }} t={t} position={[x, hoeheKappe(x, z) - 0.001, z]} scale={BEN_S} rotY={0.05}
       pose={{ walk: Math.sqrt(tempo), strecke: (z - Z0) / BEN_S / 2.05 + 0.18, lean: 0.14 * tempo - 0.22 * boe + 0.2 * schau, armsUp: 0.85 * boe, kopf: [-0.05 + 0.42 * schau, 0.12 * Math.sin(6 * t) * tempo] }} />
     {t > 1.08 && t < 2 && [...Array(14)].map((_, i) => { const q = t - 1.08 - zz(i) * 0.06, qx = -0.11 + 0.22 * zz(i + 20); if (q <= 0) return null;
-      return <Puff key={i} p={[qx * (1 + q * 0.6), hoeheKappe(klemm(qx, -0.11, 0.11), 0.575) + 0.012 + q * (0.07 + 0.08 * zz(i + 7)), 0.585 - q * (0.14 + 0.1 * zz(i + 3))]} s={0.02 + 0.07 * q} o={0.75 * Math.max(0, 1 - q / 0.8) * klemm(q * 12)} c="#ffffff" />; })}
+      return <Puff key={i} p={[qx * (1 + q * 0.6), hoeheKappe(klemm(qx, -0.11, 0.11), 0.53) + 0.012 + q * (0.07 + 0.08 * zz(i + 7)), 0.54 - q * (0.14 + 0.1 * zz(i + 3))]} s={0.02 + 0.07 * q} o={0.75 * Math.max(0, 1 - q / 0.8) * klemm(q * 12)} c="#ffffff" />; })}
   </>;
 };
 
