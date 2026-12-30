@@ -39,7 +39,7 @@ for x, z, r in ((.050, .2505, .65), (.0217, .2326, .45)): lage(lambda d: d.ellip
 for i, z in enumerate((.034, .043, .052)): lage(lambda d: linie(d, [(x, ez + z + .0016 * math.cos(x * 60 + i)) for x in np.linspace(-.036 + .004 * i, .036 - .003 * i, 30)], .6), "#b08464", .36, 4)
 # brwi: miękki podkład pod włoskami (włoski robi monte_haar.py)
 BRAUE = lambda e, t: (e * (ex - .0185 + .042 * t), ez + .0128 + .0011 * math.sin(PI * min(1, t * 1.15)) - .0022 * max(0, t - .72) / .28)
-for e in (-1, 1): lage(lambda d: linie(d, [BRAUE(e, t) for t in np.linspace(.04, .93, 24)], 3.0), "#a5825f", .42, 9)
+for e in (-1, 1): lage(lambda d: linie(d, [BRAUE(e, t) for t in np.linspace(.04, .93, 24)], 3.0), "#a98866", .28, 9)
 # tusz: wyblakły, pod skórą (ziarno)
 korn = .80 + .20 * np.clip(rausch(5, .9) + .5, 0, 1)
 def tusz(zeichne, farbe, k, weich=1.1):
@@ -57,11 +57,11 @@ def netzwerk(d):   # prawa skroń: cienka pajęczyna z drobnymi liśćmi (własn
         w = 2 * PI * k / 9 + r_.uniform(-.2, .2); L_ = r_.uniform(.012, .021); q = [(c[0] + math.cos(w) * L_ * t * .8 + .0012 * math.sin(t * 7 + k), c[1] + math.sin(w) * L_ * t) for t in np.linspace(0, 1, 14)]; linie(d, q, .42); ringe.append(q)
     for j in (4, 8, 12):
         for k in range(9): a, b = ringe[k][j], ringe[(k + 1) % 9][j]; linie(d, kurve(a, ((a[0] + b[0]) / 2 * .8 + c[0] * .2, (a[1] + b[1]) / 2 * .8 + c[1] * .2), b, 8), .3)
-    for _ in range(46): x, z = c[0] + r_.normal(0, .006), c[1] + r_.normal(0, .009); w = r_.uniform(0, 6.28); linie(d, [(x, z), (x + .0022 * math.cos(w), z + .0022 * math.sin(w))], r_.uniform(.4, .9))
-tusz(netzwerk, "#8b96a0", .30, 9); tusz(netzwerk, "#5d7280", .66, .9)
+    for _ in range(14): x, z = c[0] + r_.normal(0, .006), c[1] + r_.normal(0, .009); w = r_.uniform(0, 6.28); linie(d, [(x, z), (x + .0022 * math.cos(w), z + .0022 * math.sin(w))], r_.uniform(.4, .9))
+tusz(netzwerk, "#8b96a0", .34, 11); tusz(netzwerk, "#64808f", .55, 1.0)
 # szyja: ornament na środku i pod brodą, wieniec z liści na obojczyki, cyfry rzymskie (własny rysunek)
 FT = next(p for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", "C:/Windows/Fonts/georgia.ttf") if os.path.exists(p)); sz = lambda th, z: ((.5 + th / (2 * PI)) * TW, (1 - (z - Z0) / (Z1 - Z0)) * TH)
-KZ = mz - .036; NP = lambda a, b: sz(a / 55., KZ - b * .001)   # a, b w milimetrach: w bok od środka, w dół od brody
+KZ = mz - .036; NP = lambda a, b: sz(a / 52., KZ - b * .001)   # a, b w milimetrach: w bok od środka, w dół od brody
 def bez(p0, p1, p2, p3, n=30): return [tuple((1 - t) ** 3 * p0[i] + 3 * (1 - t) ** 2 * t * p1[i] + 3 * (1 - t) * t * t * p2[i] + t ** 3 * p3[i] for i in (0, 1)) for t in (k / n for k in range(n + 1))]
 def schwung(d, pts, w0, w1, f=255):   # pociągnięcie o zmiennej grubości (mm), lustrzanie po obu stronach
     for e in (-1, 1):
@@ -106,10 +106,12 @@ def schrift(text, a, b, hoch, winkel, kursiv=False):
     return z
 tusz(rauch, "#8c8a88", .50, 16); tusz(rauch, "#6f7274", .26, 5)
 tusz(rauchlinien, "#566064", .62, 1.6)
-tusz(herz, "#7d7a79", .50, 14); tusz(herz, "#333b3f", .84, 1.2)
+def breit(d):   # szerszy, gotycki układ liter wokół środka (własny rysunek)
+    herz(d); schwung(d, ((6, 17), (18, 14), (16, 34), (30, 30)), 3.4, .9); schwung(d, ((30, 14), (35, 22), (33, 32), (41, 36)), 3.2, .4); schwung(d, ((8, 35), (20, 40), (30, 34), (44, 42)), 2.8, .3); schwung(d, ((14, 8), (15, 18), (14, 26), (16, 38)), 2.6, 1.2)
+tusz(breit, "#85807d", .42, 16); tusz(breit, "#434c51", .68, 1.8)
 m_ = Image.new("L", (TW, TH), 0); lichter(ImageDraw.Draw(m_)); a_ = np.asarray(m_.filter(ImageFilter.GaussianBlur(2)), np.float32)[..., None] / 255 * .55; bild_ = bild_ * (1 - a_) + np.array((.86, .84, .82), np.float32) * a_
-tusz(lorbeer, "#727577", .45, 9); tusz(lorbeer, "#353e43", .80, 1.0); tusz(lambda d: lorbeer(d, True), "#c9c2bb", .45, .8)
-for t_, a, b, h, w, k_ in (("XI · IV · XCV", -57, 45, 6.0, -33, False), ("II · IX · MMV", 57, 45, 6.0, 33, False), ("MMXIV", 0, 60.5, 5.2, 0, False), ("für immer", -74, 30, 7.0, -48, True), ("Heimat", 76, 30, 7.0, 48, True)): tusz(schrift(t_, a, b, h, w, k_), "#2f383d", .82, .8)
+tusz(lorbeer, "#727577", .45, 9); tusz(lorbeer, "#3d474c", .74, 1.1); tusz(lambda d: lorbeer(d, True), "#c9c2bb", .45, .8)
+for t_, a, b, h, w, k_ in (("XI · IV · XCV", -48, 42, 6.0, -36, False), ("II · IX · MMV", 48, 42, 6.0, 36, False), ("MMXIV", 0, 60.5, 5.2, 0, False), ("für immer", -74, 30, 7.0, -48, True), ("Heimat", 76, 30, 7.0, 48, True)): tusz(schrift(t_, a, b, h, w, k_), "#2f383d", .82, .8)
 def fleck(x, z, rx, rz, farbe, k):  # rumieniec: policzki, nos, uszy, broda
     global bild_
     cx, cy = px(x, z); yy, xx = np.mgrid[0:TH, 0:TW]; g = np.exp(-(((xx - cx) / (rx * 1000 * MMX)) ** 2 + ((yy - cy) / (rz * 1000 * MMZ)) ** 2))[..., None] * k; bild_ = bild_ * (1 - g * (1 - np.array([int(farbe[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)))

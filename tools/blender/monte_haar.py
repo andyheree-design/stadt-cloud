@@ -1,6 +1,6 @@
 # oczy, brwi, kolor skóry głowy i dłoni (exec na końcu monte_haut.py). 30.12, pomiar z klatek: skóra #dbb098, tęczówka oliwkowobrązowa #4f4234–#5e5040 (ciepłe światło)
 import bmesh
-ZIEL, ALT = lin("#cda284"), lin("#d99f78"); LW = np.array((.2126, .7152, .0722))
+ZIEL, ALT = lin("#c79d79"), lin("#d99f78"); LW = np.array((.2126, .7152, .0722))
 def farben(o): a = o.data.color_attributes["Col"]; c = np.empty(len(o.data.vertices) * 4, np.float32); a.data.foreach_get("color", c); return c.reshape(-1, 4)
 def farben_setzen(o, c): o.data.color_attributes["Col"].data.foreach_set("color", np.clip(c, 0, 1).astype(np.float32).ravel()); o.data.update()
 def orte(o): p = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get("co", p); return p.reshape(-1, 3) / 25 + NULL
@@ -30,9 +30,9 @@ def augapfel2():
             f1 = noise.noise(Vector((math.cos(ph) * 17, math.sin(ph) * 17, d * 380))); f2 = noise.noise(Vector((math.cos(ph) * 34, math.sin(ph) * 34, d * 800))); g = noise.noise(Vector((p[0] * 800, p[2] * 800, 3)))
             if d < .0029: k = lin("#060504")
             elif d < .0072:
-                t = (d - .0029) / .0043; k = lin("#8a6838") * (1 - min(1, t * 2.1)) + lin("#77764f") * min(1, t * 2.1)
+                t = (d - .0029) / .0043; k = lin("#76522f") * (1 - min(1, t * 1.8)) + lin("#686250") * min(1, t * 2.1)
                 k = k * np.clip(1 + .95 * f1 + .5 * f2, .45, 1.75)
-                o_ = float(ss(np.array([d]), .0056, .0068)[0]); k = k * (1 - o_) + lin("#24261d") * o_
+                o_ = float(ss(np.array([d]), .0056, .0068)[0]); k = k * (1 - o_) + lin("#211f19") * o_
                 if d < .0033: k = k * .45
             else:
                 k = lin("#e9e0d6") * (1 - .08 * max(0, g)); v = min(1, max(0, (d - .0085) / .006)); k = k * (1 - v * .6) + lin("#d9aea2") * v * .6
@@ -49,12 +49,13 @@ P2, F2, K2 = augapfel2(); ersetze(augen, netz("tmp_auge", P2 + NULL, F2, K2))
 # ── brwi: ciemnoblond, proste, rzadkie, na powierzchni skóry
 for k_, e in enumerate((-1, 1)):
     W = []
-    for i in range(620):
+    for i in range(430):
         t = RR.random(); x, z = BRAUE(e, t); z += (RR.random() - .5) * .0050 * (1 - .55 * t ** 1.5); h = HB.ray_cast(Vector((x, -.6, z)), Vector((0, 1, 0)))
         if h[0] is None: continue
         p, n_ = np.array(h[0]), np.array(h[1]); n_ = n_ if n_[1] < 0 else -n_; q = np.array([e * 1., 0, .75 - 1.0 * t + (RR.random() - .5) * .35]); q = q - n_ * float(q @ n_); q = q / np.linalg.norm(q) + n_ * .13
-        W.append((p + n_ * .00022, q, tuple(n_ * -.18), (.0036 + RR.random() * .0018) * (1 - .35 * t), .00019, lin(RR.choice(("#7c6044", "#6a5038", "#8f7352", "#735940")))))
+        W.append((p + n_ * .00022, q, tuple(n_ * -.18), (.0036 + RR.random() * .0018) * (1 - .35 * t), .00017, lin(RR.choice(("#8a6d4f", "#765a41", "#9d8160", "#81664a")))))
     stara = next(o for o in S.collection.objects if o.name.split(".")[0] == "braue" + str(k_)); ersetze(stara, straehnen(W, "tmp_braue" + str(k_)))
+wi = next(o for o in S.collection.objects if o.name.split(".")[0] == "wimpern"); c = farben(wi); c[:, :3] = lin("#4a3424"); farben_setzen(wi, c)
 # ── dłonie: ta sama skóra, małe wyblakłe tatuaże zamiast grubych czarnych obrączek
 ho = next(o for o in S.collection.objects if o.name.split(".")[0] == "haende"); q_ = bmesh.new(); q_.from_mesh(ho.data); bmesh.ops.subdivide_edges(q_, edges=q_.edges[:], cuts=3, use_grid_fill=True); q_.to_mesh(ho.data); q_.free()
 c = farben(ho); P_ = orte(ho); rgb = c[:, :3].astype(float); tinte = lin("#3b4a54")
