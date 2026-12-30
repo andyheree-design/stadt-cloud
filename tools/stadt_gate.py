@@ -153,6 +153,9 @@ def check(p):
             med = lambda q: sorted(q)[len(q) // 2]
             bad = [i for i, y in enumerate(ys) if y > 215 or any(abs(y - med(ys[a:b])) <= 55 for a, b in ((max(0, i - 7), i), (i + 1, i + 8)) if ys[a:b]) is False]
             if bad: errs.append(f"B-49 mignięcie: {len(bad)} klatek, np. {', '.join(f'{i / fps:.2f} s ({ys[i]:.0f})' for i in bad[:6])}")
+            # B-109: klatki bez treści (pas albo jednolity kolor na cały kadr)
+            lr = subprocess.run([sys.executable, "-X", "utf8", os.path.join(os.path.dirname(os.path.abspath(__file__)), "leer.py"), f], capture_output=True, text=True, encoding="utf-8")
+            if lr.returncode: errs.append("B-109 puste klatki: " + (lr.stdout.strip() or lr.stderr.strip()[-200:]))
             if sum(ys) / len(ys) < 40:
                 errs.append(f"obraz za ciemny: średni YAVG {sum(ys)/len(ys):.0f} < 40")
     T = odcinek_chant(p, dur)

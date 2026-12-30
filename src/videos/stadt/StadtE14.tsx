@@ -13,7 +13,7 @@ import { Umgebung } from "./Pbr11";
 import { FX14, Held14, heldInfo, ladeHeld, Licht14, Lippen14, lippenBei } from "./Held14";
 import { AUSSEN14, Himmel14, ladeGlb, ladeOrt, Glb14, Ort14, Ort14Name, Sonne14 } from "./Ort14";
 import "./StadtE08"; // B-49: podmiana NaN/Inf w opaque_fragment
-import { beat, jump, spring, Racer, Track, Winners, Dust, BuxBadge, Cut14 } from "./Bux14";
+import { beat, jump, spring, Racer, Track, Winners, Dust, BuxBadge } from "./Bux14";
 import TL from "../../../public/stadt/e14film/timeline.json";
 
 type V3 = [number, number, number]; type K14 = { p: V3; l: V3; fov: number };
@@ -39,13 +39,29 @@ const Studio: React.FC = () => <Ort14 n="buehne14"/>;
 /** główna postać serii to zawsze Ben (B-102), także gdy wzór ma własnego chłopaka */
 const BEN = () => { if (!CAST.ben?.eigen || !figurDa()) throw new Error("B-102: nowy Ben niewczytany (ladeModelle)"); return CAST.ben; };
 type Junge = { p: V3; rotY?: number; s?: number; pose: R6Pose; face?: R6Look["face"] };
+/** Chód z drogi: długość i tempo kroku wynikają z prawdziwej prędkości, więc stopy się nie ślizgają (V3). */
+const gang = (g: (t: number) => Junge, t: number) => {
+  const dt = 1 / 120, v = (x: number) => { const a = g(Math.max(0, x - .05)), b = g(x + .05); return Math.hypot(b.p[0] - a.p[0], b.p[2] - a.p[2]) / (.05 + Math.min(x, .05)) / (b.s ?? 1); };
+  const kraft = (q: number) => klemm(q / 1.5), schritt = (q: number) => .75 + 1.35 * kraft(q); let zyklen = 0;
+  for (let x = 0; x < t; x += dt) { const q = v(x); zyklen += q / schritt(q) * Math.min(dt, t - x); }
+  let w = 0; for (let i = -4; i <= 4; i++) w += kraft(v(Math.max(0, t + i * .02))) / 9;   // miękki start i hamowanie
+  return { walk: Math.sqrt(w) * (w > .02 ? 1 : w / .02), strecke: zyklen };
+};
 type Szene = { ort: Ort14Name; k: (t: number, u: number) => K14; junge?: (t: number, u: number) => Junge; bewege?: (t: number, u: number) => Record<string, { p?: V3; r?: V3 }>; weg?: string[]; R?: number; c?: V3; extra?: (t: number, K: Record<string, Lippen14>, f: number) => React.ReactNode };
 const zeile = (key: string) => { const l = TL.lines.find((x) => x.key === key); if (!l) throw new Error("brak kwestii " + key); return l; };
 const spricht = (f: number) => TL.lines.some((l) => l.art === "lektor" && l.words.some((w) => f >= w.s && f < w.e)), mundLektor = (f: number) => (spricht(f) ? Math.round(1.5 + 1.5 * Math.sin(f * 0.75)) : undefined);
 const MONTE_BLICK: [number, [number, number]][] = [[0, [0, 0.03]], [1.15, [-0.34, 0]], [1.5, [0, 0.02]], [3.1, [0.3, 0.04]], [3.4, [0, 0.02]]];
 const monteLive = (K: Record<string, Lippen14>, f: number) => { const t = (f - zeile("frueher").s) / 60; return <Held14 pose={[[0, "ruhe"], [0.12, "zeig"], [1.3, "offen"]]} mimik={[[0, "neutral"], [0.3, "wach"], [1.4, "neutral"], [3.3, "grins"]]} blick={MONTE_BLICK} mund={lippenBei(K.frueher, t)} t={t} />; };
 /** hook: 0,45 s brzeg daszka z domkami i oko pod nim, potem 0,5 s odjazdu z mocnym hamowaniem do całej figurki */
-const HOOK = (t: number): K14 => { const u = aus3((t - 0.45) / 0.5), d = Math.exp(Math.log(0.66) + (Math.log(4.15) - Math.log(0.66)) * u) * (1 - 0.03 * Math.max(0, t - 0.95)), l: V3 = [0.09 * (1 - u), 1.525 + (1.02 - 1.525) * u, 0.4 * (1 - u)]; return { l, p: [l[0] + 0.05 * (1 - u), l[1] - 0.02 * (1 - u) + 0.06 * u, l[2] + d], fov: 30 }; };
+// Auftakt: Ben 2,5 cm groß am Schirmrand, dahinter Stadt und Kappe; eine Fahrt bis zum ganzen Monte.
+const START: { k: K14 } = { k: { p: [0, 1.6, .7], l: [0, 1.57, .5], fov: 44 } };
+const auftaktKamera = (T: number): K14 => { const u = weich((T - .85) / 1.05), v = klemm(T / .95), d = Math.exp(Math.log(.088) + .22 * v + (Math.log(4.15) - Math.log(.11)) * u);
+  const l: V3 = [0, 1.583 + (1.02 - 1.583) * u ** 1.6, .53 * (1 - u)]; return { l, p: [l[0] + d * .2 * (1 - u) * (1 - 1.5 * v), l[1] + d * (-.10 * (1 - u) + .015), l[2] + d], fov: 44 - 14 * u }; };
+const Auftakt: React.FC<{ K: Record<string, Lippen14>; f: number }> = ({ K, f }) => { const T = f / 60, I = heldInfo(), q = (I.schirm as V3[])[4], D = I.denko as number;
+  const ben = (x: number): Junge => ({ p: [-.012 + .012 * weich(x / .5), jump(x, .5, .42, .011), -.034 + .026 * weich(x / .5)], s: .0205, pose: {} }), j = ben(T);
+  return <Held14 pose={[[0, "ruhe"], [2.2, "zeig"]]} mimik={[[0, "neutral"], [2.0, "skepsis"], [3.1, "grins"]]} blinzel={[1.4, 2.67]} blick={[[0, [0, 0.3]], [1.95, [0, .25]], [2.5, [-0.38, 0]], [2.8, [0, 0]]]} leben={klemm((T - 1.6) / .5)} t={T} mund={lippenBei(K.wer_redet, (f - zeile("wer").s) / 60)}
+    aufKappe={<><KappenStadt dateien={HAEUSER} /><R6 look={{ ...BEN(), face: T < .5 ? "grin" : "happy" }} t={T} position={[j.p[0], q[1] - D - .001 + j.p[1], q[2] + j.p[2]]} scale={j.s} rotY={.35 * (1 - weich(T / .5))}
+      pose={{ ...gang(ben, T), talk: spricht(f) ? .85 : 0, mouth: mundLektor(f), wave: weich((T - .12) / .2) * (1 - weich((T - .5) / .1)), armsUp: beat(T, .5, .92), lean: .1 * (1 - weich(T / .45)), kopf: [-.06, .18 * Math.sin(5 * T)] }} /></>} />; };
 const SCHIRM: V3 = [0.445, 2.95, -2.165];
 const push = (p: V3, l: V3, fov: number, dist=.08, dx=0): Szene["k"] =>
   (_,u) => ({p: mix(p,[p[0]+dx,p[1]+(l[1]-p[1])*dist,p[2]+(l[2]-p[2])*dist],u),l,fov});
@@ -100,15 +116,8 @@ const rubble = (t:number) => Object.fromEntries(Array.from({length:99},(_,i)=>{
 }));
 const finale=voice("ende","oh_nein",{pose:[[0,"gefaltet"],[.5,"offen"],[1.96,"breit"],[2.83,"hoch"]],mimik:[[0,"skepsis"],[.6,"schock"],[1.7,"zu"],[2.07,"schock"]],kappe:false,blick:[[0,[-.28,-.22]],[1,[.19,-.18]],[2,[0,.04]]]});
 const SZENEN: Record<string, Szene> = {
-  wiese: {ort:"wiese14",R:13,c:[0,2,-3],
-    k:(_,u)=>fahrt({p:[.44,1.05,4.65],l:[-.15,1.56,-2],fov:48},{p:[-.09,1.44,5.17],l:[0,1.73,-2],fov:46},weich(u)),
-    junge:t=>{const land=beat(t,.72,.91,.095),leap=jump(t,.31,.48,.42);
-      return {p:[-.35+.48*weich(t/.97),leap,-.84+1.79*t],s:1.43,rotY:.2-.21*weich(t/.78),face:t<.25?"grin":t<.87?"shock":"happy",
-        pose:{walk:1-.53*beat(t,.29,.69),walkSpeed:1.65,lean:.1+.08*land,
-          kopf:[.26*beat(t,.07,.29)-.18*beat(t,.84,1.14),.41*beat(t,.08,.28)-.3*beat(t,.36,.65)],
-          armsUp:.8*beat(t,.25,.58,.18),wave:.9*weich((t-.86)/.24),seit:.5*beat(t,.47,.8)}}},
-    extra:t=><><Racer t={t} size={.91} p={[-1.95+4.09*t,0,.36]} yaw={1.52}/><Dust t={t-.8} p={[.06,0,.58]}/></>},
-  kappe: { ort: "buehne14", k: (t) => HOOK(t), extra: (t, K, f) => <Held14 pose={[[0, "ruhe"], [0.93, "zeig"]]} mimik={[[0, "neutral"], [0.9, "skepsis"], [1.95, "grins"]]} blinzel={[0.13, 1.4, 2.1]} blick={[[0, [0, 0.05]], [1.25, [-0.38, 0]], [1.55, [0, 0]]]} leben={klemm((t - 0.4) / 0.5)} t={t} mund={lippenBei(K.wer_redet, (f - zeile("wer").s) / 60)} aufKappe={<KappenStadt dateien={HAEUSER} />} /> },
+  wiese: { ort: "buehne14", k: () => START.k, extra: (_, K, f) => <Auftakt K={K} f={f} /> },
+  kappe: { ort: "buehne14", k: () => START.k, extra: (_, K, f) => <Auftakt K={K} f={f} /> },
   brief:{ort:"bart14",weg:["schaum"],R:9,c:[0,2,-1],
     bewege:t=>({umzug:{p:[-2.6,0,0]},brief:{p:[-1.6+.47*(1-spring(t)),.25+.71*(1-spring(t)),2.3-.52*(1-spring(t))],r:[.06*Math.sin(t*7),-.12,-.33*(1-spring(t))+.04*Math.sin(t*11)]}}),
     k:(_,u)=>fahrt({p:[-.35,1.18,5.37],l:[-.1,1.5,-1],fov:46},{p:[.21,1.42,5.05],l:[.08,1.74,-2],fov:44},weich(u)),
@@ -228,7 +237,7 @@ const glide = (k:K14,start:string,end:string,fi:number,fo:number):K14=>{
  const d=Math.min(8,Math.abs(k.p[2]-k.l[2]));
  return {...k,p:[k.p[0]+x*d*.041,k.p[1],k.p[2]],l:[k.l[0]+x*d*.1,k.l[1],k.l[2]],fov:k.fov*(1+pushIn)};
 };
-const Kam: React.FC<K14> = ({ p, l, fov }) => { const c = useThree((s) => s.camera) as THREE.PerspectiveCamera; c.fov = fov; c.aspect = 1080 / 1920; c.near = 0.05; c.far = 260; c.position.set(...p); c.lookAt(...l); c.updateProjectionMatrix(); c.updateMatrixWorld(); return null; };
+const Kam: React.FC<K14> = ({ p, l, fov }) => { const c = useThree((s) => s.camera) as THREE.PerspectiveCamera; c.fov = fov; c.aspect = 1080 / 1920; c.near = Math.min(0.05, .12 * Math.hypot(p[0] - l[0], p[1] - l[1], p[2] - l[2])); c.far = 260; c.position.set(...p); c.lookAt(...l); c.updateProjectionMatrix(); c.updateMatrixWorld(); return null; };
 const GRUPPEN = gruppen(TL.lines as any), KLIPS = ["wer_redet", "frueher", "braucht_man","sorten","auto","meerblick","toaster","brennt_nase","camper","oh_nein"];
 
 export const StadtE14: React.FC = () => { const f = useCurrentFrame(), [K, setK] = useState<Record<string, Lippen14> | null>(null), [h] = useState(() => delayRender("Monte i miejsca", { timeoutInMilliseconds: 240000 })), [orte, setOrte] = useState<ReadonlySet<string>>(() => new Set());
@@ -236,20 +245,17 @@ export const StadtE14: React.FC = () => { const f = useCurrentFrame(), [K, setK]
   useEffect(() => { Promise.all([ladeHeld(), Promise.all([fontsReady(), ladeModelle()]), ...HAEUSER.map(ladeGlb), ...KLIPS.map((n) => fetch(staticFile(`stadt/w14/lippen/${n}.json`)).then((r) => r.json()))]).then((x) => setK(Object.fromEntries(KLIPS.map((n, i) => [n, x[2 + HAEUSER.length + i] as Lippen14])))); }, []);
   // miejsca następnych 4 s z góry i wstrzymanie w layoutEffect: inaczej przy każdej zmianie miejsca 4 puste klatki (29.12)
   useLayoutEffect(() => { const n = [...new Set(shots.filter((s) => s.e > f - 5 && s.s < f + 240).flatMap((s):Ort14Name[]=>SZENEN[s.id].ort==="absturz14"?["absturz14","strasse14"]:SZENEN[s.id].ort==="live14"?["live14","buehne14"]:[SZENEN[s.id].ort]))].filter((o) => !orte.has(o)); if (!n.length) return; const q = delayRender("miejsca " + n.join(), { timeoutInMilliseconds: 240000 }); Promise.all(n.map(ladeOrt)).then(() => { setOrte((a) => new Set([...a, ...n])); requestAnimationFrame(() => continueRender(q)); }); }, [S.ort]); useEffect(() => { if (K) continueRender(h); }, [K, h]);
-  const t = (f - sh.s) / 60, u = (f - sh.s) / (sh.e - sh.s), next = shots[shots.indexOf(sh)+1]?.id ?? "", k = glide(S.k(t,u),sh.id,next,f-sh.s,sh.e-f), aussen = AUSSEN14.has(S.ort), j = S.junge?.(t, u), da = K && orte.has(S.ort) && (S.ort!=="live14" || orte.has("buehne14")) && (S.ort!=="absturz14" || orte.has("strasse14")), B = TL.blitz as number[], weiss = 0.3 * /* B-49: pełna biel = mignięcie 232 z 255 */ Math.max(0, ...B.map((b) => (f < b ? klemm(1 - (b - f) / 6) : klemm(1 - (f - b) / 12))));
+  START.k = auftaktKamera(f / 60); const t = (f - sh.s) / 60, u = (f - sh.s) / (sh.e - sh.s), next = shots[shots.indexOf(sh)+1]?.id ?? "", k = f < zeile("bart").s - 3 && (sh.id === "wiese" || sh.id === "kappe") ? START.k : glide(S.k(t,u),sh.id,next,f-sh.s,sh.e-f), aussen = AUSSEN14.has(S.ort), j = S.junge?.(t, u), da = K && orte.has(S.ort) && (S.ort!=="live14" || orte.has("buehne14")) && (S.ort!=="absturz14" || orte.has("strasse14"));
   return <AbsoluteFill style={{ background: "#8cc6f2" }}>
     {da && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 30, near: 0.05, far: 260 }}><color attach="background" args={["#cfe8fb"]} /><Kam {...k} /><Umgebung k={aussen ? 0.25 : 0.3} />
       {aussen ? <><Himmel14 /><Sonne14 c={S.c} R={S.R} /></> : <Licht14 c={[0, 1.2, 0]} R={2.6} />}
       <Ort14 key={S.ort} n={S.ort} weg={S.weg} bewege={S.bewege?.(t, u)} />
-      {j && <R6 look={{ ...BEN(), face: j.face ?? "happy" }} t={t} position={j.p} rotY={j.rotY ?? 0} scale={j.s ?? 1} pose={{ talk: spricht(f)?.85:0, ...j.pose,
+      {j && <R6 look={{ ...BEN(), face: j.face ?? "happy" }} t={t} position={j.p} rotY={j.rotY ?? 0} scale={j.s ?? 1} pose={{ talk: spricht(f)?.85:0, ...j.pose, ...gang((x)=>S.junge!(x, x*60/(sh.e-sh.s)), t),
         zug:[.16*Math.sin(10*t),-.14*Math.sin(10*t),.05*Math.cos(8*t)],
-        mouth: mundLektor(f), blink: (f / 60) % 2.31 < .092 || (sh.id==="brief" && t>.25 && t<.34) }} />}
+        mouth: mundLektor(f), blink: (f / 60 + .7) % 2.31 < .092 || (sh.id==="brief" && t>.25 && t<.34) }} />}
       <React.Fragment key={sh.id}>{S.extra?.(t, K, f)}</React.Fragment>
-      <Fx focus={null} {...FX14} /></ThreeCanvas>}
+      <Fx focus={null} {...FX14} aoRadius={FX14.aoRadius * klemm(Math.hypot(k.p[0] - k.l[0], k.p[1] - k.l[1], k.p[2] - k.l[2]) / 2)} /></ThreeCanvas>}
     <BuxBadge id={sh.id} t={t} u={u}/>
-    <Cut14 id={sh.id} delta={f-sh.s}/>
-    <Cut14 id={next} delta={f-sh.e}/>
-    {weiss > 0 && <AbsoluteFill style={{ background: "#fff", opacity: weiss }} />}
     <CaptionVorbild g={GRUPPEN} y={0.78} />
     {(TL as any).audio ? <Audio src={staticFile((TL as any).audio)} /> : null}
   </AbsoluteFill>; };

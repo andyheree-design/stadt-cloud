@@ -22,7 +22,7 @@ export type R6Look = {
   /** zgodność wstecz */ shirtDetail?: "none" | "tie" | "apron" | "bag" | "stripes"; detailColor?: string;
 };
 export type R6Pose = {
-  walk?: number; walkSpeed?: number; wave?: number; armsUp?: number; point?: number; phone?: number;
+  walk?: number; walkSpeed?: number; /** pełne cykle kroku z przebytej drogi (zamiast walkSpeed) */ strecke?: number; wave?: number; armsUp?: number; point?: number; phone?: number;
   talk?: number; shake?: number; jump?: number;
   dance?: number;   // 0..1 taniec (ręce na zmianę, biodra)
   pushup?: number;  // 0..1 pompki (całe ciało poziomo)
@@ -434,7 +434,7 @@ const Hand: React.FC<{ skin: string }> = () => null;
 
 /** układ kończyn z pozy: wspólny dla R6 i R7 */
 export const rig = (pose: R6Pose, t: number, buff = 0) => {
-  const w = pose.walk ?? 0, ws = pose.walkSpeed ?? 1.8, ph = t * ws * Math.PI * 2;
+  const w = pose.walk ?? 0, ws = pose.walkSpeed ?? 1.8, ph = (pose.strecke ?? t * ws) * Math.PI * 2;
   const swing = Math.sin(ph) * 0.75 * w;
   const dance = pose.dance ?? 0, dph = pose.beat !== undefined ? pose.beat * Math.PI : t * 2.2 * Math.PI * 2, sit = pose.sit ?? 0;
   const bob = Math.abs(Math.sin(ph)) * 0.035 * w + Math.abs(Math.sin(t * 9)) * 0.15 * (pose.jump ?? 0) + Math.abs(Math.sin(dph)) * 0.04 * dance;

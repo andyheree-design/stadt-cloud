@@ -83,13 +83,13 @@ export const Cut14:React.FC<{delta:number;id:string}>=({delta,id})=>{
  </AbsoluteFill>;
 };
 export const BuxBadge:React.FC<{id:string;t:number;u:number}>=({id,t,u})=>{
- const plate=id==="altstadt"||id==="wiese", third=id==="ziel"||id==="dritter",cta=id==="drei";
+ const plate=id==="altstadt", third=id==="ziel"||id==="dritter",cta=id==="drei";
  if(!plate&&!third&&!cta)return null;
  const k=plate?spring(t+.05)*(1-ease((u-.75)/.25)):third?(id==="ziel"?spring(t+.045):1-ease((u-.75)/.25)):spring(t+.035);
  return <div style={{position:"absolute",left:0,right:0,display:"flex",justifyContent:"center",top:plate?235:third?264:305,
    transform:"translateY("+((1-k)*-80)+"px) scale("+Math.max(.001,k)+") rotate("+(-3+2*Math.sin(t*5))+"deg)"}}>
   {plate?<div style={{padding:"12px 40px 10px",borderRadius:18,background:"#ffd237",color:"#141523",font:"900 75px Arial",border:"9px solid #141523",boxShadow:"0 0 0 6px #ffe361,0 13px 15px #1c182556",textAlign:"center"}}>
-  Buxtehude<div style={{font:"bold 31px Arial"}}>{id==="wiese"?"Hansestadt":"Hase & Igel • Altstadt"}</div></div>:
+  Buxtehude<div style={{font:"bold 31px Arial"}}>{"Hase & Igel • Altstadt"}</div></div>:
   <div style={{font:"900 80px Arial",background:third?"#f7ac46":"#ffd832",color:"#191c2f",padding:"8px 35px",border:"8px solid #161824",borderRadius:25,boxShadow:"0 12px 0 #181d36"}}>{third?(id==="ziel"?"3. PLATZ":"3. VON 3"):"+"+Math.min(3,1+Math.floor(t/.32))+" EINWOHNER"}</div>}
  </div>;
 };
