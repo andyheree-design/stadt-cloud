@@ -55,10 +55,11 @@ const monteLive = (K: Record<string, Lippen14>, f: number) => { const t = (f - z
 /** hook: 0,45 s brzeg daszka z domkami i oko pod nim, potem 0,5 s odjazdu z mocnym hamowaniem do całej figurki */
 // Auftakt: Ben 2,5 cm groß am Schirmrand, dahinter Stadt und Kappe; eine Fahrt bis zum ganzen Monte.
 const START: { k: K14 } = { k: { p: [0, 1.6, .7], l: [0, 1.57, .5], fov: 44 } };
-const auftaktKamera = (T: number): K14 => { const u = weich((T - .85) / 1.05), v = klemm(T / .95), d = Math.exp(Math.log(.088) + .22 * v + (Math.log(4.15) - Math.log(.11)) * u);
-  const l: V3 = [0, 1.583 + (1.02 - 1.583) * u ** 1.6, .53 * (1 - u)]; return { l, p: [l[0] + d * .2 * (1 - u) * (1 - 1.5 * v), l[1] + d * (-.10 * (1 - u) + .015), l[2] + d], fov: 44 - 14 * u }; };
+const auftaktKamera = (T: number): K14 => { const u = weich((T - .85) / 1.1), v = klemm(T / .95), d = Math.exp(Math.log(.112) + .16 * v + (Math.log(4.15) - Math.log(.131)) * u), g = klemm((d - .112) / 4.03);
+  // Blickpunkt sinkt erst mit dem Abstand, sonst taucht die Kamera unter den Schirm (V3-Probe 1)
+  const l: V3 = [0, 1.588 - .568 * g ** .8, .548 * (1 - klemm(d / 1.6)) ]; return { l, p: [d * (.30 - .42 * v) * (1 - klemm(d / 1.2)), l[1] + Math.max(.012, d * .015), l[2] + d], fov: 48 - 18 * g ** .5 }; };
 const Auftakt: React.FC<{ K: Record<string, Lippen14>; f: number }> = ({ K, f }) => { const T = f / 60, I = heldInfo(), q = (I.schirm as V3[])[4], D = I.denko as number;
-  const ben = (x: number): Junge => ({ p: [-.012 + .012 * weich(x / .5), jump(x, .5, .42, .011), -.034 + .026 * weich(x / .5)], s: .0205, pose: {} }), j = ben(T);
+  const ben = (x: number): Junge => ({ p: [-.012 + .012 * weich(x / .5), jump(x, .5, .42, .016), -.044 + .030 * weich(x / .5)], s: .036, pose: {} }), j = ben(T);
   return <Held14 pose={[[0, "ruhe"], [2.2, "zeig"]]} mimik={[[0, "neutral"], [2.0, "skepsis"], [3.1, "grins"]]} blinzel={[1.4, 2.67]} blick={[[0, [0, 0.3]], [1.95, [0, .25]], [2.5, [-0.38, 0]], [2.8, [0, 0]]]} leben={klemm((T - 1.6) / .5)} t={T} mund={lippenBei(K.wer_redet, (f - zeile("wer").s) / 60)}
     aufKappe={<><KappenStadt dateien={HAEUSER} /><R6 look={{ ...BEN(), face: T < .5 ? "grin" : "happy" }} t={T} position={[j.p[0], q[1] - D - .001 + j.p[1], q[2] + j.p[2]]} scale={j.s} rotY={.35 * (1 - weich(T / .5))}
       pose={{ ...gang(ben, T), talk: spricht(f) ? .85 : 0, mouth: mundLektor(f), wave: weich((T - .12) / .2) * (1 - weich((T - .5) / .1)), armsUp: beat(T, .5, .92), lean: .1 * (1 - weich(T / .45)), kopf: [-.06, .18 * Math.sin(5 * T)] }} /></>} />; };
