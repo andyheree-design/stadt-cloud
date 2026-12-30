@@ -3,7 +3,7 @@ Wzór = film `~/tiktok-ref/ziel/video.mp4`, granice ujęć `~/tiktok-ref/ziel/cu
 
 ## Miary (three.js: metry, y w górę, kamera od +z; w Blenderze przód = −y)
 - Monte stoi w (0,0,0), wysokość 1,8 m, twarzą do +z. Podłoga y = 0. Tło ok. z = −4, szerokość ±4 m, wysokość ≥ 6 m. Między kamerą a postacią pusto.
-- Pliki: `public/stadt/w14/<nazwa>.glb`, każdy ≤ 6 MB, tekstury w środku (≤ 1024 px), bez świateł i kamer. Elementy ruchome jako osobne węzły o czytelnych nazwach, punkt obrotu w zawiasie.
+- Pliki: `public/stadt/w14/<nazwa>.glb`, każdy ≤ 40 MB (30.12: limit podniesiony na życzenie użytkownika, jakość ważniejsza), tekstury w środku (do 2048 px), bez świateł i kamer. Elementy ruchome jako osobne węzły o czytelnych nazwach, punkt obrotu w zawiasie.
 - Kolor tła zawsze w kontraście do czarnego ubrania. Znak GET ON MY LVL = `marke()` z `tools/blender/monte_marke.py` (własny rysunek). Inne marki: własne rysunki, bez prawdziwych logo.
 
 ## Zasady pracy

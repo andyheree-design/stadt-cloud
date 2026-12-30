@@ -13,8 +13,8 @@ for n in ${1//bild/}; do  # „bild” to nie model (B-101)
   if [ -f "public/stadt/w14/$n.glb" ]; then cp "public/stadt/w14/$n.glb" wynik/; "${B[@]}" bild "$n" > "wynik/bild_$n.txt" 2>&1 || R=4; { grep -E "$F" "wynik/bild_$n.txt" || true; } | cut -c1-300 | tail; fi
 done
 cp out/kulisse_a/*_[0-9].png wynik/ 2>/dev/null || true
-# za ciężkie sceny: bezstratne meshopt jak w kulisse_b.sh, potem twarda bramka 6 MB
+# za ciężkie sceny: bezstratne meshopt jak w kulisse_b.sh, potem twarda bramka 40 MB
 mkdir "$T/p"; cp tools/blender/welt_pack.mjs "$T/p/"
-for f in wynik/*.glb; do [ "$(stat -c%s "$f")" -le 6291456 ] && continue
+for f in wynik/*.glb; do [ "$(stat -c%s "$f")" -le 41943040 ] && continue
   [ -d "$T/p/node_modules" ] || (cd "$T/p"; npm init -y >/dev/null; npm i --no-audit --no-fund --silent @gltf-transform/core@4 @gltf-transform/extensions@4 @gltf-transform/functions@4 meshoptimizer@0.22)
-  node "$T/p/welt_pack.mjs" "$f" "$T/p/aus.glb" && mv "$T/p/aus.glb" "$f" || R=5; [ "$(stat -c%s "$f")" -le 6291456 ] || { echo "Error: $f nadal > 6 MB"; R=5; }; done; exit $R
+  node "$T/p/welt_pack.mjs" "$f" "$T/p/aus.glb" && mv "$T/p/aus.glb" "$f" || R=5; [ "$(stat -c%s "$f")" -le 41943040 ] || { echo "Error: $f nadal > 40 MB"; R=5; }; done; exit $R

@@ -11,7 +11,7 @@ git clone -q --depth 1 https://github.com/andyheree-design/stadt-cloud /app && c
 mkdir -p /b; curl -sSfL --retry 5 --retry-all-errors https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz | tar xJ -C /b --strip-components=1 || fail blender
 log "setup ok"; mkdir -p /pack && cp tools/blender/welt_pack.mjs /pack/
 for n in $SCENES; do
-  /b/blender -b --factory-startup --python-exit-code 1 -P tools/blender/back_gpu.py -- "public/stadt/w14/$n.glb" "/tmp/$n.glb" "${PX:-2048}" "${N:-512}" > /out/err.txt 2>&1 || fail "$n"
+  /b/blender -b --factory-startup --python-exit-code 1 -P tools/blender/back_gpu.py -- "public/stadt/w14/$n.glb" "/tmp/$n.glb" "${PX:-4096}" "${N:-512}" > /out/err.txt 2>&1 || fail "$n"
   grep -E "KARTA|SREDNIA|MODELL" /out/err.txt >> /out/gpu.txt; mv "/tmp/$n.glb" "/out/$n.glb"; log "OK $n-"
 done
 log KONIEC; sleep 600; kill_self; sleep infinity

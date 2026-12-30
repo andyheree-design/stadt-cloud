@@ -12,4 +12,4 @@ await doc.transform(reorder({ encoder: MeshoptEncoder }));
 doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
 await io.write(b, doc);
 const mb = fs.statSync(b).size / 1048576, gleich = stan(await io.read(b)) === vor;
-console.log(gleich && mb <= 6 ? "BRAMKA OK" : "BRAMKA BŁĄD", b, mb.toFixed(2), "MB, węzły i trójkąty", gleich ? "bez zmian" : "RÓŻNE"); if (!gleich || mb > 6) process.exit(1);
+console.log(gleich && mb <= 40 ? "BRAMKA OK" : "BRAMKA BŁĄD", b, mb.toFixed(2), "MB, węzły i trójkąty", gleich ? "bez zmian" : "RÓŻNE"); if (!gleich || mb > 40) process.exit(1);
