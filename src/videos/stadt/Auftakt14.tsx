@@ -39,10 +39,11 @@ const benMitte = (t: number, heb: number): V3 => [benX(t), 1.8 + hoeheKappe(benX
 /** klucze w układzie figurki: punkt patrzenia, odległość (logarytm), obrót, wysokość kąta, fov; między nimi krzywa Hermite'a bez przestrzeleń */
 type K = { t: number; l: V3; d: number; a: number; e: number; fov: number };
 const KEYS = (): K[] => [
-  { t: 0, l: benMitte(0, 0.029), d: 0.113, a: 0.3, e: 0.09, fov: 42 },
-  { t: 0.22, l: benMitte(0.22, 0.022), d: 0.132, a: 0.25, e: 0.16, fov: 43 },
-  { t: 0.72, l: [0, 1.535, 0.51], d: 0.56, a: 0.1, e: -0.03, fov: 46 },
-  { t: 1.18, l: [0, 1.51, 0.46], d: 0.72, a: 0.02, e: -0.12, fov: 46 },
+  { t: 0, l: benMitte(0, 0.012), d: 0.118, a: 0.3, e: 0.09, fov: 42 },
+  { t: 0.22, l: benMitte(0.22, 0.01), d: 0.128, a: 0.25, e: 0.17, fov: 43 },
+  { t: 0.5, l: benMitte(0.5, 0.006), d: 0.165, a: 0.17, e: 0.15, fov: 44 },
+  { t: 0.86, l: [0, 1.56, 0.51], d: 0.5, a: 0.08, e: -0.03, fov: 46 },
+  { t: 1.2, l: [0, 1.51, 0.46], d: 0.72, a: 0.02, e: -0.12, fov: 46 },
   { t: 1.8, l: [0, 1.22, 0.14], d: 1.6, a: -0.03, e: -0.33, fov: 52 },
   { t: 2.55, l: [0, 0.95, 0], d: 2.38, a: -0.07, e: -0.27, fov: 52 },
   { t: AUFTAKT_DAUER, l: [0, 0.95, 0], d: 2.45, a: -0.11, e: -0.265, fov: 52 },
