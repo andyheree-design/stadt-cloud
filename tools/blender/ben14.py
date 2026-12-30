@@ -5,6 +5,7 @@ import os, sys, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, bmesh
 import figur12 as K
+from figur12 import linie
 from figur12 import M, S, F, g, rb, B, T, R_, platte, sp, naht, verschmelzen, aermel, hosenfalt, sohlenform, strang, schale, P_, hsh, rumpf, FARBE_, TOP
 from modelle12 import box, zyl, ball, rohr, loft, neu, mit, PI
 from mathutils import Vector, noise
@@ -38,13 +39,13 @@ def niete(p, f="#e6b15a", q=.024): ball(q * S, f, v(p), m="chrom", s=(1, 1, .55)
 
 # ───────── włosy: z każdego pasma wiązka cienkich kosmyków w dwóch odcieniach ─────────
 def strang(A, Bb, D, w, flach=.6, spitz=.04, k=1.0):
-    A, Bb, D = map(Vector, (A, Bb, D)); rnd = random.Random(int(abs(A.x * 977 + A.y * 613 + A.z * 389 + D.x * 211 + D.y * 101) * 1000)); bm = bmesh.new(); C = []; R = 6; N = int(16 + w * 420)
+    A, Bb, D = map(Vector, (A, Bb, D)); rnd = random.Random(int(abs(A.x * 977 + A.y * 613 + A.z * 389 + D.x * 211 + D.y * 101) * 1000)); bm = bmesh.new(); C = []; R = 5; N = int(10 + w * 270)
     bez = lambda v: A * (1 - v) ** 2 + Bb * 2 * v * (1 - v) + D * v * v
     for h in range(N):
-        a = rnd.uniform(0, 2 * PI); q = rnd.random() ** .5; L = rnd.uniform(.72, 1.16); v0 = rnd.uniform(0, .12); hell = rnd.random() < .34; ton = rnd.uniform(.94, 1.08) if hell else rnd.uniform(.66, .80); r0 = rnd.uniform(.010, .0155); wx, wy, wz = (rnd.uniform(-1, 1) for _ in range(3)); ph = rnd.uniform(0, 6.3); ringe = []
+        a = rnd.uniform(0, 2 * PI); q = rnd.random() ** .5; L = rnd.uniform(.72, 1.16); v0 = rnd.uniform(0, .12); hell = rnd.random() < .34; ton = rnd.uniform(.94, 1.08) if hell else rnd.uniform(.70, .84); r0 = rnd.uniform(.0135, .0195); wx, wy, wz = (rnd.uniform(-1, 1) for _ in range(3)); ph = rnd.uniform(0, 6.3); ringe = []
         for i in range(R):
             u = i / (R - 1); v = v0 + (L - v0) * u; p = bez(v); t = ((Bb - A) * (1 - v) + (D - Bb) * v); t = t.normalized() if t.length > 1e-5 else Vector((0, 1, 0)); aus = Vector((p.x, p.y * .8, p.z)).normalized(); s = t.cross(aus); s = s.normalized() if s.length > 1e-4 else Vector((1, 0, 0)); n = s.cross(t).normalized()
-            br = w * q * (1.15 - .55 * u); p = p + s * cos(a) * br + n * (sin(a) * br * flach) + Vector((wx, wy, wz)) * (.045 * u * u) + s * (.014 * sin(u * 7 + ph) * u); r = r0 * (1 - .82 * u ** 1.6); x = t.orthogonal().normalized(); y = t.cross(x)
+            br = w * q * (1.15 - .55 * u); p = p + s * cos(a) * br + n * (sin(a) * br * flach) + Vector((wx, wy, wz)) * (.045 * u * u) + s * (.014 * sin(u * 7 + ph) * u); r = r0 * (1 - .74 * u ** 2); x = t.orthogonal().normalized(); y = t.cross(x)
             ringe.append([bm.verts.new(tuple((p + (x * cos(2 * PI * j / 3) + y * sin(2 * PI * j / 3)) * r) * S)) for j in range(3)]); C += [min(1, ton * (.84 + .24 * u))] * 3
         for x, y in zip(ringe, ringe[1:]):
             for j in range(3): bm.faces.new([x[j], x[(j + 1) % 3], y[(j + 1) % 3], y[j]])
@@ -56,7 +57,7 @@ def _g(d, w): return math.exp(-(d / w) ** 2)
 def faktura(teil, mat, p, n):  # p w jednostkach S (y w górę) → (przesunięcie wzdłuż normalnej, mnożniki r g b)
     x, y, z = p; ang = math.atan2(z, x); rau = noise.noise(Vector((x * 37, y * 37, z * 37))); plam = noise.noise(Vector((x * 7, y * 7, z * 7))); d = 0; k = 1.0; gb = 1.0
     if mat == "stoff1":
-        u, w = (x + y + z) / .085, (x - y + z) / .085; tk = sin(PI * u) * sin(PI * w); k = .90 + .075 * tk + .07 * rau + .03 * plam; d = .0035 * tk
+        tk = sin(2 * PI * (x + 1.4 * y + z) / .058); k = .925 + .022 * tk + .065 * rau + .03 * plam; d = .0014 * tk + .0018 * rau
         nat = {"ben_torso": (.56, .10, -.40, -.63), "ben_oberarm": (-.24, -.52), "ben_unterarm": (-.40, -.57), "ben_sitz": ()}.get(teil, ())
         if y < .7:
             for q in nat:
@@ -69,7 +70,7 @@ def faktura(teil, mat, p, n):  # p w jednostkach S (y w górę) → (przesunięc
         if teil == "ben_unterarm" and y < -.70: rip = cos(ang * 34)
         if rip is not None: k = (.97 if rip > -.1 else .70) + .05 * rau; d = .008 * rip
     elif mat == "hose":
-        tw = sin(2 * PI * (x * .8 + y + z * .8) / .072); k = .80 + .11 * tw + .12 * rau + .05 * plam + (.07 if noise.noise(Vector((x * 9, y * 70, z * 9))) > .25 else 0); d = .0035 * tw
+        tw = sin(2 * PI * (x * .8 + y + z * .8) / .056); k = .81 + .045 * tw + .14 * rau + .07 * plam + (.07 if noise.noise(Vector((x * 9, y * 70, z * 9))) > .25 else 0); d = .0016 * tw + .0022 * rau
         if teil in ("ben_bein_o", "ben_sitz"): k += .17 * _g(x, .26) * _g(y + .55, .38) * max(0, n[2])
         if teil == "ben_bein_u": k += .16 * _g(x, .24) * _g(y - .02, .17) * max(0, n[2])
         m = _g(y + (.02 if teil == "ben_bein_u" else .93), .13)
@@ -91,7 +92,8 @@ def veredeln(teil):
         mat = o["mat"]
         if mat not in KANTE: continue
         me = o.data; bm = bmesh.new(); bm.from_mesh(me)
-        for i in range(3):
+        for i in range(5):
+            bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
             E = [e for e in bm.edges if e.calc_length() > KANTE[mat] * S]
             if not E: break
             bmesh.ops.subdivide_edges(bm, edges=E, cuts=1, use_grid_fill=True)
@@ -194,7 +196,7 @@ def ben_schuh():
 # ───────── fryzura: gęsta, zaczesana do góry i na bok, z pasmami w dwóch odcieniach ─────────
 def ben_haar():
     schale(.40, -.36, -.05, .045, True, 34); a = M.TEILE[-1].data.color_attributes["Col"].data
-    for q in a: c = q.color; q.color = (c[0] * .50, c[1] * .50, c[2] * .50, 1)
+    for q in a: c = q.color; q.color = (c[0] * .74, c[1] * .74, c[2] * .74, 1)
     for i in range(13): a = PI + (i - 6) / 6 * 1.90; strang(P_(a, .44, .52), P_(a, .74, .50), P_(a, .70, .20 + .05 * hsh(i, 1)), .130, .42, .18, .80 + .13 * hsh(i, 2))  # tył i boki leżą przy głowie
     for i in range(11): a = PI + (i - 5) / 5 * 1.75; strang(P_(a, .28, .66), P_(a, .66, .86), P_(a + .14, .73, .50 + .08 * hsh(i, 3)), .160, .48, .12, .86 + .13 * hsh(i, 4))
     for i in range(10): x = -.46 + i * .102; b = .17 * cos(x * 2.7); strang((x * .84, .56, .38), (x * 1.02 + .02, .90 + b, .80 - .22 * x * x), (x * 1.16 + .17 + .05 * hsh(i, 5), .84 + b + .10 * hsh(i, 6), .50 + .12 * hsh(i, 7)), .135, .62, .08, .96 + .15 * (i % 2))  # postawiona, nierówna grzywka
@@ -203,6 +205,7 @@ def ben_haar():
     for i in range(7): x = -.36 + i * .12; strang((x * .8, .60, -.18), (x * 1.05 + .02, .98 + .08 * cos(x * 2.6), -.08), (x * 1.15 + .16, .84 + .12 * hsh(i, 11), -.34), .155, .60, .10, .88 + .15 * hsh(i, 12))
     for i, (x, z, k) in enumerate(((-.30, .52, 1.25), (-.05, .56, 1.30), (.18, .50, 1.22), (-.16, .30, 1.20), (.10, .26, 1.24))): strang((x, .64, z - .10), (x + .04, 1.02, z + .18), (x + .22, .98, z - .02), .060, .8, .08, k)  # jaśniejsze pasemka
     for e in (-1, 1): [strang(P_(e * (1.22 + i * .13), .60, .36), P_(e * (1.22 + i * .13), .70, .10), P_(e * (1.24 + i * .13), .655, -.10 - .05 * i), .075, .5, .2, .86 + .08 * i) for i in range(3)]  # baczki
+    for i in range(19): a = (i - 9) * .135; yc = linie(a, .40, -.36, -.05); strang(P_(a, .63, yc + .17), P_(a, .69, yc + .10), P_(a + .09, .655, yc + .005 + .03 * hsh(i, 13)), .055, .35, .1, .9 + .12 * (i % 2))  # włoski na linii czoła: chowają brzeg czapy
 def ben_kopf():  # głowa z uszami, nosem, obojczykiem brody i kolczykiem
     K.kopf(); n = len(M.TEILE); [B(.020, "haut", (q * .036, -.150, .655), (1.1, .7, .7), .42, sub=2) for q in (-1, 1)]; ball(.026 * S, "#f2f5fa", v((.640, -.118, .035)), m="chrom", s=(1, 1, .8), sub=2)
 NAMEN = [ben_torso, ben_oberarm, ben_unterarm, ben_uhr, ben_bein_o, ben_bein_u, ben_sitz, ben_schuh, ben_haar, ben_kopf]
