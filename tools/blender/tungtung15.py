@@ -2,6 +2,10 @@
 import os
 _q = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tiere14.py"), encoding="utf-8").read()
 assert _q.rstrip().endswith("\nmain()"); exec(compile(_q.rstrip()[:-6], "tiere14.py", "exec"))
+_rura = rura
+def rura(n, pts, rad, f, *a, **k):   # jak w tiere14, ale kolor może być funkcją (d, p) jak w ell
+    o = len(NODES[n]["v"]); _rura(n, pts, rad, "#ffffff" if callable(f) else f, *a, **k)
+    if callable(f): NODES[n]["c"][o:] = [f(p, p) for p in NODES[n]["v"][o:]]
 H1, H2, H3 = "#c98a4e", "#8f5527", "#e3b070"
 def maser(d, p):   # słoje biegnące w górę, z falą i ciemnymi żyłkami
     a = math.atan2(p.x, p.z); w = math.sin(a * 13 + 2.2 * math.sin(p.y * 5) + .8 * math.sin(p.y * 17)); z = math.sin(a * 41 + 3 * math.sin(p.y * 7))
