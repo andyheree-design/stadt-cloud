@@ -76,7 +76,17 @@ const kauf = voice("braucht","braucht",{pose:[[0,"ruhe"],[.1,"breit"],[1.4,"offe
   mimik:[[0,"skepsis"],[1.4,"wach"],[2.95,"lacht"],[3.7,"skepsis"],[4.75,"grins"]],blick:[[0,[0,.02]],[.4,[.32,.02]],[.8,[-.32,.02]],[1.3,[0,.02]],[3.4,[.2,.1]],[3.8,[0,.02]]]});
 const lauwarm = voice("lauwarm","lauwarm",{pose:[[0,"ruhe"],[.35,"offen"],[1.5,"breit"],[2.75,"hoch"],[3.45,"zeig"]],mimik:[[0,"skepsis"],[1.4,"boese"],[2.75,"schock"],[3.45,"boese"],[4.5,"muede"]],blick:[[0,[0,.03]],[1.2,[.25,0]],[1.7,[0,.03]],[3,[-.2,0]],[3.4,[0,.03]]]});
 const suche = voice("wo_agatha","wo_agatha",{pose:[[0,"ruhe"],[.3,"breit"],[1.35,"offen"],[2.5,"gefaltet"]],mimik:[[0,"schock"],[.45,"skepsis"],[1.5,"wach"],[2.5,"muede"]],blick:[[0,[.42,.02]],[.4,[-.42,.02]],[.8,[.42,-.2]],[1.2,[-.3,.2]],[1.5,[0,.03]]]});
-const schlaf = voice("camper","camper",{pose:"gefaltet",sitz:1,mimik:[[-3,"grins"],[-.3,"muede"],[1.23,"neutral"],[2.23,"muede"],[3,"zu"]]});
+const schlaf = voice("camper","camper",{pose:"gefaltet",sitz:1,s:.62,p:[0,.62,-.05],mimik:[[-3,"grins"],[-.3,"muede"],[1.23,"neutral"],[2.23,"muede"],[3,"zu"]]});
+/** kula i lampy żyją przez całą imprezę */
+const PARTY_ORT = (t: number): Record<string, { p?: V3; r?: V3 }> => ({ kugel: { r: [0, 1.6 * t, 0] }, ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => ["licht" + i, { r: [0.4 * Math.sin(3.1 * t + i), 0, 0.5 * Math.sin(2.3 * t + i * 1.7)] as V3 }])) });
+/** impreza mieszkańców na dwóch piętrach */
+const Party14: React.FC<{ t: number }> = ({ t }) => { const W = ["oma", "baecker", "post", "frau", "junge"] as const;
+  return <>{[...Array(9)].map((_, i) => { const oben = i < 4, x = oben ? [-2.1, -1.05, 1.05, 2.1][i] : [-2.2, -1.25, 0.05, 1.3, 2.25][i - 4], h = Math.abs(Math.sin(4.2 * t + i * 0.9)) * 0.16; return <Mensch14 key={i} wer={W[(i * 2) % 5]} t={t + i * 0.7} strecke={0} lauf={0} p={[x + 0.14 * Math.sin(2.1 * t + i), (oben ? 3.2 : 0.1) + h, -5.75 - 0.35 * (i % 3)]} yaw={0.7 * Math.sin(2.1 * t + i * 1.3)} s={0.86} geste={i % 3 ? "jubel" : "winken"} />; })}
+    <R6 look={{ ...BEN(), face: "happy" }} t={t} position={[0.0, 3.2 + 0.2 * Math.abs(Math.sin(4.2 * t)), -5.55]} scale={0.95} rotY={0.5 * Math.sin(4.2 * t)} pose={{ dance: 1, armsUp: 0.75 + 0.25 * Math.sin(8.4 * t), kopf: [-0.1, 0.3 * Math.sin(4.2 * t)] }} />
+    {["#ff3d8b", "#35d0ff", "#ffd23d", "#8b5cff"].map((c, i) => <pointLight key={c} color={c} intensity={9 + 5 * Math.sin(8.4 * t + i * 1.6)} distance={7} decay={1.6} position={[2.4 * Math.sin(1.7 * t + i * 1.57), i % 2 ? 2.3 : 5.0, -5.0]} />)}</>; };
+const LichtVilla: React.FC = () => <><hemisphereLight args={["#5f7fd8", "#2a2140", 0.75]} /><directionalLight color="#9db9ff" intensity={1.1} position={[-3, 6, 5]} />
+  <pointLight color="#ffc47a" intensity={5} distance={4} decay={1.7} position={[-0.5, 1.75, 0.75]} /><pointLight color="#ffd9a6" intensity={2.4} distance={3} decay={1.7} position={[0.6, 1.3, 1.0]} />
+  <pointLight color="#ffd08a" intensity={22} distance={9} decay={1.5} position={[0, 2.5, -4.9]} /><pointLight color="#ffd08a" intensity={22} distance={9} decay={1.5} position={[0, 5.2, -4.9]} /></>;
 const TAUBE_BEN = (t:number):Junge => ({p:[-.62-.5*weich((t-.6)/.4),jump(t,.6,.34,.32),1.55+.35*weich((t-.55)/.5)],s:1.42,rotY:.25+Math.PI*.8*weich((t-.95)/.25),face:t<.35?"smile":"shock",
   pose:{kopf:[-.35*weich((t-.3)/.2),.3*beat(t,.2,.5)],armsUp:.85*weich((t-.55)/.15),lean:-.16*weich((t-.6)/.2)}});
 const gates = (t:number) => Object.fromEntries([0,1,2,3].flatMap(i=>{
@@ -91,25 +101,25 @@ const garage = (at:number,k:Szene["k"],show=false):Szene => ({
 /** ujęcia z własnym płótnem: miejsce tylko wczytane z góry, nierysowane */
 const LEER: Szene = { ort: "kappe14", k: () => ({ p: [0, 1, 4], l: [0, 1, 0], fov: 40 }) };
 const SZENEN: Record<string, Szene> = {
-  loch:{ort:"kappe14",k:push([-.5,2.5,4.7],[0,.75,.3],44,.1,.5),
-    junge:t=>({p:[-.95-.35*weich((t-.15)/.3),jump(t,.08,.36,.3),.55],s:1.45,rotY:.95-.2*weich(t/.4),face:t<.5?"shock":"sad",
+  loch:{ort:"kappe14",k:push([-.3,2.3,5.3],[0,.95,.4],46,.1,.4),
+    junge:t=>({p:[-.38-.2*weich((t-.12)/.3),jump(t,.08,.36,.3),.85],s:1.32,rotY:.7-.25*weich(t/.4),face:t<.5?"shock":"sad",
       pose:{armsUp:.9*beat(t,.02,.55),lean:-.22*beat(t,.05,.6)+.28*weich((t-.7)/.3),kopf:[.4*weich((t-.4)/.3),.1],point:.8*weich((t-.72)/.2)}}),
-    extra:t=><Loch14 t={t} p={[.35,0,.35]}/>},
-  limo:{ort:"kappe14",k:push([-.35,1.5,5.3],[.1,1.45,.6],44,.1,.4),
-    junge:t=>({p:[-.62,jump(t,.3,.3,.2),1.35],s:1.45,rotY:.35-.5*weich((t-.9)/.3),face:t<.95?"happy":"sad",
+    extra:t=><Loch14 t={t} p={[.42,0,-.55]}/>},
+  limo:{ort:"kappe14",k:push([-.25,1.5,5.9],[0,1.42,.4],46,.1,.35),
+    junge:t=>({p:[-.52,jump(t,.3,.3,.2),1.1],s:1.32,rotY:.35-.5*weich((t-.9)/.3),face:t<.95?"happy":"sad",
       pose:{armsUp:.7*beat(t,.28,.9),lean:.16*beat(t,.95,1.6)-.12*weich((t-1.6)/.2),kopf:[.25*beat(t,1.1,1.6),.35*Math.sin(16*t)*beat(t,1.5,2.1)],facepalm:.0}}),
-    extra:t=><><Dose14 t={t} p={[.72,0,.55]}/><Dust t={t-.3} p={[.72,0,.9]}/></>},
+    extra:t=><><Dose14 t={t} p={[.5,0,.1]}/><Dust t={t-.3} p={[.5,0,.7]}/></>},
   lau:{ort:"studio14",k:push([.05,1.36,3.75],[0,1.31,0],33,.13),extra:lauwarm},
   lau_nah:{ort:"studio14",k:push([-.12,1.32,2.65],[0,1.33,0],31,.12,.14),extra:lauwarm},
   agatha:{ort:"kappe14",k:push([-.7,1.55,5.1],[.05,1.55,-.6],46,.13,.6),
     junge:t=>({p:[-.55-.1*weich((t-.8)/.3),0,.35],s:1.42,rotY:Math.PI-.55-1.95*weich((t-1.15)/.35),face:t<1.2?"smile":"sad",
       pose:{point:.85*beat(t,.05,.75,.12)*(.75+.25*Math.sin(26*t)),kopf:[-.1+.25*weich((t-1.4)/.2),.2*Math.sin(5*t)],seit:1.1*weich((t-1.45)/.2)}}),
-    extra:t=><Agatha14 t={t} p={[.2,0,-.75]}/>},
+    extra:t=><Agatha14 t={t} p={[.08,0,-.75]}/>},
   suche:{ort:"studio14",k:push([.3,1.4,3.5],[0,1.31,0],33,.1,-.55),extra:suche},
   suche_nah:{ort:"studio14",k:push([0,1.32,2.55],[0,1.33,0],31,.1),extra:suche},
   taube:{ort:"kappe14",R:14,c:[0,2,-3],k:(t)=>({p:[-.2+.03*Math.sin(60*t)*beat(t,.6,.85,.05),1.15+.04*Math.sin(71*t)*beat(t,.6,.85,.05),5.2],l:[.1,2.1,-2],fov:52}),junge:t=>TAUBE_BEN(t),extra:t=><TaubeStrasse t={t}/>},
-  druck:{ort:"kappe14",R:14,c:[0,2,-3],k:push([-.75,1.5,3.6],[.25,2.35,-3],50,.08),junge:t=>TAUBE_BEN(t+1.07),extra:t=><TaubeStrasse t={t+1.07}/>},
-  tore:garage(0,push([0,1.3,10.2],[0,2.45,0],41,.15),true),
+  druck:{ort:"kappe14",R:14,c:[0,2,-3],k:push([-.5,1.5,2.5],[.5,1.95,-3],48,.12),extra:t=><TaubeStrasse t={t+1.07}/>},
+  tore:garage(0,push([0,1.35,8.2],[0,2.05,0],41,.17),true),
   garage:garage(1.4,push([0,1.42,5.6],[0,1.5,0],38,.16,-.2),true),
   lack:garage(2.78,push([-2.6,.5,4.3],[-1.86,1.15,-1],42,.12,1.0)),
   wow1:garage(4.3,push([2.35,.48,4.2],[1.86,1.12,-1],42,.1,-.5)),
@@ -153,9 +163,9 @@ const SZENEN: Record<string, Szene> = {
          <Dust t={a-.46} p={[(i-1)*1.02,0,1.23]}/></group>;
     })}{Array.from({length:44},(_,i)=><mesh key={i} position={[1.73*Math.sin(i*3.1+t*.9),4+(i%13)*.22-2.95*t,1.42]} rotation={[i+t*5,i*.33,t*6+i]}>
       <boxGeometry args={[.067,.11,.015]}/><meshBasicMaterial color={["#ff4e46","#fbde43","#30c4f4"][i%3]}/></mesh>)}</>},
-  villa:{ort:"camper14",k:push([0,1.45,5.2],[0,1.3,0],40,.1),extra:schlaf},
-  camper:{ort:"camper14",k:push([0,1.45,4.17],[0,1.22,0],33,.1,.12),extra:schlaf},
-  decke:{ort:"camper14",k:push([.15,1.39,3.52],[0,1.12,0],32,.16,-.12),bewege:t=>({decke:{p:[0,.22*weich((t-1.6)/.58),0]}}),extra:schlaf},
+  villa:{ort:"villa14",weg:["camper","bett","decke","luefter"],k:push([-.5,1.7,.6],[0,2.75,-6],62,.16,.6),bewege:t=>PARTY_ORT(t),extra:(t)=><Party14 t={t}/>},
+  camper:{ort:"villa14",k:push([0,1.6,3.4],[0,2.3,-3],58,-.12),bewege:t=>PARTY_ORT(t+1.55),extra:(t,K,f)=><><Party14 t={t+1.55}/>{schlaf(t,K,f)}</>},
+  decke:{ort:"villa14",k:(_,u)=>fahrt({p:[.12,1.62,4.3],l:[0,1.75,-1],fov:46},{p:[0,1.4,2.75],l:[0,1.36,-.2],fov:40},weich(u*1.15)),bewege:t=>({...PARTY_ORT(t+2.1),decke:{p:[0,.1*weich((t-1.65)/.4),0]}}),extra:(t,K,f)=><><Party14 t={t+2.1}/>{schlaf(t,K,f)}</>},
 };
 // Przyspieszenie kamery przed cięciem, hamowanie po nim. Zostaw czytelny środek ujęcia.
 const impulse = (id:string) => ["live_nah","mehr","modell","garage","geil","geht","du","flug","nase","hoch","nein","ziel","dritter"].includes(id);
@@ -181,8 +191,8 @@ export const StadtE14: React.FC = () => { const f = useCurrentFrame(), [K, setK]
     {K && kolos && <ThreeCanvas key="auftakt" width={1080} height={1920} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 42, near: 0.3, far: 9000 }}><Auftakt14 t={f / 60} mund={lippenBei(K.v3_schlingel, (f - zeile("schlingel").s) / 60)} /></ThreeCanvas>}
     {K && riese && <ThreeCanvas key="riese" width={1080} height={1920} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 42, near: 0.3, far: 9000 }}><Riese14 key={sh.id} id={sh.id} t={t} u={u} r={RIESE[sh.id].clip ? (f - zeile(RIESE[sh.id].clip!).s) / 60 : t} film={f / 60} K={K} /></ThreeCanvas>}
     {K && sturz && <ThreeCanvas key="sturz" width={1080} height={1920} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 46, near: 0.6, far: 9000 }}><Finale14 t={Math.min(FALL_DAUER - .001, t * FALL_DAUER / ((sh.e - sh.s) / 60))} mund={lippenBei(K.v3_wassoll, (f - zeile("wassoll").s) / 60)} /></ThreeCanvas>}
-    {da && film && <ThreeCanvas key="film" width={1080} height={1920} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 30, near: 0.05, far: 260 }}><color attach="background" args={["#cfe8fb"]} /><Kam {...k} /><Umgebung k={aussen ? 0.25 : 0.3} />
-      {aussen ? <><Himmel14 /><Sonne14 c={S.c} R={S.R} /></> : <Licht14 c={[0, 1.2, 0]} R={2.6} />}
+    {da && film && <ThreeCanvas key="film" width={1080} height={1920} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 30, near: 0.05, far: 260 }}><color attach="background" args={["#cfe8fb"]} /><Kam {...k} /><Umgebung k={S.ort === "villa14" ? 0.12 : aussen ? 0.25 : 0.3} />
+      {aussen ? <><Himmel14 /><Sonne14 c={S.c} R={S.R} /></> : S.ort === "villa14" ? <LichtVilla /> : <Licht14 c={[0, 1.2, 0]} R={2.6} />}
       <Ort14 key={S.ort} n={S.ort} weg={S.weg} bewege={S.ort === "kappe14" ? { kuppel: { p: [0, -4, 0] } } : S.bewege?.(t, u)} />
       {j && <R6 look={{ ...BEN(), face: j.face ?? "happy" }} t={t} position={j.p} rotY={j.rotY ?? 0} scale={j.s ?? 1} pose={{ talk: spricht(f)?.85:0, ...j.pose, ...gang((x)=>S.junge!(x, x*60/(sh.e-sh.s)), t),
         zug:[.16*Math.sin(10*t),-.14*Math.sin(10*t),.05*Math.cos(8*t)],

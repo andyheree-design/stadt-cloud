@@ -12,7 +12,7 @@ import { FX14, Held14, ladeHeld, Licht14, NEUTRAL, Pose14 } from "./Held14";
 import "./StadtE08"; // B-49: podmiana NaN/Inf w opaque_fragment
 
 type V3 = [number, number, number];
-export const ORTE14 = ["strasse14", "wiese14", "live14", "dosen14", "dosen14_oben", "statue14", "bart14", "absturz14", "buehne14", "laden14", "buero14", "garage14", "daszek14", "kueche14", "camper14", "terrasse14", "kappe14", "studio14"] as const;
+export const ORTE14 = ["strasse14", "wiese14", "live14", "dosen14", "dosen14_oben", "statue14", "bart14", "absturz14", "buehne14", "laden14", "buero14", "garage14", "daszek14", "kueche14", "camper14", "terrasse14", "kappe14", "studio14", "villa14"] as const;
 export type Ort14Name = (typeof ORTE14)[number];
 export const AUSSEN14 = new Set<Ort14Name>(["kappe14", "strasse14", "wiese14", "live14", "dosen14", "dosen14_oben", "statue14", "bart14", "absturz14", "daszek14"]);
 const LAGER = new Map<Ort14Name, Promise<THREE.Group>>(), FERTIG = new Map<Ort14Name, THREE.Group>();

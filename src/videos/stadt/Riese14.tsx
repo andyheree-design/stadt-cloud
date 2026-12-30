@@ -50,19 +50,19 @@ const RUFT: Held = { pose: "ruhe", mimik: [[0, "neutral"], [0.5, "skepsis"]], bl
 const brot = (): Held => ({ pose: [[0, "ruhe"], [0.6, "offen"], [1.75, "ruhe"], [3.2, "zeig"]], mimik: [[0, "skepsis"], [0.7, "boese"], [2.9, "neutral"], [3.25, "grins"]], blick: [[0, [0.36, 0.02]], [3.1, [0.3, 0.0]]] });
 
 export const RIESE: Record<string, Bild> = {
-  miete: { k: (t, u) => ({ p: mix([0.34, 1.64, 1.55], [0.2, 1.58, 1.25], weich(u)), l: mix([0, 1.3, 0.1], [0, 1.4, 0.15], weich(u)), fov: 46 }),
+  miete: { k: (t, u) => ({ p: mix([0.3, 1.86, 1.5], [0.18, 1.8, 1.25], weich(u)), l: mix([0, 1.36, 0.1], [0, 1.44, 0.15], weich(u)), fov: 44 }),
     held: () => ({ pose: [[0, "ruhe"], [0.25, "breit"]], mimik: [[0, "neutral"], [0.3, "grins"]], blick: [[0, [0, 0.1]], [0.5, [0, 0.3]]] }),
     oben: (t) => <R6 look={ben("happy")} t={t} position={auf(0.0, 0.5)} scale={0.044} rotY={0.15} pose={{ point: beat(t, 0.1, 0.9, 0.15), talk: 1, kopf: [0.2 * weich(t / 0.4), 0.2 * Math.sin(5 * t)], lean: 0.2 * weich(t / 0.4) }} /> },
   ohr: { k: fahrt([[0.52, 1.43, 0.27], [0.318, 1.385, 0.035], 42], [[0.47, 1.41, 0.23], [0.312, 1.383, 0.035], 41]), held: () => RUFT, neben: (t) => <Brett t={t} ruf={weich((t - 0.12) / 0.2)} face={t < 0.2 ? "angry" : "shock"} /> },
-  brot: { clip: "brot", k: fahrt([[0.2, 1.4, 1.42], [0.1, 1.36, 0.15], 40], [[0.18, 1.39, 1.22], [0.1, 1.35, 0.15], 40]), held: brot, neben: (t) => <Brett t={t} ruf={0} schreck={beat(t, 0.1, 0.7, 0.15)} face="shock" /> },
-  brot_nah: { clip: "brot", k: fahrt([[0.16, 1.27, 1.12], [0.05, 1.27, 0.2], 36], [[0.1, 1.25, 0.92], [0.04, 1.26, 0.2], 36]), held: brot, neben: (t) => <Brett t={t} ruf={0} schreck={beat(t, 0.05, 0.8, 0.12)} face="sad" /> },
+  brot: { clip: "brot", k: fahrt([[0.24, 1.4, 1.9], [0.11, 1.36, 0.15], 44], [[0.2, 1.39, 1.68], [0.11, 1.35, 0.15], 44]), held: brot, neben: (t) => <Brett t={t} ruf={0} schreck={beat(t, 0.1, 0.7, 0.15)} face="shock" /> },
+  brot_nah: { clip: "brot", k: fahrt([[0.18, 1.3, 1.62], [0.07, 1.31, 0.2], 40], [[0.12, 1.28, 1.32], [0.05, 1.3, 0.2], 40]), held: brot, neben: (t) => <Brett t={t} ruf={0} schreck={beat(t, 0.05, 0.8, 0.12)} face="sad" /> },
   kacke: { clip: "kacke", k: fahrt([[-0.35, 1.62, 1.95], [0, 1.58, 0.1], 44], [[-0.22, 1.6, 1.7], [0, 1.57, 0.1], 44]), held: kacke, oben: VK },
-  kacke_nah: { clip: "kacke", k: fahrt([[0.12, 1.35, 1.35], [0, 1.4, 0.2], 40], [[0.04, 1.34, 1.12], [0, 1.39, 0.2], 40]), held: kacke, oben: VK },
-  taube_nah: { clip: "kacke", k: fahrt([[0.36, 1.97, 0.62], [0.05, 1.9, 0.04], 38], [[0.28, 1.95, 0.52], [0.05, 1.91, 0.04], 38]), held: kacke, oben: (t, film) => <><Vogel t={film} yaw={0.45} /><Fleck t={9} />
+  kacke_nah: { clip: "kacke", k: fahrt([[0.12, 1.37, 1.75], [0.05, 1.43, 0.2], 42], [[0.06, 1.36, 1.5], [0.05, 1.42, 0.2], 42]), held: kacke, oben: VK },
+  taube_nah: { clip: "kacke", k: fahrt([[0.3, 1.97, 0.6], [0.005, 1.878, 0.08], 29], [[0.22, 1.95, 0.56], [0.01, 1.882, 0.08], 27]), held: kacke, oben: (t, film) => <><Vogel t={film} yaw={0.45} /><Fleck t={9} />
       <R6 look={ben("angry")} t={t} position={auf(-0.075, 0.2)} scale={0.05} rotY={0.5} pose={{ armsUp: 0.75 * beat(t, 0.1, 2.1) * (0.8 + 0.2 * Math.sin(14 * t)), jump: 0.4, kopf: [-0.3, 0.3] }} />
-      <Mensch14 wer="oma" t={t} strecke={0} lauf={0} p={auf(0.12, 0.22)} s={0.034} yaw={-0.4} geste="panik" /></> },
+      <Mensch14 wer="oma" t={t} strecke={0} lauf={0} p={auf(0.085, 0.25)} s={0.03} yaw={-0.4} geste="panik" /></> },
   kacke_fern: { clip: "kacke", k: (t, u) => ({ p: mix([0.5, 0.75, 3.3], [0.35, 0.85, 2.9], weich(u)), l: mix([0, 1.08, 0], [0, 1.16, 0], weich(u)), fov: 46 }), held: kacke, oben: VK },
-  kacke_gross: { clip: "kacke", k: fahrt([[0.06, 1.33, 1.2], [0, 1.4, 0.25], 38], [[0, 1.32, 0.93], [0, 1.4, 0.25], 38]), held: kacke, oben: VK },
+  kacke_gross: { clip: "kacke", k: fahrt([[0.06, 1.35, 1.7], [0.02, 1.43, 0.25], 42], [[0, 1.34, 1.35], [0.01, 1.42, 0.25], 42]), held: kacke, oben: VK },
   griff: { k: fahrt([[0.1, 1.36, 2.1], [0, 1.5, 0.1], 42], [[0, 1.42, 1.6], [0, 1.56, 0.1], 42]), held: () => ({ pose: [[0, "ruhe"], [0.04, "kappe"]], mimik: [[0, "boese"], [0.5, "skepsis"]], blick: [[0, [0, 0.02]], [0.3, [0, 0.36]]] }), oben: (t, film) => <><Vogel t={film} /><Fleck t={9} /></> },
 };
 
