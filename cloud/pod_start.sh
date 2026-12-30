@@ -11,7 +11,7 @@ fail(){ [ -n "${KAGGLE:-}" ] && { log "BLAD KONCOWY"; exit 1; }; log "BLAD KONCO
 log(){ echo "$(date +%T) $*" | tee -a /out/status.txt; }
 log "start $COMP $FROM-$TO"; nvidia-smi -L >> /out/status.txt 2>&1
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq && apt-get install -y -qq curl git ffmpeg ca-certificates libnss3 libdbus-1-3 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libpango-1.0-0 libcairo2 libegl1 libgl1 fonts-liberation fonts-noto-color-emoji >/dev/null 2>&1 || log "BLAD apt podstawowe"
+apt-get update -qq && apt-get install -y -qq curl git ffmpeg ca-certificates libnss3 libdbus-1-3 libgbm-dev libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libpango-1.0-0 libcairo2 libegl1 libgl1 python3 python3-numpy fonts-liberation fonts-noto-color-emoji >/dev/null 2>&1 || log "BLAD apt podstawowe"
 # Ubuntu 24.04 ma nazwy z sufiksem t64 (libatk1.0-0t64 itd.), starsze bez — próbuj obu
 for p in libatk1.0-0 libasound2 libatk-bridge2.0-0 libcups2; do apt-get install -y -qq ${p}t64 >/dev/null 2>&1 || apt-get install -y -qq $p >/dev/null 2>&1 || log "BLAD apt $p"; done
 curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null 2>&1 && apt-get install -y -qq nodejs >/dev/null 2>&1
@@ -30,6 +30,8 @@ chunk(){ local a=$1 b=$2 n=0 g=$GL f=/out/part_$(printf %06d $1).mp4 t=$(date +%
     if [ $g != swangle ]; then g=swangle; elif [ $n -ge 3 ]; then fail; fi; done
   y=$(ffmpeg -hide_banner -i $f.tmp.mp4 -vf signalstats,metadata=print:key=lavfi.signalstats.YAVG:file=- -an -f null - 2>/dev/null | awk -F= '/YAVG/{s+=$2;n++}END{printf "%.0f",s/n}')
   if { [ $y -gt 235 ] || [ $y -lt 8 ]; } && [ $g != swangle ]; then log "PODEJRZANA jasnosc $y przy $g -> swangle"; g=swangle; GL=$g render $a $b $f.tmp.mp4; fi
+  # B-125: karta czasem oddaje klatkę z obrazem powielonym 5 razy; ten kawałek jeszcze raz, zanim maszyna zniknie
+  for n in 1 2 3; do python3 tools/kacheln.py $f.tmp.mp4 >> /out/kacheln.txt 2>&1; [ $? -ne 3 ] && break; log "POWIELONY OBRAZ $a-$b, proba $n"; render $a $b $f.tmp.mp4; done
   mv $f.tmp.mp4 $f; local dt=$(( $(date +%s)-t ))
   log "OK $a-$b ${dt}s $(awk "BEGIN{printf \"%.2f\",$dt/($b-$a+1)}") s/kl/proces YAVG=$y GL=$g conc=$CONC P=$P"; }
 pids=()
