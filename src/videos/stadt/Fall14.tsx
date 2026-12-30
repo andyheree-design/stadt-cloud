@@ -407,9 +407,10 @@ const AutosFrei: React.FC<{ t: number }> = ({ t }) => { const g = useRef<THREE.G
   return <group ref={g}><Autos t={t} /></group>; };
 /** domy i auta porwane z czapką, które w pierwszej fazie lotu spadają przez kadr obok Bena: [x, y (ekran w 1,9 s), głębia m, model, wysokość m] */
 const BEIWERK: [number, number, number, string, number][] = [[-0.55, 0.55, 24, "haus02", 7], [0.6, -0.45, 19, "auto01", 2.6], [-0.7, -0.35, 34, "haus05", 7], [0.35, 0.78, 42, "haus07", 8], [-0.1, -0.8, 30, "baum02", 5], [0.75, 0.2, 40, "haus04", 7], [-0.85, 0.15, 17, "laterne01", 5], [0.15, 0.55, 60, "auto02", 2.6], [-0.35, 0.9, 55, "haus01", 8]];
-const Beiwerk: React.FC<{ t: number }> = ({ t }) => { if (t < 0.9 || t > 3.6) return null;
+const Beiwerk: React.FC<{ t: number }> = ({ t }) => { // wyrastają i kurczą się płynnie (bez pojawiania się skokiem)
+  const da = B.s5((t - 0.7) / 0.8) * (1 - B.s5((t - 2.9) / 0.7)); if (da <= 0.001) return null;
   return <>{BEIWERK.map(([x, y, d, name, H], i) => { const off = B.imBild(1.9, x, y, d).sub(B.mitte(1.9)), q = t - 1.9, p = B.mitte(t).add(off); p.y += (6 + 5 * zufall(i, 90)) * q + 5 * q * q * q; p.x += (zufall(i, 91) - 0.5) * 4 * q;
-    return <group key={i} position={p} rotation={[0.5 * q * (zufall(i, 92) - 0.5) * 3 + 0.3, i + q * (zufall(i, 93) - 0.5) * 3, q * (zufall(i, 94) - 0.5) * 3]}><Modell name={name} H={H} /></group>; })}</>; };
+    return <group key={i} position={p} rotation={[0.5 * q * (zufall(i, 92) - 0.5) * 3 + 0.3, i + q * (zufall(i, 93) - 0.5) * 3, q * (zufall(i, 94) - 0.5) * 3]}><Modell name={name} H={H * da} /></group>; })}</>; };
 
 const FinaleKam: React.FC<{ t: number }> = ({ t }) => { const k = B.finaleKamera(t), c = useThree((s) => s.camera) as THREE.PerspectiveCamera; c.fov = k.fov; c.aspect = 1080 / 1920; c.near = 0.6; c.far = 9000; c.position.set(...k.p); c.lookAt(...k.l); c.updateProjectionMatrix(); c.updateMatrixWorld(); return null; };
 
