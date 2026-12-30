@@ -12,9 +12,9 @@ import { FX14, Held14, ladeHeld, Licht14, NEUTRAL, Pose14 } from "./Held14";
 import "./StadtE08"; // B-49: podmiana NaN/Inf w opaque_fragment
 
 type V3 = [number, number, number];
-export const ORTE14 = ["strasse14", "wiese14", "live14", "dosen14", "dosen14_oben", "statue14", "bart14", "absturz14", "buehne14", "laden14", "buero14", "garage14", "daszek14", "kueche14", "camper14", "terrasse14"] as const;
+export const ORTE14 = ["strasse14", "wiese14", "live14", "dosen14", "dosen14_oben", "statue14", "bart14", "absturz14", "buehne14", "laden14", "buero14", "garage14", "daszek14", "kueche14", "camper14", "terrasse14", "kappe14"] as const;
 export type Ort14Name = (typeof ORTE14)[number];
-export const AUSSEN14 = new Set<Ort14Name>(["strasse14", "wiese14", "live14", "dosen14", "dosen14_oben", "statue14", "bart14", "absturz14", "daszek14"]);
+export const AUSSEN14 = new Set<Ort14Name>(["kappe14", "strasse14", "wiese14", "live14", "dosen14", "dosen14_oben", "statue14", "bart14", "absturz14", "daszek14"]);
 const LAGER = new Map<Ort14Name, Promise<THREE.Group>>(), FERTIG = new Map<Ort14Name, THREE.Group>();
 export const ladeOrt = (n: Ort14Name) => { if (!LAGER.has(n)) LAGER.set(n, (async () => { const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder); const g = (await L.loadAsync(staticFile(`stadt/w14/${n}.glb`))).scene, M = new Set<THREE.Material>(); let netze = 0;
   g.traverse((o) => { const e = o as THREE.Mesh; if (!e.isMesh) return; netze++; e.receiveShadow = true; e.castShadow = true; for (const m of Array.isArray(e.material) ? e.material : [e.material]) M.add(m); });

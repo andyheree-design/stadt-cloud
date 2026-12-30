@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
+import { KROK, Tier14 } from "./Tiere14";
 
 type P = [number,number,number];
 const bound=(v:number)=>Math.max(0,Math.min(1,v));
@@ -14,39 +15,10 @@ const Bean:React.FC<{p:P;size:P;c:string;r?:P}>=({p,size,c,r=[0,0,0]})=>
  <mesh castShadow position={p} scale={size} rotation={r}><sphereGeometry args={[1,14,10]}/><meshStandardMaterial color={c} roughness={.71}/></mesh>;
 const pair=[-1,1];
 // Kurze Bodenkontakte, vorlaufender Kopf, Ohren folgen der Flugbahn.
-export const Racer:React.FC<{t:number;hare?:boolean;p:P;yaw?:number;size?:number;rest?:boolean}>=({t,hare=false,p,yaw=0,size=1,rest=false})=>{
- const period=hare?.38:.19, phase=((t/period)%1+1)%1;
- const up=rest?0:jump(phase,.11,.84,hare?.23:.045), ha=hare?"#cc7a3a":"#83442c",cream="#fff0cb";
- const stride=rest?0:Math.sin(phase*Math.PI*2);
- return <group position={p} rotation={[0,yaw,0]} scale={size}>
-  <group position={[0,up,0]} rotation={[stride*(hare?-.13:.07),0,rest?.032*Math.sin(5*t):stride*.047]}>
-   <Bean p={[0,.255,-.065]} size={[.236,.205,.28]} c={ha}/>
-   {!hare && Array.from({length:17},(_,i)=>{
-     const a=i*2.4,r=Math.sqrt(i/17);
-     return <mesh key={i} position={[.223*Math.cos(a)*r,.39-.11*r*r,-.09+.23*Math.sin(a)*r]} rotation={[-.5+.7*r*Math.sin(a),0,-1.05*r*Math.cos(a)]}>
-       <coneGeometry args={[.092,.257,6]}/><meshStandardMaterial color={i%2?"#733820":"#532622"}/></mesh>;
-   })}
-   <Bean p={[0,.29,.12]} size={[.19,.19,.15]} c={cream}/>
-   {hare&&<Bean p={[0,.28,-.34]} size={[.12,.12,.12]} c={cream}/>}
-   {pair.map(e=><group key={e}>
-      <Bean p={[e*.145,.072,.02+e*stride*.133]} size={[.084,.07,hare?.17:.11]} c={ha}/>
-      <Bean p={[e*.194,.246,.117-e*stride*.08]} size={[.056,.095,.07]} c={ha} r={[e*stride*.79,0,e*.31]}/>
-   </group>)}
-   <group position={[0,(hare?.53:.328)+Math.sin(6*t)*.012,.133]} rotation={[0,.11*Math.sin(7*t),.05*stride]}>
-     <Bean p={[0,0,0]} size={[.241,.204,.21]} c={hare?ha:"#f2be86"}/>
-     {pair.map(e=><group key={e}>
-       <group position={[e*.109,.12,0]} rotation={[hare?-.42+.23*stride:0,0,-.24*e]}>
-         <Bean p={[0,hare?.169:.04,0]} size={[.07,hare?.24:.064,.065]} c={ha}/>
-         {hare&&<Bean p={[0,.2,.043]} size={[.04,.17,.028]} c="#ffafa3"/>}
-       </group>
-       <Bean p={[e*.103,.026,.186]} size={[.031,.046,.026]} c="#23192a"/>
-       <Bean p={[e*.101+.007,.042,.209]} size={[.011,.013,.008]} c="white"/>
-       <Bean p={[e*.051,-.063,.193]} size={[.079,.057,.063]} c={cream}/>
-     </group>)}
-     <Bean p={[0,-.023,.246]} size={[.039,.028,.03]} c={hare?"#fa8581":"#23192a"}/>
-   </group>
-  </group>
- </group>
+/** Hase und Igel aus Blender; v = echte Geschwindigkeit (m/s), daraus der Schritt */
+export const Racer:React.FC<{t:number;hare?:boolean;p:P;yaw?:number;size?:number;rest?:boolean;v?:number;jubel?:number}>=({t,hare=false,p,yaw=0,size=1,rest=false,v=2.6,jubel=0})=>{
+ const art=hare?"hase":"igel";
+ return <Tier14 art={art} t={t} p={p} yaw={yaw} s={size} lauf={rest?0:1} strecke={rest?0:v*Math.max(0,t)/(KROK[art]*size)} jubel={jubel}/>;
 };
 export const Dust:React.FC<{t:number;p:P;color?:string}>=({t,p,color="#ffe6aa"})=>
   t<0||t>.49?null:<group position={p}>{Array.from({length:9},(_,i)=>{
@@ -56,13 +28,13 @@ export const Dust:React.FC<{t:number;p:P;color?:string}>=({t,p,color="#ffe6aa"})
 export const Track:React.FC<{t:number}>=({t})=><>
   {Array.from({length:16},(_,i)=><mesh key={i} position={[(i%8-3.5)*.49,.014,1.08+Math.floor(i/8)*.22]} receiveShadow>
    <boxGeometry args={[.49,.008,.22]}/><meshStandardMaterial color={(i+Math.floor(i/8))%2?"#fff4d6":"#18182a"}/></mesh>)}
-  <Racer t={t+.07} p={[.78,.01,-3.9+5.52*t]} size={1.42}/>
-  <Racer t={t} hare p={[-.83,.01,-4.55+5.37*t]} size={1.04}/>
+  <Racer t={t+.07} p={[.78,.01,-3.9+5.52*t]} size={1.3} v={5.52}/>
+  <Racer t={t} hare p={[-.83,.01,-4.55+5.37*t]} size={1.04} v={5.37}/>
   <Dust t={t-.92} p={[.78,0,1.13]}/><Dust t={t-1.08} p={[-.83,0,1.13]}/>
 </>;
 export const Winners:React.FC<{t:number}>=({t})=><>
-  <Racer t={t} hare p={[-.93,jump(t,.14,.42,.26),1.3]} yaw={.43} size={1.11} rest/>
-  <Racer t={t} p={[.93,jump(t,.01,.33,.2),1.48]} yaw={-.43} size={1.53} rest/>
+  <Racer t={t} hare p={[-.93,jump(t,.14,.42,.26),1.3]} yaw={.43} size={1.05} rest jubel={ease(t/.2)}/>
+  <Racer t={t} p={[.93,jump(t,.01,.33,.2),1.48]} yaw={-.43} size={1.35} rest jubel={ease(t/.2)}/>
 </>;
 // Kurze Motivwechsel über einem Schnitt, Bild und Untertitel bleiben getrennt.
 const gates: Record<string,[string,string,number]>={

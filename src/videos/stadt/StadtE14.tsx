@@ -14,6 +14,9 @@ import { FX14, Held14, heldInfo, ladeHeld, Licht14, Lippen14, lippenBei } from "
 import { AUSSEN14, Himmel14, ladeGlb, ladeOrt, Glb14, Ort14, Ort14Name, Sonne14 } from "./Ort14";
 import "./StadtE08"; // B-49: podmiana NaN/Inf w opaque_fragment
 import { beat, jump, spring, Racer, Track, Winners, Dust, BuxBadge } from "./Bux14";
+import { hoeheKappe, ladeLeute14, LeuteKappe, LeuteStrasse } from "./Leute14";
+import { Fall14, fallKamera, FALL_DAUER, ladeFall14 } from "./Fall14";
+import { ladeTiere } from "./Tiere14";
 import TL from "../../../public/stadt/e14film/timeline.json";
 
 type V3 = [number, number, number]; type K14 = { p: V3; l: V3; fov: number };
@@ -23,10 +26,11 @@ const fahrt = (a: K14, b: K14, k: number): K14 => ({ p: mix(a.p, b.p, k), l: mix
 
 /** miasto na czapce: domki z Blendera na daszku i na denku; przód zostaje wolny, bo tam jest znak */
 const HAEUSER = ["baecker", "barber", "blumen", "nagel", "spaeti", "wohn1"].map((n) => `stadt/w12/haus_${n}.glb`);
-export const KappenStadt: React.FC<{ dateien: string[] }> = ({ dateien }) => { const I = heldInfo(), D = I.denko as number, n = dateien.length;
-  return <>{(I.schirm as V3[]).filter((q) => Math.abs(q[0]) > 0.05).map((q, i) => <Glb14 key={"s" + i} url={dateien[i % n]} p={[q[0] * 0.92, q[1] - D - 0.003, q[2] - 0.035]} r={[0, q[0] * 1.6, 0]} s={0.0092 + 0.0012 * (i % 3)} />)}
-    {[...Array(11)].map((_, i) => { const a = 0.95 + (i / 10) * (2 * Math.PI - 1.9), R = 0.215; return <Glb14 key={"k" + i} url={dateien[(i * 3 + 1) % n]} p={[R * Math.sin(a), -0.078, -0.02 + R * Math.cos(a)]} r={[0, a, 0]} s={0.0125 + 0.0015 * ((i * 7) % 3)} />; })}
-    {[...Array(5)].map((_, i) => { const a = (i / 5) * Math.PI * 2 + 0.3, R = 0.09; return <Glb14 key={"o" + i} url={dateien[(i * 2) % n]} p={[R * Math.sin(a), -0.016, -0.02 + R * Math.cos(a)]} r={[0, a, 0]} s={0.0125 + 0.002 * (i % 2)} />; })}</>; };
+const auf = (x: number, z: number): V3 => [x, hoeheKappe(x, z) - .0015, z];
+export const KappenStadt: React.FC<{ dateien: string[] }> = ({ dateien }) => { const I = heldInfo(), n = dateien.length;
+  return <>{(I.schirm as V3[]).filter((q) => Math.abs(q[0]) > 0.05).map((q, i) => <Glb14 key={"s" + i} url={dateien[i % n]} p={auf(q[0] * 0.92, q[2] - 0.035)} r={[0, q[0] * 1.6, 0]} s={0.0092 + 0.0012 * (i % 3)} />)}
+    {[...Array(11)].map((_, i) => { const a = 0.95 + (i / 10) * (2 * Math.PI - 1.9), R = 0.215; return <Glb14 key={"k" + i} url={dateien[(i * 3 + 1) % n]} p={auf(R * Math.sin(a), -0.02 + R * Math.cos(a))} r={[0, a, 0]} s={0.0125 + 0.0015 * ((i * 7) % 3)} />; })}
+    {[...Array(5)].map((_, i) => { const a = (i / 5) * Math.PI * 2 + 0.3, R = 0.09; return <Glb14 key={"o" + i} url={dateien[(i * 2) % n]} p={auf(R * Math.sin(a), -0.02 + R * Math.cos(a))} r={[0, a, 0]} s={0.0125 + 0.002 * (i % 2)} />; })}</>; };
 
 /** Monte „na żywo”: osobna scena renderowana do tekstury ekranu (liniowo; sRGB robi dopiero Fx) */
 const Schirm14: React.FC<{ p: V3; b: number; h: number; children: React.ReactNode }> = ({ p, b, h, children }) => {
@@ -61,7 +65,7 @@ const auftaktKamera = (T: number): K14 => { const u = weich((T - .85) / 1.1), v 
 const Auftakt: React.FC<{ K: Record<string, Lippen14>; f: number }> = ({ K, f }) => { const T = f / 60, I = heldInfo(), q = (I.schirm as V3[])[4], D = I.denko as number;
   const ben = (x: number): Junge => ({ p: [-.012 + .012 * weich(x / .5), jump(x, .5, .42, .016), -.044 + .030 * weich(x / .5)], s: .036, pose: {} }), j = ben(T);
   return <Held14 pose={[[0, "ruhe"], [2.2, "zeig"]]} mimik={[[0, "neutral"], [2.0, "skepsis"], [3.1, "grins"]]} blinzel={[1.4, 2.67]} blick={[[0, [0, 0.3]], [1.95, [0, .25]], [2.5, [-0.38, 0]], [2.8, [0, 0]]]} leben={klemm((T - 1.6) / .5)} t={T} mund={lippenBei(K.wer_redet, (f - zeile("wer").s) / 60)}
-    aufKappe={<><KappenStadt dateien={HAEUSER} /><R6 look={{ ...BEN(), face: T < .5 ? "grin" : "happy" }} t={T} position={[j.p[0], q[1] - D - .001 + j.p[1], q[2] + j.p[2]]} scale={j.s} rotY={.35 * (1 - weich(T / .5))}
+    aufKappe={<><KappenStadt dateien={HAEUSER} /><LeuteKappe t={T} /><R6 look={{ ...BEN(), face: T < .5 ? "grin" : "happy" }} t={T} position={[j.p[0], q[1] - D - .001 + j.p[1], q[2] + j.p[2]]} scale={j.s} rotY={.35 * (1 - weich(T / .5))}
       pose={{ ...gang(ben, T), talk: spricht(f) ? .85 : 0, mouth: mundLektor(f), wave: weich((T - .12) / .2) * (1 - weich((T - .5) / .1)), armsUp: beat(T, .5, .92), lean: .1 * (1 - weich(T / .45)), kopf: [-.06, .18 * Math.sin(5 * T)] }} /></>} />; };
 const SCHIRM: V3 = [0.445, 2.95, -2.165];
 const push = (p: V3, l: V3, fov: number, dist=.08, dx=0): Szene["k"] =>
@@ -116,6 +120,9 @@ const rubble = (t:number) => Object.fromEntries(Array.from({length:99},(_,i)=>{
   return ["t"+String(i).padStart(2,"0"),{p:[Math.sin(i*5)*x*1.9,6-4*x*x,2.2*x] as V3,r:[x*2,i%4*x,-x*1.3] as V3}];
 }));
 const finale=voice("ende","oh_nein",{pose:[[0,"gefaltet"],[.5,"offen"],[1.96,"breit"],[2.83,"hoch"]],mimik:[[0,"skepsis"],[.6,"schock"],[1.7,"zu"],[2.07,"schock"]],kappe:false,blick:[[0,[-.28,-.22]],[1,[.19,-.18]],[2,[0,.04]]]});
+const fallZeit = (f: number) => { const a = TL.shots.find((x) => x.id === "griff")!.s, e = TL.shots.find((x) => x.id === "sturz")!.e; return (f - a) / (e - a) * FALL_DAUER; };
+const FALL: { k: K14 } = { k: { p: [0, 1, 4], l: [0, 1, 0], fov: 40 } };
+const FINALE: Szene = { ort: "buehne14", k: () => FALL.k, extra: (_, __, f) => <Fall14 t={fallZeit(f)} /> };
 const SZENEN: Record<string, Szene> = {
   wiese: { ort: "buehne14", k: () => START.k, extra: (_, K, f) => <Auftakt K={K} f={f} /> },
   kappe: { ort: "buehne14", k: () => START.k, extra: (_, K, f) => <Auftakt K={K} f={f} /> },
@@ -159,36 +166,36 @@ const SZENEN: Record<string, Szene> = {
   meer:{ort:"daszek14",k:push([.22,1.45,5.45],[.08,1.32,0],32,.06,-.21),extra:pool},
   pool:{ort:"daszek14",R:14,k:push([6.5,7.5,9.5],[-1.6,.2,-3.6],44,-.13,-1),extra:pool,bewege:t=>({ring:{p:[.18*t,.035*Math.sin(t*5),0]},boot:{p:[-.75*t,0,0]}})},
   geht:{ort:"daszek14",k:push([.05,1.39,3.05],[0,1.28,0],31),extra:pool},
-  altstadt:{ort:"strasse14",R:17,c:[0,2,-4],
-    k:(_,u)=>fahrt({p:[1.36,3.55,5.75],l:[-.44,6,-14],fov:51},{p:[.18,1.08,5.74],l:[0,1.75,-5],fov:50},weich(u)),
-    junge:t=>({p:[0,0,-3.68+.62*weich(t/.56)],s:1.55,face:"grin",rotY:-.14+.27*weich(t/.47),
+  altstadt:{ort:"kappe14",R:17,c:[0,2,-4],
+    k:(_,u)=>fahrt({p:[.9,1.1,3.3],l:[.1,3.4,-6],fov:52},{p:[.25,1.05,3.5],l:[0,1.9,-3],fov:50},weich(u)),
+    junge:t=>({p:[0,0,-1.2+.75*weich(t/.56)],s:1.55,face:"grin",rotY:-.14+.27*weich(t/.47),
       pose:{walk:.72*(1-weich(t/.56)),lean:.25*weich((t-.53)/.38),kopf:[-.09,.52*Math.sin(6.6*t)],wave:beat(t,.04,.48)}}),
-    extra:t=><><Racer t={t} hare size={1.04} p={[-.83,.01,-4.55]} rest/><Racer t={t} size={1.42} p={[.78,.01,-3.9]} rest/></>},
-  rennen:{ort:"strasse14",R:14,c:[0,2,-4],
-    k:(_,u)=>fahrt({p:[-.48,.71,5.91],l:[.08,1.28,-3.8],fov:46},{p:[.18,1.36,6.53],l:[0,1.43,.68],fov:48},weich(u)),
+    extra:t=><><Racer t={t} hare size={1.04} p={[-.93,.01,-1.1]} rest/><Racer t={t} size={1.42} p={[.98,.01,-.7]} rest/></>},
+  rennen:{ort:"kappe14",R:14,c:[0,2,-4],
+    k:(t)=>{const z=-3.06+2.735*t;return {p:[-.75+.5*t,.72+.2*t,z+3.7+.25*Math.sin(2.2*t)],l:[.06,1.25,z-1.2],fov:48};},
     junge:t=>({p:[.11*Math.sin(t*7),0,-3.06+2.735*t],s:1.46,face:t<.92?"grin":"shock",
         pose:{walk:1,walkSpeed:1.88,lean:.18-.11*weich((t-1.08)/.52),kopf:[.06+.16*beat(t,.45,.95),.54*beat(t,.16,.37,.11)-.54*beat(t,.49,.79,.17)],armsUp:.47*weich((t-1.22)/.32)}}),
     extra:t=><Track t={t}/>},
-  ziel:{ort:"strasse14",R:11,c:[0,2,-4],k:push([.06,1.15,7.44],[0,1.24,1.4],47,.074,-.12),
+  ziel:{ort:"kappe14",R:11,c:[0,2,-4],k:push([.06,1.1,5.7],[0,1.45,1.4],47,.074,-.12),
     junge:t=>({p:[.04, jump(t,.05,.43,.32),1.72+.2*weich(t/.33)],s:1.48,face:t<.6?"happy":"shock",
       pose:{walk:.4*(1-weich(t/.22)),armsUp:.98*beat(t,-.12,.41,.19),lean:.16*beat(t,.38,.54),kopf:[-.15+.48*weich((t-.39)/.26),.55*weich((t-.51)/.2)]}}),
     extra:t=><><Winners t={t}/><Dust t={t-.47} p={[0,0,1.91]}/></>},
-  dritter:{ort:"strasse14",k:push([.19,1.84,4.87],[.03,1.62,1.9],36,.05,-.27),
+  dritter:{ort:"kappe14",k:push([.19,1.84,4.87],[.03,1.62,1.9],36,.05,-.27),
     junge:t=>({p:[.04,0,1.92],s:1.48,rotY:.19-.32*weich(t/.32),face:t<.32?"shock":"sad",
       pose:{kopf:[.23-.21*beat(t,.16,.46),.36-.61*weich(t/.23)],facepalm:.95*weich((t-.23)/.25),lean:.075*weich((t-.48)/.25),shake:.32*beat(t,.37,.56)}})},
-  leer:{ort:"strasse14",R:16,c:[0,2,-5],
+  leer:{ort:"kappe14",R:16,c:[0,2,-5],
     k:(_,u)=>fahrt({p:[.16,1.43,5.3],l:[0,1.39,.4],fov:43},{p:[-.51,1.27,6.28],l:[0,2.38,-5],fov:52},weich(u)),
     junge:t=>({p:[.04-.25*weich(t/.86),0,1.92-.55*weich(t/.78)],s:1.48,rotY:-.05+.72*beat(t,.04,.54,.27)-.43*beat(t,.78,1.08,.22),
       face:t<.77?"sad":"smile",pose:{walk:.49*beat(t,0,.57),facepalm:1-weich(t/.24),seit:1.02*beat(t,.26,.88,.25),
       kopf:[.15-.2*weich(t/.21),.55*beat(t,.02,.4)-.57*beat(t,.57,.97)],headScratch:.7*weich((t-.95)/.22)}}),
     extra:t=><><Racer t={t} hare p={[-.93-t*2.7,.01,1.35]} yaw={-1.42}/><Racer t={t} p={[.93+t*2.5,.01,1.5]} yaw={1.48}/></>},
-  ben:{ort:"strasse14",k:push([-.43,1.62,5.17],[0,1.4,1],39,.088,.47),
+  ben:{ort:"kappe14",k:push([-.43,1.62,5.17],[0,1.4,1],39,.088,.47),
     junge:t=>({p:[-.21+.21*weich(t/.58),0,1.37+.31*weich(t/.56)],s:1.45,rotY:-.13+.28*beat(t,.07,.45,.24),face:t<.43?"wink":"grin",
       pose:{walk:.54*beat(t,-.11,.38),wave:beat(t,.05,.45,.2),talk:1,lean:.094*weich((t-.36)/.33),kopf:[-.13*beat(t,.21,.37),-.14*beat(t,.29,.64)]}})},
-  du:{ort:"strasse14",k:(_,u)=>fahrt({p:[.14,1.61,4.83],l:[0,1.59,1.65],fov:36},{p:[-.09,1.42,5.53],l:[0,1.44,.95],fov:40},weich((u-.35)/.62)),
+  du:{ort:"kappe14",k:(_,u)=>fahrt({p:[.14,1.61,4.83],l:[0,1.59,1.65],fov:36},{p:[-.09,1.42,5.53],l:[0,1.44,.95],fov:40},weich((u-.35)/.62)),
     junge:t=>({p:[-.08*beat(t,.73,1.25),0,1.68-.96*weich((t-.8)/1.07)],s:1.45,rotY:.11-.45*beat(t,.77,1.34,.32),face:t<.56?"smug":"happy",
       pose:{point:beat(t,-.04,.45,.15),talk:.9,walk:.83*beat(t,.8,1.56,.31),lean:.12*beat(t,-.04,.34),kopf:[.13*Math.sin(10*t),-.47*beat(t,.57,1.18,.26)],wave:beat(t,.65,1.03),armsUp:.82*weich((t-1.2)/.4)}})},
-  drei:{ort:"strasse14",k:push([.09,1.3,7.55],[0,1.46,.2],47,.02,-.26),
+  drei:{ort:"kappe14",k:push([.09,1.25,6.0],[0,1.5,.2],47,.03,-.26),
     junge:t=>({p:[.17*Math.sin(4*t),jump(t,.21,.45,.27)+jump(t,1.18,.43,.34),.72-1.92*weich(t/.89)],s:1.53,face:"grin",
       pose:{walk:.69*beat(t,-.11,.67),armsUp:.54+.34*Math.cos(8*t),seit:.37*beat(t,.68,1.28),kopf:[-.03,.55*Math.sin(t*5)],dance:.74*weich((t-.83)/.18)}}),
     extra:t=><>{[0,1,2].map(i=>{
@@ -214,17 +221,11 @@ const SZENEN: Record<string, Szene> = {
   camper:{ort:"camper14",k:push([0,1.45,4.17],[0,1.22,0],33,.1,.12),extra:camper},
   decke:{ort:"camper14",k:push([.15,1.39,3.52],[0,1.12,0],32,.06,-.12),bewege:t=>({decke:{p:[0,.22*weich((t-.37)/.58),0]}}),extra:camper},
   pause:{ort:"terrasse14",k:push([.14,1.45,5.55],[0,1.37,0],34,.13,-.27),extra:reveal},
-  griff:{ort:"terrasse14",k:push([0,1.46,3.62],[0,1.47,0],31),extra:reveal},
-  hoch:{ort:"terrasse14",k:push([.03,1.54,4.46],[0,1.57,0],35,-.11),extra:reveal},
-  kippt:{ort:"terrasse14",k:push([-.12,1.63,4.66],[-.17,1.36,0],34,.07),extra:reveal},
-  fall:{ort:"absturz14",c:[0,4,-5],R:18,k:(t,u)=>fahrt({p:[.48,1.14,6.31],l:[.05,6.36,-8],fov:60},{p:[-.11,1.21,5.23],l:[0,3.55,-6],fov:55},weich(u)),bewege:t=>rubble(t+.7),
-    extra:t=><><Ort14 n="strasse14"/><Dust t={t-.31} p={[0,.05,-.91]}/></>,
-    junge:t=>({p:[.51-.69*weich(t/.54),jump(t,.12,.43,.28),-1.42+3.68*t],s:1.52,rotY:1.4*(1-weich(t/.43))-.2,face:"shock",
-      pose:{walk:1,walkSpeed:2.55,armsUp:.89*beat(t,.01,.46,.24),lean:.09,kopf:[-.39+.41*weich((t-.27)/.3),.52*beat(t,0,.37)]}})},
-  sturz:{ort:"absturz14",c:[0,3,-4],R:16,k:(_,u)=>fahrt({p:[.08,1.17,5.82],l:[0,1.47,.9],fov:47},{p:[-.16,1.34,8.48],l:[0,1.59,4.12],fov:42},u),bewege:t=>rubble(t+1.5),
-    extra:t=><><Ort14 n="strasse14"/><Racer t={t} p={[-.89+2.13*t,0,3.03]} yaw={1.54} size={.88}/><Dust t={t-.72} p={[.03,.01,3.32]}/></>,
-    junge:t=>({p:[-.18+.32*Math.sin(5.2*t),jump(t,.27,.54,.56),1.52+2.7*t],s:1.52,rotY:.12*Math.cos(5.2*t),face:t<.92?"shock":"cry",
-      pose:{walk:1,walkSpeed:2.25,armsUp:.93*beat(t,.16,.66,.17)+.51*weich((t-1.07)/.26),lean:.1,kopf:[.21*beat(t,.04,.29)-.16*beat(t,.52,.86),.4*Math.sin(t*7)]}})},
+  griff:FINALE,
+  hoch:FINALE,
+  kippt:FINALE,
+  fall:FINALE,
+  sturz:FINALE,
   oh:{ort:"buehne14",k:push([-.12,1.3,4.9],[0,1.28,0],31,.08,.2),extra:finale},
   nein:{ort:"buehne14",k:push([0,1.35,3.43],[0,1.32,0],30,-.34),extra:finale},
 };
@@ -243,18 +244,19 @@ const GRUPPEN = gruppen(TL.lines as any), KLIPS = ["wer_redet", "frueher", "brau
 
 export const StadtE14: React.FC = () => { const f = useCurrentFrame(), [K, setK] = useState<Record<string, Lippen14> | null>(null), [h] = useState(() => delayRender("Monte i miejsca", { timeoutInMilliseconds: 240000 })), [orte, setOrte] = useState<ReadonlySet<string>>(() => new Set());
   const shots = TL.shots, sh = shots.find((s) => f >= s.s && f < s.e) ?? shots[shots.length - 1], S = SZENEN[sh.id]; if (!S) throw new Error("ujęcie niegotowe: " + sh.id);
-  useEffect(() => { Promise.all([ladeHeld(), Promise.all([fontsReady(), ladeModelle()]), ...HAEUSER.map(ladeGlb), ...KLIPS.map((n) => fetch(staticFile(`stadt/w14/lippen/${n}.json`)).then((r) => r.json()))]).then((x) => setK(Object.fromEntries(KLIPS.map((n, i) => [n, x[2 + HAEUSER.length + i] as Lippen14])))); }, []);
+  useEffect(() => { Promise.all([ladeHeld(), Promise.all([fontsReady(), ladeModelle(), ladeLeute14(), ladeFall14(), ladeTiere()]), ...HAEUSER.map(ladeGlb), ...KLIPS.map((n) => fetch(staticFile(`stadt/w14/lippen/${n}.json`)).then((r) => r.json()))]).then((x) => setK(Object.fromEntries(KLIPS.map((n, i) => [n, x[2 + HAEUSER.length + i] as Lippen14])))); }, []);
   // miejsca następnych 4 s z góry i wstrzymanie w layoutEffect: inaczej przy każdej zmianie miejsca 4 puste klatki (29.12)
   useLayoutEffect(() => { const n = [...new Set(shots.filter((s) => s.e > f - 5 && s.s < f + 240).flatMap((s):Ort14Name[]=>SZENEN[s.id].ort==="absturz14"?["absturz14","strasse14"]:SZENEN[s.id].ort==="live14"?["live14","buehne14"]:[SZENEN[s.id].ort]))].filter((o) => !orte.has(o)); if (!n.length) return; const q = delayRender("miejsca " + n.join(), { timeoutInMilliseconds: 240000 }); Promise.all(n.map(ladeOrt)).then(() => { setOrte((a) => new Set([...a, ...n])); requestAnimationFrame(() => continueRender(q)); }); }, [S.ort]); useEffect(() => { if (K) continueRender(h); }, [K, h]);
-  START.k = auftaktKamera(f / 60); const t = (f - sh.s) / 60, u = (f - sh.s) / (sh.e - sh.s), next = shots[shots.indexOf(sh)+1]?.id ?? "", k = f < zeile("bart").s - 3 && (sh.id === "wiese" || sh.id === "kappe") ? START.k : glide(S.k(t,u),sh.id,next,f-sh.s,sh.e-f), aussen = AUSSEN14.has(S.ort), j = S.junge?.(t, u), da = K && orte.has(S.ort) && (S.ort!=="live14" || orte.has("buehne14")) && (S.ort!=="absturz14" || orte.has("strasse14"));
+  START.k = auftaktKamera(f / 60); FALL.k = fallKamera(fallZeit(f)); const t = (f - sh.s) / 60, u = (f - sh.s) / (sh.e - sh.s), next = shots[shots.indexOf(sh)+1]?.id ?? "", k = f < zeile("bart").s - 3 && (sh.id === "wiese" || sh.id === "kappe") ? START.k : S === FINALE ? FALL.k : glide(S.k(t,u),sh.id,next,f-sh.s,sh.e-f), aussen = AUSSEN14.has(S.ort), j = S.junge?.(t, u), da = K && orte.has(S.ort) && (S.ort!=="live14" || orte.has("buehne14")) && (S.ort!=="absturz14" || orte.has("strasse14"));
   return <AbsoluteFill style={{ background: "#8cc6f2" }}>
     {da && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 30, near: 0.05, far: 260 }}><color attach="background" args={["#cfe8fb"]} /><Kam {...k} /><Umgebung k={aussen ? 0.25 : 0.3} />
       {aussen ? <><Himmel14 /><Sonne14 c={S.c} R={S.R} /></> : <Licht14 c={[0, 1.2, 0]} R={2.6} />}
-      <Ort14 key={S.ort} n={S.ort} weg={S.weg} bewege={S.bewege?.(t, u)} />
+      <Ort14 key={S.ort} n={S.ort} weg={S.weg} bewege={S.ort === "kappe14" ? { kuppel: { p: [0, -4, 0] } } : S.bewege?.(t, u)} />
       {j && <R6 look={{ ...BEN(), face: j.face ?? "happy" }} t={t} position={j.p} rotY={j.rotY ?? 0} scale={j.s ?? 1} pose={{ talk: spricht(f)?.85:0, ...j.pose, ...gang((x)=>S.junge!(x, x*60/(sh.e-sh.s)), t),
         zug:[.16*Math.sin(10*t),-.14*Math.sin(10*t),.05*Math.cos(8*t)],
         mouth: mundLektor(f), blink: (f / 60 + .7) % 2.31 < .092 || (sh.id==="brief" && t>.25 && t<.34) }} />}
-      <React.Fragment key={sh.id}>{S.extra?.(t, K, f)}</React.Fragment>
+      {S.ort === "kappe14" && <LeuteStrasse t={f / 60} />}
+      <React.Fragment key={S === FINALE ? "finale" : sh.id}>{S.extra?.(t, K, f)}</React.Fragment>
       <Fx focus={null} {...FX14} aoRadius={FX14.aoRadius * klemm(Math.hypot(k.p[0] - k.l[0], k.p[1] - k.l[1], k.p[2] - k.l[2]) / 2)} /></ThreeCanvas>}
     <BuxBadge id={sh.id} t={t} u={u}/>
     <CaptionVorbild g={GRUPPEN} y={0.78} />
