@@ -74,14 +74,14 @@ def fisch(i, p, art, s, e):  # e = kierunek głowy (+1/-1 po x)
     with knoten(f"fisch{i:02d}", p), mit(p, (0, 0, 0), s):
         Q = [(-.085, .010), (-.062, .022), (-.030, .040), (.005, .048), (.040, .042), (.068, .027), (.086, .008)]
         def ring(xx, r): return [(xx * e, r * hoch_ * sin(2 * PI * k / 14), r * .42 * cos(2 * PI * k / 14)) for k in range(14)]
-        loft([ring(a, b) for a, b in Q], F[0], m="glut:.42")
+        loft([ring(a, b) for a, b in Q], F[0], m="glut:.24")
         if F[2]:
-            for a, r in ((-.030, .040), (.030, .046)): loft([ring(a - .008, r * 1.035), ring(a + .008, r * 1.045)], F[2], m="glut:.35")
-        flaeche(lambda u, v: (-e * (.078 + .060 * v), (u - .5) * (.018 + .085 * v) * hoch_, 0), 6, 2, F[1], "glut:.45")
-        for o in (1, -1): flaeche(lambda u, v: (e * (.045 - .095 * u), o * hoch_ * (.040 * sin(PI * (.15 + .75 * u)) + v * .034 * (.3 + u) * (1 - u * .5)), 0), 8, 2, F[1], "glut:.45")
+            for a, r in ((-.030, .040), (.030, .046)): loft([ring(a - .008, r * 1.035), ring(a + .008, r * 1.045)], F[2], m="glut:.22")
+        flaeche(lambda u, v: (-e * (.078 + .060 * v), (u - .5) * (.018 + .085 * v) * hoch_, 0), 6, 2, F[1], "glut:.26")
+        for o in (1, -1): flaeche(lambda u, v: (e * (.045 - .095 * u), o * hoch_ * (.040 * sin(PI * (.15 + .75 * u)) + v * .034 * (.3 + u) * (1 - u * .5)), 0), 8, 2, F[1], "glut:.26")
         for o in (1, -1):
             ball(.0105, "#ffffff", (e * .056, .012 * hoch_, o * .0135), m="glut:.35", s=(1, 1, .45), sub=2); ball(.0058, "#07080c", (e * .059, .012 * hoch_, o * .0175), m="lack", s=(1, 1, .5), sub=2)
-            flaeche(lambda u, v: (e * (.022 - .040 * v), -.010 + (u - .5) * .045 * v, o * (.020 + .022 * v)), 3, 2, F[1], "glut:.45")
+            flaeche(lambda u, v: (e * (.022 - .040 * v), -.010 + (u - .5) * .045 * v, o * (.020 + .022 * v)), 3, 2, F[1], "glut:.26")
 def akwarium():
     R = random.Random(11); zv, zh = AZ + AD / 2, AZ - AD / 2
     with mit((0, AY, AZ)):
@@ -102,6 +102,18 @@ def akwarium():
             elif i % 3 == 1: [dreh([(0, 0), (.012, 0), (.016, .05), (.026, .10 + .02 * (k % 3)), (.020, .11 + .02 * (k % 3)), (0, .085)], f, (x + (k - 2.5) * .035, y + r * .55, -.12 + .02 * (k % 2)), (0, 0, -(k - 2.5) * .12), m="glut:.5", n=12) for k in range(6)]
             else: [ball(.032 - .004 * (k % 3), f, (x + .06 * cos(k * 1.3), y + r * .8 + .03 * sin(k * 1.3), -.12), m="glut:.42", s=(1, .85, .8), sub=2, rau=.2, seed=k) for k in range(8)]
             for k in range(14): a = R.uniform(0, PI); ball(R.uniform(.008, .017), KF[(i + k) % 8], (x + r * 1.1 * cos(a), y + r * .75 * sin(a), -.11), m="glut:.5", sub=1)
+        # filary żywej skały: tuż obok postaci i przy szybach bocznych, z talerzami, gąbkami i polipami
+        for j, (x0, hmax, w0) in enumerate(((-.80, .86, .17), (.80, .94, .18), (-1.50, 1.08, .17), (1.50, 1.12, .16))):
+            y = .05; k = 0
+            while y < hmax:
+                q = w0 * (1 - .45 * y / hmax); x = x0 + .055 * sin(k * 2.3 + j); ball(q, ("#59407e", "#3f4a88", "#74466f", "#4a3c6c")[(j + k) % 4], (x, y + q * .4, -.11), m="stein", s=(1.05, .8, .75), sub=4, rau=.42, seed=70 + j * 9 + k)
+                for m_ in range(16): a = R.uniform(-.3, PI + .3); c = KF[(j * 3 + k + m_ // 5) % 8]; ball(R.uniform(.010, .022), c, (x + q * cos(a), y + q * .4 + q * .7 * sin(a), -.11 + q * .7 + R.uniform(-.02, .02)), m="glut:.38", s=(1, .8, .8), sub=1)
+                if k % 2 == 0:
+                    e = -1 if (j + k // 2) % 2 else 1; c = KF[(j + k * 3 + 1) % 8]; px, py = x + e * q * .85, y + q * .55
+                    for t in range(2): dreh([(0, -.012), (.03, -.01), (.095 - .025 * t, .012), (.102 - .025 * t, .024), (.085 - .025 * t, .022), (.02, .006), (0, .008)], c, (px + e * t * .03, py + t * .055, -.02), (.28, 0, -e * .18), m="glut:.34", n=22)
+                else: ast_((x, y + q * .9, -.02), (R.uniform(-.5, .5), .9, .1), .075, .015, KF[(j * 2 + k) % 8], R, 2)
+                y += q * 1.05; k += 1
+            top = (x0, y + .03, -.08); f = KF[(j * 2 + 3) % 8]; anemone(top, f, "#fff4d8", R, 30, .095)
         anemone((-1.12, .20, .12), "#ff66c4", "#ffe6fa", R); anemone((.52, .14, .13), "#46e8a0", "#e8fff2", R, 30, .09); anemone((1.32, .28, .09), "#ff8a3c", "#fff0b0", R); anemone((-.55, .13, .14), "#9a6cff", "#f0e4ff", R, 26, .08); anemone((1.50, .12, .17), "#46c8ff", "#ffffff", R, 22, .08)
         faecher((-1.30, .44, -.19), "#ff4a72", R, 1.25); faecher((1.33, .50, -.20), "#b45cff", R, 1.35); faecher((.82, .30, -.19), "#ffb02e", R, .8); faecher((-.74, .20, -.20), "#38d8c8", R, .75)
         for x, z, f in ((-.80, .10, "#e8506a"), (.25, .12, "#f0c040"), (1.10, .16, "#38c0e8"), (-1.55, .14, "#58d870")):  # grzybki i mózgowce
