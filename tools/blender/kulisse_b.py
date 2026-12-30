@@ -141,11 +141,18 @@ def boole(ob, W, op, wi=28):
     ob.data.set_sharp_from_angle(angle=math.radians(wi))
 def weg(W): [(M.TEILE.remove(w) if w in M.TEILE else None, bpy.data.objects.remove(w)) for w in W]
 def kopie(ob): c = ob.copy(); c.data = ob.data.copy(); bpy.context.collection.objects.link(c); c["kn"] = KN[-1]; M.TEILE.append(c); return c
-AUTOS = [  # kształt własny: stacje (z, szer., spód, załamanie, bark, szer. barku, środek), kabina (z, y góry, szer. dołu, szer. góry), wygładzenie
-    dict(f="#7a24d8", glatt=0, spoiler=0, S=[(2.18, .66, .20, .28, .37, .50, .39), (2.02, .90, .12, .34, .47, .70, .47), (1.62, .98, .11, .42, .62, .80, .56), (1.25, .99, .11, .46, .69, .82, .63), (.80, .93, .11, .48, .70, .78, .72), (.20, .93, .11, .50, .75, .77, .78), (-.60, .96, .11, .54, .82, .78, .82), (-1.10, 1.03, .11, .58, .88, .84, .88), (-1.55, 1.04, .12, .60, .90, .84, .92), (-1.95, 1.00, .20, .60, .87, .80, .92), (-2.12, .92, .30, .58, .80, .74, .86)], K=[(.95, .70, .60, .52), (.30, 1.02, .70, .50), (-.10, 1.13, .72, .49), (-.55, 1.13, .72, .47), (-1.75, .92, .60, .40)]),
-    dict(f="#ffb414", glatt=2, spoiler=1, S=[(2.10, .60, .24, .34, .46, .48, .50), (1.98, .84, .15, .40, .60, .66, .60), (1.60, .95, .13, .46, .76, .76, .68), (1.20, .97, .13, .50, .82, .78, .74), (.75, .92, .13, .50, .80, .74, .80), (.10, .92, .13, .52, .82, .74, .82), (-.60, .95, .13, .56, .86, .76, .86), (-1.25, 1.02, .13, .60, .94, .82, .94), (-1.70, 1.00, .18, .60, .92, .78, .92), (-2.02, .90, .26, .58, .80, .68, .80), (-2.14, .74, .34, .54, .68, .56, .68)], K=[(.82, .76, .60, .54), (.35, 1.10, .70, .55), (-.10, 1.24, .72, .53), (-.55, 1.24, .72, .52), (-1.15, 1.10, .68, .46), (-1.85, .86, .52, .36)]),
-    dict(f="#12b84e", glatt=1, spoiler=0, S=[(2.22, .74, .22, .36, .50, .60, .52), (2.08, .90, .13, .42, .62, .74, .62), (1.65, .97, .12, .48, .74, .80, .76), (1.25, .98, .12, .52, .78, .82, .84), (.70, .95, .12, .52, .80, .80, .90), (.05, .94, .12, .54, .82, .80, .86), (-.60, .96, .12, .56, .86, .80, .86), (-1.25, 1.02, .12, .60, .92, .84, .92), (-1.70, 1.00, .18, .60, .90, .80, .92), (-2.05, .92, .28, .60, .84, .74, .88), (-2.18, .84, .36, .58, .78, .68, .82)], K=[(.42, .86, .64, .56), (-.05, 1.14, .72, .54), (-.45, 1.24, .74, .53), (-.90, 1.23, .72, .50), (-1.70, .94, .60, .42)]),
-    dict(f="#ff3a16", glatt=1, spoiler=2, S=[(2.24, .70, .18, .25, .32, .54, .34), (2.06, .96, .10, .32, .44, .74, .42), (1.62, 1.02, .10, .42, .70, .84, .50), (1.25, 1.03, .10, .46, .76, .86, .56), (.85, .92, .10, .46, .68, .76, .66), (.20, .90, .10, .48, .72, .74, .74), (-.55, .96, .10, .54, .80, .76, .80), (-1.15, 1.06, .10, .58, .92, .88, .86), (-1.60, 1.06, .12, .60, .92, .88, .88), (-1.98, 1.00, .22, .60, .86, .82, .86), (-2.12, .92, .32, .58, .80, .76, .80)], K=[(1.05, .64, .54, .46), (.40, .98, .68, .48), (-.05, 1.09, .70, .46), (-.50, 1.09, .70, .44), (-1.80, .88, .46, .30)])]
+AUTOS = [  # garage14: stacje (z, szer., spód, załamanie, bark, szer. barku, środek), kabina (z, y góry, szer. dołu, szer. góry); 0 Huracán, 1 GT3 RS, 2 C8 cabrio, 3 GLS
+    dict(f="#a6e80c", felge="#1b1d23", sattel="#e4202e", s=1.10, R=.37, ZR=1.32, gurt=.80,
+         S=[(2.24, .66, .14, .22, .28, .52, .29), (1.96, .92, .11, .30, .42, .76, .40), (1.52, 1.01, .11, .40, .62, .82, .52), (1.02, .97, .11, .44, .70, .76, .64), (.50, .94, .11, .46, .72, .76, .74), (-.30, .96, .11, .52, .80, .78, .80), (-1.02, 1.05, .11, .58, .92, .86, .86), (-1.62, 1.06, .13, .60, .92, .86, .90), (-2.10, .96, .26, .60, .88, .80, .88)],
+         K=[(1.10, .62, .66, .54), (.30, 1.05, .70, .52), (-.30, 1.13, .71, .48), (-.90, 1.06, .68, .44), (-1.85, .90, .48, .34)]),
+    dict(f="#eef0f2", felge="#1558e0", sattel="#ffd21a", s=1.10, R=.37, ZR=1.30, gurt=.82,
+         S=[(2.16, .72, .18, .30, .44, .58, .42), (1.96, .91, .12, .40, .64, .72, .50), (1.52, .99, .11, .48, .83, .74, .61), (1.00, .96, .11, .50, .83, .73, .69), (.42, .93, .11, .50, .78, .76, .77), (-.40, .96, .11, .54, .82, .78, .82), (-1.12, 1.07, .12, .60, .93, .86, .88), (-1.62, 1.06, .16, .60, .89, .84, .86), (-2.12, .88, .30, .54, .72, .70, .72)],
+         K=[(.92, .74, .66, .57), (.38, 1.22, .70, .54), (-.12, 1.32, .71, .52), (-.70, 1.25, .69, .48), (-1.35, 1.02, .62, .42), (-1.90, .80, .50, .36)]),
+    dict(f="#101116", felge="#262a33", sattel="#1e7bff", s=1.10, R=.37, ZR=1.32, gurt=.80,
+         S=[(2.24, .66, .15, .24, .34, .52, .34), (2.00, .93, .11, .32, .50, .76, .45), (1.52, 1.04, .11, .44, .74, .82, .56), (1.00, 1.00, .11, .46, .74, .80, .62), (.62, .96, .11, .46, .72, .80, .66), (-.55, .96, .11, .50, .76, .82, .66), (-.90, 1.05, .11, .58, .92, .86, .84), (-1.52, 1.08, .13, .62, .95, .86, .90), (-2.12, .98, .28, .60, .93, .80, .93)], K=None),
+    dict(f="#15161c", felge="#c9ced8", sattel="#20242e", s=1.02, R=.43, ZR=1.34, gurt=1.13,
+         S=[(2.16, .88, .32, .56, .88, .76, .90), (1.96, 1.01, .28, .64, 1.00, .86, 1.01), (1.00, 1.05, .28, .68, 1.07, .90, 1.11), (.55, 1.03, .28, .68, 1.09, .92, 1.12), (-.60, 1.03, .28, .68, 1.10, .92, 1.12), (-1.45, 1.06, .28, .68, 1.12, .94, 1.12), (-2.10, 1.00, .36, .68, 1.10, .90, 1.08)],
+         K=[(.98, 1.14, .90, .76), (.52, 1.73, .92, .78), (-.50, 1.80, .92, .78), (-1.70, 1.76, .91, .77), (-2.07, 1.20, .89, .76)])]
 def spur(P, n):  # Catmull-Rom po stacjach
     P = np.array(P, float); o = []
     for i in range(len(P) - 1):
@@ -155,61 +162,141 @@ def spur(P, n):  # Catmull-Rom po stacjach
 def rund(Q, n):  # ścinanie naroży zamkniętego obrysu
     for _ in range(n): Q = [p for a, b in zip(Q, Q[1:] + Q[:1]) for p in ((a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25), (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75))]
     return Q
-def sportwagen(nr, name):  # przód +z, drzwi: węzły <name>_tuer0 (lewe, x−) i _tuer1; otwarcie w górę = rotation.x +1.0
-    A = AUTOS[nr]; f, g = A["f"], A["glatt"]; ST = spur(A["S"], 4) if g else np.array(A["S"], float); wi = 22 if g == 0 else 32
-    def quer(q): z, w, yb, ym, ys, wt, yc = q; H = [(w * .80, yb), (w * .95, yb + .05), (w, ym), (w * .985, ym + (ys - ym) * .45), (wt, ys), (wt * .80, ys + (yc - ys) * .3 - .01), (wt * .42, yc)]; return [(x, y, z) for x, y in rund(H + [(-x, y) for x, y in H[::-1]], g)]
-    B = loft([quer(q) for q in ST], f, m="lack", winkel=wi)
-    def kab(q): z, yt, wb, wo = q; y0 = .55; H = [(wb, y0), (wb, max(y0 + .02, min(yt - .10, .80))), (wo, yt - .05), (wo * .80, yt), (wo * .3, yt + .012)]; return [(x, y, z) for x, y in rund(H + [(-x, y) for x, y in H[::-1]], 1)]
-    KS = spur(A["K"], 4); K = loft([kab(q) for q in KS], "#0c1018", m="lack", winkel=30); ZR, R = 1.30, .36
-    W = [zyl(R + .055, .62, "#0b0c10", (e * .92, R - .01, z), (0, 0, PI / 2), m="lack", n=44, fase=0) for e in (-1, 1) for z in (ZR, -ZR)]; boole(B, W, "DIFFERENCE", wi); weg(W)
-    for i, e in enumerate((-1, 1)):  # drzwi wycięte z karoserii i szyby, za nimi wnętrze
-        z0, z1 = -.62, .72; zm, zl = (z0 + z1) / 2, z1 - z0; q = lambda x0, zu, fa: box(.8, 1.0, zl + zu, fa, (e * (x0 + .4), .72, zm), m="lack", rad=.0)
-        with knoten(f"{name}_tuer{i}", (e * .80, .55, .74), name): tb, tk = kopie(B), kopie(K); c1, c2 = q(.66, 0, f), q(.44, 0, "#0c1018"); boole(tb, [c1], "INTERSECT", wi); boole(tk, [c2], "INTERSECT"); weg([c1, c2]); box(.02, .03, .16, "#0c1018", (e * .945, .60, -.42), m="lack", rad=.008); rohr([(e * .72, .82, .50), (e * .90, .87, .46)], .014, "#0c1018", m="lack", k=6); box(.17, .10, .09, f, (e * .97, .90, .44), (0, e * .15, 0), m="lack", rad=.035, seg=4)
-        c3, c4 = q(.50, .012, "#101218"), q(.40, .012, "#101218"); boole(B, [c3], "DIFFERENCE", wi); boole(K, [c4], "DIFFERENCE"); weg([c3, c4]); box(.26, .10, .46, "#d9232f", (e * .62, .36, -.05), m="leder", rad=.035, seg=3); box(.26, .50, .12, "#d9232f", (e * .60, .60, -.36), (-.28, 0, 0), m="leder", rad=.045, seg=3)
-    zt, zh = A["K"][2], A["K"][3]; ip = lambda T, z, k: float(np.interp(-z, [-q[0] for q in T], [q[k] for q in T])); za, zb = zt[0] + .16, zh[0] - .42
-    flaeche(lambda u, v: (lambda z: ((u - .5) * 2 * ip(KS, z, 3) * .98, ip(KS, z, 1) + .020 - .030 * abs(2 * u - 1) ** 3, z))(za + (zb - za) * v), 10, 8, f, "lack")  # dach
-    for e in (-1, 1): P = [q for q in KS if za - .06 <= q[0] <= A["K"][0][0]]; rohr([(e * (q[3] + (.045 if k == 0 else .02)), q[1] - .025, q[0]) for k, q in enumerate(P)], .026, f, m="lack", k=8)  # słupki przednie
-    n0, n1, nl = A["S"][0], A["S"][1], A["S"][-1]
-    for e in (-1, 1):  # reflektory, wloty, światła
-        hy = n1[4] - .015
-        if g == 2: ball(.135, "#dfe6ee", (e * .61, hy - .005, n1[0] - .085), (-.5, e * .35, 0), m="chrom", s=(.95, 1.25, .55), sub=3); torus(.105, .010, "#20242c", (e * .61, hy + .000, n1[0] - .030), (-.5, e * .35, 0), m="lack", n=30, k=6); [box(.060, .012, .012, "#f4fbff", (e * .61 + a * .042, hy + b * .040, n1[0] - .006 - b * .022), (-.5, e * .35, 0), m="leucht:4", rad=.003, seg=1) for a in (-1, 1) for b in (-1, 1)]
-        else: box(.40, .085, .26, "#0c0e14", (e * .60, hy - .040, n1[0] - .035), (.32, e * .42, e * -.10), m="lack", rad=.02); [box(.16, .020, .02, "#f4fbff", (e * (.51 + k * .135), hy - .045 + k * .012, n1[0] + .100 - k * .062), (.2, e * .42, e * (.28 if k else -.30)), m="leucht:6", rad=.004, seg=1) for k in range(2)]; box(.02, .07, .02, "#f4fbff", (e * .59, hy - .055, n1[0] + .080), (.2, e * .42, 0), m="leucht:6", rad=.004, seg=1)
-        box(.36, .15, .16, "#07080c", (e * .52, .235, n0[0] - .155), (0, e * .30, 0), m="plastik", rad=.03); box(.38, .014, .15, f, (e * .52, .245, n0[0] - .143), (0, e * .30, 0), m="lack", rad=.004, seg=1); box(.05, .16, .05, f, (e * .33, .23, n0[0] - .06), (0, 0, e * .2), m="lack", rad=.012)
-        box(.030, .10, .50, "#0b0c10", (e * (A["S"][6][1] - .012), .50, -.92), (0, e * -.10, 0), m="plastik", rad=.012); box(.30, .05, .02, "#ff2a2a", (e * .50, nl[4] - .10, nl[0] - .008), m="leucht:3", rad=.008); box(.05, .07, 1.7, "#0c0e14", (e * .90, .125, 0), m="plastik", rad=.02)
-    box(.80, .055, .10, "#07080c", (0, .235, n0[0] - .034), m="plastik", rad=.02); box(1.62, .022, .26, "#0c0e14", (0, .105, n0[0] - .15), m="plastik", rad=.008); box(1.30, .16, .06, "#0c0e14", (0, .30, nl[0] + .02), m="plastik", rad=.02); tafel(("LVL 1", "LVL 2", "LVL 3", "LVL 99")[nr], .34, .075, (0, .185, n0[0] + .024), bg="#f6f6f2", fg="#15171c", rand="#15171c", dick=.012)
-    marke_("gold" if nr != 1 else "rot", .085, (0, n0[4] - .055, n0[0] + .006))
-    if A["spoiler"]: z, y, b = (-1.95, 1.16, .80) if A["spoiler"] == 1 else (-1.98, 1.10, .96); box(b * 2, .028, .30, "#0c0e14" if A["spoiler"] == 1 else f, (0, y, z), (-.12, 0, 0), m="lack", rad=.012); [box(.022, .30, .20, "#0c0e14", (e * .48, y - .15, z + .02), m="lack", rad=.006) for e in (-1, 1)]; [box(.024, .13, .34, f, (e * b, y, z), m="lack", rad=.01) for e in (-1, 1)]
-    for e in (-1, 1):  # koła z zaciskami
-        for z in (ZR, -ZR):
-            with mit((e * .855, R, z), (0, e * PI / 2, 0)):
-                dreh([(.25, -.12), (.335, -.12), (.36, -.09), (.36, .09), (.335, .12), (.25, .12)], "#15161b", r=(PI / 2, 0, 0), m="gummi", n=30); dreh([(.255, -.11), (.262, .112), (.238, .115), (.225, .06), (.215, -.06), (0, -.06)], "#c9ced8", r=(PI / 2, 0, 0), m="chrom", n=30); zyl(.19, .02, "#6a7080", (0, 0, -.03), (PI / 2, 0, 0), m="metall", n=32); box(.07, .15, .05, "#e4202e", (.15, .05, -.005), (0, 0, .3), m="lack", rad=.015)
-                [box(.026, .215, .028, "#20242e" if nr % 2 else "#dfe3ea", (sin(a + d) * .13, cos(a + d) * .13, .07), (0, 0, -a - d * 1.8), m="metall", rad=.008, seg=2) for a in [2 * PI * i / 5 for i in range(5)] for d in (-.13, .13)]; ball(.045, "#20242e", (0, 0, .075), m="lack", s=(1, 1, .5), sub=2)
-def palette(p, nx, nz, ny, h, dy=0):  # paleta puszek
-    with mit(p, (0, dy, 0)):
-        b = h * .41; [box(nx * b + .04, .022, .09, "#c98f56", (0, .10, (i - 1.5) * nz * b / 3.6), m="holz", rad=.004, seg=1) for i in range(4)]; [box(.07, .08, nz * b, "#a9703c", (x * nx * b * .42, .045, 0), m="holz", rad=.004, seg=1) for x in (-1, 0, 1)]
-        for j in range(ny): box(nx * b, .008, nz * b, "#d9b98a", (0, .118 + j * (h + .010), 0), m="papier", rad=.002, seg=1); [dose(j + i, ((i - (nx - 1) / 2) * b, .122 + j * (h + .010), (k - (nz - 1) / 2) * b), h, .2 * sin(i * 5 + k), 12) for i in range(nx) for k in range(nz) if k == nz - 1 or i in (0, nx - 1) or j == ny - 1]
+def g14_rad(x, y, z, R, felge, sattel):  # koło: opona, felga z 10 ramionami, zacisk
+    e = 1 if x > 0 else -1; k = R / .36
+    with mit((x, y, z), (0, e * PI / 2, 0), k):
+        dreh([(.25, -.12), (.335, -.12), (.36, -.09), (.36, .09), (.335, .12), (.25, .12)], "#101115", r=(PI / 2, 0, 0), m="gummi", n=30); dreh([(.255, -.11), (.262, .112), (.238, .115), (.225, .06), (.215, -.06), (0, -.06)], felge, r=(PI / 2, 0, 0), m="metall", n=30); torus(.250, .010, felge, (0, 0, .116), m="chrom", n=36, k=6); zyl(.19, .02, "#565c6a", (0, 0, -.03), (PI / 2, 0, 0), m="metall", n=28); box(.08, .17, .05, sattel, (.14, .05, .0), (0, 0, .3), m="lack", rad=.015)
+        [box(.028, .225, .03, felge, (sin(a + d) * .135, cos(a + d) * .135, .085), (0, 0, -a - d * 1.6), m="metall", rad=.008, seg=2) for a in [2 * PI * i / 5 for i in range(5)] for d in (-.15, .15)]; ball(.05, "#20242e", (0, 0, .095), m="lack", s=(1, 1, .5), sub=2)
+def sportwagen(nr, name):  # przód +z; cztery różne sylwetki, bez znaków firmowych
+    A = AUTOS[nr]; f = A["f"]; ST = spur(A["S"], 4); R, ZR, gurt = A["R"], A["ZR"], A["gurt"]; SW, SCH = "#0b0c10", "#e8f4ff"
+    zs = ST[::-1, 0]; wert = lambda z, k: float(np.interp(z, zs, ST[::-1, k]))
+    def oben(x, z, dy=.012):  # wysokość karoserii w punkcie (x, z), do nakładek
+        w, ym, ys, wt, yc = (wert(z, k) for k in (1, 3, 4, 5, 6)); a = abs(x); return float(np.interp(a, [0, wt * .42, wt * .80, wt, w * .985], [yc, yc, ys + (yc - ys) * .3 - .01, ys, ym + (ys - ym) * .45])) + dy
+    def nak(e, P, f_, m="lack", dy=.012, n=8):  # czworokąt przyklejony do karoserii: 4 rogi (x, z), e = strona
+        a, b, c, d = [np.array(p, float) for p in P]
+        def pt(u, v): q = (a * (1 - u) + b * u) * (1 - v) + (d * (1 - u) + c * u) * v; return (e * q[0], oben(q[0], q[1], dy), q[1])
+        flaeche((lambda u, v: pt(u, v)) if (e * ((b - a)[0] * (d - a)[1] - (b - a)[1] * (d - a)[0])) < 0 else (lambda u, v: pt(1 - u, v)), n, n, f_, m)
+    led = lambda e, P, q=.014, st=5: rohr([(e * x, oben(x, z, .022), z) for x, z in P], q, SCH, m=f"leucht:{st}", k=6)
+    def quer(q): z, w, yb, ym, ys, wt, yc = q; H = [(w * .80, yb), (w * .95, yb + .05), (w, ym), (w * .985, ym + (ys - ym) * .45), (wt, ys), (wt * .80, ys + (yc - ys) * .3 - .01), (wt * .42, yc)]; return [(x, y, z) for x, y in rund(H + [(-x, y) for x, y in H[::-1]], 1 if nr in (0, 2, 3) else 2)]
+    B = loft([quer(q) for q in ST], f, m="lack", winkel=30)
+    W = [zyl(R + .06, .66, SW, (e * .93, R - .01, z), (0, 0, PI / 2), m="lack", n=6 if nr == 0 else 40, fase=0) for e in (-1, 1) for z in (ZR, -ZR)]; boole(B, W, "DIFFERENCE", 30); weg(W)
+    if nr == 2:  # cabrio: wycięty kokpit, niebieskie wnętrze, sama rama szyby
+        BL = "#1668e8"; c = box(1.36, .9, 1.30, BL, (0, .42 + .45, -.10), m="leder", rad=.0); boole(B, [c], "DIFFERENCE", 30); weg([c])
+        for e in (-1, 1):
+            box(.50, .16, .52, BL, (e * .34, .48, -.20), m="leder", rad=.06, seg=3); box(.50, .60, .16, BL, (e * .34, .78, -.55), (-.18, 0, 0), m="leder", rad=.07, seg=3); box(.28, .22, .13, BL, (e * .34, 1.14, -.62), (-.1, 0, 0), m="leder", rad=.05, seg=3); box(.07, .50, .03, SW, (e * .34, .80, -.455), (-.18, 0, 0), m="leder", rad=.01)
+            box(.44, .17, .80, f, (e * .40, .92, -1.12), (-.10, 0, 0), m="lack", rad=.085, seg=5); rohr([(e * .80, .68, .70), (e * .66, 1.17, .14)], .035, f, m="lack", k=8)
+        box(1.32, .15, .26, BL, (0, .70, .42), m="leder", rad=.05, seg=3); box(.60, .09, .03, "#9fd8ff", (.34, .76, .28), m="leucht:1.6", rad=.01); box(.16, .24, .80, BL, (0, .52, -.05), m="leder", rad=.04); torus(.155, .028, SW, (.36, .84, .24), (-.25, 0, 0), m="leder", n=28, k=8)
+        rohr([(-.66, 1.17, .14), (-.3, 1.20, .12), (.3, 1.20, .12), (.66, 1.17, .14)], .035, f, m="lack", k=8); rohr([(-.66, 1.195, .15), (0, 1.228, .135), (.66, 1.195, .15)], .008, "#9aa2b0", m="chrom", k=6); flaeche(lambda u, v: ((u - .5) * 2 * (.79 - .14 * v), .68 + .50 * v, .70 - .55 * v), 4, 4, "#cfeaff", "glas")
+    else:
+        def kab(q): z, yt, wb, wo = q; y0 = .55; H = [(wb, y0), (wb, max(y0 + .02, min(yt - .10, gurt))), (wo, yt - .05), (wo * .80, yt), (wo * .3, yt + .012)]; return [(x, y, z) for x, y in rund(H + [(-x, y) for x, y in H[::-1]], 1)]
+        KS = spur(A["K"], 4); loft([kab(q) for q in KS], "#1a2230", m="lack", winkel=30)
+        zt, zh = A["K"][1 if nr == 3 else 2][0], A["K"][3][0]; ip = lambda z, k: float(np.interp(-z, -KS[:, 0], KS[:, k])); za, zb = zt + (.02 if nr == 3 else .20), zh + (-.02 if nr == 3 else .10)
+        flaeche(lambda u, v: (lambda z: ((u - .5) * 2 * ip(z, 3) * .99, ip(z, 1) + .022 - .030 * abs(2 * u - 1) ** 3, z))(za + (zb - za) * v), 10, 8, SW if nr == 0 else f, "lack")  # dach
+        P = [q for q in KS if za - .06 <= q[0] <= A["K"][0][0]]
+        for e in (-1, 1): rohr([(e * (q[3] + (.045 if k == 0 else .022)), q[1] - .025, q[0]) for k, q in enumerate(P)], .030, f, m="lack", k=8)
+    for e in (-1, 1):  # lusterka, listwa na barku (czytelna linia na czarnym tle), progi
+        zm = .80 if nr != 3 else .85; ym = .88 if nr != 3 else 1.24; box(.24, .11, .13, SW if nr != 3 else f, (e * 1.07, ym, zm), (0, e * .15, 0), m="lack", rad=.045, seg=4); rohr([(e * .78, ym - .10, zm), (e * 1.0, ym - .03, zm)], .018, SW, m="lack", k=6)
+        rohr([(e * (wert(z, 5) + .004), wert(z, 4) + .004, z) for z in np.linspace(ST[0, 0] - .05, ST[-1, 0] + .05, 30)], .008 if nr in (2, 3) else .005, "#aab2c0" if nr in (2, 3) else SW, m="chrom" if nr in (2, 3) else "lack", k=5)
+        box(.08, .10, 2 * ZR - 2 * R - .16, SW, (e * .97, .15 if nr != 3 else .30, 0), m="plastik", rad=.025)
+    z0, w0 = ST[0, 0], ST[0, 1]; zl = ST[-1, 0]
+    for e in (-1, 1): box(.34, .06, .02, "#ff2a2a", (e * .55, ST[-1, 4] - .12, zl - .012), m="leucht:3", rad=.008)
+    if nr == 0:  # Huracán Performante: klin, sześciokąty, Y w reflektorach, czarne skrzydło
+        for e in (-1, 1):
+            zyl(.235, .10, SW, (e * .44, .235, z0 - .025), (PI / 2, 0, 0), m="plastik", n=6, fase=.008); hexe(e * .44, .235, z0 + .030, .235, "#8a93a4", .25, .016); [box(.34, .012, .02, "#3a404c", (e * .44, .18 + k * .055, z0 + .028), m="chrom", rad=.003) for k in range(3)]
+            nak(e, [(.36, 1.98), (.70, 1.93), (.84, 1.45), (.60, 1.55)], SW, dy=.014); led(e, [(.46, 1.94), (.66, 1.76), (.78, 1.52)], .016); led(e, [(.66, 1.76), (.46, 1.70)], .016)
+            nak(e, [(.10, 1.75), (.20, 1.75), (.42, 1.10), (.26, 1.10)], SW)  # przetłoczenia maski
+            zyl(.24, .05, SW, (e * 1.01, .55, -.62), (0, 0, PI / 2), m="plastik", n=6, fase=.006)
+            box(.07, .55, .20, SW, (e * .50, 1.10, -1.86), (-.15, 0, 0), m="lack", rad=.015); box(.04, .24, .42, SW, (e * 1.02, 1.40, -1.92), m="lack", rad=.012); box(.05, .06, .30, f, (e * 1.02, 1.52, -1.92), m="lack", rad=.012)
+            box(.20, .03, .45, SW, (e * .90, .10, z0 - .22), (0, e * -.35, 0), m="plastik", rad=.008)
+        box(2.04, .055, .40, "#181a20", (0, 1.39, -1.92), (-.10, 0, 0), m="lack", rad=.02); box(1.70, .035, .42, SW, (0, .095, z0 - .12), m="plastik", rad=.008); zyl(.12, .09, SW, (0, .205, z0 - .03), (PI / 2, 0, 0), m="plastik", n=6, fase=.006)
+    elif nr == 1:  # 911 GT3 RS: okrągłe reflektory w błotnikach, czarna maska z wlotami, skrzydło na łabędzich szyjach
+        nak(1, [(-.34, 2.08), (.34, 2.08), (.48, 1.0), (-.48, 1.0)], "#111318", dy=.014, n=14)
+        for e in (-1, 1):
+            y = oben(.68, 1.76, .0); ball(.165, "#eaf2fa", (e * .68, y - .02, 1.76), (-.75, e * .25, 0), m="chrom", s=(.95, 1.2, .62), sub=3)
+            with mit((e * .68, y + .048, 1.84), (-.75, e * .25, 0)): torus(.135, .016, "#15171c", (0, 0, 0), m="lack", n=36, k=8); torus(.092, .008, SCH, (0, 0, .012), m="leucht:4", n=30, k=6); [ball(.018, SCH, (a * .038, b * .045, .018), m="leucht:5", sub=1) for a in (-1, 1) for b in (-1, 1)]
+            nak(e, [(.09, 1.72), (.30, 1.66), (.34, 1.30), (.12, 1.34)], "#3b414d", "plastik", .024); led(e, [(.09, 1.72), (.30, 1.66)], .006, 1)  # wloty w masce
+            for k in range(4): nak(e, [(.56, 1.46 - k * .11), (.80, 1.44 - k * .11), (.80, 1.39 - k * .11), (.56, 1.41 - k * .11)], SW, "plastik", .016, 3)
+            box(.36, .17, .10, SW, (e * .60, .27, z0 - .045), (0, e * .28, 0), m="plastik", rad=.03); box(.22, .022, .03, SCH, (e * .62, .39, z0 - .02), (0, e * .28, 0), m="leucht:3", rad=.006)
+            rohr([(e * .42, .80, -1.55), (e * .44, 1.45, -1.62), (e * .44, 1.68, -1.78), (e * .44, 1.66, -1.93), (e * .44, 1.56, -2.0)], .030, SW, m="metall", k=8); box(.05, .36, .48, SW, (e * 1.03, 1.47, -2.02), m="lack", rad=.015); box(.052, .07, .40, f, (e * 1.03, 1.58, -2.02), m="lack", rad=.012)
+            box(.11, .06, .75, SW, (e * 1.0, .14, .0), m="plastik", rad=.02)
+        box(2.06, .06, .42, "#181a20", (0, 1.53, -2.02), (-.12, 0, 0), m="lack", rad=.022); box(.86, .22, .10, SW, (0, .28, z0 - .03), m="plastik", rad=.05); box(1.56, .03, .34, SW, (0, .11, z0 - .12), m="plastik", rad=.008)
+    elif nr == 2:  # Corvette C8 Z06: bumerangi, trójkątne wloty za drzwiami, szeroki dolny grill
+        for e in (-1, 1):
+            nak(e, [(.34, 2.04), (.82, 1.82), (.90, 1.52), (.70, 1.66)], "#2a303c", dy=.016); led(e, [(.40, 2.00), (.74, 1.82), (.86, 1.56)], .017); led(e, [(.52, 1.90), (.70, 1.70)], .008)
+            box(.44, .20, .12, SW, (e * .62, .24, z0 - .08), (0, e * .42, 0), m="plastik", rad=.04); box(.40, .012, .02, "#8a93a4", (e * .62, .24, z0 - .012), (0, e * .42, 0), m="chrom", rad=.004)
+            flaeche(lambda u, v: (e * (wert(-.45 - .50 * u, 1) + .012), .36 + .44 * u * v + .10 * (1 - u), -.45 - .50 * u) if e > 0 else (e * (wert(-.95 + .50 * u, 1) + .012), .36 + .44 * (1 - u) * v + .10 * u, -.95 + .50 * u), 6, 4, SW, "plastik")
+            box(.05, .05, 1.7, "#1668e8", (e * 1.02, .20, 0), m="lack", rad=.015); nak(e, [(.28, 1.55), (.50, 1.50), (.55, 1.15), (.34, 1.18)], SW, "plastik")
+        box(.62, .14, .08, SW, (0, .24, z0 - .025), m="plastik", rad=.03); box(1.80, .035, .40, SW, (0, .10, z0 - .12), m="plastik", rad=.008); rohr([(0, oben(0, z, .016), z) for z in np.linspace(.8, z0 - .03, 12)], .008, "#8a93a4", m="chrom", k=5)
+    else:  # GLS: wysoki, pionowa atrapa, relingi, stopnie
+        box(1.02, .54, .06, "#c9ced8", (0, .66, z0 + .005), m="chrom", rad=.14, seg=4); box(.92, .46, .07, SW, (0, .66, z0 + .012), m="plastik", rad=.12, seg=4); [box(.028, .43, .025, "#dfe4ec", (-.38 + k * .095, .66, z0 + .05), m="chrom", rad=.008) for k in range(9)]
+        for e in (-1, 1):
+            box(.34, .15, .09, "#2a3140", (e * .70, .80, z0 - .02), (0, e * .28, 0), m="lack", rad=.05, seg=4); box(.28, .026, .02, SCH, (e * .70, .845, z0 + .03), (0, e * .28, 0), m="leucht:6", rad=.008); box(.12, .06, .02, SCH, (e * .74, .775, z0 + .025), (0, e * .28, 0), m="leucht:4", rad=.02)
+            box(.34, .18, .10, SW, (e * .66, .40, z0 - .03), (0, e * .26, 0), m="plastik", rad=.04)
+            rohr([(e * .66, 1.80, .50), (e * .70, 1.88, .30), (e * .70, 1.88, -1.50), (e * .66, 1.80, -1.72)], .022, "#c9ced8", m="chrom", k=8); box(.22, .05, 1.85, "#8a93a4", (e * 1.06, .27, 0), m="chrom", rad=.02)
+            for z in (.02, -.78, -1.55): rohr([(e * .935, 1.12, z), (e * .80, 1.76, z)], .03, f, m="lack", k=6)
+            rohr([(e * .935, 1.13, .9), (e * .935, 1.135, -1.9)], .012, "#c9ced8", m="chrom", k=5)
+        box(.70, .09, .08, "#c9ced8", (0, .32, z0 - .01), m="chrom", rad=.03); box(1.7, .08, .14, SW, (0, .34, z0 - .09), m="plastik", rad=.03)
+    tafel(("HB LVL 1", "HB LVL 2", "HB LVL 3", "HB LVL 99")[nr], .40, .09, (0, (.215, .18, .17, .40)[nr], z0 + (.07, .06, .06, .075)[nr]), bg="#f6f6f2", fg="#15171c", rand="#15171c", dick=.012)
+    for e in (-1, 1):
+        for z in (ZR, -ZR): g14_rad(e * .87, R, z, R, A["felge"], A["sattel"])
+G14_LED = ("#eaf3ff", "#ff2436", "#ff8a1e", "#39ff7a")
+def g14_linie(a, b, k, q=.013, st=3.0): rohr([a, b], q, G14_LED[k], m=f"leucht:{st}", k=5)
+def g14_regal(p):  # regał z narzędziami: czerwony wózek z szufladami, tablica z kluczami
+    with mit(p):
+        box(.72, .86, .46, "#c4121f", (0, .47, 0), m="lack", rad=.02); [(box(.64, .13, .02, "#e01a28", (0, .15 + i * .165, .235), m="lack", rad=.01), box(.50, .022, .025, "#dfe4ec", (0, .19 + i * .165, .252), m="chrom", rad=.006)) for i in range(5)]; box(.76, .05, .50, "#15171c", (0, .925, 0), m="lack", rad=.012); [zyl(.05, .05, "#101115", (e * .30, .03, .16), (0, 0, PI / 2), m="gummi", n=14) for e in (-1, 1)]
+        box(.72, 1.30, .04, "#2a2e38", (0, 1.66, -.18), m="metall", rad=.01)
+        for i in range(6): x = -.27 + i * .108; h = .42 - i * .035; box(.03, h, .02, "#dfe4ec", (x, 2.22 - h / 2, -.145), m="chrom", rad=.008); torus(.032, .012, "#dfe4ec", (x, 2.22 - h - .02, -.145), m="chrom", n=18, k=6)
+        for i in range(4): x = -.24 + i * .16; box(.045, .15, .04, ("#e01a28", "#ffb414")[i % 2], (x, 1.62, -.13), m="plastik", rad=.012); box(.016, .16, .016, "#dfe4ec", (x, 1.46, -.13), m="chrom", rad=.004)
+        for j, y in enumerate((1.16, 1.99)):
+            if j == 0: box(.72, .03, .30, "#15171c", (0, y, -.04), m="lack", rad=.008); [dose(i, (-.25 + i * .165, y + .016, .0), .24, .2 * i, 14) for i in range(4)]
+        g14_linie((-.40, 2.36, -.14), (.40, 2.36, -.14), 0)
+def g14_trikot(x, y, z, f, f2):  # oprawiona koszulka
+    box(1.14, 1.36, .04, "#e9edf2", (x, y, z), m="papier", rad=.008); rahmen(x, y, 1.18, 1.40, z + .03, .07, "#101115", "lack"); trikot((x, y - .06, z + .07), f, f2, "23", 1.62); g14_linie((x - .5, y + .76, z + .06), (x + .5, y + .76, z + .06), 0, .012, 3.5)
 def garage14():
-    ZF = -1.55; boden(44, 30, "#74829f", "asphalt", (0, 0, 1), .7); [box(.05, .004, 5.2, "#e9ab32", (x, .002, 1.4), m="papier", rad=0) for x in (-3.55, 0, 3.55)]; [box(3.4, .004, .05, "#e9ab32", (e * 1.78, .002, 4.0), m="papier", rad=0) for e in (-1, 1)]
-    himmelwand("garagenhimmel", 34, -.4, 30, .95, 3); R = random.Random(3); [ball(1.6 + R.random() * 1.8, R.choice(["#3da345", "#4fb850", "#2f8d3d"]), (-24 + i * 1.7, -.4, -16 + R.random() * 5), m="blatt", s=(1.2, 1, 1), sub=2, rau=.08, seed=i) for i in range(29)]
-    H1, H2 = 2.05, 4.45; f, g = "#3a4150", "#a9b2c0"
-    for x, w in ((0, .52), (-3.72, .50), (3.72, .50)): box(w, H2 + .5, .5, f, (x, (H2 + .5) / 2, ZF - .25), m="lack", rad=.02); [box(.055, 1.55, .03, "#eaf3ff", (x + q, .98 + y, ZF + .012), m="leucht:3.5", rad=.01) for y in (0, 2.42) for q in ((-.19, .19) if x == 0 else (0,))]
-    for y, h in ((H1 + .19, .38), (H2 + .26, .52)): box(8.0, h, .58, f, (0, y, ZF - .24), m="lack", rad=.02); [box(8.02, .028, .60, "#dfe6f0", (0, y + e * (h / 2 - .02), ZF - .24), m="chrom", rad=.006) for e in (-1, 1)]
-    [gon_("gold", .78, (e * 1.86, H1 + .19, ZF + .056), st=.9) for e in (-1, 1)]; marke_("weiss", .25, (0, 3.35, ZF + .012), st=1.2); marke_("weiss", .25, (0, 1.72, ZF + .012), st=1.2); tafel("Yallah", .30, .13, (0, 1.38, ZF + .012), bg="#1b0d12", fg="#ff5a6a", font=GY.RUND, st=2.0)
-    box(8.3, .10, .9, "#1b1d22", (0, H2 + .57, ZF - .20), m="lack", rad=.02); box(8.32, .03, .92, "#dfe6f0", (0, H2 + .63, ZF - .20), m="chrom", rad=.008)
-    with knoten("schild", (0, H2 + .64, ZF + .02)): box(4.5, .98, .16, "#0d1017", (0, H2 + 1.13, ZF + .02), m="lack", rad=.02); tafel("MONTES GARAGE", 4.4, .92, (0, H2 + 1.13, ZF + .103), bg="#0d1017", fg="#ffffff", mk="#e4202e", st=.7); rahmen(0, H2 + 1.13, 4.5, .98, ZF + .10, .05); [birne((-2.1 + i * .30, H2 + 1.68, ZF + .10), .03, "#ffe2a0", 4, 2) for i in range(15)]
-    for e in (-1, 1): box(3.2, H2 + .5, .4, f, (e * 5.55, (H2 + .5) / 2, ZF - .35), m="lack", rad=.02); [box(2.7, .20, .05, g, (e * 5.5, .25 + i * .225, ZF - .13), (.12, 0, 0), m="lack", rad=.012) for i in range(20)]; [box(2.7, .014, .02, "#dfe6f0", (e * 5.5, .47 + i * .45, ZF - .085), m="chrom", rad=.002, seg=1) for i in range(9)]
-    kuehlschrank((-3.72, 0, ZF + .22), .66, 1.75, .42, 4, 4, .12); kuehlschrank((3.72, 0, ZF + .22), .66, 1.75, .42, 4, 4, -.12)  # automaty z puszkami przy filarach
+    ZF = -1.55; H1, H2 = 2.05, 4.45; SW, SW2 = "#0c0d11", "#15171d"; R = random.Random(3)
+    boden(18, 15, "#8d919c", "schach", (0, 0, 3.4), .6)
+    for x in (-3.45, 3.45): box(.05, .006, 7.0, "#eaf3ff", (x, .004, 2.0), m="leucht:2.4", rad=0)
+    for z, w in ((-1.30, 6.9), (5.5, 6.9)): box(w, .006, .05, "#eaf3ff", (0, .004, z), m="leucht:2.4", rad=0)
+    for e in (-1, 1): box(.035, .006, 6.6, "#ff2436", (e * 3.28, .004, 2.0), m="leucht:2", rad=0)
+    for x, w in ((0, .52), (-3.72, .50), (3.72, .50)):  # filary z LED
+        box(w, H2 + .5, .5, SW2, (x, (H2 + .5) / 2, ZF - .25), m="lack", rad=.02); [box(.026, H2 + .3, .02, "#eaf3ff", (x + e * (w / 2 - .04), (H2 + .3) / 2 + .1, ZF + .012), m="leucht:3", rad=.006) for e in (-1, 1)]
+    for k, y in enumerate((.55, .82, 2.75, 3.02)): g14_linie((-.19, y, ZF + .016), (.19, y + .20, ZF + .016), (1, 2, 3, 1)[k], .012)
+    marke_("weiss", .30, (0, 3.75, ZF + .018), st=1.3); gon_("rot", .40, (0, 1.62, ZF + .018), st=1.4)
+    for y, h in ((H1 + .19, .38), (H2 + .26, .52)): box(8.0, h, .58, SW2, (0, y, ZF - .24), m="lack", rad=.02); [box(8.02, .022, .60, "#eaf3ff", (0, y + e * (h / 2 - .02), ZF - .24), m="leucht:2.4", rad=.006) for e in (-1, 1)]
+    for e in (-1, 1): gon_("creme", .80, (e * 1.86, H1 + .19, ZF + .056), st=1.1); g14_linie((e * .35, H1 + .10, ZF + .056), (e * 1.32, H1 + .10, ZF + .056), 1, .010); g14_linie((e * 2.40, H1 + .28, ZF + .056), (e * 3.45, H1 + .28, ZF + .056), 3, .010)
+    for e in (-1, 1):  # czarne ściany boczne z długimi liniami LED
+        wand(5, 9, SW, (e * 6.45, 4.5, ZF - .30), m="lack")
+        for k in range(8): y = .35 + k * .72; g14_linie((e * 3.99, y, ZF - .27), (e * 8.5, y + (1.4 if k % 2 else 0), ZF - .27), k % 4, .018)
+    wand(16, 4.6, SW, (0, H2 + .5 + 2.3, ZF + .0), m="lack")  # góra: zasłania podniesione górne bramy
+    for k, (a, b) in enumerate((((-4.6, 5.15), (-2.3, 7.75)), ((-4.6, 6.15), (-2.3, 6.15)), ((-4.6, 7.2), (-2.3, 5.6)), ((4.6, 5.15), (2.3, 7.75)), ((4.6, 6.15), (2.3, 6.15)), ((4.6, 7.2), (2.3, 5.6)), ((-4.6, 5.45), (-2.3, 5.45)), ((4.6, 5.45), (2.3, 5.45)))): g14_linie((*a, ZF + .02), (*b, ZF + .02), (1, 0, 2, 3, 0, 1, 2, 3)[k], .020, 3.2)
+    for e in (-1, 1): wabe(e * 3.0 - .50, 6.35, ZF + .035, .24, 3, 3, {(0, 1), (2, 0), (1, 2)}, "#31353f", f2="#22252d")
+    with knoten("schild", (0, 5.55, ZF + .02)): box(4.3, .84, .08, "#07080b", (0, 5.55, ZF + .05), m="lack", rad=.02); tafel("GET ON MY LVL", 4.15, .70, (0, 5.55, ZF + .095), bg="#07080b", fg="#ffffff", st=2.2); rahmen(0, 5.55, 4.3, .84, ZF + .10, .035, "#ff2436", "leucht:3")
+    for x, f, f2 in ((-1.45, "#f2f2ee", "#c8102e"), (0, "#c8102e", "#111216"), (1.45, "#0f4d2a", "#c8102e")): g14_trikot(x, 6.85, ZF + .05, f, f2)
+    wand(16, 4.6, SW, (0, 7.75, .7), (PI / 2, 0, 0), m="lack")  # sufit z sześciokątami LED
+    for i in range(13):
+        for j in range(3): hexe((i - 6) * .66, 7.72, -1.05 + j * .76 + (i % 2) * .38, .42, st=3.2, q=.018, dreh_=(PI / 2, 0, 0))
+    for x, y, z, s in ((-2.45, 6.55, .2, "raspberry"), (-2.95, 5.85, -.3, "tropical"), (2.45, 6.55, .2, "blaubeere"), (2.95, 5.85, -.3, "raspberry")):  # lampy-puszki
+        rohr([(x, 7.75, z), (x, y + .72, z)], .008, "#c9ced8", m="chrom", k=5); dose(s, (x, y, z), .72, .3 * x, 24); torus(.12, .016, "#fff0c8", (x, y - .012, z), (PI / 2, 0, 0), m="leucht:4", n=30, k=6)
+    g14_regal((-3.55, 0, ZF + .30)); kuehlschrank((3.60, 0, ZF + .24), .70, 2.0, .44, 4, 5, -.10)
     P = [(-1.86, 0), (1.86, 0), (-1.86, H1 + .38), (1.86, H1 + .38)]; W, TI = 3.2, 5.2
-    for i, (x, y) in enumerate(P):  # podświetlone boksy
-        h = H1 if i < 2 else H2 - H1 - .38; zb = ZF - TI; zm = ZF - TI / 2; wand(W + .2, h, "#e9f2f8", (x, y + h / 2, zb), m="lack"); [wand(TI, h, "#d3e2ee", (x + e * (W / 2 + .02), y + h / 2, zm), (0, -e * PI / 2, 0), m="lack") for e in (-1, 1)]; boden(W + .1, TI, "#aebccb", "lack", (x, y + .006, zm)); wand(W + .1, TI, "#eef6fb", (x, y + h - .004, zm), (PI / 2, 0, 0), m="lack")
-        [box(W * .82, .03, .10, "#f2fbff", (x, y + h - .025, ZF - .55 - k * .85), m="leucht:4", rad=.006) for k in range(5)]; [box(.03, .03, TI - .3, "#f2fbff", (x + e * (W / 2 - .02), y + h - .05, zm), m="leucht:3", rad=.004, seg=1) for e in (-1, 1)]; [box(.02, h, .012, "#b9cad8", (x - W / 2 + W * k / 4, y + h / 2, zb + .006), m="lack", rad=0) for k in range(5)]; box(W, .06, .03, "#eaf3ff", (x, y + .10, zb + .02), m="leucht:2", rad=.004)
-        (marke_("rot", .86, (x, y + h * .56, zb + .03), st=1.3) if i in (0, 3) else gon_("rot", 1.5, (x, y + h * .62, zb + .03), st=1.3))  # neon marki
-        if i < 2: s = -1 if i == 0 else 1; palette((x + s * 1.22, y, ZF - 3.9), 3, 2, 3, .34, 0); palette((x - s * 1.25, y, ZF - 4.3), 3, 2, 2, .34, 0)
-        else: [dose(k * 2 + i, (x + e * (1.40 - .10 * (k % 2)), y + .008, ZF - .40 - k * .32), .46, .2, 18) for e in (-1, 1) for k in range(3)]; box(W, .05, .04, "#cfe6f5", (x, y + .74, ZF - .05), m="chrom", rad=.012); flaeche(lambda u, v: (x + (u - .5) * W, y + .74 * v, ZF - .05), 1, 1, "#d9eefb", "glas")
-        [hexe(x - W * .36 + k * .30, y + h * .52 + (k % 2) * .26, zb + .025, .165, st=3.0) for k in range(9) if k not in (3, 4, 5)]; [hexe(x + (k - 2) * .56, y + h - .035, ZF - 1.2 - (k % 2) * .5, .30, st=3.6, dreh_=(PI / 2, 0, 0)) for k in range(5)]
-        with knoten(f"tor{i}", (x, y + h, ZF - .06)): n = 7; [(box(W + .02, h / n - .012, .05, (g, "#98a2b2")[k % 2], (x, y + h * (k + .5) / n, ZF - .06), m="lack", rad=.012), box(W - .3, .014, .02, "#dfe6f0", (x, y + h * (k + .5) / n, ZF - .03), m="chrom", rad=.002, seg=1)) for k in range(n)]; box(.5, .035, .05, "#dfe6f0", (x, y + .16, ZF - .02), m="chrom", rad=.01); marke_("weiss", .62, (x, y + h * .56, ZF - .012), st=.5)
-        with knoten(f"auto{i}", (x, y, ZF - 1.45)), mit((x, y + .008, ZF - 1.45)): sportwagen(i, f"auto{i}")
-    ortstafel((-2.55, 0, .55), .35, 1.0, 1.0)
+    for i, (x, y) in enumerate(P):  # czarne boksy z liniami LED
+        h = H1 if i < 2 else H2 - H1 - .38; zb = ZF - TI; zm = ZF - TI / 2; wand(W + .2, h, SW, (x, y + h / 2, zb), m="lack"); [wand(TI, h, SW, (x + e * (W / 2 + .02), y + h / 2, zm), (0, -e * PI / 2, 0), m="lack") for e in (-1, 1)]; boden(W + .1, TI, "#8d919c", "schach", (x, y + .006, zm)); wand(W + .1, TI, SW, (x, y + h - .004, zm), (PI / 2, 0, 0), m="lack")
+        for e in (-1, 1): [g14_linie((x + e * (W / 2 - .01), y + h * q, ZF - .1), (x + e * (W / 2 - .01), y + h * q2, zb + .05), k) for q, q2, k in ((.18, .18, 1), (.45, .62, 2), (.74, .74, 0), (.90, .60, 3))]
+        [box(.028, .006, TI - 1.4, "#eaf3ff", (x + e * 1.35, y + .012, ZF - TI / 2 - .6), m="leucht:2.4", rad=0) for e in (-1, 1)]; box(2.72, .006, .03, "#eaf3ff", (x, y + .012, zb + .12), m="leucht:2.4", rad=0)
+        zw = zb + .05; wabe(x - 1.45, y + .22, zw, .205, 10, int((h - .3) / .355), {(a, b) for a in range(10) for b in range(6) if (a * 3 + b * 5) % 7 == 0}, "#2b2f39", f2="#1d2028")
+        if i >= 2:  # górne (czarne auta): gęsta siatka sześciokątów jako kontra
+            [hexe(x - 1.32 + a * .39, y + .30 + b * .45 + (a % 2) * .225, zw + .03, .22, st=2.6) for a in range(8) for b in range(4) if y + .30 + b * .45 + (a % 2) * .225 < y + h - .15]
+        else:
+            for k, (a, b) in enumerate((((-1.5, .25), (-.2, 1.9)), ((-1.0, .25), (.3, 1.9)), ((1.5, .4), (.4, 1.9)), ((-1.55, 1.35), (1.55, 1.35)))): g14_linie((x + a[0], y + a[1], zw + .035), (x + b[0], y + b[1], zw + .035), (1, 0, 2, 3)[k], .016)
+        [hexe(x + (k - 2) * .56, y + h - .035, ZF - .75 - (k % 2) * .5, .30, st=3.4, dreh_=(PI / 2, 0, 0)) for k in range(5)]; [hexe(x + (k - 2) * .56, y + h - .035, ZF - 2.0 - (k % 2) * .5, .30, st=3.0, dreh_=(PI / 2, 0, 0)) for k in range(5)]
+        with knoten(f"tor{i}", (x, y + h, ZF - .06)):
+            if i < 2:  # dolne: szklana brama segmentowa (po podniesieniu nie zasłania górnych aut)
+                flaeche(lambda u, v: (x + (u - .5) * W, y + h * v, ZF - .06), 1, 1, "#bfe2ff", "glas"); [box(W + .02, .022, .03, "#565c6a", (x, y + .02 + (h - .04) * k / 4, ZF - .06), m="metall", rad=.006) for k in range(5)]; [box(.03, h, .03, "#565c6a", (x + e * (W / 2 - .02), y + h / 2, ZF - .06), m="metall", rad=.006) for e in (-1, 1)]; box(.5, .035, .05, "#dfe6f0", (x, y + .16, ZF - .02), m="chrom", rad=.01)
+            else:
+                [box(W + .02, h / 6 - .012, .05, (SW2, "#1d2028")[k % 2], (x, y + h * (k + .5) / 6, ZF - .06), m="lack", rad=.012) for k in range(6)]; [g14_linie((x - 1.45, y + h * q, ZF - .028), (x + 1.45, y + h * q, ZF - .028), k, .009) for q, k in ((.17, 1), (.83, 0))]; marke_("weiss", .60, (x, y + h * .52, ZF - .022), st=.9)
+        with knoten(f"auto{i}", (x, y, ZF - 1.45)), mit((x, y + .008, ZF - 1.45), (0, 0, 0), AUTOS[i]["s"]): sportwagen(i, f"auto{i}")
+    for x, z in ((-3.15, -.75), (3.12, -.8)):  # stosy opon przy filarach
+        for j in range(3): torus(.20, .095, "#111216", (x, .10 + j * .185, z), (PI / 2, 0, 0), m="gummi", n=30, k=10)
 
 # ───────── 25–28. plaża i basen na daszku czapki ─────────
 def daszek14():
@@ -415,11 +502,12 @@ def baue(name):
 
 # ───────── klatki próbne z gotowego GLB (Cycles) ─────────
 ZU = {"weg": ("tor0", "tor1", "tor2", "tor3"), "tuer": .95}
+G14_ENDE = {"bew": {**{f"tor{i}": (0, 2.25, 0) for i in range(4)}, **{f"auto{i}": (0, 0, .16 if i < 2 else -.45) for i in range(4)}}}
 KAM = {  # k = [(kamera, cel, kąt pionowy, co jest inaczej)], key = położenie, moc, barwa
     "buehne14": dict(k=[((0, 1.30, 5.0), (0, 1.32, 0), 27, {}), ((0, 1.5, 7.0), (0, 1.80, 0), 34, {})], key=(-2.6, 3.8, 4.2, 190, "#ffedd2"), fill=70, rim=170, welt=("#c9d6ff", .75)),
     "laden14": dict(k=[((0, 1.35, 5.0), (0, 1.42, 0), 30, {}), ((0, 1.5, 6.6), (0, 1.75, 0), 32, {"weg": ("stufe1", "stufe2", "stufe3")})], key=(-2.4, 3.9, 3.8, 200, "#fff3e2"), fill=110, rim=90, welt=("#d8e2ff", .95)),
     "buero14": dict(k=[((0, 2.15, 4.9), (0, 1.25, 0), 32, {})], key=(-2.6, 3.9, 3.4, 200, "#ffeed6"), fill=95, rim=90, welt=("#eef4ff", .85)),
-    "garage14": dict(k=[((0, 1.7, 13.0), (0, 2.6, 0), 40, ZU), ((-.6, 1.25, 4.6), (-1.75, .9, -1.5), 34, ZU), ((.3, 1.25, 4.6), (1.75, .9, -1.5), 34, {"weg": ZU["weg"]}), ((0, 1.5, 6.6), (0, 2.0, 0), 40, {"weg": ("tor0", "tor1"), "tuer": .95})], key=(-4, 6, 6, 520, "#fff1dc"), fill=240, rim=0, welt=("#bcd6ff", .75)),
+    "garage14": dict(k=[((0, 1.7, 14.0), (0, 2.6, 0), 41, G14_ENDE), ((-2.7, .67, 5.3), (-1.86, .8, -1), 42, G14_ENDE), ((2.41, .63, 5.0), (1.86, .7, -1), 42, G14_ENDE), ((-.17, 2.41, 7.1), (-1.86, 3.2, -1), 40, G14_ENDE), ((0, 1.45, 7.3), (0, 1.85, 0), 40, G14_ENDE), ((0, 1.7, 14.0), (0, 2.6, 0), 41, {"bew": {f"auto{i}": (0, 0, -2.2) for i in range(4)}})], key=(-4, 6, 6, 520, "#fff1dc"), fill=240, rim=0, welt=("#bcd6ff", .75)),
     "daszek14": dict(k=[((.2, 1.45, 5.4), (.15, 1.32, 0), 32, {}), ((6.5, 7.5, 9.5), (-1.6, .2, -3.6), 44, {})], sonne=(-.5, .85, .62, 3.6, "#fff2da"), fill=0, rim=0, welt=("#a9d2ff", .85)),
     "kueche14": dict(k=[((0, 1.42, 3.9), (0, 1.22, 0), 32, {}), ((.1, 1.25, 2.6), (.05, .86, .7), 32, {})], key=(-2.2, 3.1, 3.0, 170, "#fff0de"), fill=120, rim=90, welt=("#fbeef4", 1.0)),
     "camper14": dict(k=[((0, 1.45, 3.7), (0, 1.22, 0), 32, {})], key=(-1.0, 2.0, 2.5, 95, "#ffeccc"), fill=110, rim=50, welt=("#fff0dc", 1.1)),
@@ -447,6 +535,8 @@ def probe(name):
     S.view_settings.view_transform = "Khronos PBR Neutral"; S.render.engine = "CYCLES"; S.cycles.samples = 40; S.cycles.use_denoising = True; S.cycles.max_bounces = 6; S.cycles.transparent_max_bounces = 16; S.render.resolution_x, S.render.resolution_y = 540, 960; S.render.image_settings.file_format = "PNG"
     for i, (p, z, win, an) in enumerate(K["k"]):
         for o in S.objects: o.hide_render = o.name in an.get("weg", ())
+        for o in S.objects:
+            o["l0"] = list(o.get("l0", o.location)); o.location = Vector(o["l0"]) + v3(an.get("bew", {}).get(o.name, (0, 0, 0)))
         for o in S.objects:
             if "_tuer" in o.name: o.rotation_mode = "XYZ"; o.rotation_euler = (an.get("tuer", 0), 0, 0)
         c = bpy.data.objects.new("c", bpy.data.cameras.new("c")); c.data.sensor_fit = "VERTICAL"; c.data.angle_y = math.radians(win); S.collection.objects.link(c); c.location = v3(p); c.rotation_euler = (v3(z) - v3(p)).to_track_quat("-Z", "Y").to_euler(); S.camera = c; S.render.filepath = os.path.join(TD, f"{name}_{i}.png"); t = time.time(); bpy.ops.render.render(write_still=True); print("BILD", name, i, f"{time.time() - t:.0f} s", flush=True)
