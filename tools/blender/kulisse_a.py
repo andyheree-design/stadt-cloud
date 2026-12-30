@@ -703,6 +703,85 @@ def truemmer(g, n, weit=2.6):  # drobne odłamki: beton, cegły, listwy, szkło,
             elif k == 6: f = g.choice(("lack:#fff8ea", "lack:#c4121f", "glanz:#1b1d24")); vorn("glas_haus", 0, 0, .3, .42, 0, (0, 0, .5, .5)); [box(f, .04, .46, .05, (e * .15, 0, 0)) for e in (-1, 0, 1)]; [box(f, .34, .04, .05, (0, e * .21, 0)) for e in (-1, 1)]
             else: box(g.choice(("putz:#ffb347", "putz:#f4a9b4", "putz:#e8ded0", "beton")), s * 2.2, s * 1.6, .05)
 
+# ───────── kappe14: miasteczko na czapce Montego (kamera z≈+6, y≈1.4, kadr 9:16) ─────────
+def kante_x(z): return 6.2 - 1.7 * min(1, max(0, (-z - 7) / 17))  # brzeg daszka: za nim przepaść
+def boden_y(x): return -.035 * max(0, -x - 5.5) ** 2  # lewa strona opada jak czapka
+KU = dict(cx=-1.5, cz=-70, rx=18.0, ry=40.0, rz=12.0)
+def kup(t, w, d=0): c = max(0, cos(t)) ** .8; return np.array([KU["cx"] + (KU["rx"] + d) * c * sin(w), (KU["ry"] + d) * sin(t), KU["cz"] + (KU["rz"] + d) * c * cos(w)])
+def kappentex():
+    n = 1024; y, x = np.mgrid[0:n, 0:n] / n; N = rausch(n, 1.0, 41)
+    rip = (.5 + .5 * np.sin((x + y) * 2 * PI * 8)) ** 1.5; fad = .5 + .5 * np.sin((x - y) * 2 * PI * 96)  # skośny splot: 8 żeber na kafel
+    tex("koper", misch("#0c0d11", "#3b3e48", np.clip(rip * .78 + fad * .12 + N * .2 - .08, 0, 1)), 1.6, .82, hoehe=(rip * 3 + fad * .4, 2.0), qual=72)
+    W, H = 2 * KU["rx"], KU["ry"]; X = (x - .5) * W; Y = (1 - y) * H; rip = .5 + .5 * np.sin((X + Y) * 2 * PI / 1.1)
+    A = misch("#0d0e12", "#262830", np.clip(rip * .7 + N * .35 - .05, 0, 1))
+    mw = 19.0; mh = mw * MK.height / MK.width; px = lambda m: int(m / W * n); py = lambda m: int(m / H * n)
+    L = Image.new("L", (n, n), 0); L.paste(MK.resize((px(mw), py(mh)), Image.LANCZOS), (px((0 - KU["cx"]) + W / 2 - mw / 2), py(H - 22.5 - mh / 2)))
+    M = np.asarray(L, float) / 255; st = .86 + .14 * np.sin((X * 1.0 + Y * .55) * 2 * PI / .34)  # ściegi haftu
+    schatten = np.roll(np.roll(M, 9, 0), 6, 1); A *= (1 - .7 * np.clip(schatten - M, 0, 1))[..., None]
+    A = A * (1 - M[..., None]) + rgb("#f7f6f0") * (M * st)[..., None]
+    tex("krone", A, 1, .85, leucht=.06, hoehe=(M * 5 + rip * .6 * (1 - M), 1.6), qual=88)
+def naht(P, lang=.26, luecke=.14, b=.075, m="stoff:#b9bcc4", y=.02, ab=.16):  # gruby podwójny ścieg wzdłuż łamanej (x, z) po materiale
+    P = np.asarray(P, float); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
+    for s in np.arange(lang / 2, L[-1], lang + luecke):
+        a = np.array([np.interp(s - .05, L, P[:, 0]), np.interp(s - .05, L, P[:, 1])]); e = np.array([np.interp(s + .05, L, P[:, 0]), np.interp(s + .05, L, P[:, 1])]); t = (e - a) / np.linalg.norm(e - a); c = (a + e) / 2
+        for k in (-1, 1): p = c + np.array([-t[1], t[0]]) * ab * k; box(m, lang, .03, b, (p[0], boden_y(p[0]) + y, p[1]), (0, -math.atan2(t[1], t[0]), 0), ohne="u")
+    rohr("stoff:#1a1b21", [(p[0], boden_y(p[0]) - .05, p[1]) for p in P], .085, 6)
+def kappe14():
+    anfang("emblem marke goen get digga diggi kiosk goenplakat baecker meer"); kappentex()
+    # boden: czarny materiał czapki do brzegu po prawej
+    Z = np.linspace(12, -68, 81)
+    gitter("koper", [[(x, boden_y(x), z) for x in np.r_[np.linspace(-26, -5.5, 15), np.linspace(-5, kante_x(z) - .15, 12)]] for z in Z], wu=1, wv=1, uv=(0, 0, 32 / 1.6, 80 / 1.6))
+    xs = np.linspace(-14, 6.3, 60)
+    for z0, k in ((.9, .09), (-4.6, .07), (-12.5, .055), (-23, .04), (-37, .025)):
+        naht([(x, z0 - k * (x + 1.0) ** 2) for x in xs if x < kante_x(z0 - k * (x + 1.0) ** 2) - .7])
+    naht([(-1.9 - .05 * max(0, -z - 4) ** 1.25, z) for z in np.linspace(9, -40, 80)], b=.065, ab=.11)
+    # wydeptana jasna uliczka
+    g = random.Random(3); Z = np.linspace(11, -52, 160); mx = lambda z: .28 * sin(z * .23) - .05
+    ra = [.62 + .09 * sin(z * 1.9) + .07 * g.random() for z in Z]; rb = [.62 + .09 * sin(z * 1.4 + 2) + .07 * g.random() for z in Z]
+    gitter("weg", [[(mx(z) - a, .006, z), (mx(z) - a * .4, .012, z), (mx(z) + b * .4, .012, z), (mx(z) + b, .006, z)] for z, a, b in zip(Z, ra, rb)], glatt=False, uv=(0, 0, 1, 24))
+    for i in range(170): z = g.uniform(-30, 8); e = g.choice((-1, 1)); kugel("stein:#cdb489", g.uniform(.015, .045), (mx(z) + e * g.uniform(.55, .9), .005, z), (1.3, .5, 1), n=6, k=4)
+    fertig("boden")
+    # krempe: gruby zaokrąglony brzeg z obszyciem
+    Z = np.linspace(12, -60, 145); K = [kante_x(z) for z in Z]
+    pr = [(-.45, -.02), (-.25, .2), (.05, .33), (.38, .3), (.62, .1), (.72, -.22), (.62, -.58), (.3, -.85), (-.2, -1.0), (-1.2, -1.15)]
+    gitter("koper", [[(k + a, y, z) for k, z in zip(K, Z)] for a, y in pr[::-1]], wu=44, wv=2)
+    for a, y, m in ((-.32, .17, "stoff:#c4c7ce"), (.02, .335, "stoff:#c4c7ce"), (.43, .29, "stoff:#c4c7ce"), (.73, -.25, "stoff:#c4c7ce")):
+        for i in range(0, len(Z) - 1): p, p2 = np.array([K[i] + a, y + .012, Z[i]]), np.array([K[i + 1] + a, y + .012, Z[i + 1]]); rohr(m, [p + (p2 - p) * .12, p + (p2 - p) * .8], .04, 5)
+    fertig("krempe")
+    # kuppel: wielka kopuła z haftem, szwami i guzikiem
+    T = np.linspace(0, PI / 2, 40); W = np.linspace(-PI, PI, 97)
+    for vornw, m in ((True, "krone"), (False, "koper")):
+        Wt = [w for w in W if (abs(w) <= PI / 2 + 1e-6) == vornw] if vornw else np.r_[np.linspace(PI / 2, 3 * PI / 2, 49)]
+        P = np.array([[kup(t, w) for w in Wt] for t in T]); uvf = [((p[0] - KU["cx"]) / (2 * KU["rx"]) + .5, p[1] / KU["ry"]) if vornw else (p[0] / 3, p[1] / 3) for p in P.reshape(-1, 3)]; J, I = P.shape[:2]
+        netz(m, P.reshape(-1, 3), [[j * I + i, j * I + i + 1, (j + 1) * I + i + 1, (j + 1) * I + i] for j in range(J - 1) for i in range(I - 1)], uvf, True)
+    for w0 in (-1.12, 1.12, -2.2, 2.2):
+        rohr("stoff:#2c2e36", [kup(t, w0, .05) for t in np.linspace(0, 1.5, 30)], .22, 6)
+        for dw in (-.045, .045):
+            P = [kup(t, w0 + dw / max(.25, cos(t)), .15) for t in np.linspace(0, 1.45, 90)]; [rohr("stoff:#c4c7ce", P[i:i + 2], .11, 5) for i in range(0, 89, 2)]
+    rohr("stoff:#22242b", [kup(.035, w, .25) for w in np.linspace(-PI, PI, 120)], .75, 8)
+    for dt in (.012, .06): [rohr("stoff:#c4c7ce", [kup(dt, w, 1.0 if dt < .03 else .45), kup(dt, w + .016, 1.0 if dt < .03 else .45)], .11, 5) for w in np.arange(-1.6, 1.6, .03)]
+    kugel("stoff:#2a2c34", 2.0, (KU["cx"], KU["ry"] + .3, KU["cz"]), (1, .62, 1), n=28, k=14); rohr("stoff:#c4c7ce", [(KU["cx"] + 2.05 * sin(a), KU["ry"] + .15, KU["cz"] + 2.05 * cos(a)) for a in np.linspace(0, 2 * PI, 40)], .14, 6)
+    fertig("kuppel")
+    # domy: osobne węzły, obrót w środku podstawy, lekko pochylone na zewnątrz
+    def laden_(w, st, wand, sch, **kw): return lambda: bei((0, 0, 2.6), lambda: geschaeft(w, st, wand, sch, d=5.2, **kw))
+    def giebel_(w, h, art, seed): return lambda: giebelhaus(0, 0, w, 5.0, h, art, seed)
+    HAUS = [  # x, z, k, obraz (przód +z)
+        (-4.3, -5.6, .62, laden_(7.0, 1, "putz:#ffb347", "baecker", dachsch="goen")),
+        (-4.3, -11.0, .68, giebel_(6.4, 6.4, "fach", 2)),
+        (-4.5, -17.0, .66, laden_(7.2, 1, "putz:#f4a9b4", "get", mark=("stoff:#17181d", "stoff:#e2b24c"))),
+        (-4.6, -23.6, .70, giebel_(6.6, 7.0, "stein", 4)),
+        (-5.2, -31.0, .75, laden_(8.0, 2, "putz:#9fd0e8", "meer")),
+        (4.3, -7.0, .60, giebel_(6.0, 5.6, "fach", 5)),
+        (4.2, -12.4, .60, laden_(7.0, 1, "putz:#ffe2a8", "diggi", dachsch="get")),
+        (4.0, -18.0, .55, giebel_(5.6, 5.2, "stein", 7))]
+    for i, (x, z, k, f) in enumerate(HAUS):
+        e = -1 if x < 0 else 1; knoten(f"haus{i:02d}", f, (x, boden_y(x) - .05, z), (-.075, -e * (PI / 2 - .5), 0), k)
+    BA = vorlage("baum", lambda: baum(5.0, 3)); LA = vorlage("laterne", laterne)
+    for i, (x, z, k) in enumerate(((-3.0, -8.4, .62), (3.0, -15.4, .6), (-3.0, -20.4, .7), (-3.4, -27.5, .8), (3.3, -22.5, .65), (-9.5, -36, 1.1))): setze(f"baum{i:02d}", BA, (x, boden_y(x), z), i * 1.7, k)
+    for i, (x, z) in enumerate(((-1.95, -3.6), (2.0, -8.6), (-2.1, -13.8), (2.1, -19.5), (-2.3, -26), (2.4, -28))): setze(f"laterne{i:02d}", LA, (x, 0, z), 0, .72)
+    for i, (x, z, f, r) in enumerate(((1.95, -10.6, "#d8202e", -.25), (-2.05, -16.2, "#ffc21e", .15), (1.9, -23.5, "#d5dae0", PI + .1))): knoten(f"auto{i:02d}", lambda: auto(f), (x, 0, z), r, .62)
+    raus("kappe14")
+
 # ───────── zapis i klatka próbna ─────────
 def schlank(f):  # zbędne UV przy materiałach bez tekstury precz (ok. 20 % pliku)
     import json, struct
@@ -722,7 +801,7 @@ def raus(name):
     bpy.context.view_layer.update(); f = os.path.join(OUT, name + ".glb"); bpy.ops.export_scene.gltf(filepath=f, export_format="GLB", export_yup=True, export_animations=False, export_cameras=False, export_lights=False, export_image_format="AUTO", export_apply=False); schlank(f); O = bpy.context.scene.objects
     mb = os.path.getsize(f) / 1e6; bi = sum(os.path.getsize(p) for m in BM if m in TEX for p in TEX[m][:2] if p) / 1e6; print(f"MODELL {name}: {mb:.2f} MB (tekstury {bi:.2f}), {len(O)} węzłów, {sum(len(o.data.polygons) for o in O)} ścian, {len(BM)} materiałów", flush=True); print("KNOTEN", name, " ".join(sorted(o.name for o in O))[:900], flush=True); print("GROSS", sorted(((len(o.data.vertices) * 32 // 1000, o.name) for o in O), reverse=True)[:8]); assert mb <= 12, f"{name} {mb:.2f} MB > 12 MB (przed pakowaniem; po pakowaniu bramka 6 MB w kulisse_a.sh)"
 # nazwa: [(kamera, cel, kąt pionowy, ukryty węzeł)]
-KAM = {"strasse14": [((.5, 1.25, 6.2), (.05, 3.3, -8), 58, ""), ((2.2, 6, 4), (-.5, 7.5, -20), 58, "")], "wiese14": [((0, 1.45, 4.9), (0, 3.4, -10), 60, "")], "live14": [((-.35, 1.7, 5.0), (.2, 3.2, -2.3), 60, "")], "dosen14": [((0, 2.2, 10.5), (0, 6.6, -5), 60, ""), ((33, 2.2, 10.5), (33, 6.6, -5), 60, "")], "dosen14_oben": [((0, 27, 23), (0, 11, -26), 56, "")], "statue14": [((.3, 1.9, 11.2), (.3, 3.5, -3), 58, "")], "bart14": [((.2, 1.6, 6.2), (.2, 3.4, -4), 62, "schaum"), ((1.6, 5.2, 6.4), (-.1, 1.5, -3.2), 58, "")], "absturz14": [((.5, 1.25, 6.2), (.05, 5.3, -8), 62, ""), ((0, 9, 3), (0, 9, -12), 62, "")]}
+KAM = {"kappe14": [((0, 1.4, 6), (0, 3.6, -8), 48, ""), ((9, 11, 15), (-1, 7, -30), 56, "")], "strasse14": [((.5, 1.25, 6.2), (.05, 3.3, -8), 58, ""), ((2.2, 6, 4), (-.5, 7.5, -20), 58, "")], "wiese14": [((0, 1.45, 4.9), (0, 3.4, -10), 60, "")], "live14": [((-.35, 1.7, 5.0), (.2, 3.2, -2.3), 60, "")], "dosen14": [((0, 2.2, 10.5), (0, 6.6, -5), 60, ""), ((33, 2.2, 10.5), (33, 6.6, -5), 60, "")], "dosen14_oben": [((0, 27, 23), (0, 11, -26), 56, "")], "statue14": [((.3, 1.9, 11.2), (.3, 3.5, -3), 58, "")], "bart14": [((.2, 1.6, 6.2), (.2, 3.4, -4), 62, "schaum"), ((1.6, 5.2, 6.4), (-.1, 1.5, -3.2), 58, "")], "absturz14": [((.5, 1.25, 6.2), (.05, 5.3, -8), 62, ""), ((0, 9, 3), (0, 9, -12), 62, "")]}
 def welt(S):
     W = bpy.data.worlds.new("W"); S.world = W; W.use_nodes = True; N, L = W.node_tree.nodes, W.node_tree.links; N.clear(); tc = N.new("ShaderNodeTexCoord"); sp = N.new("ShaderNodeSeparateXYZ"); cr = N.new("ShaderNodeValToRGB"); bg = N.new("ShaderNodeBackground"); o = N.new("ShaderNodeOutputWorld"); L.new(tc.outputs["Generated"], sp.inputs[0]); L.new(sp.outputs[2], cr.inputs[0]); e = cr.color_ramp.elements; e[0].position = 0; e[0].color = lin("#cfe8fb") + [1]; e[1].position = 1; e[1].color = lin("#0a49b4") + [1]
     for p, c in ((.10, "#8cc6f2"), (.35, "#2f83dc")): z = e.new(p); z.color = lin(c) + [1]
