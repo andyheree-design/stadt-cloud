@@ -45,6 +45,7 @@ def main(comp, a, b, aus, limit, P=3, C=4, CH=55):
         T = pathlib.Path(aus).with_suffix(""); T.mkdir(parents=True, exist_ok=True); brak = {n: f"part_{n:06d}.mp4" for n in starts}; alt = ""; fertig = 0
         while brak:
             if time.time() - t0 > mx: sys.exit("limit czasu - przerywam")
+            if time.time() - t0 > 330 and "setup ok" not in alt: sys.exit("maszyna zawisła na instalacji - kasuję")   # B-111
             time.sleep(12)
             try: s = hol(i, "status.txt", 20).decode("utf-8", "replace")
             except Exception: s = alt
@@ -82,6 +83,7 @@ def modele(limit, *namen):
         T = R / "out/modele_gpu"; T.mkdir(parents=True, exist_ok=True); brak = set(namen); alt = ""
         while brak:
             if time.time() - t0 > mx: sys.exit("limit czasu - przerywam")
+            if time.time() - t0 > 330 and "setup ok" not in alt: sys.exit("maszyna zawisła na instalacji - kasuję")   # B-111
             time.sleep(12)
             try: s = hol(i, "status.txt", 20).decode("utf-8", "replace")
             except Exception: s = alt
