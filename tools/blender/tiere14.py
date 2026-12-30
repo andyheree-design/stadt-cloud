@@ -109,7 +109,7 @@ def hase():
         for i in range(3): ell("kopf", (e * (.030 + .016 * i), .694 - .012 * (i % 2), .214 - .003 * i), (.0032,) * 3, CIEMNY, nu=8, nv=6)
         ell("kopf", (e * .019, .627, .188), (.018, .030, .010), "#ffffff", "glanz", e=.45)  # zęby
         for i in range(3):  # kępki na policzkach
-            kolec("kopf", (e * .165, .70 - i * .028, .045), (e, -.25 - i * .2, .1), .065, .026, FUTRO, KREM, 7)
+            kolec("kopf", (e * .165, .70 - i * .028, .045), (e, -.35 - i * .2, .1), .045, .024, FUTRO, "#cf9a62", 7)
     rura("kopf", [(-.045, .652, .192), (-.022, .641, .204), (0, .657, .212), (.022, .641, .204), (.045, .652, .192)], .0045, "#5a2a1c", k=8)
     ell("kopf", (0, .722, .212), (.030, .021, .020), "#f2657a", "glanz")
     rura("kopf", [(0, .708, .220), (0, .668, .216)], .004, "#5a2a1c", k=6)
@@ -241,7 +241,7 @@ def main():
         for k, yaw in enumerate((0, PI / 2, PI, -PI / 4)):
             q = root if k == 0 else kopia(root, obj); q.location = (-1.12 + .75 * k, 0, z); q.rotation_euler.z = yaw
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
-    cam.data.type = "ORTHO"; cam.data.ortho_scale = 3.02; cam.location = (0, -8, 1.62); cam.rotation_euler = (math.radians(83), 0, 0)
+    cam.data.type = "ORTHO"; cam.data.ortho_scale = 3.02; cam.location = (0, -8, 2.08); cam.rotation_euler = (math.radians(83), 0, 0)
     w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = lin("#bcd6e6"); bg.inputs["Strength"].default_value = .75
     for rot, e in (((50, 0, -35), 2.6), ((65, 0, 120), 1.2)):
         L = bpy.data.lights.new("s", "SUN"); L.energy = e; L.angle = .2; o = bpy.data.objects.new("s", L); sc.collection.objects.link(o); o.rotation_euler = [math.radians(a) for a in rot]
