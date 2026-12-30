@@ -61,7 +61,7 @@ def netzwerk(d):   # prawa skroń: cienka pajęczyna z drobnymi liśćmi (własn
 tusz(netzwerk, "#8b96a0", .34, 11); tusz(netzwerk, "#64808f", .55, 1.0)
 # szyja: ornament na środku i pod brodą, wieniec z liści na obojczyki, cyfry rzymskie (własny rysunek)
 FT = next(p for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", "C:/Windows/Fonts/georgia.ttf") if os.path.exists(p)); sz = lambda th, z: ((.5 + th / (2 * PI)) * TW, (1 - (z - Z0) / (Z1 - Z0)) * TH)
-KZ = mz - .036; NP = lambda a, b: sz(a / 52., KZ - b * .001)   # a, b w milimetrach: w bok od środka, w dół od brody
+KZ = mz - .052; NP = lambda a, b: sz(a / 52., KZ - b * .001)   # a, b w milimetrach: w bok od środka, w dół od brody
 def bez(p0, p1, p2, p3, n=30): return [tuple((1 - t) ** 3 * p0[i] + 3 * (1 - t) ** 2 * t * p1[i] + 3 * (1 - t) * t * t * p2[i] + t ** 3 * p3[i] for i in (0, 1)) for t in (k / n for k in range(n + 1))]
 def schwung(d, pts, w0, w1, f=255):   # pociągnięcie o zmiennej grubości (mm), lustrzanie po obu stronach
     for e in (-1, 1):
