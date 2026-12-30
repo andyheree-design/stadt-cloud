@@ -9,10 +9,9 @@ import { CAST, R6 } from "./R6";
 import { figurDa } from "./Modell12";
 import { Fx } from "./Fx";
 import { Umgebung } from "./Pbr11";
-import { FX14, Held14, ladeHeld } from "./Held14";
+import { FX14, Held14, heldInfo, ladeHeld } from "./Held14";
 import { ladeGlb } from "./Ort14";
 import { hoeheKappe, ladeLeute14, LeuteKappe } from "./Leute14";
-import { KappenStadt } from "./StadtE14";
 
 export const AUFTAKT_DAUER = 190 / 60;
 /** metry świata na metr figurki: kolos ma ok. 210 m, domki na czapce są tak duże jak domy na dole */
@@ -65,12 +64,17 @@ const auf = (x: number, z: number): V3 => [x, hoeheKappe(x, z) - 0.0012, z];
 const GASSE: [number, number, number][] = [[-0.064, 0.25, 1], [0.066, 0.262, 3], [-0.07, 0.318, 4], [0.07, 0.33, 0], [-0.096, 0.392, 2], [0.098, 0.398, 5], [-0.102, 0.446, 0], [0.104, 0.452, 1]];
 const JUBEL: [number, number, string][] = [[-0.036, 0.405, "lena"], [0.042, 0.37, "kevin"], [-0.05, 0.338, "oma"], [0.034, 0.285, "murat"], [0.052, 0.47, "extra2"]];
 const Haus: React.FC<{ url: string; p: V3; r: number; s: number }> = ({ url, p, r, s }) => { const g = useMemo(() => GLB.get(url)!.clone(true), [url]); return <group position={p} rotation={[0, r, 0]} scale={s}><primitive object={g} /></group>; };
+/** układ jak KappenStadt ze StadtE14, ale tylny łuk ma mniejszy promień: przy R = 0,215 trzy domki wypadają poza zmierzoną czapkę i hoeheKappe rzuca błąd */
+const Dach: React.FC = () => { const n = HAEUSER.length;
+  return <>{(heldInfo().schirm as V3[]).filter((q) => Math.abs(q[0]) > 0.05).map((q, i) => <Haus key={"s" + i} url={HAEUSER[i % n]} p={auf(q[0] * 0.92, q[2] - 0.035)} r={q[0] * 1.6} s={0.0092 + 0.0012 * (i % 3)} />)}
+    {[...Array(11)].map((_, i) => { const a = 0.95 + (i / 10) * (2 * Math.PI - 1.9), R = i >= 3 && i <= 7 ? 0.188 : 0.215; return <Haus key={"k" + i} url={HAEUSER[(i * 3 + 1) % n]} p={auf(R * Math.sin(a), -0.02 + R * Math.cos(a))} r={a} s={0.0125 + 0.0015 * ((i * 7) % 3)} />; })}
+    {[...Array(5)].map((_, i) => { const a = (i / 5) * Math.PI * 2 + 0.3, R = 0.09; return <Haus key={"o" + i} url={HAEUSER[(i * 2) % n]} p={auf(R * Math.sin(a), -0.02 + R * Math.cos(a))} r={a} s={0.0125 + 0.002 * (i % 2)} />; })}</>; };
 const Kappe: React.FC<{ t: number }> = ({ t }) => {
   if (!CAST.ben?.eigen || !figurDa()) throw new Error("B-102: nowy Ben niewczytany (ladeModelle)");
   const z = benZ(t), x = benX(t), v = (benZ(t + 0.01) - benZ(Math.max(0, t - 0.01))) / (t < 0.01 ? t + 0.01 : 0.02), tempo = klemm(v / V0);
   const boe = t > 1.08 ? Math.exp(-3.2 * (t - 1.08)) * weich((t - 1.08) / 0.09) : 0, schau = weich((t - 1.45) / 0.45);
   return <>
-    <KappenStadt dateien={HAEUSER} />
+    <Dach />
     {GASSE.map(([gx, gz, n], i) => <Haus key={i} url={HAEUSER[n]} p={auf(gx, gz)} r={-Math.sign(gx) * 1.35} s={0.0086} />)}
     <LeuteKappe t={t + 0.6} />
     {JUBEL.map(([jx, jz, wer], i) => <R6 key={wer} look={{ ...CAST[wer], face: "happy" }} t={t + i} position={auf(jx, jz)} scale={0.0205} rotY={-Math.sign(jx) * 0.5} pose={{ wave: i % 2 ? 0 : 1, armsUp: i % 2 ? 0.6 + 0.35 * Math.sin(9 * t + i) : 0, kopf: [-0.06, 0.2 * Math.sin(4 * t + i)] }} />)}
