@@ -13,12 +13,13 @@ import { FX14, Held14, ladeHeld, Licht14 } from "./Held14";
 import { Himmel14, ladeGlb, ladeOrt, Glb14, Ort14, Sonne14 } from "./Ort14";
 import { KappenStadt } from "./StadtE14";
 import { ladeMenschen, Mensch14, MENSCHEN, SCHRITT } from "./Mensch14";
+import { ladeBenNeu } from "./BenNeu14";
 import HM from "./leute14_hoehe.json";
 
 type V3 = [number, number, number]; type XZ = [number, number];
 const klemm = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const AUTO = "stadt/m12/auto.glb";
-export const ladeLeute14 = () => Promise.all([ladeModelle(), ladeGlb(AUTO), ladeMenschen()]);
+export const ladeLeute14 = () => Promise.all([ladeModelle(), ladeGlb(AUTO), ladeMenschen(), ladeBenNeu()]);
 
 /** wysokość powierzchni czapki (układ aufKappe): siatka zmierzona promieniem na prawdziwym modelu monte_kopf.glb */
 const H = HM.H as (number | null)[][];

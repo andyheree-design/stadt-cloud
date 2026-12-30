@@ -6,7 +6,7 @@ import { AbsoluteFill, continueRender, delayRender, staticFile, useCurrentFrame 
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { rig, R6Look, R6Pose, Face } from "./R6";
+import { BEN_ERSATZ, rig, R6Look, R6Pose, Face } from "./R6";
 import { Umgebung } from "./Pbr11";
 import { Fx } from "./Fx";
 import { FX14, Licht14 } from "./Held14";
@@ -15,11 +15,13 @@ import "./StadtE08"; // B-49: podmiana NaN/Inf w opaque_fragment
 
 type V3 = [number, number, number];
 let MODEL: THREE.Group | undefined; let LADE: Promise<void> | undefined;
-export const ladeBenNeu = () => (LADE ??= new GLTFLoader().loadAsync(staticFile("stadt/w14/ben14.glb")).then(({ scene }) => {
+const laden = () => (LADE ??= new GLTFLoader().loadAsync(staticFile("stadt/w14/ben14.glb")).then(({ scene }) => {
   scene.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh) { me.castShadow = true; me.receiveShadow = true; const mt = me.material as THREE.MeshStandardMaterial; if (mt.name === "oko") mt.envMapIntensity = 5; if (mt.name === "metal") mt.envMapIntensity = 4; } });
   MODEL = scene;
 }));
 export const benNeuDa = () => !!MODEL;
+/** po wczytaniu zastępuje starego Bena wszędzie, gdzie R6 rysuje look.eigen = "ben"; odcinki, które tego nie wołają, zostają bez zmian */
+export const ladeBenNeu = () => laden().then(() => { BEN_ERSATZ.k = BenNeu14; });
 
 const TAU = Math.PI * 2, clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = (v: number) => { const a = clamp(v); return a * a * (3 - 2 * a); };
 const mix = (a: number, b: number, u: number) => a + (b - a) * u, frac = (v: number) => ((v % 1) + 1) % 1;

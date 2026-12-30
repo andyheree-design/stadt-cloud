@@ -547,7 +547,9 @@ const R6Base: React.FC<{ look: R6Look; pose?: R6Pose; t: number; position?: [num
 };
 void Hand;
 /** hd = nowe modele (R7): dłonie z palcami, twarz 3D, ubrania z brył */
-export const R6: React.FC<React.ComponentProps<typeof R6Base>> = (q) => (q.look.hd ? <R7 {...q} /> : <R6Base {...q} />);
+/** E14 V3: BenNeu14 wpisuje się tu po wczytaniu (rejestr zamiast importu, bo BenNeu14 sam importuje R6) */
+export const BEN_ERSATZ: { k?: React.FC<any> } = {};
+export const R6: React.FC<React.ComponentProps<typeof R6Base>> = (q) => (q.look.eigen === "ben" && BEN_ERSATZ.k ? <BEN_ERSATZ.k {...q} /> : q.look.hd ? <R7 {...q} /> : <R6Base {...q} />);
 
 // Stała obsada Hinterhausen (własne projekty, nie kopie postaci wzoru)
 export const CAST: Record<string, R6Look> = {

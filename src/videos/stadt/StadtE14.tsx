@@ -18,6 +18,7 @@ import { hoeheKappe, ladeLeute14, LeuteKappe, LeuteStrasse } from "./Leute14";
 import { Fall14, fallKamera, FALL_DAUER, ladeFall14 } from "./Fall14";
 import { ladeTiere } from "./Tiere14";
 import { Auftakt14, ladeAuftakt14 } from "./Auftakt14";
+import { benNeuDa } from "./BenNeu14";
 import TL from "../../../public/stadt/e14film/timeline.json";
 
 type V3 = [number, number, number]; type K14 = { p: V3; l: V3; fov: number };
@@ -43,7 +44,7 @@ const Schirm14: React.FC<{ p: V3; b: number; h: number; children: React.ReactNod
 const Studio: React.FC = () => <Ort14 n="buehne14"/>;
 
 /** główna postać serii to zawsze Ben (B-102), także gdy wzór ma własnego chłopaka */
-const BEN = () => { if (!CAST.ben?.eigen || !figurDa()) throw new Error("B-102: nowy Ben niewczytany (ladeModelle)"); return CAST.ben; };
+const BEN = () => { if (!CAST.ben?.eigen || !figurDa() || !benNeuDa()) throw new Error("B-102: nowy Ben niewczytany (ladeModelle)"); return CAST.ben; };
 type Junge = { p: V3; rotY?: number; s?: number; pose: R6Pose; face?: R6Look["face"] };
 /** Chód z drogi: długość i tempo kroku wynikają z prawdziwej prędkości, więc stopy się nie ślizgają (V3). */
 const gang = (g: (t: number) => Junge, t: number) => {
