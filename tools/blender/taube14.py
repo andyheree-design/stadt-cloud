@@ -45,11 +45,11 @@ def koerper():
         if d.z > .45 and d.y > .05: return (("#3e8f86", ZIEL) if hsh(i, 9) > .5 else ("#6c4f9c", FIOL))  # wole mieni się
         if d.y < -.25: return "#a7b2c6", "#d9dfe9"
         return (SZARY, ("#a3b0c8", "#97a5bf", "#b1bcd0")[i % 3])
-    plaszcz(n, BC, BR, 1500, lambda d, p: True, .060, .030, kol, rx=BRX)
+    plaszcz(n, BC, BR, 1500, lambda d, p: not (abs(d.x) > .72 and -.45 < d.y < .5 and -.75 < d.z < .45), .060, .030, kol, rx=BRX)
 
 def hals():
     node("hals", (0, .45, .10), "koerper")
-    pts = [(0, .40, .09), (0, .49, .14), (0, .57, .165), (0, .645, .185)]; rad = [.135, .108, .09, .088]
+    pts = [(0, .43, .085), (0, .49, .135), (0, .57, .165), (0, .645, .185)]; rad = [.082, .10, .09, .088]
     pas = lambda y: misch(lin(FIOL), lin(ZIEL), (y - .515) * 22)
     rura("hals", pts, rad, "#3c6f78", "tecza", 20)
     for j in range(13):
@@ -86,7 +86,7 @@ def kopf():
         ell(o, P(.013, .017, EA * .93), (.0105, .012, .004), "#ffffff", "glanz", 12, 8, rot=rot)
         ell(o, P(-.012, -.015, EA * .93), (.0048, .0048, .003), "#ffffff", "glanz", 8, 6, rot=rot)
         pts = [P(EA * 1.06 * math.cos(a), EA * 1.06 * math.sin(a), EA * .30) for a in (2 * PI * i / 40 for i in range(41))]
-        rura(n, pts, .0065, "#e9e4dc", "skora", 8)  # obrączka oczna
+        rura(n, pts, .0038, "#b9a9ad", "skora", 8)  # obrączka oczna
         # powieka: czasza kuli nad okiem, oś obrotu = lokalne x oka
         lid = "lid_" + ("l" if e > 0 else "r"); node(lid, q, n)
         os_ = V((-e * .16, math.cos(.30), -math.sin(.30))).normalized(); a_ = os_.orthogonal().normalized(); b_ = os_.cross(a_)
@@ -102,8 +102,8 @@ def kopf():
     # dziób górny z woskówką
     rura(n, [(0, .668, .285), (0, .662, .325), (0, .652, .362), (0, .634, .388)], [.040, .029, .017, .007], DZIOB, "glanz", 18)
     for e in (-1, 1):
-        ell(n, (e * .017, .694, .314), (.022, .017, .040), "#f4f1ec", "skora", 18, 12, rot=(.2, e * .28, 0))
-        ell(n, (e * .022, .687, .348), (.0045, .003, .011), "#8b8189", "skora", 8, 6)
+        ell(n, (e * .012, .685, .317), (.015, .010, .030), "#d8d2d4", "skora", 18, 12, rot=(.3, e * .28, 0))
+        ell(n, (e * .017, .679, .343), (.0035, .0025, .009), "#8b8189", "skora", 8, 6)
     s = "schnabel"; node(s, (0, .645, .28), "kopf")
     rura(s, [(0, .636, .280), (0, .632, .325), (0, .631, .360), (0, .634, .376)], [.027, .018, .010, .005], "#57505c", "skora", 14)
     for e in (-1, 1):  # bezczelny półuśmiech
@@ -117,17 +117,17 @@ def falt():
     for s, e in (("l", 1), ("r", -1)):
         n = "falt_" + s; node(n, (e * .17, .44, .07), "koerper")
         RX = Matrix.Rotation(BRX, 3, "X")
-        ell(n, BC + RX @ V((e * .155, .005, -.035)), (.052, .105, .165), "#8f9cb5", "piora", 24, 16, rot=(BRX - .1, 0, 0))
+        ell(n, BC + RX @ V((e * .165, .005, -.035)), (.055, .105, .165), "#8f9cb5", "piora", 24, 16, rot=(BRX - .1, 0, 0))
         for j in range(6):  # pokrywy: rząd wyższy leży na niższym
             ile = 11 - (j > 3)
             for i in range(ile):
                 y = .095 - .030 * j + .006 * math.sin(i * 5 + j); z = .12 - .021 * i - .008 * (j % 2) - .012 * j
-                p = na_boku(e, y, z, .040 - .0045 * j)
-                t = na_boku(e, y - .030, z - .085, .040 - .0045 * j)
-                pasek = j in (3, 5) and i > 2
-                pioro(n, p, t - p, V((e, .15, 0)), .060 + .009 * j + .004 * i, .034, "#98a5be" if not pasek else "#8d9ab4", CIEMNY if pasek else ("#bdc7da", "#b1bcd2", "#c8d1e1")[(i + j) % 3], curl=.004)
+                p = na_boku(e, y, z, .062 - .0048 * j)
+                t = na_boku(e, y - .030, z - .085, .064 - .0048 * j)
+                pasek = j in (2, 4) and i > 1
+                pioro(n, p, t - p, V((e, .15, 0)), .060 + .009 * j + .004 * i, .034, "#8996b0" if not pasek else "#20242f", "#2a2f3d" if pasek else ("#d3dbea", "#c5cfe1", "#dde3ef")[(i + j) % 3], curl=.004)
         for i in range(7):  # lotki pierwszorzędowe krzyżują się nad ogonem
-            p = na_boku(e, -.005 - .014 * i, -.07 + .006 * i, .030 - .002 * i)
+            p = na_boku(e, -.005 - .014 * i, -.07 + .006 * i, .046 - .002 * i)
             t = BC + RX @ V((e * (.045 - .004 * i), .02 - .012 * i, -.355 + .012 * i))
             pioro(n, p, t - p, V((e, .35, 0)), (t - p).length, .040, LOTKA, CIEMNY, curl=.012)
 
