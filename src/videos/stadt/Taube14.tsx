@@ -103,6 +103,7 @@ export const Taube14: React.FC<{ t: number; p?: V3; yaw?: number; s?: number; po
     m.n["falt_" + k].o.visible = !otw; m.n["fluegel_" + k].o.visible = otw;
     set("falt_" + k, 0, 0, pose === "drueckt" ? e * 0.05 * Math.abs(Math.sin(t * 46)) : 0);
     const zam = 1 - ease((skrz - 0.12) / 0.88);
+    m.n["fluegel_" + k].o.scale.setScalar(1.18);
     set("fluegel_" + k, 0, e * zam * 1.3, e * (flap * (1 - zam) - zam * 0.5));
     set("fluegel2_" + k, 0, e * zam * 0.6, e * flap2 * (1 - zam));
     // nogi
@@ -146,12 +147,12 @@ type K = { pose?: PozaTaube; u?: number; t?: number; yaw?: number; p: V3; l: V3;
 const cal = (yaw: number, o: Partial<K> = {}): K => ({ yaw, p: [0, 0.75, 3.4], l: [0, 0.4, 0], ...o });
 export const TAUBE14: K[] = [
   ...[0, 0.75, Math.PI / 2, Math.PI * 0.8].map((y) => cal(y)),
-  { yaw: 0.05, p: [0, 0.75, 1.75], l: [0, 0.66, 0.1] }, { yaw: 0.85, p: [0, 0.75, 1.75], l: [0, 0.66, 0.1] },
+  { yaw: 0.05, p: [0, 0.75, 1.75], l: [0.01, 0.66, 0.1] }, { yaw: 0.8, p: [0.14, 0.75, 1.75], l: [0.14, 0.66, 0.1] },
   ...[0, 0.14, 0.28, 0.4].map((u) => cal(1.3, { pose: "geht", u, p: [0, 0.6, 3.2] })),
   ...[0.0, 0.075, 0.15, 0.22].map((t, i) => cal([0.1, 0.8, 1.5, 0.8][i], { pose: "fliegt", t: t + 1, p: [0, 1.2, 5.4], l: [0, 0.45, 0] })),
   ...[0.2, 0.5, 0.74, 0.97].map((u) => cal(1.0, { pose: "landet", u, t: u * 1.1, p: [0, 1.1, 5.2], l: [0, 0.65, 0] })),
   ...[0.1, 0.45, 0.85].map((u) => cal(0.6, { pose: "drueckt", u, t: u * 3, p: [0, 0.7, 2.8] })),
-  ...[0.4, 0.62, 1.6].map((klecks): K => ({ yaw: 1, p: [0, 1.6, 2.8], l: [0.1, 0.35, 0], klecks, bez: klecks < 0.45 })),
+  ...[0.4, 0.62, 1.6].map((klecks): K => ({ yaw: 1, p: [0, 1.7, 3.6], l: [0, 0.3, 0.1], klecks, bez: klecks < 0.45 })),
 ];
 const Kam: React.FC<{ p: V3; l: V3; fov: number }> = ({ p, l, fov }) => { const c = useThree((s) => s.camera) as THREE.PerspectiveCamera; c.fov = fov; c.aspect = 1080 / 1920; c.near = 0.05; c.far = 60; c.position.set(...p); c.lookAt(...l); c.updateProjectionMatrix(); c.updateMatrixWorld(); return null; };
 export const Taube14Probe: React.FC = () => {
@@ -162,6 +163,6 @@ export const Taube14Probe: React.FC = () => {
     <color attach="background" args={[bg]} /><Kam p={k.p} l={k.l} fov={k.fov ?? 27} /><Umgebung k={0.12} /><Licht14 />
     <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[30, 30]} /><meshStandardMaterial color="#b9ad9c" roughness={0.9} /></mesh>
     <Taube14 key={"t" + f} t={k.t ?? 0.2} yaw={k.yaw} pose={k.pose} u={k.u} p={k.klecks !== undefined ? [-0.22, k.bez ? 0.95 : 0, -0.25] : [0, 0, 0]} />
-    {k.klecks !== undefined && <Klecks14 t={k.klecks} p={[0.22, 0, 0.35]} />}
+    {k.klecks !== undefined && <Klecks14 t={k.klecks} p={[0.2, 0, 0.2]} />}
     <Fx focus={null} {...FX14} /></ThreeCanvas>}</AbsoluteFill>;
 };
