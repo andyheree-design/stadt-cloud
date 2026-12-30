@@ -77,8 +77,8 @@ def kosmyk(n, pts, r, kolor, j):  # pojedynczy kosmyk: trójkątna rurka zwęża
     add(n, v, F, c, "fell")
 
 def wlosy(n, c, r, maska, plyw, ile, L, q, kolor, odstaje=.06, lok=0.0, seed=1):  # kosmyki prowadzone po elipsoidzie
-    rnd = random.Random(seed); c = V(c); kol = lin(kolor); ile_ = ile if D == 1 else ile // 7; q_ = q if D == 1 else q * 2.6; seg = 6 if lok else 4; seg = seg if D == 1 else 2
-    if lok and D == 1: seg = 8
+    rnd = random.Random(seed); c = V(c); kol = lin(kolor); ile_ = ile if D == 1 else ile // 7; q_ = q if D == 1 else q * 2.6; seg = 4; seg = seg if D == 1 else 2
+    if lok and D == 1: seg = 6
     for i in range(ile_):
         y = 1 - 2 * (i + .5) / ile_; rr = math.sqrt(1 - y * y); a = 2.39996 * i
         d = V((rr * math.sin(a), y, rr * math.cos(a)))
@@ -303,10 +303,10 @@ def frau():
     R("koerper", pierscien(.738, .068, .066, -.005), .022, "#2f8f8a", k=12); R("koerper", [(-.035, .73, .07), (-.055, .65, .128), (-.05, .57, .135)], [.022, .026, .018], "#2f8f8a", k=10)
     maska = lambda d: d.y > .64 or (d.z < .32 and d.y > -.75) or (abs(d.x) > .80 and d.z < .55 and d.y > -.6)
     glowa(SK, WL, maska, "#3a1d0c", WL, nos=.9, rzesy=True, usta="#a8323c")
-    for c, r, s, ile in (((0, .955, -.035), (.232, .225, .200), 2, 1500), ((.165, .855, -.05), (.095, .13, .11), 3, 420), ((-.165, .855, -.05), (.095, .13, .11), 5, 420), ((0, .82, -.11), (.17, .12, .10), 6, 480)):
+    for c, r, s, ile in (((0, .955, -.035), (.232, .225, .200), 2, 1200), ((.165, .855, -.05), (.095, .13, .11), 3, 330), ((-.165, .855, -.05), (.095, .13, .11), 5, 330), ((0, .82, -.11), (.17, .12, .10), 6, 380)):
         m = lambda d, c=c, r=r: not (c[2] + d.z * r[2] > .085 and c[1] + d.y * r[1] < 1.075 and abs(c[0] + d.x * r[0]) < .175)
         E("kopf", (c[0], c[1], c[2] - .015), (r[0] * .84, r[1] * .84, r[2] * .84), WL, "fell", 24, 16) if s != 2 else None
-        wlosy("kopf", c, r, m, lambda d: (d.x * .4, -1, -.2), ile, .11, .0052, WL, .06, lok=.016, seed=s)
+        wlosy("kopf", c, r, m, lambda d: (d.x * .4, -1, -.2), ile, .11, .0060, WL, .06, lok=.016, seed=s)
     R("kopf", pierscien(1.035, .228, .215, -.028, N=64), .016, "#2f8f8a", k=10)
     for e in (-1, 1): R("kopf", [(e * .214 + .022 * math.cos(2 * PI * i / 16), .850 + .030 * math.sin(2 * PI * i / 16), .012) for i in range(17)], .0046, "#e8c261", "metal", 6)
     # paczki (widoczne przy noszeniu)
