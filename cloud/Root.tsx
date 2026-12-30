@@ -22,6 +22,7 @@ import { StadtE13, STADT_E13_FRAMES } from "../src/videos/stadt/StadtE13";
 import { MODELLE } from "../src/videos/stadt/Modelle";
 import { RIESE_PROBE } from "../src/videos/stadt/Riese13";
 import { Held14Probe, HELD14_PROBE_FRAMES } from "../src/videos/stadt/Held14Probe";
+import { Live3Probe, LIVE3_FRAMES } from "../src/videos/stadt/Live3Probe";
 import { StadtE14, STADT_E14_FRAMES } from "../src/videos/stadt/StadtE14";
 import { Ben14Probe, BEN14 } from "../src/videos/stadt/Ben14Probe";
 import { Spiel15Probe } from "../src/videos/stadt/Spiel15Probe";
@@ -59,6 +60,7 @@ export const RemotionRoot: React.FC = () => (
       {VERGLEICH.map((c, i) => <Composition key={i} id={"Vergleich" + (i + 1)} component={c} durationInFrames={1} fps={60} width={1080} height={1920} />)}
     <Composition id="Held14Probe" component={Held14Probe} durationInFrames={HELD14_PROBE_FRAMES} fps={60} width={1080} height={1920} />
     <Composition id="E15Film" component={Vorschau15} durationInFrames={STADT_E15_FRAMES} fps={60} width={1080} height={1920} />
+    <Composition id="Live3Probe" component={Live3Probe} durationInFrames={LIVE3_FRAMES} fps={60} width={1080} height={1920} />
     <Composition id="E15Vorschau" component={Vorschau15} durationInFrames={665} fps={60} width={1080} height={1920} />
     <Composition id="E14Vorschau" component={StadtE14} durationInFrames={659} fps={60} width={1080} height={1920} />
     <Composition id="StadtE14" component={StadtE14} durationInFrames={STADT_E14_FRAMES} fps={60} width={1080} height={1920} />
