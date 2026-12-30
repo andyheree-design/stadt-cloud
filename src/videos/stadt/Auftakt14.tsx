@@ -1,4 +1,5 @@
 // E14 nowe otwarcie: jedna jazda od Bena na daszku, przez oko pod daszkiem, po kolosa (ok. 200 m) nad prawdziwym miastem. Wszystko jest czystą funkcją t.
+import { Mensch14 } from "./Mensch14";
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -78,7 +79,7 @@ const Kappe: React.FC<{ t: number }> = ({ t }) => {
     <Dach />
     {GASSE.map(([gx, gz, n], i) => <Haus key={i} url={HAEUSER[n]} p={auf(gx, gz)} r={-Math.sign(gx) * 1.35} s={0.0086} />)}
     <LeuteKappe t={t + 0.6} />
-    {JUBEL.map(([jx, jz, wer], i) => <R6 key={wer} look={{ ...CAST[wer], face: "happy" }} t={t + i} position={auf(jx, jz)} scale={0.0205} rotY={-Math.sign(jx) * 0.5} pose={{ wave: i % 2 ? 0 : 1, armsUp: i % 2 ? 0.6 + 0.35 * Math.sin(9 * t + i) : 0, kopf: [-0.06, 0.2 * Math.sin(4 * t + i)] }} />)}
+    {JUBEL.map(([jx, jz], i) => <Mensch14 key={i} wer={["oma", "baecker", "junge", "post", "junge"][i]} t={t + i} strecke={0} lauf={0} p={auf(jx, jz)} s={0.0205} yaw={-Math.sign(jx) * 0.5} geste={i % 2 ? "jubel" : "winken"} />)}
     <R6 look={{ ...CAST.ben, face: t < 0.7 ? "grin" : "happy" }} t={t} position={[x, hoeheKappe(x, z) - 0.001, z]} scale={BEN_S} rotY={0.05}
       pose={{ walk: Math.sqrt(tempo), strecke: (z - Z0) / BEN_S / 2.05 + 0.18, lean: 0.14 * tempo - 0.22 * boe + 0.2 * schau, armsUp: 0.85 * boe, kopf: [-0.05 + 0.42 * schau, 0.12 * Math.sin(6 * t) * tempo] }} />
     {t > 1.08 && t < 2 && [...Array(14)].map((_, i) => { const q = t - 1.08 - zz(i) * 0.06, qx = -0.11 + 0.22 * zz(i + 20); if (q <= 0) return null;
