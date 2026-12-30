@@ -97,15 +97,16 @@ export const BenNeu14: React.FC<{ look: R6Look; pose?: R6Pose; t: number; positi
     zew += 0.07 + oddech * 2 + a * 0.04;
     let lx = -0.16 - a * (0.15 + 0.75 * kraft + 0.35 * Math.max(0, -Math.cos(TAU * (u + przes - 0.14)))), lz = 0, ry = 0;
     if (wolne && talk) { const g1 = 0.5 + 0.5 * Math.sin(t * 6.1 + e), g2 = 0.5 + 0.5 * Math.sin(t * 4.3 + e * 2), moc = talk * (1 - a) * (k === "r" ? 1 : 0.55); rx -= moc * (0.15 + 0.35 * g1 * g1); lx -= moc * (0.55 + 0.6 * g2); zew += moc * 0.12; }
-    zew += 0.5 * up * ease(up * 1.3); lx -= up * 0.15; lz += e * up * 0.12 * Math.sin(t * 9 + e);
+    zew += 0.3 * up * ease(up * 1.3); lx -= up * 0.15; lz += e * up * 0.12 * Math.sin(t * 9 + e);
     lx -= six * 1.05;
     if (k === "r") {
-      if (wave) { lz += -e * wave * 0.1 + e * wave * 0.45 * Math.sin(t * 12 - 0.8); lx -= wave * 0.2; zew += wave * 0.3; }
+      if (wave) { lz += e * wave * (0.1 + 0.2 * Math.sin(t * 12 - 0.8)); lx -= wave * 0.2; zew += wave * 0.1; }
       lx = mix(lx, -0.06, point);
-      lx = mix(lx, -2.05, face); ry = -e * 0.35 * face;
-      lx = mix(lx, -1.7, scratch); zew += scratch * 0.75;
+      // duża głowa: dłoń przed twarzą (facepalm) i z boku głowy (drapanie) zamiast kątów R6, które chowały ją pod brodą
+      rx = mix(rx, -1.75, face); zew = mix(zew, -0.45, face); lx = mix(lx, -1.05, face);
+      rx = mix(rx, -3.0, scratch); zew = mix(zew, 0.92, scratch); lx = mix(lx, -0.25, scratch); lz = mix(lz, -e * (1.5 + 0.12 * Math.sin(t * 17)), scratch);
     }
-    lx = mix(lx, -1.5, cross);
+    rx = mix(rx, -0.6, cross); zew = mix(zew, 0.05, cross); lx = mix(lx, -1.35, cross); lz = mix(lz, -e * 1.15, cross);
     lx += clamp(-(zug[k === "r" ? 0 : 1] ?? 0) * 0.9, -0.75, 0.25);
     set("arm_" + k, rx, ry, e * zew); set("unterarm_" + k, lx, 0, lz); set("hand_" + k, -0.12 * a * Math.cos(TAU * (u + przes - 0.2)) - (wave && k === "r" ? 0.25 * Math.sin(t * 12 - 1.4) * wave : 0), 0, 0);
     ramiona[k] = [rx, ry, e * zew];
