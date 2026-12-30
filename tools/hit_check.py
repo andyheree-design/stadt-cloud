@@ -7,10 +7,11 @@ Pilnuje sensu, nie szablonu. Plik: jedno zdanie na linię + opis historii cytata
   PROBA: cytat            min. 2, po kolei, każda się nie udaje albo pogarsza sprawę
   ZWROT: cytat            60–97 % tekstu, wynika z zasady
   KROK: ALE … / DLATEGO … min. 4; sceny łączy skutek, nie „a potem”
+  SKRESLONE: cytat        min. 3 najsłabsze zdania wyrzucone po redakcji (B-120 ×2); nie może ich być w tekście
   MEM: słowo              tylko jeśli jest; najwyżej 2 razy
 Użycie: python -X utf8 tools/hit_check.py script.txt [katalog starych scenariuszy]"""
 import re, sys, pathlib
-META = re.compile(r"^(POMYSL|CEL|STAWKA|PROBA|ZWROT|KROK|MEM|#)\b", re.I); W = re.compile(r"[\wÄÖÜäöüß]+")
+META = re.compile(r"^(POMYSL|CEL|STAWKA|PROBA|ZWROT|KROK|MEM|SKRESLONE|#)\b", re.I); W = re.compile(r"[\wÄÖÜäöüß]+")
 SZABLON = re.compile(r"da wurde mir klar|da verstand ich|da merkte ich", re.I)
 slowa = lambda t: [x.lower() for x in W.findall(t)]
 def tekst(t): return "\n".join(l for l in t.splitlines() if l.strip() and not META.match(l) and not re.match(r"^(PLANT|TWIST|LOVED|TWIST_AT)\b", l))
@@ -36,6 +37,7 @@ def z_opisu(t):
     r.append(("≥2 próby między celem a zwrotem", ok, f"pozycje {[None if x is None else round(x) for x in pr]}"))
     k = pole("KROK"); zle = [x for x in k if not re.match(r"(ALE|DLATEGO)\b", x)]
     r.append(("≥4 kroki ALE/DLATEGO", len(k) >= 4 and not zle, f"{len(k)} kroków" + (f", zły: {zle[0][:40]}" if zle else "")))
+    sk = pole("SKRESLONE"); wr = [x for x in sk if gdzie(sl, x) is not None]; r.append(("≥3 słabe zdania wyrzucone (B-120)", len(set(sk)) >= 3 and not wr, f"{len(set(sk))} skreślonych" + (f", nadal w tekście: {wr[0]}" if wr else "")))
     for m in pole("MEM"):
         c = slowa(m); n = sum(sl[i:i + len(c)] == c for i in range(len(sl))) if c else 0
         r.append((f"mem „{m}” najwyżej 2×", 1 <= n <= 2, f"{n}×"))

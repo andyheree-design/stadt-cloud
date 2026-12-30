@@ -19,6 +19,9 @@ def zahl(w):
     return bool(re.search(r"\d", w))
 def nagraj(ep, T):
     R = ROH(ep); R.mkdir(parents=True, exist_ok=True); p, g = R / "solon_1.mp3", R / "solon_1.mp3.scribe.json"
+    q = R / "solon_1.txt"; txt = "\n".join(T)   # B-122: nagranie należy do jednego tekstu
+    assert not (p.exists() and q.exists()) or q.read_text(encoding="utf-8") == txt, f"B-122: {p} to nagranie INNEGO tekstu, odłóż folder {R} i nagraj od nowa"
+    if not p.exists(): q.write_text(txt, encoding="utf-8")
     if not (p.exists() and g.exists()):
         from elevenlabs.client import ElevenLabs
         cl = ElevenLabs(api_key=(pathlib.Path.home() / "JARVIS-STUDIO/.secrets" / os.environ.get("ELEVEN_KLUCZ", "Elevenlabs.key.txt")).read_text().strip(), timeout=180)
