@@ -156,6 +156,11 @@ def check(p):
             # B-109: klatki bez treści (pas albo jednolity kolor na cały kadr)
             lr = subprocess.run([sys.executable, "-X", "utf8", os.path.join(os.path.dirname(os.path.abspath(__file__)), "leer.py"), f], capture_output=True, text=True, encoding="utf-8")
             if lr.returncode: errs.append("B-109 puste klatki: " + (lr.stdout.strip() or lr.stderr.strip()[-200:]))
+            # B-116: jedna rozsypana klatka z karty (E14: 7,05 s, garaż w pasach); próg 1000 = cały kadr, zwykłe cięcia i mrugnięcia dają < 100
+            ar = subprocess.run([sys.executable, "-X", "utf8", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ausreisser.py"), p], capture_output=True, text=True, encoding="utf-8")
+            if "klatek" not in ar.stdout: errs.append("B-116: ausreisser.py nie zadziałał: " + ar.stderr.strip()[-200:])
+            kap = [int(i) for i, w in re.findall(r"\((\d+), (\d+)\)", ar.stdout) if int(w) > 1000 and int(i) > 0]
+            if kap: errs.append(f"B-116 zepsute klatki: {kap}")
             if sum(ys) / len(ys) < 40:
                 errs.append(f"obraz za ciemny: średni YAVG {sum(ys)/len(ys):.0f} < 40")
     T = odcinek_chant(p, dur)

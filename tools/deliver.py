@@ -43,6 +43,15 @@ def main():
     target_mb = float(sys.argv[4]) if len(sys.argv) > 4 else 30.0
     for f in (vid, aud):
         if not os.path.exists(f): print(f"BRAK pliku: {f}"); sys.exit(1)
+    # B-115: bramka rozpoznaje odcinek po public/stadt/<ep>/mix.wav; stary miks obok nowej osi czasu = kontrola nie tego filmu
+    import glob, hashlib
+    h = lambda q: hashlib.md5(open(q, "rb").read()).hexdigest()
+    tl = os.path.join(os.path.dirname(os.path.abspath(aud)), "timeline.json")
+    if os.path.exists(tl):
+        for t in glob.glob(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public", "stadt", "e*", "timeline.json")):
+            m = os.path.join(os.path.dirname(t), "mix.wav")
+            if json.load(open(t, encoding="utf-8")) == json.load(open(tl, encoding="utf-8")) and (not os.path.exists(m) or h(m) != h(aud)):
+                print(f"B-115: {m} nie jest miksem tego filmu, skopiuj {aud}"); sys.exit(1)
     vdur, adur = dur(vid), dur(aud)
     d = min(vdur, adur) if adur else vdur
     print(f"wideo {vdur:.2f}s, audio {adur:.2f}s -> dlugosc {d:.2f}s, cel {target_mb} MB")

@@ -37,6 +37,10 @@ if EPN >= 14:   # B-104: każde miejsce ma źródło w życiu osoby, nie w filmi
     import re as re104; r104 = pathlib.Path(__file__).resolve().parent.parent; f104, t104 = r104 / f"folgen/{ep}.json", r104 / f"src/videos/stadt/Stadt{E}.tsx"
     w104 = json.loads(f104.read_text(encoding="utf-8")).get("welt", {}) if f104.exists() else {}; o104 = set(re104.findall(r'ort: "(\w+)"', t104.read_text(encoding="utf-8"))) if t104.exists() else set()
     if o104 - set(w104): zle("B-104", f"miejsca bez źródła w życiu osoby (pole welt w folgen/{ep}.json): {sorted(o104 - set(w104))}")
+if EPN >= 14:   # B-117: ujęcie dłuższe niż 3,6 s w jednej kamerze stoi w miejscu (upadek ma własną choreografię)
+    for t117 in (ROOT / "public/stadt").glob(f"{ep}*/timeline.json"):
+        for q in json.loads(t117.read_text(encoding="utf-8")).get("shots", []):
+            if isinstance(q, dict) and q.get("id") != "fall" and "s" in q and "e" in q and q["e"] - q["s"] > 216: zle("B-117", f"{t117.parent.name}: ujęcie {q.get('id')} trwa {(q['e'] - q['s']) / 60:.1f} s, podziel je")
 if EPN >= 14:   # B-102: główna postać to Ben, nie chłopak przepisany z filmu-wzoru
     q102 = pathlib.Path(__file__).resolve().parent.parent / f"src/videos/stadt/Stadt{E}.tsx"
     if q102.exists() and "CAST.ben" not in q102.read_text(encoding="utf-8"): zle("B-102", f"{q102.name}: główną postacią musi być Ben (CAST.ben)")
