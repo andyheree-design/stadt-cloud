@@ -82,7 +82,7 @@ export const benStand = (t: number): { c: THREE.Vector3; r: V3; flug: number; au
   if (t < LAND) { const f = weich((t - LOS) / 0.4) * (1 - weich((t - 4.1) / 0.45)), u = zeit(t), ende = weich((t - 4.05) / 0.5);
     return { c: hermite(t), r: [lerp(-0.2, RX0, ende) + f * (0.45 * Math.sin(4.2 * u) - 0.15), 0.55 * f * Math.sin(2.9 * u + 1) + 0.3 * f, 0.55 * f * Math.sin(3.7 * u)], flug: weich((t - LOS) / 0.25), auf: -1 }; }
   const nach = t - LAND, steht = weich((nach - 0.2) / 0.38), rx = RX0 * (1 - steht), hopp = 0.014 * Math.max(0, Math.sin(Math.PI * klemm(nach / 0.24))) + 0.004 * Math.sin(Math.PI * klemm((nach - 0.24) / 0.14));
-  return { c: v3(ZIEL.x, BODEN + liegeH(rx) + hopp, ZIEL.z), r: [rx, 2.1 * weich((nach - 0.95) / 0.45), 0], flug: 0, auf: nach };
+  return { c: v3(ZIEL.x, BODEN + liegeH(rx) + hopp, ZIEL.z), r: [rx, -0.35 * weich((nach - 0.95) / 0.45), 0], flug: 0, auf: nach };
 };
 /** czas „zwolniony”: między 2,2 a 2,8 s obroty idą w jednej czwartej tempa */
 const zeit = (t: number) => { const I = (x: number, a: number) => { const k = klemm((x - a) / 0.3); return 0.3 * (k * k * k - k * k * k * k / 2) + Math.max(0, x - a - 0.3); };
@@ -90,8 +90,8 @@ const zeit = (t: number) => { const I = (x: number, a: number) => { const k = kl
 
 // ── kamera: jedna ciągła jazda za Benem, bez cięć ─────────────────────────────
 /** [t, odległość, obrót wokół Bena, wysokość kamery, punkt patrzenia nad Benem (obie w odległościach), fov] */
-const FAHRT: number[][] = [[0, 0.098, 0.35, 0.32, 0.12, 42], [0.8, 0.16, 0.6, 0.55, 0.14, 48], [1.5, 0.215, 0.95, 0.5, 0.05, 56], [2.2, 0.165, 0.72, 0.15, 0.02, 52], [2.8, 0.115, 0.2, 0.0, 0.02, 52],
-  [3.4, 0.105, -0.22, 0.22, 0.02, 52], [4.05, 0.105, -0.1, 0.38, 0.02, 50], [4.55, 0.11, 0.15, 0.3, 0.06, 46], [5.2, 0.088, 0.4, 0.22, 0.1, 44], [6, 0.076, 0.55, 0.0, 0.17, 48]];
+const FAHRT: number[][] = [[0, 0.098, 0.35, 0.17, 0.19, 42], [0.8, 0.15, 0.6, 0.3, 0.13, 48], [1.5, 0.175, 0.95, 0.22, 0.08, 56], [2.2, 0.145, 0.72, 0.08, 0.03, 52], [2.8, 0.108, 0.2, 0.0, 0.02, 52],
+  [3.4, 0.098, -0.22, 0.22, 0.02, 52], [4.05, 0.098, -0.1, 0.38, 0.02, 50], [4.55, 0.11, 0.1, 0.3, 0.06, 46], [5.2, 0.088, 0.14, 0.2, 0.12, 44], [6, 0.078, 0.06, -0.06, 0.2, 48]];
 /** Catmull-Rom po kluczach: kamera nie staje na każdym kluczu */
 const spline = (j: number, t: number) => { let i = 0; while (i < FAHRT.length - 2 && t > FAHRT[i + 1][0]) i++;
   const a = FAHRT[i], b = FAHRT[i + 1], h = b[0] - a[0], k = klemm((t - a[0]) / h), k2 = k * k, k3 = k2 * k, steig = (n: number) => n <= 0 || n >= FAHRT.length - 1 ? 0 : (FAHRT[n + 1][j] - FAHRT[n - 1][j]) / (FAHRT[n + 1][0] - FAHRT[n - 1][0]);
@@ -119,12 +119,12 @@ const P_HAUS: V3[] = [[-0.9, 0.62, 2.4], [0.92, 0.36, 2.7], [-0.93, -0.36, 2.1],
   [0.02, 0.93, 3.6], [-1.0, 0.95, 2.0], [1.02, 0.9, 2.3], [-1.02, -0.9, 2.0], [0.05, -0.93, 3.4], [-0.8, -0.64, 3.4], [0.82, 0.64, 1.8], [0.6, 0.55, 3.8], [-0.62, 0.45, 3.9], [0.7, -0.38, 3.9], [-0.68, -0.18, 4.1], [0.25, -0.68, 4.0], [-0.25, 0.7, 4.0], [1.0, -0.82, 2.6]];
 const P_WESEN: V3[] = [[-0.62, 0.34, 1.3], [0.64, 0.5, 1.4], [0.66, -0.26, 1.05], [-0.66, -0.3, 1.15], [-0.28, 0.62, 1.6], [0.32, -0.6, 1.3], [-0.38, -0.58, 1.8], [0.6, 0.16, 1.9], [-0.76, 0.68, 1.8], [0.16, 0.76, 2.0], [-0.6, 0.04, 2.2], [0.78, 0.02, 1.6], [-0.06, -0.72, 1.7]];
 /** w locie rzeczy kurczą się płynnie (perspektywa katastrofy: twarz i Ben muszą być widać) */
-const SKAL: Record<Art, number> = { haus: 0.58, auto: 0.7, baum: 0.55, laterne: 0.7, bank: 0.8, schild: 0.7, r6: 1, mensch: 1, tier: 1 };
+const SKAL: Record<Art, number> = { haus: 0.47, auto: 0.6, baum: 0.42, laterne: 0.6, bank: 0.6, schild: 0.55, r6: 1, mensch: 1, tier: 1 };
 const skala = (o: Ding, t: number) => lerp(1, SKAL[o.art], weich((t - o.te) / 0.8));
 let DINGE: Ding[] | null = null;
 const dinge = () => { if (DINGE) return DINGE; const L: Ding[] = []; let nh = 0, nw = 0;
   const neu = (art: Art, wer: string, H: number, x: number, z: number, rotY: number) => { const i = L.length, r = (k: number) => zufall(i, k), lebt = wesen(art);
-    const platz: V3 = art === "haus" ? P_HAUS[nh++ % P_HAUS.length] : lebt ? P_WESEN[nw++ % P_WESEN.length] : [(i % 2 ? 1 : -1) * (0.55 + 0.55 * r(8)), (r(9) - 0.5) * 1.9, 2.4 + 2 * r(10)];
+    const platz: V3 = art === "haus" ? P_HAUS[nh++ % P_HAUS.length] : lebt ? P_WESEN[nw++ % P_WESEN.length] : [(i % 2 ? 1 : -1) * (0.85 + 0.3 * r(8)), (r(9) - 0.5) * 2, 2.8 + 1.8 * r(10)];
     // lądowanie: w polu widzenia kamery za Benem i po bokach, nigdy w butach (|x| 0,07–0,29 przy z < 0,21)
     const tiefe = lebt ? 0.015 + 0.15 * r(11) : art === "haus" ? 0.16 + 0.3 * r(11) : 0.06 + 0.3 * r(11), quer = (i % 2 ? 1 : -1) * (lebt ? 0.022 + 0.45 * (0.03 + 0.42 * tiefe) * r(12) * 2 : art === "haus" ? 0.025 + 0.085 * r(12) : 0.04 + 0.15 * r(12));
     const zx = ZIEL.x - 0.43 * tiefe + 0.9 * quer, zz0 = ZIEL.z - 0.9 * tiefe - 0.43 * quer, zz = Math.abs(zx) > 0.07 && Math.abs(zx) < 0.3 ? Math.max(zz0, 0.21 + 0.05 * r(13)) : zz0;
@@ -164,13 +164,14 @@ const stuetz = (h: V3, q: THREE.Quaternion) => { const e = new THREE.Matrix4().m
 const smax = (a: number, b: number, e = 0.006) => (a + b + Math.sqrt((a - b) * (a - b) + e * e)) / 2;
 /** miejsce w locie: przyklejone do kadru, z własnym kołysaniem i dryfem */
 const formation = (o: Ding, t: number) => { const K = fallKamera(t), p = v3(...K.p), f = v3(...K.l).sub(p), D = f.length(); f.divideScalar(D);
-  const r = f.clone().cross(v3(0, 1, 0)).normalize(), u = r.clone().cross(f), tv = Math.tan(K.fov * Math.PI / 360), w = zeit(t), [sx, sy, m] = o.platz, tief = m * D;
+  const r = f.clone().cross(v3(0, 1, 0)).normalize(), u = r.clone().cross(f), tv = Math.tan(K.fov * Math.PI / 360), w = zeit(t), [px, py, m] = o.platz, rund = Math.hypot(px, py), raus = smax(rund, wesen(o.art) ? 0.86 : 1.02, 0.1) / Math.max(rund, 0.2), sx = klemm(px * raus, -1, 1), sy = klemm(py * raus, -0.97, 0.97), tief = m * D;
   const x = sx + 0.07 * Math.sin(1.7 * w + o.phi), y = sy + 0.06 * Math.sin(1.4 * w + 2 * o.phi) + (zufall(o.i, 20) - 0.4) * 0.16 * (w - 2.8);
   return p.addScaledVector(f, tief).addScaledVector(r, x * tv * 0.5625 * tief).addScaledVector(u, y * tv * tief); };
 /** wypycha rzecz z linii kamera–Ben i z samej kamery */
 const freiraum = (o: Ding, c: THREE.Vector3, t: number, k: number) => { const b = benStand(t).c, p = v3(...fallKamera(t).p), ab = b.clone().sub(p), L = ab.length(); ab.divideScalar(L);
   const R = Math.max(o.h[0], o.h[1], o.h[2] * 0.7) * skala(o, t), rel = c.clone().sub(p), s = klemm(rel.dot(ab), 0, L), quer = rel.clone().addScaledVector(ab, -s), d = quer.length(), frei = R + 0.012;
-  if (d >= frei + 0.01) return c; if (d < 1e-5) quer.set(-ab.z, 0, ab.x); return c.clone().addScaledVector(quer.normalize(), (smax(d, frei, 0.012) - d) * k); };
+  if (d >= frei + 0.01) return c; // stała strona dla każdej rzeczy: przejście przez linię nie przerzuca jej skokiem na drugą stronę
+  quer.addScaledVector(v3(-ab.z, 0.3, ab.x).normalize(), (o.i % 2 ? 0.6 : -0.6) * frei); return c.clone().addScaledVector(quer.normalize(), (smax(d, frei, 0.012) - d) * k); };
 
 /** stan rzeczy w chwili t: środek, obrót, czas od uderzenia w podłogę (<0 jeszcze nie) */
 const STAENDE = new Map<string, { c: THREE.Vector3; Q: THREE.Quaternion; auf: number }>();
@@ -226,7 +227,7 @@ const stuecke = () => { if (STUECKE) return STUECKE; const L: Stueck[] = [];
     // szwy czapki pękają: okruchy wyskakują spod wszystkiego
     wurf(0.05 + 0.6 * zufall(o.i, 50), () => aufKappe(o, 0.3).c.add(v3(0, -o.H / 2, 0)), 3, [4], 0.04, 0.12, 0.6);
     if (o.art === "haus") { wurf(stossZeit(o), bei(stossZeit(o)), 12, [0, 1, 0, 2], 0.14, 0.14, 0.9); wurf(o.te, bei(o.te), 4, [3], 0.18, 0.1, 0.45); }
-    if (o.bricht) { const tb = 2.35 + 0.5 * zufall(o.i, 51); wurf(tb, bei(tb), 26, [0, 1, 2, 0, 1, 4], 0.11, 0.09, 1.5); }
+    if (o.bricht) { const tb = 2.35 + 0.5 * zufall(o.i, 51); wurf(tb, bei(tb), 14, [0, 1, 2, 0, 1, 4], 0.11, 0.09, 1.5); }
     if (!wesen(o.art)) wurf(o.L, () => v3(o.ziel[0], BODEN + 0.004, o.ziel[1]), o.art === "haus" ? 10 : 4, o.art === "haus" ? [1, 0, 4, 2] : [4, 3], 0.12, 0.2, 0.7); });
   wurf(LAND, () => v3(ZIEL.x, BODEN + 0.002, ZIEL.z), 14, [4, 3], 0.07, 0.12, 0.55);
   return (STUECKE = L); };
@@ -259,6 +260,8 @@ const risse = () => { if (RISSE) return RISSE;
     const c = new THREE.CatmullRomCurve3(P, false, "catmullrom", 0.1); return { kern: new THREE.TubeGeometry(c, P.length * 3, 0.0011, 5), hof: new THREE.TubeGeometry(c, P.length * 3, 0.0042, 6), los }; };
   RISSE = ([[[0.02, 0.5], [-0.03, 0.43], [0.015, 0.36], [-0.02, 0.27], [0.01, 0.16], [0, 0.02]], [[-0.02, 0.45], [-0.07, 0.47], [-0.11, 0.43]], [[0.01, 0.38], [0.06, 0.4], [0.12, 0.36]], [[-0.02, 0.27], [-0.09, 0.25], [-0.17, 0.18], [-0.22, 0.05]],
     [[0.01, 0.16], [0.09, 0.13], [0.2, 0.02], [0.24, -0.1]], [[0.02, 0.5], [0.05, 0.54], [0.1, 0.55]], [[0.02, 0.5], [-0.05, 0.55], [-0.11, 0.56]]] as [number, number][][]).map((p, i) => rohr(p, [0.04, 0.2, 0.3, 0.4, 0.5, 0.1, 0.15][i]));
+  [0.75, 1.3, 1.85, 2.45, -0.75, -1.3, -1.85, -2.45, 3.14].forEach((a, i) => RISSE!.push(rohr([0, 0.07, 0.14, 0.2, 0.255].map((R) => [R * Math.sin(a), -0.02 + R * Math.cos(a)] as [number, number]), 0.25 + 0.09 * i)));
+  RISSE.push(rohr([...Array(17)].map((_, i) => [0.17 * Math.sin((i / 16) * 6.283), -0.02 + 0.17 * Math.cos((i / 16) * 6.283)] as [number, number]), 0.7));
   const kx = [-0.14, -0.105, -0.07, -0.035, 0, 0.035, 0.07, 0.105, 0.14];
   const c = new THREE.CatmullRomCurve3(kx.map((x) => { const z = kante(x) - 0.004; return v3(x, dach(x, z) + 0.001, z); })); RISSE.push({ kern: new THREE.TubeGeometry(c, 90, 0.0016, 6), hof: new THREE.TubeGeometry(c, 90, 0.0065, 8), los: 1.35 });
   return RISSE; };
@@ -325,7 +328,7 @@ export const Fall14: React.FC<{ t: number; mund?: { auf: number; breit: number }
   const pose: R6Pose = { walk: Math.max(lauf, flail), strecke: flail ? u * 2.9 : t * 2.6,
     armsUp: flail * (0.55 + 0.4 * Math.sin(13 * u)) + angst * (1 - flail) * (t < LOS ? 0.3 + 0.3 * Math.sin(13 * t) : 0),
     wave: flail * (0.45 + 0.45 * Math.sin(9.5 * u + 2)), seit: flail * 0.5 * Math.sin(11 * u + 1) + klopf * 0.12, lean: 0.22 * lauf + 0.18 * klopf,
-    kopf: [-0.6 * oben - 0.65 * schaut + 0.35 * klopf + flail * 0.3 * Math.sin(5 * u - 1), flail * 0.3 * Math.sin(3.7 * u)],
+    kopf: [-0.6 * oben - 0.8 * schaut + 0.35 * klopf + flail * 0.3 * Math.sin(5 * u - 1), flail * 0.3 * Math.sin(3.7 * u)],
     zug: [0.3 * flail * Math.sin(13 * u) + klopf * (-0.55 + 0.35 * k), -0.3 * flail * Math.sin(11 * u) + klopf * (-0.55 - 0.35 * k), 0.1 * flail], mouth: t < 0.25 ? 0 : b.auf > 1.1 ? 2 : b.auf > 0.3 ? 0 : 3 };
   const staunt = mund ?? { auf: 0.8 * weich((t - 2.7) / 0.6) * (1 - weich((t - 5.1) / 0.4)), breit: -0.45 };
   return <>
