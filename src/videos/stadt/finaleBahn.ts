@@ -2,7 +2,7 @@
 import * as THREE from "three";
 
 export type V3 = [number, number, number];
-export const FS = 110, GZ = -45, LAND = 5.0, DAUER = 6.0;
+export const FS = 110, GZ = -80, LAND = 5.0, DAUER = 6.0;
 export const klemm = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 /** przejście o ciągłym przyspieszeniu */
 export const s5 = (x: number) => { const k = klemm(x); return k * k * k * (k * (k * 6 - 15) + 10); };
@@ -50,7 +50,7 @@ export const ben = (t: number): { c: THREE.Vector3; Q: THREE.Quaternion; auf: nu
 // ── kamera: jedna jazda, klucze wygładzone ────────────────────────────────────
 /** [t, odległość, obrót, wysokość kąta, punkt patrzenia nad Benem x y, fov] */
 const FAHRT: number[][] = [[0, 16, 0.55, 0.3, 0, 1, 46], [0.8, 20, 1.0, 0.16, 0, 0.6, 50], [1.6, 15, 1.32, 0.02, 0, 0.2, 52], [2.2, 11.6, 1.25, -0.03, 0, 0.1, 50], [2.6, 11.4, 1.12, -0.08, 0, 0.3, 50],
-  [3.45, 14, 0.14, -0.46, 0, 4.2, 58], [4.0, 14.5, -0.08, -0.44, 0, 4.4, 60], [4.6, 15.5, -0.04, -0.34, 0, 5.4, 72], [5.15, 15, 0.02, -0.33, 0, 5.3, 80], [6, 13.2, 0.0, -0.36, 0, 5.3, 80]];
+  [3.45, 14, 0.14, -0.46, 0, 4.2, 58], [4.0, 14.5, -0.08, -0.44, 0, 4.4, 60], [4.6, 15.5, -0.04, -0.32, 0, 5.2, 72], [5.15, 14, 0.02, -0.34, 0, 5.0, 80], [6, 12.6, 0.0, -0.36, 0, 5.2, 80]];
 const roh = (j: number, t: number) => { const n = FAHRT.length; if (t <= 0) return FAHRT[0][j]; if (t >= FAHRT[n - 1][0]) return FAHRT[n - 1][j]; let i = 0; while (i < n - 2 && t > FAHRT[i + 1][0]) i++;
   const a = FAHRT[i], b = FAHRT[i + 1], h = b[0] - a[0], k = (t - a[0]) / h, k2 = k * k, k3 = k2 * k, st = (m: number) => m <= 0 || m >= n - 1 ? 0 : (FAHRT[m + 1][j] - FAHRT[m - 1][j]) / (FAHRT[m + 1][0] - FAHRT[m - 1][0]);
   return (2 * k3 - 3 * k2 + 1) * a[j] + (k3 - 2 * k2 + k) * h * st(i) + (-2 * k3 + 3 * k2) * b[j] + (k3 - k2) * h * st(i + 1); };
@@ -58,7 +58,7 @@ const KAMS = new Map<number, { p: V3; l: V3; fov: number }>();
 export const finaleKamera = (t: number): { p: V3; l: V3; fov: number } => {
   const da = KAMS.get(t); if (da) return da;
   const w = [0, 0, 0, 0, 0, 0, 0]; const c = v3(); let G = 0;
-  for (let j = -14; j <= 14; j++) { const g = Math.exp(-j * j / 70), u = t + j * 0.045; G += g; for (let q = 1; q < 7; q++) w[q] += g * roh(q, u); c.addScaledVector(mitte(klemm(u, 0, DAUER)).lerp(ben(klemm(u, 0, DAUER)).c, 1 - s5((u - 1.2) / 1.0)), g); }
+  for (let j = -14; j <= 14; j++) { const g = Math.exp(-j * j / 70), u = t + j * 0.045; G += g; for (let q = 1; q < 7; q++) w[q] += g * roh(q, u); c.addScaledVector(ben(klemm(u, 0, DAUER)).c, g); }
   c.divideScalar(G); const [d, yaw, e, lx, ly, fov] = w.slice(1).map((v) => v / G);
   const l = c.clone().add(v3(lx, ly, 0)), p = l.clone().add(v3(Math.sin(yaw) * Math.cos(e), Math.sin(e), Math.cos(yaw) * Math.cos(e)).multiplyScalar(d)); p.y = (p.y + 3.4 + Math.sqrt((p.y - 3.4) ** 2 + 4)) / 2;
   const k = { p: p.toArray() as V3, l: l.toArray() as V3, fov }; KAMS.set(t, k); return k; };
@@ -78,11 +78,12 @@ const HELDEN: [Art, string, number, number, number, number, number, number, numb
 const NAH: [Art, number, number, number, number][] = [["haus", -1.04, 0.74, 17, 6.4], ["auto", 1.0, -0.82, 12, 2.6], ["haus", 1.08, 0.66, 20, 7], ["baum", -1.02, -0.86, 13, 4.6], ["schild", 0.94, 0.3, 11, 2.8]];
 const MITTEL: [Art, number, number, number, number][] = [["haus", -0.62, 0.9, 34, 6.5], ["haus", 0.5, 0.92, 38, 7], ["auto", -0.98, -0.3, 29, 2.6], ["haus", 0.98, -0.2, 36, 6.5], ["baum", 0.9, 0.06, 30, 5], ["haus", -0.96, 0.44, 40, 6], ["haus", 0.3, -0.92, 33, 5.5], ["laterne", -0.24, -0.9, 27, 5], ["haus", -0.92, -0.58, 42, 6]];
 let DINGE: Ding[] | null = null;
-export const dinge = () => { if (DINGE) return DINGE; const L: Ding[] = [], C = cap(); let nah = 0, mit = 0, fern = 0, held = 0;
+export const dinge = () => { if (DINGE) return DINGE; const L: Ding[] = [], C = cap(); let fern = 0, held = 0;
+  const nah = [...NAH], mit = [...MITTEL], nimm = (l: typeof NAH, art: Art) => { const i = l.findIndex((q) => q[0] === art); return i < 0 ? null : l.splice(i, 1)[0]; };
   const neu = (art: Art, wer: string, HK: number, x: number, z: number, rotY: number) => { const i = L.length, r = (k: number) => zufall(i, k);
     let a: [number, number, number, number], b: [number, number, number, number]; const h = HELDEN.findIndex((q) => q[0] === art && q[1] === wer), istHeld = h >= 0 && !L.some((o) => o.wer === wer && o.art === art && o.held);
     if (istHeld) { const q = HELDEN[h]; a = [q[2], q[3], q[4], q[5]]; b = [q[6], q[7], q[8], q[9]]; held++; }
-    else { const gross = nah < NAH.length && art === NAH[nah][0] ? NAH[nah++] : null, m = !gross && mit < MITTEL.length && art === MITTEL[mit][0] ? MITTEL[mit++] : null, q = gross ?? m;
+    else { const q = nimm(nah, art) ?? nimm(mit, art);
       const n = fern++, w = n * 2.39996, fx = 0.95 * Math.cos(w), fy = 0.92 * Math.sin(w), klein = art === "haus" ? 4.2 : wesen(art) ? 2.8 : art === "auto" ? 1.8 : 2.8;
       b = q ? [q[1], q[2], q[3], q[4]] : [fx, fy, 62 + 50 * r(20), klein];
       // w nieważkości wszystko poza bohaterami zostaje daleko i przy brzegach
@@ -115,7 +116,7 @@ export const stand = (o: Ding, t: number): { c: THREE.Vector3; Q: THREE.Quaterni
   const Q0 = new THREE.Quaternion().setFromRotationMatrix(M).multiply(quat(0.35 * k * o.drall[0], o.rotY, 0.35 * k * o.drall[2] + ruett * 0.07 * Math.sin(9 * t + o.phi)));
   const sitz = welt(v3(x, C.dach(x, z) + hupf, z).applyMatrix4(M)).add(v3(0, o.HK / 2, 0).applyQuaternion(Q0));
   const a = s5((t - (o.held ? o.te - 0.3 : o.te - 0.5)) / (o.held ? 2.2 : 2.7)), w = s5((t - 2.15) / 2.2);
-  const drift = v3(0.7 * Math.sin(1.6 * t + o.phi), 0.6 * Math.sin(1.3 * t + 2 * o.phi), 0.5 * Math.sin(1.1 * t + 3 * o.phi));
+  const drift = v3(1.2 * Math.sin(2.3 * t + o.phi), 1.1 * Math.sin(1.9 * t + 2 * o.phi), 0.9 * Math.sin(1.7 * t + 3 * o.phi));
   const frei = mitte(t).add(v3(...o.A).lerp(v3(...o.B), w)).add(drift);
   // łuk na zewnątrz, gdy zmienia się plan: nikt nie przelatuje przez Bena
   const raus = v3(...o.A).lerp(v3(...o.B), 0.5); if (!o.held) frei.addScaledVector(raus.normalize(), 7 * Math.sin(Math.PI * w) ** 2);

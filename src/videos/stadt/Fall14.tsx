@@ -400,6 +400,11 @@ const Sturzwind: React.FC<{ t: number }> = ({ t }) => { const m = useRef<THREE.I
     {[...Array(22)].map((_, i) => { const y = 30 + 8 * i, q = B.mitte(1 + 3.6 * (1 - i / 22)), s = i % 2 ? 1 : -1, c = v3(s * (24 + 22 * zufall(i, 70)), y, q.z + (zufall(i, 71) - 0.6) * 50), d = c.distanceTo(v3(...B.finaleKamera(t).p));
       return <group key={i}>{[0, 1, 2, 3].map((j) => <Puff key={j} p={[c.x + (j - 1.5) * 4.5, c.y + 2 * zufall(i, j + 72), c.z + 3 * zufall(i, j + 80)]} s={7 + 5 * zufall(i, j + 90)} o={0.85 * weich((d - 14) / 22)} farbe="#ffffff" dreh={i + j} />)}</group>; })}</>; };
 
+/** auta z Auftakt, ale bez tych, które wjechałyby w kadr lądowania tuż przy kamerze */
+const AutosFrei: React.FC<{ t: number }> = ({ t }) => { const g = useRef<THREE.Group>(null);
+  useLayoutEffect(() => { const M = new THREE.Matrix4(), p = v3(), leer = new THREE.Matrix4().makeScale(0, 0, 0); g.current!.traverse((o) => { const e = o as THREE.InstancedMesh; if (!e.isInstancedMesh) return;
+    for (let i = 0; i < e.count; i++) { e.getMatrixAt(i, M); p.setFromMatrixPosition(M); if (Math.abs(p.x) < 9 && p.z > 60 && p.z < 160) e.setMatrixAt(i, leer); } e.instanceMatrix.needsUpdate = true; }); });
+  return <group ref={g}><Autos t={t} /></group>; };
 const FinaleKam: React.FC<{ t: number }> = ({ t }) => { const k = B.finaleKamera(t), c = useThree((s) => s.camera) as THREE.PerspectiveCamera; c.fov = k.fov; c.aspect = 1080 / 1920; c.near = 0.6; c.far = 9000; c.position.set(...k.p); c.lookAt(...k.l); c.updateProjectionMatrix(); c.updateMatrixWorld(); return null; };
 
 /** cały finał (niebo, światło, kamera, Fx) do własnego ThreeCanvas; t w sekundach 0…FALL_DAUER. Przed: ladeAuftakt14(), ladeModelle(), ladeFall14() */
@@ -412,16 +417,16 @@ export const Finale14: React.FC<{ t: number; mund?: { auf: number; breit: number
   const flieht = weich((t - 2.6) / 0.4) * (1 - weich((t - 4.4) / 0.5));
   const blick: [number, number] = [klemm(Math.atan2(zu.x, zu.z) + 0.32 * flieht * Math.sin(5.2 * t), -0.4, 0.4), klemm(-0.45 + 0.2 * flieht * Math.sin(3.7 * t + 1), -0.55, 0.2)];
   const staunt = mund ?? { auf: 0.85 * weich((t - 2.5) / 0.6) * (1 - weich((t - 4.9) / 0.4)), breit: -0.45 };
-  const neigt = 0.07 * weich((t - 3.8) / 1.4), lauf = 1 - b.flug, u = t, f = b.flug, sitzt = weich((t - B.LAND) / 0.3);
+  const neigt = 0.03 * weich((t - 3.8) / 1.4), lauf = 1 - b.flug, u = t, f = b.flug, sitzt = weich((t - B.LAND) / 0.3);
   const pose: R6Pose = { walk: Math.max(f, lauf * (1 - weich((t - 0.9) / 0.4)) * weich(t / 0.2) * 0.6), strecke: u * 1.9, armsUp: f * (0.55 + 0.4 * Math.sin(8 * u)), wave: f * (0.45 + 0.45 * Math.sin(6 * u + 2)), seit: f * 0.5 * Math.sin(7 * u + 1),
     lean: 0.18 * Math.sin(Math.PI * klemm(b.auf / 0.7)), kopf: [f * 0.25 * Math.sin(4 * u - 1) - 0.18 * sitzt, f * 0.3 * Math.sin(3 * u)], zug: [0.3 * f * Math.sin(8 * u), -0.3 * f * Math.sin(7 * u), 0.1 * f], mouth: b.auf > 0.4 ? 0 : 3 };
   return <>
     <color attach="background" args={["#cde9fc"]} /><fog attach="fog" args={["#cde9fc", 340, 1700]} />
     <FinaleKam t={t} /><Umgebung k={0.24} /><Licht t={3} /><Himmel />
     <hemisphereLight args={["#e4f1ff", "#d8c49a", 0.35]} />
-    <Unten /><Autos t={t - B.LAND + 2.5} /><StadtWolken t={t} /><Heli t={t} /><Voegel t={t} />
+    <Unten /><AutosFrei t={t - B.LAND + 2.5} /><StadtWolken t={t} /><Heli t={t} /><group position={[-40, -25, -60]}><Voegel t={t} /></group>
     <group position={[0, 0, B.GZ]} rotation={[neigt, 0, 0]} scale={FS}>
-      <Held14 t={t * 0.5} leben={0.4} pose={[[0, "ruhe"], [0.35, "kappe"], [2.0, "ruhe"]]} mimik={[[0, "neutral"], [0.4, "wach"], [2.4, { wach: 1, rund: 0.6, auf: 0.5 }], [4.8, "grins"]]} blick={blick} blinzel={[0.7, 5.5]} mund={staunt} aufKappe={<><KappeFest t={t} matrix={B.capM} /><RisseAufKappe t={t} /></>} />
+      <Held14 t={t} leben={0.4} pose={[[0, "ruhe"], [0.35, "kappe"], [2.0, "ruhe"]]} mimik={[[0, "neutral"], [0.4, "wach"], [2.4, { wach: 1, rund: 0.6, auf: 0.5 }], [4.8, "grins"]]} blick={blick} blinzel={[0.7, 5.5]} mund={staunt} aufKappe={<><KappeFest t={t} matrix={B.capM} /><RisseAufKappe t={t} /></>} />
     </group>
     {B.dinge().map((o) => <Figur key={o.i} o={o} t={t} />)}
     <group position={b.c} quaternion={b.Q}><group position={[0, -B.BEN_H / 2, 0]}><R6 look={{ ...CAST.ben, face: t < 0.25 ? "grin" : b.auf > 0.9 ? "happy" : "shock" }} t={t} position={[0, 0, 0]} scale={BEN_R} pose={pose} /></group></group>
