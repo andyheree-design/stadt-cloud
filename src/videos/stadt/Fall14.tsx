@@ -129,8 +129,8 @@ export const benStand = (t: number): { c: THREE.Vector3; r: V3; haeng: number; f
 // ── kamera: jedna ciągła jazda za Benem, bez cięć ─────────────────────────────
 /** [t, odległość, obrót wokół Bena, wysokość kamery, punkt patrzenia nad Benem, fov] */
 const FAHRT: [number, number, number, number, number, number][] = [
-  [0, 0.1, 0.22, 0.04, 0.12, 34], [0.3, 0.104, 0.45, 0.08, 0.13, 35], [0.75, 0.118, 1.12, 0.14, 0.14, 36], [1.1, 0.116, 1.2, 0.18, 0.14, 36], [1.55, 0.115, 1.15, 0.26, 0.12, 37], [2.0, 0.105, 0.6, 0.06, 0.1, 40],
-  [2.55, 0.085, 0.18, -0.05, 0.08, 44], [3.5, 0.078, -0.22, 0.12, 0.05, 46], [4.05, 0.075, -0.15, 0.3, 0.06, 44], [4.5, 0.08, 0.05, 0.16, 0.1, 44], [5, 0.088, 0.3, 0.0, 0.17, 46]];
+  [0, 0.07, 0.22, 0.04, 0.12, 34], [0.3, 0.096, 0.45, 0.08, 0.13, 35], [0.75, 0.118, 1.12, 0.14, 0.14, 36], [1.1, 0.116, 1.2, 0.18, 0.14, 36], [1.55, 0.115, 1.15, 0.26, 0.12, 37], [2.0, 0.105, 0.6, 0.06, 0.1, 40],
+  [2.55, 0.085, 0.18, -0.05, 0.08, 44], [3.5, 0.078, -0.22, 0.12, 0.05, 46], [4.05, 0.062, -0.15, 0.3, 0.06, 44], [4.5, 0.068, 0.05, 0.16, 0.1, 44], [5, 0.076, 0.3, 0.0, 0.17, 46]];
 export const fallKamera = (t: number): { p: V3; l: V3; fov: number } => {
   let i = 0; while (i < FAHRT.length - 2 && t > FAHRT[i + 1][0]) i++;
   const a = FAHRT[i], b = FAHRT[i + 1], k = weich((t - a[0]) / (b[0] - a[0])), [d, yaw, hoch, ly, fov] = [1, 2, 3, 4, 5].map((j) => lerp(a[j], b[j], k));
@@ -141,15 +141,18 @@ export const fallKamera = (t: number): { p: V3; l: V3; fov: number } => {
 };
 
 // ── rysowanie ─────────────────────────────────────────────────────────────────
-/** podmienia macierz czapki w Held14 na naszą (marker siedzi w aufKappe: marker → grupa denka → grupa czapki) */
+/** podmienia macierz czapki w Held14 na naszą (marker siedzi w aufKappe: marker → grupa denka → grupa czapki).
+ *  Podmiana w updateMatrixWorld, czyli tuż przed rysowaniem: ustawiona w layoutEffect ginęła (stopy Bena w daszku, czapka bez przechyłu). */
 const KappeFest: React.FC<{ t: number }> = ({ t }) => { const m = useRef<THREE.Group>(null);
-  useLayoutEffect(() => { const k = m.current?.parent?.parent; if (!k) throw new Error("Fall14: brak grupy czapki"); k.matrix.copy(kappeMatrix(t)); k.matrixWorldNeedsUpdate = true; });
+  useLayoutEffect(() => { const k = m.current?.parent?.parent; if (!k) throw new Error("Fall14: brak grupy czapki"); const M = kappeMatrix(t), alt = k.updateMatrixWorld;
+    k.updateMatrixWorld = function (this: THREE.Object3D, force?: boolean) { this.matrix.copy(M); this.matrixWorldNeedsUpdate = true; alt.call(this, force); };
+    return () => { k.updateMatrixWorld = alt; }; });
   return <group ref={m} />; };
 const Baum: React.FC = () => <group><mesh position={[0, -0.011, 0]} castShadow><cylinderGeometry args={[0.0022, 0.003, 0.018, 8]} /><meshStandardMaterial color="#6b4428" /></mesh>
   {([[0, 0.006, 0, 0.011], [-0.006, 0.001, 0.002, 0.008], [0.006, 0.002, -0.002, 0.008]] as const).map(([x, y, z, r], i) => <mesh key={i} position={[x, y, z]} castShadow><icosahedronGeometry args={[r, 1]} /><meshStandardMaterial color={i ? "#3f9a42" : "#55b34a"} flatShading /></mesh>)}</group>;
 const Staub: React.FC<{ p: THREE.Vector3; n: number; r: number; i: number }> = ({ p, n, r, i }) => { if (n < 0 || n > 0.5) return null; const k = 1 - (1 - n / 0.5) ** 3;
   return <>{[...Array(7)].map((_, j) => { const a = (j / 7) * Math.PI * 2 + i; return <mesh key={j} position={[p.x + Math.cos(a) * r * (0.7 + 1.3 * k), 0.018 + r * 0.45 * k * zufall(i, j), p.z + Math.sin(a) * r * (0.7 + 1.3 * k)]}>
-    <icosahedronGeometry args={[r * (0.22 + 0.25 * k), 1]} /><meshStandardMaterial color="#d8cbb8" transparent opacity={0.75 * (1 - n / 0.5)} depthWrite={false} /></mesh>; })}</>; };
+    <icosahedronGeometry args={[r * (0.22 + 0.25 * k), 1]} /><meshStandardMaterial color="#d8cbb8" transparent opacity={0.5 * (1 - n / 0.5)} depthWrite={false} /></mesh>; })}</>; };
 const Leute = ["extra1", "extra2", "extra3"];
 
 /** wypycha rzecz z linii kamera–Ben (i z samej kamery), żeby Ben nigdy nie był zasłonięty */
@@ -176,9 +179,9 @@ export const Fall14: React.FC<{ t: number; mund?: { auf: number; breit: number }
           : o.art === "baum" ? <group position={[0, o.h[1], 0]}><Baum /></group>
           : <R6 look={{ ...CAST[Leute[o.i % 3]], face: t > 0.3 ? "shock" : "happy" }} t={t + o.i} position={[0, 0, 0]} scale={o.s}
               pose={{ walk: z.auf >= 0 ? 0 : 1, strecke: t * 3 + o.i, armsUp: z.auf >= 0 ? 0.35 : luft ? 0.6 + 0.4 * Math.sin(17 * t + o.i) : 0.3 + 0.3 * Math.sin(11 * t + o.i), wave: luft ? 0.5 + 0.5 * Math.sin(14 * t + o.i) : 0 }} />}
-      </group></group><Staub p={c} n={z.auf} r={o.art === "haus" ? 2.6 * o.s : 0.012} i={o.i} /></React.Fragment>; })}
+      </group></group><Staub p={c} n={z.auf} r={o.art === "haus" ? 1.4 * o.s : 0.007} i={o.i} /></React.Fragment>; })}
     <group position={b.c} rotation={b.r}><group position={[0, -BEN_H / 2, 0]}><R6 look={{ ...CAST.ben, face: t < 0.3 ? "grin" : b.auf > 0.6 ? "happy" : "shock" }} t={t} position={[0, 0, 0]} scale={BEN_S} pose={pose} /></group></group>
-    <Staub p={b.c} n={b.auf} r={0.016} i={99} />
+    <Staub p={b.c} n={b.auf} r={0.007} i={99} />
   </>;
 };
 
