@@ -1,5 +1,5 @@
 # czapka (wykonywane wewnątrz monte14.py): korona z płaskim denkiem, daszek, szwy, emblemat „M”; układ rzeźby po karykaturze
-BT = BVHTree.FromPolygons([Vector(p) for p in B], [list(p.vertices) for p in me.polygons]); NK = 192; SY = .012; ztop = float(B[:, 2].max()); zf = lambda y: .3085 - .014 * float(ss(np.array([y]), -.07, .07)[0])
+BT = BVHTree.FromPolygons([Vector(p) for p in B], [list(p.vertices) for p in me.polygons]); NK = 192; SY = .012; ztop = float(B[:, 2].max()); zf = lambda y: .3130 - .018 * float(ss(np.array([y]), -.07, .07)[0])
 ring = []
 for i in range(NK):
     a = 2 * PI * i / NK; d = Vector((math.sin(a), -math.cos(a), 0)); y0 = -.09 * math.cos(a) + SY; h = [BT.ray_cast(Vector((0, SY, zf(y0) + dz)) + d * .4, -d)[0] for dz in (0, .008, .016)]; r = max((q - Vector((0, SY, q.z))).length for q in h if q is not None); ring.append(r * 1.006 + .0026)
