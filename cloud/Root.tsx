@@ -27,6 +27,7 @@ import { Ort14Probe, KADRY14 } from "../src/videos/stadt/Ort14";
 import { Tiere14Probe, TIERE14 } from "../src/videos/stadt/Tiere14";
 import { Leute14Probe } from "../src/videos/stadt/Leute14";
 import { Mensch14Probe, MENSCH14 } from "../src/videos/stadt/Mensch14";
+import { BenNeu14Probe, BEN_NEU_FRAMES } from "../src/videos/stadt/BenNeu14";
 import { Fall14Probe } from "../src/videos/stadt/Fall14";
 import { Auftakt14Probe } from "../src/videos/stadt/Auftakt14";
 import { VERGLEICH } from "../src/videos/stadt/Vergleich12";
@@ -62,6 +63,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Leute14Probe" component={Leute14Probe} durationInFrames={240} fps={60} width={1080} height={1920} />
     <Composition id="Auftakt14Probe" component={Auftakt14Probe} durationInFrames={190} fps={60} width={1080} height={1920} />
     <Composition id="Mensch14Probe" component={Mensch14Probe} durationInFrames={MENSCH14.length} fps={60} width={1080} height={1920} />
+    <Composition id="BenNeu14Probe" component={BenNeu14Probe} durationInFrames={BEN_NEU_FRAMES} fps={60} width={1080} height={1920} />
     <Composition id="Fall14Probe" component={Fall14Probe} durationInFrames={360} fps={60} width={1080} height={1920} />
     <Composition id="StadtE11" component={StadtE11} durationInFrames={STADT_E11_FRAMES} fps={60} width={1080} height={1920} />
     {Object.entries(FOLGEN).map(([ep, TL]) => <Composition key={ep} id={"Stadt" + ep[0].toUpperCase() + ep.slice(1)} component={Folge as any} defaultProps={{ TL }} durationInFrames={TL.frames} fps={60} width={1080} height={1920} />)}
