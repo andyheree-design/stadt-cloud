@@ -398,13 +398,19 @@ const Sturzwind: React.FC<{ t: number }> = ({ t }) => { const m = useRef<THREE.I
     m.current!.instanceMatrix.needsUpdate = true; });
   return <><instancedMesh ref={m} args={[undefined, undefined, N]} frustumCulled={false} visible={stark > 0.01}><sphereGeometry args={[1, 6, 8]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.5 * stark} depthWrite={false} toneMapped={false} /></instancedMesh>
     {[...Array(22)].map((_, i) => { const y = 30 + 8 * i, q = B.mitte(1 + 3.6 * (1 - i / 22)), s = i % 2 ? 1 : -1, c = v3(s * (24 + 22 * zufall(i, 70)), y, q.z + (zufall(i, 71) - 0.6) * 50), d = c.distanceTo(v3(...B.finaleKamera(t).p));
-      return <group key={i}>{[0, 1, 2, 3].map((j) => <Puff key={j} p={[c.x + (j - 1.5) * 4.5, c.y + 2 * zufall(i, j + 72), c.z + 3 * zufall(i, j + 80)]} s={7 + 5 * zufall(i, j + 90)} o={0.85 * weich((d - 14) / 22)} farbe="#ffffff" dreh={i + j} />)}</group>; })}</>; };
+      return <group key={i}>{[0, 1, 2, 3].map((j) => <Puff key={j} p={[c.x + (j - 1.5) * 4.5, c.y + 2 * zufall(i, j + 72), c.z + 3 * zufall(i, j + 80)]} s={7 + 5 * zufall(i, j + 90)} o={0.75 * weich((d - 25) / 30)} farbe="#ffffff" dreh={i + j} />)}</group>; })}</>; };
 
 /** auta z Auftakt, ale bez tych, które wjechałyby w kadr lądowania tuż przy kamerze */
 const AutosFrei: React.FC<{ t: number }> = ({ t }) => { const g = useRef<THREE.Group>(null);
   useLayoutEffect(() => { const M = new THREE.Matrix4(), p = v3(), leer = new THREE.Matrix4().makeScale(0, 0, 0); g.current!.traverse((o) => { const e = o as THREE.InstancedMesh; if (!e.isInstancedMesh) return;
     for (let i = 0; i < e.count; i++) { e.getMatrixAt(i, M); p.setFromMatrixPosition(M); if (Math.abs(p.x) < 9 && p.z > 60 && p.z < 160) e.setMatrixAt(i, leer); } e.instanceMatrix.needsUpdate = true; }); });
   return <group ref={g}><Autos t={t} /></group>; };
+/** domy i auta porwane z czapką, które w pierwszej fazie lotu spadają przez kadr obok Bena: [x, y (ekran w 1,9 s), głębia m, model, wysokość m] */
+const BEIWERK: [number, number, number, string, number][] = [[-0.55, 0.55, 24, "haus02", 7], [0.6, -0.45, 19, "auto01", 2.6], [-0.7, -0.35, 34, "haus05", 7], [0.35, 0.78, 42, "haus07", 8], [-0.1, -0.8, 30, "baum02", 5], [0.75, 0.2, 40, "haus04", 7], [-0.85, 0.15, 17, "laterne01", 5], [0.15, 0.55, 60, "auto02", 2.6], [-0.35, 0.9, 55, "haus01", 8]];
+const Beiwerk: React.FC<{ t: number }> = ({ t }) => { if (t < 0.9 || t > 3.6) return null;
+  return <>{BEIWERK.map(([x, y, d, name, H], i) => { const off = B.imBild(1.9, x, y, d).sub(B.mitte(1.9)), q = t - 1.9, p = B.mitte(t).add(off); p.y += (6 + 5 * zufall(i, 90)) * q + 5 * q * q * q; p.x += (zufall(i, 91) - 0.5) * 4 * q;
+    return <group key={i} position={p} rotation={[0.5 * q * (zufall(i, 92) - 0.5) * 3 + 0.3, i + q * (zufall(i, 93) - 0.5) * 3, q * (zufall(i, 94) - 0.5) * 3]}><Modell name={name} H={H} /></group>; })}</>; };
+
 const FinaleKam: React.FC<{ t: number }> = ({ t }) => { const k = B.finaleKamera(t), c = useThree((s) => s.camera) as THREE.PerspectiveCamera; c.fov = k.fov; c.aspect = 1080 / 1920; c.near = 0.6; c.far = 9000; c.position.set(...k.p); c.lookAt(...k.l); c.updateProjectionMatrix(); c.updateMatrixWorld(); return null; };
 
 /** cały finał (niebo, światło, kamera, Fx) do własnego ThreeCanvas; t w sekundach 0…FALL_DAUER. Przed: ladeAuftakt14(), ladeModelle(), ladeFall14() */
@@ -432,7 +438,7 @@ export const Finale14: React.FC<{ t: number; mund?: { auf: number; breit: number
     <group position={b.c} quaternion={b.Q}><group position={[0, -B.BEN_H / 2, 0]}><R6 look={{ ...CAST.ben, face: t < 0.25 ? "grin" : b.auf > 0.9 ? "happy" : "shock" }} t={t} position={[0, 0, 0]} scale={BEN_R} pose={pose} /></group></group>
     {B.dinge().map((o) => <Welle key={o.i} p={o.ziel} n={t - o.L} R={B.wesen(o.art) ? 3.5 : 9} i={o.i} />)}
     <Welle p={B.ENDE} n={t - B.LAND} R={34} i={99} ringe={3} />
-    <Splitterflug t={t} /><Sturzwind t={t} />
+    <Beiwerk t={t} /><Splitterflug t={t} /><Sturzwind t={t} />
     <Fx focus={null} {...FX14} aoRadius={klemm(dist * 0.03, 0.35, 5)} sat={0.12} />
   </>;
 };

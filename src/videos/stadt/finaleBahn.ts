@@ -63,7 +63,7 @@ export const finaleKamera = (t: number): { p: V3; l: V3; fov: number } => {
   const l = c.clone().add(v3(lx, ly, 0)), p = l.clone().add(v3(Math.sin(yaw) * Math.cos(e), Math.sin(e), Math.cos(yaw) * Math.cos(e)).multiplyScalar(d)); p.y = (p.y + 3.4 + Math.sqrt((p.y - 3.4) ** 2 + 4)) / 2;
   const k = { p: p.toArray() as V3, l: l.toArray() as V3, fov }; KAMS.set(t, k); return k; };
 /** punkt świata widziany przez kamerę z chwili t w miejscu ekranu (x, y ∈ −1..1) i głębi w metrach */
-const imBild = (t: number, x: number, y: number, tief: number) => { const k = finaleKamera(t), p = v3(...k.p), f = v3(...k.l).sub(p).normalize(), r = f.clone().cross(v3(0, 1, 0)).normalize(), u = r.clone().cross(f), tv = Math.tan(k.fov * Math.PI / 360);
+export const imBild = (t: number, x: number, y: number, tief: number) => { const k = finaleKamera(t), p = v3(...k.p), f = v3(...k.l).sub(p).normalize(), r = f.clone().cross(v3(0, 1, 0)).normalize(), u = r.clone().cross(f), tv = Math.tan(k.fov * Math.PI / 360);
   return p.addScaledVector(f, tief).addScaledVector(r, x * tv * 0.5625 * tief).addScaledVector(u, y * tv * tief); };
 
 // ── rzeczy i postacie ─────────────────────────────────────────────────────────
@@ -75,7 +75,7 @@ const HELDEN: [Art, string, number, number, number, number, number, number, numb
   ["tier", "hase", -0.66, 0.54, 15, 4.2, -0.8, -0.42, 17, 4.4], ["mensch", "baecker", 0.66, 0.58, 16, 4.3, 0.82, 0.02, 19, 4.3], ["mensch", "oma", -0.72, -0.04, 14, 3.8, -0.84, 0.22, 21, 4],
   ["mensch", "post", 0.7, -0.1, 15, 4.2, 0.72, -0.5, 16, 4.2], ["tier", "igel", -0.56, -0.62, 13, 3, -0.5, -0.76, 18, 3.2], ["mensch", "junge", 0.54, -0.6, 14, 3.8, 0.56, -0.8, 21, 3.8]];
 /** plan B: 5 dużych blisko przy rogach, 9 średnich na brzegach, reszta daleko; środek zostaje wolny dla Bena i twarzy */
-const NAH: [Art, number, number, number, number][] = [["haus", -1.04, 0.74, 17, 6.4], ["auto", 1.0, -0.82, 12, 2.6], ["haus", 1.08, 0.66, 20, 7], ["baum", -1.02, -0.86, 13, 4.6], ["schild", 0.94, 0.3, 11, 2.8]];
+const NAH: [Art, number, number, number, number][] = [["haus", -0.86, 0.66, 17, 7.6], ["auto", 0.82, -0.68, 12, 3], ["haus", 0.9, 0.6, 19, 8], ["baum", -0.86, -0.74, 13, 5.2], ["schild", 0.86, 0.2, 11, 3]];
 const MITTEL: [Art, number, number, number, number][] = [["haus", -0.62, 0.9, 34, 6.5], ["haus", 0.5, 0.92, 38, 7], ["auto", -0.98, -0.3, 29, 2.6], ["haus", 0.98, -0.2, 36, 6.5], ["baum", 0.9, 0.06, 30, 5], ["haus", -0.96, 0.44, 40, 6], ["haus", 0.3, -0.92, 33, 5.5], ["laterne", -0.24, -0.9, 27, 5], ["haus", -0.92, -0.58, 42, 6]];
 let DINGE: Ding[] | null = null;
 export const dinge = () => { if (DINGE) return DINGE; const L: Ding[] = [], C = cap(); let fern = 0, held = 0;
@@ -85,9 +85,9 @@ export const dinge = () => { if (DINGE) return DINGE; const L: Ding[] = [], C = 
     if (istHeld) { const q = HELDEN[h]; a = [q[2], q[3], q[4], q[5]]; b = [q[6], q[7], q[8], q[9]]; held++; }
     else { const q = nimm(nah, art) ?? nimm(mit, art);
       const n = fern++, w = n * 2.39996, fx = 0.95 * Math.cos(w), fy = 0.92 * Math.sin(w), klein = art === "haus" ? 4.2 : wesen(art) ? 2.8 : art === "auto" ? 1.8 : 2.8;
-      b = q ? [q[1], q[2], q[3], q[4]] : [fx, fy, 62 + 50 * r(20), klein];
+      b = q ? [q[1], q[2], q[3], q[4]] : [fx, fy, 58 + 40 * r(20), klein];
       // w nieważkości wszystko poza bohaterami zostaje daleko i przy brzegach
-      a = [(n % 2 ? 1 : -1) * (0.5 + 0.55 * r(21)), (r(22) - 0.5) * 1.9, 48 + 55 * r(23), b[3] * (q ? 0.9 : 1)]; }
+      a = [(n % 2 ? 1 : -1) * (0.5 + 0.55 * r(21)), (r(22) - 0.5) * 1.9, 46 + 44 * r(23), b[3] * (q ? 0.9 : 1)]; }
     const A = imBild(2.5, a[0], a[1], a[2]).sub(mitte(2.5)), B = imBild(3.65, b[0], b[1], b[2]).sub(mitte(3.65));
     // lądowanie: postacie na ulicy wokół Bena, rzeczy po bokach między domami
     const s = i % 2 ? 1 : -1, ziel: V3 = wesen(art) ? [s * (3.2 + 5.5 * r(11)), 0, ENDE[2] - 3 - 34 * r(12)] : [s * (art === "haus" ? 17 + 26 * r(11) : 9 + 16 * r(11)), 0, 20 + 78 * r(12)];
@@ -109,13 +109,13 @@ export const dinge = () => { if (DINGE) return DINGE; const L: Ding[] = [], C = 
 
 /** półwysokość nad ziemią po obróceniu (leżące rzeczy nie zapadają się) */
 const STUETZ: Partial<Record<Art, number>> = { haus: 0.5, auto: 0.5, baum: 0.4, bank: 0.5 };
-export const stand = (o: Ding, t: number): { c: THREE.Vector3; Q: THREE.Quaternion; H: number; auf: number } => {
+const rohStand = (o: Ding, t: number): { c: THREE.Vector3; Q: THREE.Quaternion; H: number; auf: number } => {
   const C = cap(), lebt = wesen(o.art), M = C.M(halt(t)), auf = t - o.L;
   const k = s5((t - 0.3) / 1.2), x = lerp(o.x, klemm(o.x, -0.13, 0.13), k * 0.6), z = lerp(o.z, C.kante(x) - 0.006, k * k * 0.8);
   const ruett = s5(t / 0.3), hupf = ruett * Math.sin(5 * t + o.phi) ** 2 * (lebt ? 0.004 : 0.0016);
   const Q0 = new THREE.Quaternion().setFromRotationMatrix(M).multiply(quat(0.35 * k * o.drall[0], o.rotY, 0.35 * k * o.drall[2] + ruett * 0.07 * Math.sin(9 * t + o.phi)));
   const sitz = welt(v3(x, C.dach(x, z) + hupf, z).applyMatrix4(M)).add(v3(0, o.HK / 2, 0).applyQuaternion(Q0));
-  const a = s5((t - (o.held ? o.te - 0.3 : o.te - 0.5)) / (o.held ? 2.2 : 2.7)), w = s5((t - 2.15) / 2.2);
+  const a = s5((t - (o.held ? o.te - 0.3 : o.te - 0.5)) / (o.held ? 2.2 : 2.7)), w = s5((t - 2.15) / 1.8);
   const drift = v3(1.2 * Math.sin(2.3 * t + o.phi), 1.1 * Math.sin(1.9 * t + 2 * o.phi), 0.9 * Math.sin(1.7 * t + 3 * o.phi));
   const frei = mitte(t).add(v3(...o.A).lerp(v3(...o.B), w)).add(drift);
   // łuk na zewnątrz, gdy zmienia się plan: nikt nie przelatuje przez Bena
@@ -126,10 +126,14 @@ export const stand = (o: Ding, t: number): { c: THREE.Vector3; Q: THREE.Quaterni
   const Qf = lebt ? quat(0.45 * Math.sin(2.4 * t + o.phi), lerp(1.25, 0, w) + 0.6 * o.drall[1] + 0.35 * Math.sin(1.5 * t + o.phi), 0.55 * o.drall[2] + 0.3 * Math.sin(1.9 * t + 2 * o.phi))
     : quat(o.drall[0] * 0.9 * zeit + 0.25, o.rotY + o.drall[1] * 1.6 * zeit, o.drall[2] * 0.9 * zeit);
   const Q = Q0.clone().slerp(Qf, a);
-  const b = s5((t - (o.L - 2.3)) / 2.3);
+  const b = s5((t - (o.L - 1.95)) / 1.95);
   if (b > 0) { const lage = lebt ? quat(0, o.drall[1] * 0.9, 0) : quat(o.drall[0] * 0.3, o.rotY + o.drall[1], o.art === "laterne" || o.art === "schild" ? 1.45 : o.drall[2] * 0.3);
     const boden = o.art === "laterne" || o.art === "schild" ? 0.25 : H * (STUETZ[o.art] ?? 0.5);
     Q.slerp(lage, b); c.lerp(v3(o.ziel[0], boden, o.ziel[2]), b); }
   c.y = (c.y + H * 0.25 + Math.sqrt((c.y - H * 0.25) ** 2 + 1)) / 2;
   if (auf > 0) c.y += (lebt ? 0.4 : 0.5) * Math.sin(Math.PI * klemm(auf / 0.7)) ** 2;
   return { c, Q, H, auf }; };
+/** tor wygładzony w czasie: żadnych szarpnięć na złączeniach faz */
+export const stand = (o: Ding, t: number) => { const z = rohStand(o, t), c = v3(); let G = 0;
+  for (let j = -11; j <= 11; j++) { const g = Math.exp(-j * j / 48); G += g; c.addScaledVector(j ? rohStand(o, klemm(t + j * 0.04, 0, DAUER)).c : z.c, g); }
+  return { ...z, c: c.divideScalar(G) }; };
