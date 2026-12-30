@@ -216,7 +216,7 @@ def baecker():
 def oma():
     SK, WL, SUK, SW = "#f2bd9c", "#c9c6c8", "#6d4a8c", "#3f8f86"
     szkielet(.150, .66)
-    nogi(SK, None, "#5a2f2a", "#3a2a22", .050, skarpeta="#d8b49a")
+    nogi(SUK, None, "#5a2f2a", "#3a2a22", .050, skarpeta="#d8b49a")
     bryla("koerper", [(.235, .212, .195, 0), (.245, .214, .197, 0), (.34, .175, .158, 0), (.45, .130, .115, 0)], SUK, lambda p: 1.0 + (.5 if (math.sin(p.x * 130) + math.sin(p.y * 130) + math.sin(p.z * 130)) > 1.9 else -.04), fald=.05, ile=13)
     bryla("koerper", [(.43, .140, .122, 0), (.53, .158, .138, 0), (.62, .150, .125, -.008), (.70, .110, .09, -.012), (.745, .055, .055, -.008)], SW, prazki)  # sweter
     rece(SW, prazki, "#2f736c", SK, .046, .150, .66)
@@ -282,8 +282,8 @@ def junge():
         for q in (-1, 1): E("koerper", tuple(m + bok * q * .083 + V((0, 0, -.006))), (.030, .030, .026), "#f7f3e8", "glanz", 16, 12); E("koerper", tuple(m + bok * q * .083 + V((0, 0, -.031))), (.011, .011, .006), "#3a7bd5", "glanz", 8, 6)
     maska = lambda d: d.y > .66 - .0 * d.x or (d.z < .28 and d.y > -.42) or (abs(d.x) > .82 and d.y > .05 and d.z < .55)
     glowa(SK, WL, maska, "#4a2a14", WL, nos=.95, piegi=True)
-    wlosy("kopf", HC, HR, maska, lambda d: (.55, -.25 if d.y < .6 else .15, 1 if d.y > .5 else -.2), 3200, .085, .0042, WL, .15)
-    wlosy("kopf", (.03, 1.085, .09), (.10, .065, .085), lambda d: d.y > -.2, lambda d: (.8, .5, .7), 500, .10, .005, WL, .35, seed=8)
+    wlosy("kopf", HC, HR, maska, lambda d: (.35, -.8, -.45) if d.y < .55 else (.7, .1, .7), 3200, .075, .0042, WL, .07)
+    wlosy("kopf", (.025, 1.078, .065), (.10, .055, .085), lambda d: d.y > 0, lambda d: (1, .25, .1), 500, .07, .005, WL, .14, seed=8)
 
 # ───────── kobieta z paczkami ─────────
 def frau():
