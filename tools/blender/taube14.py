@@ -193,11 +193,8 @@ def main():
     def widok(x, z, yaw, rozl, s=1.0):
         q = kopia(root, obj); q.location = (x, 0, z); q.rotation_euler.z = yaw; q.scale = (s, s, s)
         def idz(o):
-            nm = o.name.split(".")[0].replace("taube14_", "")
-            base = [c.name for c in obj if c.data == o.data] if o.type == "MESH" else [""]
-            nm = base[0].replace("taube14_", "") if base[0] else ""
-            if nm.startswith("fluegel"): o.hide_render = not rozl
-            if nm.startswith("falt"): o.hide_render = rozl
+            nm = next((c.name for c in obj if c.type == "MESH" and c.data == o.data), "").replace("taube14_", "") if o.type == "MESH" else ""
+            o.hide_render = (nm.startswith("fluegel") and not rozl) or (nm.startswith("falt") and rozl)
             for c in o.children: idz(c)
         idz(q)
     for o in [root] + obj: o.hide_render = True

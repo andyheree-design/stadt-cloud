@@ -25,6 +25,7 @@ import { StadtE14, STADT_E14_FRAMES } from "../src/videos/stadt/StadtE14";
 import { Ben14Probe, BEN14 } from "../src/videos/stadt/Ben14Probe";
 import { Ort14Probe, KADRY14 } from "../src/videos/stadt/Ort14";
 import { Tiere14Probe, TIERE14 } from "../src/videos/stadt/Tiere14";
+import { Taube14Probe, TAUBE14 } from "../src/videos/stadt/Taube14";
 import { Leute14Probe } from "../src/videos/stadt/Leute14";
 import { Mensch14Probe, MENSCH14 } from "../src/videos/stadt/Mensch14";
 import { BenNeu14Probe, BEN_NEU_FRAMES } from "../src/videos/stadt/BenNeu14";
@@ -60,6 +61,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Ben14Probe" component={Ben14Probe} durationInFrames={BEN14.length} fps={60} width={1080} height={1920} />
     <Composition id="Ort14Probe" component={Ort14Probe} durationInFrames={KADRY14.length} fps={60} width={1080} height={1920} />
     <Composition id="Tiere14Probe" component={Tiere14Probe} durationInFrames={TIERE14.length} fps={60} width={1080} height={1920} />
+    <Composition id="Taube14Probe" component={Taube14Probe} durationInFrames={TAUBE14.length} fps={60} width={1080} height={1920} />
     <Composition id="Leute14Probe" component={Leute14Probe} durationInFrames={240} fps={60} width={1080} height={1920} />
     <Composition id="Auftakt14Probe" component={Auftakt14Probe} durationInFrames={190} fps={60} width={1080} height={1920} />
     <Composition id="Mensch14Probe" component={Mensch14Probe} durationInFrames={MENSCH14.length} fps={60} width={1080} height={1920} />
