@@ -1,0 +1,48 @@
+// E15 „Mit zehn wirst du ein Meme”: świat E12 + cztery memy z oryginalnym dźwiękiem.
+import React, { useEffect, useState } from "react";
+import * as THREE from "three";
+import { AbsoluteFill, Audio, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion";
+import { ThreeCanvas } from "@remotion/three";
+import { useThree } from "@react-three/fiber";
+import { fontsReady } from "./fonts";
+import { R6, CAST } from "./R6";
+import { Fx } from "./Fx";
+import { CaptionVorbild, gruppen } from "./Caption";
+import { placeCam } from "./kadrAuto";
+import { Act15, Hof15, Klasse12, SHOT15, Spec15 } from "./e15Shots";
+import { Y0 } from "./Welt10";
+import { Himmel11, Licht11, Strasse11 } from "./Welt11";
+import { ladePbr, Umgebung } from "./Pbr11";
+import { ladeModelle, Modell12 } from "./Modell12";
+import { ladeMemes } from "./Memes15";
+import { Panorama12, Stadt12, Tag12, Wolken12 } from "./Stadt12";
+import { aktor9, mischPose, Staub9 } from "./Leben9";
+import { spiele } from "./Spiel15";
+import "./StadtE08"; // B-49: podmiana NaN/Inf w opaque_fragment
+import TL from "../../../public/stadt/e15/cuts.json";
+export const STADT_E15_FRAMES = TL.frames;
+const GRUPPEN = gruppen(TL.lines.map((l) => ({ ...l, words: l.words.map((q) => ({ t: q.w, s: q.s, e: q.e })) })) as any);
+const Kam: React.FC<{ S: Spec15; u: number; f: number }> = ({ S, u, f }) => { const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera, gl = useThree((s) => s.gl); gl.toneMappingExposure = S.L === 0 ? 1.25 : 1.05; cam.near = 0.08; cam.far = 900; placeCam(cam, S.cam as any, u, (S.acts ?? []) as any); const T = S.stoss !== undefined ? (f - S.stoss) / 60 : -1; if (T >= 0) { const k = 0.09 * Math.exp(-T * 8); cam.position.x += Math.sin(f * 1.9) * k; cam.position.y += Math.cos(f * 2.3) * k; cam.updateMatrixWorld(); } return null; };
+const Spieler: React.FC<{ a: Act15; k: number; f: number; s: number; e: number }> = ({ a, k, f, s, e }) => { const base = CAST[a.c]; if (!base) throw new Error("brak postaci " + a.c); const T = (f - s) / 60, sek = (e - s) / 60, t = f / 60, q = aktor9(a, Math.min(1, T / sek), sek, t, k), g = a.spiel ? spiele(a.spiel, Math.max(0, T - (a.ab ?? 0)), k) : null;
+  return <><group position={[q.p[0], q.p[1] + (g?.dy ?? 0), q.p[2] + (g?.dz ?? 0)]} rotation={[0, q.rotY, q.roll + (g?.roll ?? 0)]} scale={q.scale.map((x: number, i: number) => x * (g?.scale[i] ?? 1)) as any}><R6 look={{ ...base, ...a.look, ...(g ? { face: g.face } : {}), ...(a.face ? { face: a.face } : {}) }} t={q.uhr} pose={g ? mischPose(q.pose, g.pose) : { ...q.pose, blink: (t + k * 1.37) % 2.7 < 0.11 }}>{a.hold}</R6></group>
+    {a.tag && <Tag12 p={[q.p[0], q.p[1] + 1.46 + (g?.dy ?? 0), q.p[2] + 0.05]} name={a.tag[0]} nr={a.tag[1]} t={t} s={0.62} />}<Staub9 p={q.fuss} k={q.staub} s={0.45} n={16} farbe="#e6cfae" /></>; };
+export const StadtE15: React.FC<{stumm?:boolean}> = ({stumm=false}) => {
+  const f = useCurrentFrame(), t = f / 60, [ok, setOk] = useState(false), [h] = useState(() => delayRender("fonty i modele", { timeoutInMilliseconds: 110000 }));
+  useEffect(() => { Promise.all([fontsReady(), ladePbr(), ladeModelle(), ladeMemes()]).then(() => setOk(true)); }, []); useEffect(() => { if (ok) continueRender(h); }, [ok, h]);
+  const sh = SHOT15.find((s) => f >= s.s && f < s.e) ?? SHOT15[SHOT15.length - 1], S = sh.S, L = S.L ?? 1, innen = S.ort === "zimmer" || S.ort === "klasse", u = Math.min(1, (f - sh.s) / (sh.e - sh.s)), l = S.cam.l, a0 = S.acts?.[0], foc = S.fokus ? ([S.fokus[0], S.fokus[1] + Y0, S.fokus[2]] as [number, number, number]) : a0 && S.bokeh ? ([a0.p[0], a0.p[1] + 0.9, a0.p[2]] as [number, number, number]) : null;
+  return <AbsoluteFill style={{ background: "#1c7ff0" }}>
+    {ok && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, preserveDrawingBuffer: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }} camera={{ fov: 50, near: 0.08, far: 900 }}>
+      <Kam S={S} u={u} f={f} /><Umgebung k={innen ? 0.34 : L ? 0.4 : 0.3} />
+      <group position={[0, Y0, 0]}>
+        <Licht11 c={[l[0], 0.6, Math.max(-2.5, l[2])]} R={innen ? 5 : S.R ?? 9} L={L} innen={innen} />{!innen && <Himmel11 L={L} t={t} />}{L === 0 && !innen && <pointLight position={[0.6, 2.6, 4.2]} color="#ffe2b0" intensity={9} distance={9} />}
+        {S.ort === "strasse" ? <><Strasse11 L={L} t={t} neu /><Stadt12 t={t} himmel={L === 1} /></> : S.ort === "hof" ? <Hof15 t={t} L={L} /> : S.ort === "klasse" ? <Klasse12 t={t} tafel={S.tafel} /> : S.ort === "wiese" ? <><mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} receiveShadow><circleGeometry args={[80, 64]} /><meshStandardMaterial color="#62bf50" roughness={0.95} /></mesh><Modell12 n="truemmer" p={[0, -0.16, -3.4]} s={[2.2, 0.8, 1.4]} /><Panorama12 t={t} kran={false} /><Wolken12 t={t} /></> : null}
+        <React.Fragment key={sh.id}>{S.props?.((f - sh.s) / 60, t, f)}</React.Fragment>
+      </group>
+      <group key={sh.id}>{(S.acts ?? []).map((a, k) => a.bisFrame!==undefined && f>=a.bisFrame?null:<Spieler key={k} a={a} k={k} f={f} s={sh.s} e={sh.e} />)}</group>
+      <Fx focus={foc} bokeh={foc ? S.bokeh ?? 0 : 0} aoRadius={0.8} ao={1.5} bright={-0.02} contrast={0.1} sat={0.22} vignette={0} grain={0} ca={0} bloom={0.4} bloomThr={0.88} />
+    </ThreeCanvas>}
+    <CaptionVorbild g={GRUPPEN} y={S.capY ?? 0.72} />
+    {!stumm && <Audio src={staticFile(TL.audio)} />}
+  </AbsoluteFill>; };
+
+export const Vorschau15:React.FC=()=> <StadtE15 stumm/>;
