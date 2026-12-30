@@ -17,6 +17,9 @@ import { Fx } from "./Fx";
 import { Umgebung } from "./Pbr11";
 import { FX14, Held14, heldInfo, ladeHeld, Licht14 } from "./Held14";
 import { ladeGlb, ladeOrt, Ort14 } from "./Ort14";
+import { Autos, Heli, Himmel, ladeAuftakt14, Licht, Unten, Voegel, Wolken as StadtWolken } from "./Auftakt14";
+import { ladeBenNeu } from "./BenNeu14";
+import * as B from "./finaleBahn";
 import "./StadtE08"; // B-49
 
 type V3 = [number, number, number];
@@ -36,7 +39,7 @@ const ladeDach = async () => { const L = new GLTFLoader(); L.setMeshoptDecoder(M
       for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) { const x = X0 + i * R0, z = Z0 + k * R0, u = ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z)) / det, w = ((c.z - a.z) * (x - c.x) + (a.x - c.x) * (z - c.z)) / det;
         if (u >= -0.001 && w >= -0.001 && u + w <= 1.001) G[i * NZ + k] = Math.max(G[i * NZ + k], u * a.y + w * b.y + (1 - u - w) * c.y); } } });
   if (!netze) throw new Error("Fall14: brak siatki czapki"); HOCH = G; };
-export const ladeFall14 = () => Promise.all([ladeDach(), ladeMenschen(), ladeTiere(), ladeGlb(STADT).then((g) => { VORRAT = g; })]);
+export const ladeFall14 = () => Promise.all([ladeDach(), ladeBenNeu(), ladeMenschen(), ladeTiere(), ladeGlb(STADT).then((g) => { VORRAT = g; })]);
 
 const klemm = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x)), weich = (x: number) => { const k = klemm(x); return k * k * (3 - 2 * k); }, lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), quat = (x = 0, y = 0, z = 0) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, "YXZ"));
@@ -44,11 +47,11 @@ const zufall = (i: number, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7)
 
 // ── czapka ────────────────────────────────────────────────────────────────────
 /** macierz czapki w układzie Montego: ruch głowy przy chwycie, drżenie, przechył ok. 50° wokół daszka trzymanego ręką */
-const kappeMatrix = (t: number) => { const I = heldInfo(), kopf = v3(0.2, 0.06, 0.05).multiplyScalar(weich(t / 0.4)), H = v3(...(I.hals as V3));
+const kappeMatrix = (t: number, zitter = 1, weg?: number) => { const I = heldInfo(), kopf = v3(0.2, 0.06, 0.05).multiplyScalar(weich(t / 0.4)), H = v3(...(I.hals as V3));
   const um = (c: THREE.Vector3, q: THREE.Quaternion) => new THREE.Matrix4().makeTranslation(c.x, c.y, c.z).multiply(new THREE.Matrix4().makeRotationFromQuaternion(q)).multiply(new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z));
   const HM = um(H, new THREE.Quaternion().setFromAxisAngle(kopf.clone().normalize(), kopf.length() || 1e-6));
-  const pivot = v3(...(I.schirmrand as V3)).applyMatrix4(HM), beben = weich((t - 0.02) / 0.1) * (1 - weich((t - 1.6) / 0.6));
-  const kipp = 0.87 * weich((t - 0.8) / 1.4) + 0.035 * beben * Math.sin(47 * t), roll = 0.04 * beben * Math.sin(31 * t + 1);
+  const pivot = v3(...(I.schirmrand as V3)).applyMatrix4(HM), beben = zitter * weich((t - 0.02) / 0.1) * (1 - weich((t - 1.6) / 0.6));
+  const kipp = 0.87 * (weg ?? weich((t - 0.8) / 1.4)) + 0.035 * beben * Math.sin(47 * t), roll = 0.04 * beben * Math.sin(31 * t + 1);
   return new THREE.Matrix4().makeTranslation(0.004 * beben * Math.sin(61 * t), 0.0035 * beben * Math.sin(53 * t + 2), 0).multiply(um(pivot, quat(kipp, 0, roll))).multiply(HM); };
 const zelle = (i: number, k: number) => HOCH![klemm(i, 0, NX - 1) * NZ + klemm(k, 0, NZ - 1)];
 /** przedni brzeg daszka przy danym x */
@@ -265,8 +268,8 @@ const risse = () => { if (RISSE) return RISSE;
   const kx = [-0.14, -0.105, -0.07, -0.035, 0, 0.035, 0.07, 0.105, 0.14];
   const c = new THREE.CatmullRomCurve3(kx.map((x) => { const z = kante(x) - 0.004; return v3(x, dach(x, z) + 0.001, z); })); RISSE.push({ kern: new THREE.TubeGeometry(c, 90, 0.0016, 6), hof: new THREE.TubeGeometry(c, 90, 0.0065, 8), los: 1.35 });
   return RISSE; };
-const Risse: React.FC<{ t: number }> = ({ t }) => { const g = useRef<THREE.Group>(null), puls = 0.8 + 0.2 * Math.sin(21 * t);
-  useLayoutEffect(() => { g.current!.matrix.copy(kappeMatrix(t)); g.current!.matrixWorldNeedsUpdate = true; risse().forEach((r) => [r.kern, r.hof].forEach((q) => q.setDrawRange(0, Math.floor(q.index!.count / 3 * weich((t - r.los) / 0.55)) * 3))); });
+const Risse: React.FC<{ t: number; matrix?: (t: number) => THREE.Matrix4 }> = ({ t, matrix = kappeMatrix }) => { const g = useRef<THREE.Group>(null), puls = 0.8 + 0.2 * Math.sin(21 * t);
+  useLayoutEffect(() => { g.current!.matrix.copy(matrix(t)); g.current!.matrixWorldNeedsUpdate = true; risse().forEach((r) => [r.kern, r.hof].forEach((q) => q.setDrawRange(0, Math.floor(q.index!.count / 3 * weich((t - r.los) / 0.55)) * 3))); });
   return <group ref={g} matrixAutoUpdate={false}>{risse().map((r, i) => <React.Fragment key={i}>
     <mesh geometry={r.kern} visible={t > r.los}><meshBasicMaterial color="#eaffff" toneMapped={false} /></mesh>
     <mesh geometry={r.hof} visible={t > r.los}><meshBasicMaterial color="#35c8ff" transparent opacity={0.4 * puls} depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending} /></mesh></React.Fragment>)}</group>; };
@@ -313,8 +316,8 @@ const Ding14: React.FC<{ o: Ding; t: number }> = ({ o, t }) => { const z = stand
 
 /** podmienia macierz czapki w Held14 na naszą (marker siedzi w aufKappe: marker → grupa denka → grupa czapki).
  *  Podmiana w updateMatrixWorld, czyli tuż przed rysowaniem: ustawiona w layoutEffect ginęła (stopy Bena w daszku, czapka bez przechyłu). */
-const KappeFest: React.FC<{ t: number }> = ({ t }) => { const m = useRef<THREE.Group>(null);
-  useLayoutEffect(() => { const k = m.current?.parent?.parent; if (!k) throw new Error("Fall14: brak grupy czapki"); const M = kappeMatrix(t), alt = k.updateMatrixWorld;
+const KappeFest: React.FC<{ t: number; matrix?: (t: number) => THREE.Matrix4 }> = ({ t, matrix = kappeMatrix }) => { const m = useRef<THREE.Group>(null);
+  useLayoutEffect(() => { const k = m.current?.parent?.parent; if (!k) throw new Error("Fall14: brak grupy czapki"); const M = matrix(t), alt = k.updateMatrixWorld;
     k.updateMatrixWorld = function (this: THREE.Object3D, force?: boolean) { this.matrix.copy(M); this.matrixWorldNeedsUpdate = true; alt.call(this, force); };
     return () => { k.updateMatrixWorld = alt; }; });
   return <group ref={m} />; };
@@ -341,13 +344,94 @@ export const Fall14: React.FC<{ t: number; mund?: { auf: number; breit: number }
   </>;
 };
 
-// ── kompozycja próbna ─────────────────────────────────────────────────────────
-const Kam: React.FC<{ t: number }> = ({ t }) => { const k = fallKamera(t), c = useThree((s) => s.camera) as THREE.PerspectiveCamera;
-  c.fov = k.fov; c.aspect = 1080 / 1920; c.near = Math.min(0.05, 0.12 * Math.hypot(k.p[0] - k.l[0], k.p[1] - k.l[1], k.p[2] - k.l[2])); c.far = 260; c.position.set(...k.p); c.lookAt(...k.l); c.updateProjectionMatrix(); c.updateMatrixWorld(); return null; };
+// ── finał pod niebem (świat z Auftakt14); tory w finaleBahn.ts ───────────────
+const FS = B.FS, BEN_R = B.BEN_H / 1.22;
+const bahnKappe = () => B.setKappe({ M: (t) => kappeMatrix(t, 0, B.s5((t - 0.3) / 1.9)), dach, kante });
+/** pęknięcia siedzą w układzie czapki: w Held14 jako dziecko czapki, więc odlatują razem z nią */
+const RisseAufKappe: React.FC<{ t: number }> = ({ t }) => <group position={[0, -heldInfo().denko, 0]}><Risse t={t} matrix={EINS} /></group>;
+const EINS = () => new THREE.Matrix4();
+
+const Figur: React.FC<{ o: B.Ding; t: number }> = ({ o, t }) => { const z = B.stand(o, t), ph = o.phi, tempo = 0.85 + 0.35 * zufall(o.i, 25), n = z.auf;
+  const luft = weich((t - o.te) / 0.4) * (1 - weich((t - o.L + 0.3) / 0.5)), jubelt = weich((n - 0.3) / 0.4), w = t * tempo + ph;
+  let inhalt: React.ReactNode;
+  if (o.art === "haus") inhalt = <Modell name={o.wer} H={z.H} auf={o.i % 4 === 0 && !o.held ? weich((t - 2.6 - zufall(o.i, 51)) / 1.2) * 0.45 + 0.4 * weich(n / 0.5) : undefined} />;
+  else if (o.art === "auto" || o.art === "baum" || o.art === "laterne") inhalt = <Modell name={o.wer} H={z.H} />;
+  else if (o.art === "bank") inhalt = <Bank H={z.H} />; else if (o.art === "schild") inhalt = <Schild H={z.H} farbe={o.wer} />;
+  else { const fuss: V3 = [0, -z.H / 2, 0];
+    if (o.art === "tier") inhalt = <Tier14 art={o.wer as "hase" | "igel"} t={w} s={z.H / HOEHE_M[o.wer]} p={fuss} lauf={Math.max(luft, 0.2)} strecke={w * (o.wer === "hase" ? 1.7 : 0.9) * z.H / HOEHE_M[o.wer]} jubel={jubelt} />;
+    else if (o.art === "mensch") inhalt = <Mensch14 wer={o.wer} t={w} s={z.H / HOEHE_M[o.wer]} p={fuss} lauf={luft} strecke={w * 1.5} geste={jubelt > 0.5 ? (o.i % 2 ? "jubel" : "winken") : "panik"} />;
+    else inhalt = <R6 look={{ ...CAST[o.wer], face: jubelt > 0.5 ? "happy" : "shock" }} t={w} position={fuss} scale={z.H / 1.22}
+      pose={{ walk: luft, strecke: w * 1.8, armsUp: lerp(0.55 + 0.4 * Math.sin(8 * w + ph), 0.7 + 0.3 * Math.sin(9 * t + ph), jubelt), wave: 0.45 * luft * (1 + Math.sin(6 * w + 2 * ph)), seit: 0.5 * luft * Math.sin(7 * w + 3 * ph), kopf: [0.3 * luft * Math.sin(4 * w + ph), 0.35 * luft * Math.sin(3 * w + 2 * ph)], mouth: jubelt > 0.5 ? 2 : 3 }} />; }
+  return <group position={z.c} quaternion={z.Q}>{inhalt}</group>; };
+
+/** fala uderzenia: świetlne pierścienie po ziemi i krąg kurzu */
+const Welle: React.FC<{ p: V3; n: number; R: number; i: number; ringe?: number }> = ({ p, n, R, i, ringe = 1 }) => { if (n < 0 || n > 1.3) return null; const k = 1 - (1 - n / 1.3) ** 3;
+  return <>{[...Array(ringe)].map((_, j) => { const q = klemm(k * (1 + 0.35 * j) - 0.18 * j); return <mesh key={j} position={[p[0], 0.25 + 0.05 * j, p[2]]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[R * q, R * q * 1.07 + 0.3, 72]} /><meshBasicMaterial color="#9fe8ff" transparent opacity={0.8 * (1 - weich(n / 1.0))} depthWrite={false} toneMapped={false} side={THREE.DoubleSide} /></mesh>; })}
+    {[...Array(ringe > 1 ? 26 : 6)].map((_, j, a) => { const w = (j / a.length) * 6.283 + i, q = R * 0.55 * k * (0.7 + 0.5 * zufall(i, j)) + 1.5; return <Puff key={"p" + j} p={[p[0] + Math.cos(w) * q, 0.8 + 2.4 * k * zufall(i, j + 9), p[2] + Math.sin(w) * q]} s={1.4 + (ringe > 1 ? 4.5 : 2.6) * k} o={weich(n / 0.07) * (1 - weich((n - 0.25) / 0.9))} farbe="#efdcb8" dreh={w + k} />; })}</>; };
+
+/** odłamki w locie: dachówki, cegły, szyby i iskry z pękającej czapki, przy starcie domów i przy uderzeniu */
+type Splitter = { tb: number; p: () => THREE.Vector3; art: number; v: V3; s: number; dreh: V3; leben: number };
+let SPLITTER: Splitter[] | null = null;
+const FARBE_S = ["#c4503a", "#e0924f", "#bfeaff", "#ffd36a"];
+const splitter = () => { if (SPLITTER) return SPLITTER; const L: Splitter[] = [];
+  const wurf = (tb: number, p: () => THREE.Vector3, n: number, arten: number[], tempo: number, leben: number) => { for (let j = 0; j < n; j++) { const i = L.length, r = (k: number) => zufall(i, 40 + k) - 0.5; let c: THREE.Vector3 | null = null;
+    L.push({ tb: tb + 0.15 * r(0), p: () => (c ??= p()), art: arten[j % arten.length], v: [r(1) * tempo * 2, (r(2) + 0.35) * tempo, r(3) * tempo * 2], s: 0.55 + (r(4) + 0.5) * 0.8, dreh: [r(5) * 14, r(6) * 14, r(7) * 14], leben: leben * (0.7 + 0.6 * (r(8) + 0.5)) }); } };
+  B.dinge().forEach((o) => { const bei = (t: number) => () => B.stand(o, t).c.clone();
+    wurf(0.15 + 0.7 * zufall(o.i, 50), bei(0.2), 3, [3, 1], 6, 0.8);
+    if (o.art === "haus") { wurf(o.te, bei(o.te), 8, [0, 1, 0, 2], 9, 1.3); if (o.i % 4 === 0) wurf(3.0 + zufall(o.i, 51), bei(3.3), 10, [0, 1, 2], 7, 1.6); }
+    if (!B.wesen(o.art)) wurf(o.L, () => v3(o.ziel[0], 0.5, o.ziel[2]), 6, [0, 1, 3], 11, 0.8); });
+  wurf(B.LAND, () => v3(0, 0.3, B.ENDE[2]), 40, [1, 3, 2], 10, 0.9);
+  return (SPLITTER = L); };
+const Splitterflug: React.FC<{ t: number }> = ({ t }) => { const R = useRef<(THREE.InstancedMesh | null)[]>([]), MAX = 600;
+  useLayoutEffect(() => { const n = [0, 0, 0, 0], M = new THREE.Matrix4(), s = v3();
+    for (const q of splitter()) { const tau = t - q.tb; if (tau < 0 || tau > q.leben || n[q.art] >= MAX) continue; const p = q.p().clone().add(v3(q.v[0] * tau, q.v[1] * tau - 3 * tau * tau, q.v[2] * tau)); p.y = Math.max(0.2, p.y);
+      M.compose(p, quat(q.dreh[0] * tau, q.dreh[1] * tau, q.dreh[2] * tau), s.setScalar(q.s * weich(tau / 0.08) * (1 - weich((tau / q.leben - 0.6) / 0.4)))); R.current[q.art]!.setMatrixAt(n[q.art]++, M); }
+    R.current.forEach((m, i) => { m!.count = n[i]; m!.instanceMatrix.needsUpdate = true; }); });
+  return <>{FARBE_S.map((f, i) => <instancedMesh key={i} ref={(m) => { R.current[i] = m; }} args={[undefined, undefined, MAX]} frustumCulled={false}><boxGeometry args={i === 3 ? [0.09, 0.8, 0.09] : i === 2 ? [0.55, 0.65, 0.06] : [0.65, 0.18, 0.45]} />
+    {i === 3 ? <meshBasicMaterial color={f} toneMapped={false} /> : <meshStandardMaterial color={f} roughness={i === 2 ? 0.1 : 0.8} emissive={i === 2 ? "#3a86a8" : "#000000"} />}</instancedMesh>)}</>; };
+
+/** smugi pędu przy brzegach kadru i obłoki, które mijają grupę (stoją w świecie, więc widać spadanie) */
+const Sturzwind: React.FC<{ t: number }> = ({ t }) => { const m = useRef<THREE.InstancedMesh>(null), stark = weich((t - 1.6) / 0.6) * (1 - weich((t - 4.2) / 0.5)), N = 46;
+  useLayoutEffect(() => { const K = B.finaleKamera(t), p = v3(...K.p), f = v3(...K.l).sub(p).normalize(), r = f.clone().cross(v3(0, 1, 0)).normalize(), u = r.clone().cross(f), tv = Math.tan(K.fov * Math.PI / 360), Q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, u, f.clone().negate())), M = new THREE.Matrix4();
+    for (let i = 0; i < N; i++) { const tief = 14 + 40 * zufall(i, 60), x = (i % 2 ? 1 : -1) * (0.55 + 0.5 * zufall(i, 61)), y = ((zufall(i, 62) + t * (0.9 + 0.6 * zufall(i, 63))) % 1) * 3 - 1.5;
+      M.compose(p.clone().addScaledVector(f, tief).addScaledVector(r, x * tv * 0.5625 * tief).addScaledVector(u, y * tv * tief), Q, v3(tief * 0.0011, tief * tv * (0.05 + 0.12 * zufall(i, 64)) * stark, tief * 0.0011)); m.current!.setMatrixAt(i, M); }
+    m.current!.instanceMatrix.needsUpdate = true; });
+  return <><instancedMesh ref={m} args={[undefined, undefined, N]} frustumCulled={false} visible={stark > 0.01}><sphereGeometry args={[1, 6, 8]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.5 * stark} depthWrite={false} toneMapped={false} /></instancedMesh>
+    {[...Array(22)].map((_, i) => { const y = 30 + 8 * i, q = B.mitte(1 + 3.6 * (1 - i / 22)), s = i % 2 ? 1 : -1, c = v3(s * (24 + 22 * zufall(i, 70)), y, q.z + (zufall(i, 71) - 0.6) * 50), d = c.distanceTo(v3(...B.finaleKamera(t).p));
+      return <group key={i}>{[0, 1, 2, 3].map((j) => <Puff key={j} p={[c.x + (j - 1.5) * 4.5, c.y + 2 * zufall(i, j + 72), c.z + 3 * zufall(i, j + 80)]} s={7 + 5 * zufall(i, j + 90)} o={0.85 * weich((d - 14) / 22)} farbe="#ffffff" dreh={i + j} />)}</group>; })}</>; };
+
+const FinaleKam: React.FC<{ t: number }> = ({ t }) => { const k = B.finaleKamera(t), c = useThree((s) => s.camera) as THREE.PerspectiveCamera; c.fov = k.fov; c.aspect = 1080 / 1920; c.near = 0.6; c.far = 9000; c.position.set(...k.p); c.lookAt(...k.l); c.updateProjectionMatrix(); c.updateMatrixWorld(); return null; };
+
+/** cały finał (niebo, światło, kamera, Fx) do własnego ThreeCanvas; t w sekundach 0…FALL_DAUER. Przed: ladeAuftakt14(), ladeModelle(), ladeFall14() */
+export const Finale14: React.FC<{ t: number; mund?: { auf: number; breit: number } }> = ({ t, mund }) => {
+  if (!CAST.ben?.eigen || !figurDa()) throw new Error("B-102: nowy Ben niewczytany (ladeModelle)");
+  bahnKappe();
+  const b = B.ben(t), kam = B.finaleKamera(t), dist = Math.hypot(kam.p[0] - kam.l[0], kam.p[1] - kam.l[1], kam.p[2] - kam.l[2]);
+  const oben = v3(0, 1.45 * FS, 0.4 * FS + B.GZ), zu = b.c.clone().sub(oben);
+  // oczy śledzą Bena, w locie dodatkowo biegają za tym, co lata
+  const flieht = weich((t - 2.6) / 0.4) * (1 - weich((t - 4.4) / 0.5));
+  const blick: [number, number] = [klemm(Math.atan2(zu.x, zu.z) + 0.32 * flieht * Math.sin(5.2 * t), -0.4, 0.4), klemm(-0.45 + 0.2 * flieht * Math.sin(3.7 * t + 1), -0.55, 0.2)];
+  const staunt = mund ?? { auf: 0.85 * weich((t - 2.5) / 0.6) * (1 - weich((t - 4.9) / 0.4)), breit: -0.45 };
+  const neigt = 0.07 * weich((t - 3.8) / 1.4), lauf = 1 - b.flug, u = t, f = b.flug, sitzt = weich((t - B.LAND) / 0.3);
+  const pose: R6Pose = { walk: Math.max(f, lauf * (1 - weich((t - 0.9) / 0.4)) * weich(t / 0.2) * 0.6), strecke: u * 1.9, armsUp: f * (0.55 + 0.4 * Math.sin(8 * u)), wave: f * (0.45 + 0.45 * Math.sin(6 * u + 2)), seit: f * 0.5 * Math.sin(7 * u + 1),
+    lean: 0.18 * Math.sin(Math.PI * klemm(b.auf / 0.7)), kopf: [f * 0.25 * Math.sin(4 * u - 1) - 0.18 * sitzt, f * 0.3 * Math.sin(3 * u)], zug: [0.3 * f * Math.sin(8 * u), -0.3 * f * Math.sin(7 * u), 0.1 * f], mouth: b.auf > 0.4 ? 0 : 3 };
+  return <>
+    <color attach="background" args={["#cde9fc"]} /><fog attach="fog" args={["#cde9fc", 340, 1700]} />
+    <FinaleKam t={t} /><Umgebung k={0.24} /><Licht t={3} /><Himmel />
+    <hemisphereLight args={["#e4f1ff", "#d8c49a", 0.35]} />
+    <Unten /><Autos t={t - B.LAND + 2.5} /><StadtWolken t={t} /><Heli t={t} /><Voegel t={t} />
+    <group position={[0, 0, B.GZ]} rotation={[neigt, 0, 0]} scale={FS}>
+      <Held14 t={t * 0.5} leben={0.4} pose={[[0, "ruhe"], [0.35, "kappe"], [2.0, "ruhe"]]} mimik={[[0, "neutral"], [0.4, "wach"], [2.4, { wach: 1, rund: 0.6, auf: 0.5 }], [4.8, "grins"]]} blick={blick} blinzel={[0.7, 5.5]} mund={staunt} aufKappe={<><KappeFest t={t} matrix={B.capM} /><RisseAufKappe t={t} /></>} />
+    </group>
+    {B.dinge().map((o) => <Figur key={o.i} o={o} t={t} />)}
+    <group position={b.c} quaternion={b.Q}><group position={[0, -B.BEN_H / 2, 0]}><R6 look={{ ...CAST.ben, face: t < 0.25 ? "grin" : b.auf > 0.9 ? "happy" : "shock" }} t={t} position={[0, 0, 0]} scale={BEN_R} pose={pose} /></group></group>
+    {B.dinge().map((o) => <Welle key={o.i} p={o.ziel} n={t - o.L} R={B.wesen(o.art) ? 3.5 : 9} i={o.i} />)}
+    <Welle p={B.ENDE} n={t - B.LAND} R={34} i={99} ringe={3} />
+    <Splitterflug t={t} /><Sturzwind t={t} />
+    <Fx focus={null} {...FX14} aoRadius={klemm(dist * 0.03, 0.35, 5)} sat={0.12} />
+  </>;
+};
+
 export const Fall14Probe: React.FC = () => { const t = useCurrentFrame() / 60, [da, setDa] = useState(false), [h] = useState(() => delayRender("Fall14", { timeoutInMilliseconds: 240000 }));
-  useEffect(() => { Promise.all([ladeHeld(), ladeOrt("buehne14"), Promise.all([fontsReady(), ladeModelle()]), ladeFall14()]).then(() => setDa(true)); }, []); useEffect(() => { if (da) continueRender(h); }, [da, h]);
-  if (!da) return null;
-  const k = fallKamera(t), d = Math.hypot(k.p[0] - k.l[0], k.p[1] - k.l[1], k.p[2] - k.l[2]);
-  return <AbsoluteFill style={{ background: "#bcd6e6" }}><ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 30, near: 0.05, far: 260 }}><color attach="background" args={["#cfe8fb"]} /><Kam t={t} /><Umgebung k={0.3} />
-    <Licht14 c={[0, 0.9, 0]} R={1.4} /><Ort14 n="buehne14" /><Fall14 t={t} />
-    <Fx focus={null} {...FX14} aoRadius={FX14.aoRadius * klemm(d / 2)} /></ThreeCanvas></AbsoluteFill>; };
+  useEffect(() => { Promise.all([ladeAuftakt14(), Promise.all([fontsReady(), ladeModelle()]), ladeFall14()]).then(() => setDa(true)); }, []); useEffect(() => { if (da) continueRender(h); }, [da, h]);
+  return <AbsoluteFill style={{ background: "#cde9fc" }}>{da && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 46, near: 0.6, far: 9000 }}><Finale14 t={t} /></ThreeCanvas>}</AbsoluteFill>; };

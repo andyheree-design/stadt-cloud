@@ -89,12 +89,12 @@ const Kappe: React.FC<{ t: number }> = ({ t }) => {
 // ---------- niebo, chmury, kurz ----------
 let PUFF: THREE.Texture | null = null;
 const puff = () => { if (PUFF) return PUFF; const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d")!, g = x.createRadialGradient(64, 64, 4, 64, 64, 63); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.55, "rgba(255,255,255,.75)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); PUFF = new THREE.CanvasTexture(c); PUFF.colorSpace = THREE.SRGBColorSpace; return PUFF; };
-const Puff: React.FC<{ p: V3; s: number; o: number; c: string; h?: number }> = ({ p, s, o, c, h = 1 }) => <sprite position={p} scale={[s, s * h, 1]}><spriteMaterial map={puff()} color={c} opacity={o} transparent depthWrite={false} /></sprite>;
+export const Puff: React.FC<{ p: V3; s: number; o: number; c: string; h?: number }> = ({ p, s, o, c, h = 1 }) => <sprite position={p} scale={[s, s * h, 1]}><spriteMaterial map={puff()} color={c} opacity={o} transparent depthWrite={false} /></sprite>;
 /** [x, y, z, rozmiar, krycie] w metrach: pas chmur na wysokości piersi, środek (twarz i tułów) zostaje czysty */
 const WOLKEN: [number, number, number, number, number][] = [[-72, 108, 12, 46, 0.96], [78, 90, -6, 52, 0.96], [-130, 125, -90, 90, 0.95], [145, 106, -120, 105, 0.95], [-270, 190, -450, 150, 0.9], [250, 240, -520, 170, 0.85], [-90, 70, -160, 80, 0.85], [100, 162, -300, 110, 0.8], [-420, 120, -700, 220, 0.8], [430, 140, -760, 240, 0.8]];
-const Wolken: React.FC<{ t: number }> = ({ t }) => <>{WOLKEN.map(([x, y, z, s, o], w) => <group key={w} position={[x + t * (w % 2 ? -1.6 : 1.9), y, z]}>
+export const Wolken: React.FC<{ t: number }> = ({ t }) => <>{WOLKEN.map(([x, y, z, s, o], w) => <group key={w} position={[x + t * (w % 2 ? -1.6 : 1.9), y, z]}>
   {[...Array(14)].map((_, i) => { const a = zz(w * 31 + i) - 0.5, b = zz(w * 17 + i + 5), g = s * (0.45 + 0.5 * zz(w + i * 7)) * (1 - Math.abs(a)); return <Puff key={i} p={[a * s * 1.7, b * g * 0.35, (zz(i + w) - 0.5) * s * 0.3]} s={g} h={0.72} o={o * 0.85} c={b < 0.35 ? "#dbe9fb" : "#ffffff"} />; })}</group>)}</>;
-const Himmel: React.FC = () => { const tex = useMemo(() => { const c = document.createElement("canvas"); c.width = 4; c.height = 512; const x = c.getContext("2d")!, g = x.createLinearGradient(0, 0, 0, 512); ([[0, "#0a4cb8"], [0.3, "#1f78e0"], [0.43, "#72bbf5"], [0.5, "#cde9fc"], [1, "#cde9fc"]] as const).forEach(([k, f]) => g.addColorStop(k, f)); x.fillStyle = g; x.fillRect(0, 0, 4, 512); const q = new THREE.CanvasTexture(c); q.colorSpace = THREE.SRGBColorSpace; return q; }, []);
+export const Himmel: React.FC = () => { const tex = useMemo(() => { const c = document.createElement("canvas"); c.width = 4; c.height = 512; const x = c.getContext("2d")!, g = x.createLinearGradient(0, 0, 0, 512); ([[0, "#0a4cb8"], [0.3, "#1f78e0"], [0.43, "#72bbf5"], [0.5, "#cde9fc"], [1, "#cde9fc"]] as const).forEach(([k, f]) => g.addColorStop(k, f)); x.fillStyle = g; x.fillRect(0, 0, 4, 512); const q = new THREE.CanvasTexture(c); q.colorSpace = THREE.SRGBColorSpace; return q; }, []);
   return <mesh renderOrder={-1}><sphereGeometry args={[6000, 48, 32]} /><meshBasicMaterial map={tex} side={THREE.BackSide} fog={false} depthWrite={false} toneMapped={false} /></mesh>; };
 
 // ---------- miasto u stóp ----------
@@ -117,7 +117,7 @@ const boden = () => { const c = document.createElement("canvas"); c.width = c.he
   for (let i = 0; i < 5; i++) { f("#eeeeee", 0.6 + i * 0.9, 5.4, 0.5, 2.6); f("#eeeeee", 5.4, 0.6 + i * 0.9, 2.6, 0.5); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; t.repeat.set(12000 / RASTER, 12000 / RASTER); return t; };
 
-const Unten: React.FC = () => { const obj = useMemo(() => { const g = new THREE.Group();
+export const Unten: React.FC = () => { const obj = useMemo(() => { const g = new THREE.Group();
   const grund = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000), new THREE.MeshStandardMaterial({ map: boden(), roughness: 0.95 })); grund.rotation.x = -Math.PI / 2; grund.receiveShadow = true; g.add(grund);
   UNTEN.forEach((u, typ) => { const q = GLB.get(u)!; q.updateMatrixWorld(true); const l = STADT.nah.filter((o) => o.n % UNTEN.length === typ);
     q.traverse((o) => { const e = o as THREE.Mesh; if (!e.isMesh) return; g.add(viele(e.geometry, e.material, l.length, (i, im) => { const h = l[i]; im.setMatrixAt(i, setze(h.x, 0, h.z, h.r, h.s).multiply(e.matrixWorld)); })); }); });
@@ -129,7 +129,7 @@ const Unten: React.FC = () => { const obj = useMemo(() => { const g = new THREE.
 
 /** auta jeżdżą ulicami; po tupnięciu fala podrzuca je od stóp na zewnątrz */
 const AUTOS = 420;
-const Autos: React.FC<{ t: number }> = ({ t }) => { const [karo, kabine] = useMemo(() => {
+export const Autos: React.FC<{ t: number }> = ({ t }) => { const [karo, kabine] = useMemo(() => {
     const a = viele(new RoundedBoxGeometry(4.6, 1.1, 2.1, 3, 0.45), mat("#ffffff", 0.35), AUTOS, (i, im) => im.setColorAt(i, new THREE.Color(["#e8232f", "#ffcc00", "#1e88ff", "#ffffff", "#19b35a", "#ff6a00"][i % 6])));
     const b = viele(new RoundedBoxGeometry(2.3, 0.95, 1.9, 3, 0.4), mat("#223044", 0.15), AUTOS, () => {}); return [a, b]; }, []);
   useMemo(() => { for (let i = 0; i < AUTOS; i++) { const quer = i % 3 !== 0, spur = Math.floor(zz(i) * (quer ? 12 : 10)) - (quer ? 8 : 5), seite = i % 2 ? 1 : -1, lauf = ((zz(i + 40) * 560 + (9 + 5 * zz(i + 2)) * t * seite) % 560 + 560) % 560 - 280;
@@ -139,14 +139,14 @@ const Autos: React.FC<{ t: number }> = ({ t }) => { const [karo, kabine] = useMe
     karo.instanceMatrix.needsUpdate = kabine.instanceMatrix.needsUpdate = true; }, [t]);
   return <><primitive object={karo} /><primitive object={kabine} /></>; };
 
-const Heli: React.FC<{ t: number }> = ({ t }) => { const rot = "#e5262b", M = ({ c }: { c: string }) => <meshStandardMaterial color={c} roughness={0.35} />;
+export const Heli: React.FC<{ t: number }> = ({ t }) => { const rot = "#e5262b", M = ({ c }: { c: string }) => <meshStandardMaterial color={c} roughness={0.35} />;
   return <group position={[50 - 3 * t, 118 + Math.sin(2.2 * t), 42]} rotation={[0, -0.35, 0.08]}>
     <mesh scale={[5, 2.6, 2.6]}><sphereGeometry args={[1, 24, 16]} /><M c={rot} /></mesh><mesh position={[-2.6, 0.2, 0]} scale={[2.6, 2, 2.3]}><sphereGeometry args={[1, 20, 14]} /><M c="#23374f" /></mesh>
     <mesh position={[7, 0.5, 0]} rotation={[0, 0, -Math.PI / 2 + 0.06]}><cylinderGeometry args={[0.35, 0.9, 7, 10]} /><M c={rot} /></mesh><mesh position={[10.4, 1.6, 0]}><boxGeometry args={[1.2, 2.8, 0.25]} /><M c="#ffffff" /></mesh>
     <group position={[0, 3.1, 0]} rotation={[0, t * 34, 0]}><mesh><boxGeometry args={[15, 0.18, 0.7]} /><M c="#222222" /></mesh><mesh><boxGeometry args={[0.7, 0.18, 15]} /><M c="#222222" /></mesh></group>
     {[-1.8, 1.8].map((z) => <mesh key={z} position={[0, -3.1, z]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.22, 0.22, 7, 8]} /><M c="#2b2b2b" /></mesh>)}
   </group>; };
-const Voegel: React.FC<{ t: number }> = ({ t }) => <>{[...Array(9)].map((_, i) => { const a = t * 0.55 + i * 0.42, f = Math.sin(t * 13 + i * 1.7) * 0.6, x = -46 + 12 * Math.sin(a) + 3 * zz(i), y = 122 + 9 * zz(i + 4) + Math.sin(a * 2), z = 30 + 9 * Math.cos(a);
+export const Voegel: React.FC<{ t: number }> = ({ t }) => <>{[...Array(9)].map((_, i) => { const a = t * 0.55 + i * 0.42, f = Math.sin(t * 13 + i * 1.7) * 0.6, x = -46 + 12 * Math.sin(a) + 3 * zz(i), y = 122 + 9 * zz(i + 4) + Math.sin(a * 2), z = 30 + 9 * Math.cos(a);
   return <group key={i} position={[x, y, z]} rotation={[0, a + Math.PI / 2, 0]}>{[-1, 1].map((e) => <group key={e} rotation={[0, 0, e * f]}><mesh position={[e * 1.1, 0, 0]}><boxGeometry args={[2.2, 0.16, 0.7]} /><meshBasicMaterial color="#1f2533" /></mesh></group>)}<mesh scale={[0.35, 0.35, 0.9]}><sphereGeometry args={[1, 8, 8]} /><meshBasicMaterial color="#1f2533" /></mesh></group>; })}</>;
 
 const Staub: React.FC<{ t: number }> = ({ t }) => { const q = t - STAMPF; if (q <= 0) return null;
@@ -154,7 +154,7 @@ const Staub: React.FC<{ t: number }> = ({ t }) => { const q = t - STAMPF; if (q 
 
 // ---------- światło ----------
 /** blisko Bena słońce z przodu (twarz), przy kolosie nisko z lewej z tyłu: długi cień przez miasto i jasna krawędź sylwetki; zasięg cienia rośnie z kamerą */
-const Licht: React.FC<{ t: number }> = ({ t }) => {
+export const Licht: React.FC<{ t: number }> = ({ t }) => {
   const sonne = useMemo(() => { const l = new THREE.DirectionalLight("#fff0d2", 3); l.castShadow = true; l.shadow.mapSize.set(4096, 4096); l.shadow.radius = 2; return l; }, []);
   const u = weich((t - 0.35) / 1.7), R = Math.exp(lerp(Math.log(16), Math.log(330), u)), c: V3 = [lerp(0, 40, u), lerp(1.62 * S, 40, u), lerp(benZ(t) * S, 20, u)];
   const v = new THREE.Vector3(lerp(-0.3, -0.82, u), lerp(0.95, 0.52, u), lerp(0.75, -0.14, u)).setLength(900);
