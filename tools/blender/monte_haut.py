@@ -7,7 +7,7 @@ def px(x, z):  # punkt widziany z przodu (x, z w układzie rzeźby) → piksel
 MMX, MMZ = TW / (2 * PI * .09) / 1000, TH / (Z1 - Z0) / 1000   # piksele na milimetr (poziomo, pionowo)
 RG = np.random.default_rng(3); bild_ = np.ones((TH, TW, 3), np.float32)
 def rausch(sig, amp): a = Image.fromarray((RG.random((TH // max(1, int(sig / 2)), TW // max(1, int(sig / 2)))) * 255).astype(np.uint8)).resize((TW, TH), Image.BICUBIC).filter(ImageFilter.GaussianBlur(sig * .6)); a = np.asarray(a, np.float32) / 255; a = (a - a.mean()) / (a.std() + 1e-6); return a * amp
-bild_ *= 1 + rausch(2, .020)[..., None] + rausch(6, .006)[..., None]; rot = np.clip(rausch(40, .020) + rausch(14, .010), -.04, .06); bild_[..., 1] *= 1 - rot; bild_[..., 2] *= 1 - rot * 1.1
+bild_ *= 1 + rausch(2, .020)[..., None] + rausch(6, .006)[..., None]; rot = np.clip(rausch(40, .009) + rausch(14, .005), -.02, .025); bild_[..., 1] *= 1 - rot; bild_[..., 2] *= 1 - rot * 1.1
 def lage(zeichne, farbe, k=1., weich=1.2):
     global bild_
     m = Image.new("L", (TW, TH), 0); zeichne(ImageDraw.Draw(m)); a = np.asarray(m.filter(ImageFilter.GaussianBlur(weich)), np.float32)[..., None] / 255 * k; bild_ = bild_ * (1 - a * (1 - np.array([int(farbe[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)))
@@ -22,55 +22,99 @@ for e in (-1, 1):
     for i in range(3): lage(lambda d: linie(d, kurve((e * (ex + .018), ez - .001 - .004 * i), (e * (ex + .023), ez - .001 - .005 * i), (e * (ex + .027), ez + .003 - .008 * i)), .35), "#a8634f", .45, 2)
 lage(lambda d: linie(d, kurve((-.013, mz - .0145), (0, mz - .0175), (.013, mz - .0145)), 2.0), "#b06a54", .5, 9)
 [lage(lambda d: linie(d, [(e * .003, nzu - .002), (e * .0042, mz + .0085)], .7), "#bd7860", .4, 5) for e in (-1, 1)]
-# pory, piegi, jasny zarost
+# pory i krótki ciemnoblond zarost (30.12: bez piegów; zmierzona skóra z klatek #dbb098, kolor bazy ustawia monte_haar.py)
 def tupfen(d, n, fl, r0, r1):
     for _ in range(n):
         x, z = fl(); x_, y_ = px(x, z); r = (r0 + (r1 - r0) * RG.random()) * MMZ; d.ellipse([x_ - r, y_ - r, x_ + r, y_ + r], fill=int(120 + 135 * RG.random()))
-lage(lambda d: tupfen(d, 1500, lambda: (RG.normal(0, .026), RG.uniform(nzu - .008, ez + .012)), .10, .24), "#d8a690", .10, 1.0); lage(lambda d: tupfen(d, 60, lambda: (RG.uniform(-.06, .06), RG.uniform(mz - .03, ez + .02)), .2, .5), "#b9745a", .38, 1.2)
-bartfl = lambda: next(q for q in iter(lambda: (RG.uniform(-.062, .062), RG.uniform(mz - .052, nzu - .003)), None) if q[1] < mz - .010 or abs(q[0]) > .032 or q[1] > mz + .010); lage(lambda d: tupfen(d, 5200, bartfl, .10, .20), "#b08d76", .13, .9)
-for x, z, r in ((.055, .2505, .75), (.0217, .2326, .5), (-.030, .2230, .4), (.041, .2010, .45), (-.012, .1700, .4)): lage(lambda d: d.ellipse([px(x, z)[0] - r * MMZ, px(x, z)[1] - r * MMZ, px(x, z)[0] + r * MMZ, px(x, z)[1] + r * MMZ], fill=255), "#7a4634", .8, 1)
-lage(lambda d: tupfen(d, 9000, lambda: (RG.uniform(-.075, .075), RG.uniform(mz - .05, ez + .05)), .12, .26), "#c98d78", .30, .7)   # pory jak we wzorze
-for i, z in enumerate((.036, .045, .054)): lage(lambda d: linie(d, [(x, ez + z + .0016 * math.cos(x * 60 + i)) for x in np.linspace(-.036 + .004 * i, .036 - .003 * i, 30)], .7), "#b87862", .38, 4)
-# tatuaż-dłoń na policzku, pismo na skroni
+lage(lambda d: tupfen(d, 5000, lambda: (RG.uniform(-.075, .075), RG.uniform(mz - .05, ez + .05)), .12, .24), "#c4977a", .22, .7)
+def bartfl():
+    while True:
+        x, z = RG.uniform(-.066, .066), RG.uniform(mz - .052, nzu - .003)
+        if z < mz - .010 or abs(x) > .030 or (z > mz + .006 and abs(x) > .003): return x, z
+def bartgrund(d):   # miękki cień zarostu: szczęka, broda, nad wargą
+    for e in (-1, 1): linie(d, kurve((e * .062, mz + .006), (e * .048, mz - .040), (0, mz - .032)), 15); linie(d, kurve((e * .003, mz + .0115), (e * .016, mz + .012), (e * .031, mz + .001)), 5)
+lage(bartgrund, "#b09a7e", .42, 26)
+lage(lambda d: tupfen(d, 15000, bartfl, .09, .17), "#8a6a48", .50, .6)
+for x, z, r in ((.050, .2505, .65), (.0217, .2326, .45)): lage(lambda d: d.ellipse([px(x, z)[0] - r * MMZ, px(x, z)[1] - r * MMZ, px(x, z)[0] + r * MMZ, px(x, z)[1] + r * MMZ], fill=255), "#8a5a44", .75, 1)
+for i, z in enumerate((.034, .043, .052)): lage(lambda d: linie(d, [(x, ez + z + .0016 * math.cos(x * 60 + i)) for x in np.linspace(-.036 + .004 * i, .036 - .003 * i, 30)], .6), "#b08464", .36, 4)
+# brwi: miękki podkład pod włoskami (włoski robi monte_haar.py)
+BRAUE = lambda e, t: (e * (ex - .0185 + .042 * t), ez + .0128 + .0011 * math.sin(PI * min(1, t * 1.15)) - .0022 * max(0, t - .72) / .28)
+for e in (-1, 1): lage(lambda d: linie(d, [BRAUE(e, t) for t in np.linspace(.04, .93, 24)], 3.0), "#a5825f", .42, 9)
+# tusz: wyblakły, pod skórą (ziarno)
+korn = .80 + .20 * np.clip(rausch(5, .9) + .5, 0, 1)
+def tusz(zeichne, farbe, k, weich=1.1):
+    global bild_
+    m = Image.new("L", (TW, TH), 0); zeichne(ImageDraw.Draw(m)); a = (np.asarray(m.filter(ImageFilter.GaussianBlur(weich)), np.float32) / 255 * k * np.clip(korn, 0, 1))[..., None]; bild_ = bild_ * (1 - a * (1 - np.array([int(farbe[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)))
+# mała dłoń na jego PRAWYM policzku (x<0), pod okiem: miejsce liczone od oka i rozstawu oczu
 def hand_t(d):
-    cx, cz = -ex - .0175, ez - .0255; P_ = lambda a, b: (cx + a * .001, cz + b * .001)
-    d.polygon([px(*P_(a, b)) for a, b in ((-2.6, -1), (-2.9, 2), (2.6, 2.2), (2.8, -1), (1.6, -4), (-1.4, -4))], fill=255)
-    for a0, b0, a1, b1 in ((-2.3, 1.5, -3.3, 6.4), (-.8, 2, -1.1, 8), (.8, 2, 1.0, 7.7), (2.1, 1.6, 3.0, 6.0), (-2.4, -1.5, -5.0, 1.6)): linie(d, [P_(a0, b0), P_(a1, b1)], 1.25)
-lage(hand_t, "#2f6f86", .95, 1.3)
-def schlaefe(d):  # pismo na skroni: prawdziwe litery, pionowo wzdłuż linii włosów
-    F_ = ImageFont.truetype(os.path.join(os.environ.get("SCHRIFT", ""), "UnifrakturCook-Bold.ttf"), 200)
-    for k, (t, x) in enumerate((("Buxtehude", -.0575), ("nur echt", -.0635))): x0, y0, x1, y1 = F_.getbbox(t); w = Image.new("L", (x1 - x0 + 20, y1 - y0 + 20), 0); ImageDraw.Draw(w).text((10 - x0, 10 - y0), t, fill=255, font=F_, stroke_width=3, stroke_fill=255); w = w.resize((int(36 * MMZ), int(6.6 * MMX)), Image.LANCZOS).rotate(-82, expand=True); cx, cy = px(x, ez + .008); d._image.paste(w, (int(cx - w.width / 2), int(cy - w.height / 2)), w)
-lage(schlaefe, "#3f6375", .88, .9)
-# szyja: gotyk, cień, liście, cyfry
-FT = next(p for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", "C:/Windows/Fonts/georgiab.ttf") if os.path.exists(p)); sz = lambda th, z: ((.5 + th / (2 * PI)) * TW, (1 - (z - Z0) / (Z1 - Z0)) * TH)
-GF = ImageFont.truetype(os.path.join(os.environ.get("SCHRIFT", "C:/Windows/Fonts"), "UnifrakturCook-Bold.ttf") if os.environ.get("SCHRIFT") else FT, int(32 * MMZ))
-def frak(d, dick=0):  # „Stadt” gotykiem, przez całą szyję
-    x0, y0, x1, y1 = GF.getbbox("STADT", stroke_width=0); t_ = Image.new("L", (x1 - x0 + 80, y1 - y0 + 80), 0); ImageDraw.Draw(t_).text((40 - x0, 40 - y0), "STADT", fill=255, font=GF, stroke_width=int(2 + dick), stroke_fill=255); b_ = int(2.05 / (2 * PI) * TW); t_ = t_.resize((b_, int(29 * MMZ)), Image.LANCZOS); cx, cy = sz(0, .1245); d._image.paste(t_, (int(cx - b_ / 2), int(cy - t_.height / 2)))
-lage(lambda d: frak(d, 14), "#77706e", .5, 12); lage(frak, "#141a1e", .97, 1.0)
-def ranken(d):  # gęste ornamenty między napisem a kołnierzem i po bokach szyi (własny rysunek)
-    r_ = np.random.default_rng(14)
-    for _ in range(150):
-        th, z = r_.uniform(-2.3, 2.3), r_.uniform(.088, .158)
-        if abs(th) < 1.12 and z > .110 or z > .150: continue
-        x0, y0 = sz(th, z); dr, w0, L_ = r_.choice((-1, 1)), r_.uniform(0, 6.28), r_.uniform(5, 9) * MMZ; q = [(x0 + L_ * (1 - t) * math.cos(w0 + dr * t * 8), y0 + L_ * (1 - t) * math.sin(w0 + dr * t * 8)) for t in np.linspace(0, .93, 46)]
-        for i in range(len(q) - 1): d.line([q[i], q[i + 1]], fill=255, width=max(1, int((1.5 - 1.1 * i / 45) * MMZ)))
-        for i in (4, 11, 18): vx, vy = q[i][0] - x0, q[i][1] - y0; d.polygon([q[i], (q[i][0] + vx * .55 - vy * .22, q[i][1] + vy * .55 + vx * .22), (q[i][0] + vx * .8, q[i][1] + vy * .8), (q[i][0] + vx * .4 + vy * .25, q[i][1] + vy * .4 - vx * .25)], fill=235)
-lage(ranken, "#8b8480", .62, 18); lage(ranken, "#2b363c", .80, 1.1)
-def lorbeer(d):
+    cx, cz = -ex - .27 * 2 * ex, ez - .35 * 2 * ex; P_ = lambda a, b: px(cx + (a * .985 - b * .17) * .001, cz + (b * .985 + a * .17) * .001)
+    d.polygon([P_(a, b) for a, b in ((-3.0, -1), (-3.2, 2), (3.0, 2.2), (3.2, -1), (2.0, -5), (-1.8, -5))], fill=255)
+    for a0, b0, a1, b1, w in ((-2.4, 1.5, -3.4, 5.8, 1.35), (-.8, 2, -1.1, 7.6, 1.45), (.9, 2, 1.1, 7.4, 1.45), (2.4, 1.6, 3.4, 5.6, 1.3), (-2.6, -1.8, -5.2, 1.2, 1.5)): d.line([P_(a0, b0), P_(a1, b1)], fill=255, width=int(w * MMZ)); x_, y_ = P_(a1, b1); d.ellipse([x_ - w * MMZ / 2, y_ - w * MMZ / 2, x_ + w * MMZ / 2, y_ + w * MMZ / 2], fill=255)
+tusz(hand_t, "#47708a", .92, 1.3)
+def netzwerk(d):   # prawa skroń: cienka pajęczyna z drobnymi liśćmi (własny rysunek), obok oka, od linii włosów w dół
+    r_ = np.random.default_rng(5); c = (-ex - .030, ez + .012); ringe = []
+    for k in range(9):
+        w = 2 * PI * k / 9 + r_.uniform(-.2, .2); L_ = r_.uniform(.012, .021); q = [(c[0] + math.cos(w) * L_ * t * .8 + .0012 * math.sin(t * 7 + k), c[1] + math.sin(w) * L_ * t) for t in np.linspace(0, 1, 14)]; linie(d, q, .42); ringe.append(q)
+    for j in (4, 8, 12):
+        for k in range(9): a, b = ringe[k][j], ringe[(k + 1) % 9][j]; linie(d, kurve(a, ((a[0] + b[0]) / 2 * .8 + c[0] * .2, (a[1] + b[1]) / 2 * .8 + c[1] * .2), b, 8), .3)
+    for _ in range(46): x, z = c[0] + r_.normal(0, .006), c[1] + r_.normal(0, .009); w = r_.uniform(0, 6.28); linie(d, [(x, z), (x + .0022 * math.cos(w), z + .0022 * math.sin(w))], r_.uniform(.4, .9))
+tusz(netzwerk, "#8b96a0", .30, 9); tusz(netzwerk, "#5d7280", .66, .9)
+# szyja: ornament na środku i pod brodą, wieniec z liści na obojczyki, cyfry rzymskie (własny rysunek)
+FT = next(p for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf", "C:/Windows/Fonts/georgia.ttf") if os.path.exists(p)); sz = lambda th, z: ((.5 + th / (2 * PI)) * TW, (1 - (z - Z0) / (Z1 - Z0)) * TH)
+KZ = mz - .036; NP = lambda a, b: sz(a / 55., KZ - b * .001)   # a, b w milimetrach: w bok od środka, w dół od brody
+def bez(p0, p1, p2, p3, n=30): return [tuple((1 - t) ** 3 * p0[i] + 3 * (1 - t) ** 2 * t * p1[i] + 3 * (1 - t) * t * t * p2[i] + t ** 3 * p3[i] for i in (0, 1)) for t in (k / n for k in range(n + 1))]
+def schwung(d, pts, w0, w1, f=255):   # pociągnięcie o zmiennej grubości (mm), lustrzanie po obu stronach
     for e in (-1, 1):
-        for i in range(17):
-            t = i / 16; th, z = e * (.10 + 1.25 * t), .082 + .036 * t ** 1.6; a_ = math.atan2(.9 * t ** .6 + .15, e)
-            for s in (-1, 1): x0, y0 = sz(th, z); b_ = a_ + s * .62 * e; l_ = 8.6 * MMZ; vx, vy = math.cos(b_) * l_, -math.sin(b_) * l_; d.polygon([(x0, y0), (x0 + vx * .5 - vy * .2, y0 + vy * .5 + vx * .2), (x0 + vx, y0 + vy), (x0 + vx * .5 + vy * .2, y0 + vy * .5 - vx * .2)], fill=255)
-        d.line([sz(e * (.10 + 1.25 * t), .089 + .036 * t ** 1.6) for t in np.linspace(0, 1, 40)], fill=255, width=int(.8 * MMZ))
-lage(lorbeer, "#222b30", .92, 1.1); lage(lambda d: d.text(sz(0, .084), "XII · XXIX", fill=255, font=ImageFont.truetype(FT, int(6.5 * MMZ)), anchor="mm"), "#2a3338", .9, 1)
-GH = ImageFont.truetype(os.path.join(os.environ.get("SCHRIFT", ""), "UnifrakturCook-Bold.ttf"), int(17 * MMZ))
-for th, t_, z_ in ((1.85, "Buxtehude", .136), (-1.85, "Get on my lvl", .136), (1.8, "Loyalität", .110), (-1.8, "Familie", .110)):
-    lage(lambda d: d.text(sz(th, z_), t_, fill=255, font=GH, anchor="mm", stroke_width=2, stroke_fill=255), "#1c2429", .9, 1.0); lage(lambda d: d.text(sz(th, z_), t_, fill=255, font=GH, anchor="mm", stroke_width=18, stroke_fill=255), "#8a817d", .32, 12)
+        q = bez(*pts)
+        for i in range(len(q) - 1):
+            w = max(1, int((w0 + (w1 - w0) * i / len(q)) * MMZ)); a, b = NP(e * q[i][0], q[i][1]), NP(e * q[i + 1][0], q[i + 1][1]); d.line([a, b], fill=f, width=w); d.ellipse([b[0] - w / 2, b[1] - w / 2, b[0] + w / 2, b[1] + w / 2], fill=f)
+def herz(d):
+    for e in (-1, 1): d.polygon([NP(e * a, b) for a, b in ((0, 7), (6, 12), (15, 9), (11, 17), (19, 22), (10, 24), (13, 32), (5, 29), (0, 42))], fill=205)
+    schwung(d, ((0, 10), (9, -1), (27, 5), (24, 17)), 4.8, .7); schwung(d, ((24, 17), (22, 24), (13, 21), (17, 15)), 1.8, .4)
+    schwung(d, ((2, 24), (17, 17), (32, 27), (27, 38)), 4.0, .6); schwung(d, ((27, 38), (22, 44), (16, 36), (22, 33)), 1.5, .4)
+    schwung(d, ((0, 30), (9, 33), (12, 45), (3, 50)), 3.2, .5); schwung(d, ((10, 10), (20, 14), (28, 10), (36, 2)), 2.6, .3)
+    schwung(d, ((19, 23), (30, 20), (40, 24), (46, 12)), 2.8, .3); schwung(d, ((5, 4), (7, -2), (13, -4), (19, -3)), 1.8, .3)
+    d.polygon([NP(a, b) for a, b in ((0, -2), (3.5, 7), (1.6, 20), (0, 46), (-1.6, 20), (-3.5, 7))], fill=255)
+def lichter(d):
+    schwung(d, ((1, 13), (8, 6), (19, 7), (20, 15)), 1.3, .2); schwung(d, ((3, 23), (14, 21), (25, 27), (24, 35)), 1.2, .2); d.line([NP(0, 3), NP(0, 40)], fill=255, width=int(.7 * MMZ))
+def rauch(d):   # szaro-czarne cieniowanie po bokach, aż pod uszy
+    r_ = np.random.default_rng(14)
+    for _ in range(330):
+        a, b = r_.uniform(-118, 118), r_.uniform(-6, 56)
+        if abs(a) < 24 and b < 3: continue
+        x_, y_ = NP(a, b); rx, ry = r_.uniform(2, 6.5) * MMX, r_.uniform(1.5, 5) * MMZ; d.ellipse([x_ - rx, y_ - ry, x_ + rx, y_ + ry], fill=int(r_.uniform(60, 255)))
+def rauchlinien(d):
+    r_ = np.random.default_rng(23)
+    for _ in range(46):
+        a, b = r_.uniform(28, 105), r_.uniform(0, 48); schwung(d, ((a, b), (a + r_.uniform(-9, 9), b - r_.uniform(2, 11)), (a + r_.uniform(-12, 12), b + r_.uniform(-6, 6)), (a + r_.uniform(-6, 6), b - r_.uniform(4, 13))), r_.uniform(.7, 1.7), .2)
+def lorbeer(d, rippe=False):
+    for e in (-1, 1):
+        q = bez((62, 12), (50, 40), (28, 56), (2.5, 55), 60)
+        d.line([NP(e * a, b) for a, b in q], fill=255, width=int((.35 if rippe else 1.0) * MMZ))
+        for i in range(4, 58, 5):
+            (a0, b0), (a1, b1) = q[i - 2], q[i + 2]; w = math.atan2(b0 - b1, a0 - a1)   # liście ku górze gałązki
+            for s in (-1, 1):
+                v, u = w + s * .55, 10.5 - 3.5 * i / 58; c_ = (q[i][0] + math.cos(v) * u * .5, q[i][1] + math.sin(v) * u * .5); ende = (q[i][0] + math.cos(v) * u, q[i][1] + math.sin(v) * u); n_ = (-math.sin(v) * u * .22, math.cos(v) * u * .22)
+                if rippe: d.line([NP(e * q[i][0], q[i][1]), NP(e * (q[i][0] + math.cos(v) * u * .8), q[i][1] + math.sin(v) * u * .8)], fill=255, width=int(.35 * MMZ))
+                else: d.polygon([NP(e * a, b) for a, b in (q[i], (c_[0] + n_[0], c_[1] + n_[1]), ende, (c_[0] - n_[0], c_[1] - n_[1]))], fill=255)
+def schrift(text, a, b, hoch, winkel, kursiv=False):
+    def z(d):
+        F_ = ImageFont.truetype(FT, int(hoch * MMZ * 2)); x0, y0, x1, y1 = F_.getbbox(text); w = Image.new("L", (x1 - x0 + 16, y1 - y0 + 16), 0); ImageDraw.Draw(w).text((8 - x0, 8 - y0), text, fill=255, font=F_)
+        w = w.resize((max(1, int(w.width / 2 * MMX / MMZ)), w.height // 2), Image.LANCZOS)
+        if kursiv: w = w.transform(w.size, Image.AFFINE, (1, .25, -.25 * w.height / 2, 0, 1, 0), Image.BICUBIC)
+        w = w.rotate(winkel, expand=True, resample=Image.BICUBIC); x_, y_ = NP(a, b); d._image.paste(w, (int(x_ - w.width / 2), int(y_ - w.height / 2)), w)
+    return z
+tusz(rauch, "#8c8a88", .50, 16); tusz(rauch, "#6f7274", .26, 5)
+tusz(rauchlinien, "#566064", .62, 1.6)
+tusz(herz, "#7d7a79", .50, 14); tusz(herz, "#333b3f", .84, 1.2)
+m_ = Image.new("L", (TW, TH), 0); lichter(ImageDraw.Draw(m_)); a_ = np.asarray(m_.filter(ImageFilter.GaussianBlur(2)), np.float32)[..., None] / 255 * .55; bild_ = bild_ * (1 - a_) + np.array((.86, .84, .82), np.float32) * a_
+tusz(lorbeer, "#727577", .45, 9); tusz(lorbeer, "#353e43", .80, 1.0); tusz(lambda d: lorbeer(d, True), "#c9c2bb", .45, .8)
+for t_, a, b, h, w, k_ in (("XI · IV · XCV", -57, 45, 6.0, -33, False), ("II · IX · MMV", 57, 45, 6.0, 33, False), ("MMXIV", 0, 60.5, 5.2, 0, False), ("für immer", -74, 30, 7.0, -48, True), ("Heimat", 76, 30, 7.0, 48, True)): tusz(schrift(t_, a, b, h, w, k_), "#2f383d", .82, .8)
 def fleck(x, z, rx, rz, farbe, k):  # rumieniec: policzki, nos, uszy, broda
     global bild_
     cx, cy = px(x, z); yy, xx = np.mgrid[0:TH, 0:TW]; g = np.exp(-(((xx - cx) / (rx * 1000 * MMX)) ** 2 + ((yy - cy) / (rz * 1000 * MMZ)) ** 2))[..., None] * k; bild_ = bild_ * (1 - g * (1 - np.array([int(farbe[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)))
-for e in (-1, 1): fleck(e * .043, nzu + .006, .017, .014, "#f7a696", .17); fleck(e * .012, nzu + .004, .009, .008, "#f2a08e", .10)
-fleck(0, nzu + .008, .012, .009, "#f2a08e", .13); fleck(0, mz - .030, .018, .010, "#f6b3a2", .14); [fleck(e * ex, ez + .002, .019, .011, "#d8a590", .20) for e in (-1, 1)]
+for e in (-1, 1): fleck(e * .043, nzu + .006, .017, .014, "#eeb39a", .10); fleck(e * ex, ez + .002, .019, .011, "#d2a488", .20)
+fleck(0, nzu + .008, .012, .009, "#eeac94", .07)
 bild_ = np.clip(bild_, 0, 1); IMG = os.path.join(os.path.dirname(HIER), "..", "out", "monte", "haut_tex.png"); os.makedirs(os.path.dirname(IMG), exist_ok=True); Image.fromarray((bild_ * 255).astype(np.uint8)).save(IMG)
 u_ = kopf.data.uv_layers["UV"]; lo = np.empty(len(kopf.data.loops), int); kopf.data.loops.foreach_get("vertex_index", lo); pv = np.empty(len(kopf.data.vertices) * 3); kopf.data.vertices.foreach_get("co", pv); pv = pv.reshape(-1, 3) / 25 + NULL; U_, W_ = uvp(pv[:, 0], pv[:, 1], pv[:, 2]); u_.data.foreach_set("uv", np.c_[U_[lo], W_[lo]].ravel())
 uu = np.empty(len(lo) * 2); u_.data.foreach_get("uv", uu); uu = uu.reshape(-1, 2)
@@ -80,3 +124,4 @@ for p in kopf.data.polygons:
 u_.data.foreach_set("uv", uu.ravel()); mt = kopf.data.materials[0]; mt.use_nodes = True; N, LN = mt.node_tree.nodes, mt.node_tree.links; b = next(q for q in N if q.type == "BSDF_PRINCIPLED"); ti = N.new("ShaderNodeTexImage"); ti.image = bpy.data.images.load(os.path.abspath(IMG)); ti.image.pack(); LN.new(ti.outputs[0], b.inputs["Base Color"]); HAUTTEX = ti
 def haut_mix():  # do Cycles: tekstura × kolor wierzchołków
     a = N.new("ShaderNodeVertexColor"); a.layer_name = "Col"; m_ = N.new("ShaderNodeVectorMath"); m_.operation = "MULTIPLY"; LN.new(ti.outputs[0], m_.inputs[0]); LN.new(a.outputs[0], m_.inputs[1]); LN.new(m_.outputs[0], b.inputs["Base Color"])
+exec(open(os.path.join(HIER, "monte_haar.py"), encoding="utf-8").read())
