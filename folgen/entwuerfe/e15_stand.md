@@ -1,0 +1,12 @@
+# E15 „Ein Hase entscheidet alles” (Patrick) · stan
+- 30.12: użytkownik chce mocny scenariusz + mem Patrick (zając ignoruje „Patrick!”). Tekst: e15_text.txt. CZEKA NA ZGODĘ użytkownika; nic nie budować przed zgodą (B-76).
+- Oryginalny „Patrick!” z mema: assets/sfx/meme/patrick-orig-1..5.wav, 3 miejsca: start, kapusta, puenta. Muzyka jak dotąd.
+- Dane: „In this town” + Patrick 3–7,7 mln (22.12); w DE wyszukiwania „petryk”/„patrick hase” −45 do −72 % w 7 dni → film szybko. Pokrewny: „a hare picks the mayor” 1,9 tys., inna historia.
+- Mieszkańcy z komentarzy: Spuderman (nr 3) w tekście, reszta w kolejce z numerami.
+- 30.12 (2): użytkownik chce więcej memów (Patrick, choinka, tańczący kartofel i inne), „hit świata”. Wersja 2 w e15_text.txt (v1: e15_text_v1.txt): Huss, Papa Frita, Tanni Boom = trzy próby Bena; „Six Seven” tłumu przy „um sechs”; „Halt! Stopp!” siostry, gdy Patrick wstaje. DE 7 dni: wszystkie trzy −52 do −72 %. CZEKA NA ZGODĘ na tekst.
+- 30.12 (3): tekst v2 PRZYJĘTY („robimy z tego hit”). Decyzja użytkownika: mocne ORYGINALNE memy, bez obaw o prawa. Płatna karta: max 3 $ (podane użytkownikowi).
+- Lektor nagrany: F.ROH("e15") + vo.json (25 kawałków, 53,5 s), skrypt out/e15/stimme.py. Brakuje 2 kwestii innymi głosami: siostra („Patrick, gehört sein Zimmer jetzt mir?”) i mama („Patrick, muss Ben ab heute jeden Tag abwaschen?”).
+- Modele: tools/blender/memes15.py, zadanie chmury memes15 → patrick15, kartoffel15, baum15. Wygląd memów: out/e15/memy.jpg.
+- Dźwięki, które mamy: patrick-orig-1..5, kapustochka-orig, haltstopp-orig-haltA/haltC, huss.wav. Piosenek kartofla i choinki nie wycinam sam z cudzych filmów: użytkownik przesyła dwa fragmenty (3–4 s), do tego czasu własny zastępczy rytm.
+- Użytkownik 30.12: najlepsze narzędzia na każdym etapie (świat, modele, głos, wygląd), wszystko w Blenderze.
+- 30.12 (4): użytkownik: teksty są nudne. NOWA historia (e15_text.txt): z dziesiątymi urodzinami stajesz się memem, ostatnim dźwiękiem przed północą. jury opus: 4/4, stara v2 2/4, v1 0/4. CZEKA NA ZGODĘ. Lektor e15 nagrany do v2 jest NIEAKTUALNY. Modele Patrick/kartofel/choinka pasują też tutaj (Patrick = brat na kanapie jak w oryginale).
