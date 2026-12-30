@@ -17,6 +17,7 @@ import { beat, jump, spring, Racer, Track, Winners, Dust, BuxBadge } from "./Bux
 import { hoeheKappe, ladeLeute14, LeuteKappe, LeuteStrasse } from "./Leute14";
 import { Fall14, fallKamera, FALL_DAUER, ladeFall14 } from "./Fall14";
 import { ladeTiere } from "./Tiere14";
+import { Auftakt14, ladeAuftakt14 } from "./Auftakt14";
 import TL from "../../../public/stadt/e14film/timeline.json";
 
 type V3 = [number, number, number]; type K14 = { p: V3; l: V3; fov: number };
@@ -245,12 +246,14 @@ const GRUPPEN = gruppen(TL.lines as any), KLIPS = ["wer_redet", "frueher", "brau
 
 export const StadtE14: React.FC = () => { const f = useCurrentFrame(), [K, setK] = useState<Record<string, Lippen14> | null>(null), [h] = useState(() => delayRender("Monte i miejsca", { timeoutInMilliseconds: 240000 })), [orte, setOrte] = useState<ReadonlySet<string>>(() => new Set());
   const shots = TL.shots, sh = shots.find((s) => f >= s.s && f < s.e) ?? shots[shots.length - 1], S = SZENEN[sh.id]; if (!S) throw new Error("ujęcie niegotowe: " + sh.id);
-  useEffect(() => { Promise.all([ladeHeld(), Promise.all([fontsReady(), ladeModelle(), ladeLeute14(), ladeFall14(), ladeTiere()]), ...HAEUSER.map(ladeGlb), ...KLIPS.map((n) => fetch(staticFile(`stadt/w14/lippen/${n}.json`)).then((r) => r.json()))]).then((x) => setK(Object.fromEntries(KLIPS.map((n, i) => [n, x[2 + HAEUSER.length + i] as Lippen14])))); }, []);
+  useEffect(() => { Promise.all([ladeHeld(), Promise.all([fontsReady(), ladeModelle(), ladeLeute14(), ladeFall14(), ladeTiere(), ladeAuftakt14()]), ...HAEUSER.map(ladeGlb), ...KLIPS.map((n) => fetch(staticFile(`stadt/w14/lippen/${n}.json`)).then((r) => r.json()))]).then((x) => setK(Object.fromEntries(KLIPS.map((n, i) => [n, x[2 + HAEUSER.length + i] as Lippen14])))); }, []);
   // miejsca następnych 4 s z góry i wstrzymanie w layoutEffect: inaczej przy każdej zmianie miejsca 4 puste klatki (29.12)
   useLayoutEffect(() => { const n = [...new Set(shots.filter((s) => s.e > f - 5 && s.s < f + 240).flatMap((s):Ort14Name[]=>SZENEN[s.id].ort==="absturz14"?["absturz14","strasse14"]:SZENEN[s.id].ort==="live14"?["live14","buehne14"]:[SZENEN[s.id].ort]))].filter((o) => !orte.has(o)); if (!n.length) return; const q = delayRender("miejsca " + n.join(), { timeoutInMilliseconds: 240000 }); Promise.all(n.map(ladeOrt)).then(() => { setOrte((a) => new Set([...a, ...n])); requestAnimationFrame(() => continueRender(q)); }); }, [S.ort]); useEffect(() => { if (K) continueRender(h); }, [K, h]);
   if (K) { START.k = auftaktKamera(f / 60); FALL.k = fallKamera(fallZeit(f)); } const t = (f - sh.s) / 60, u = (f - sh.s) / (sh.e - sh.s), next = shots[shots.indexOf(sh)+1]?.id ?? "", k = f < zeile("bart").s - 3 && (sh.id === "wiese" || sh.id === "kappe") ? START.k : S === FINALE ? FALL.k : glide(S.k(t,u),sh.id,next,f-sh.s,sh.e-f), aussen = AUSSEN14.has(S.ort), j = S.junge?.(t, u), da = K && orte.has(S.ort) && (S.ort!=="live14" || orte.has("buehne14")) && (S.ort!=="absturz14" || orte.has("strasse14"));
+  const kolos = sh.id === "wiese" || sh.id === "kappe";   // otwarcie ma własne światło, kamerę i niebo; cięcie części renderu zawsze na jego końcu
   return <AbsoluteFill style={{ background: "#8cc6f2" }}>
-    {da && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 30, near: 0.05, far: 260 }}><color attach="background" args={["#cfe8fb"]} /><Kam {...k} /><Umgebung k={aussen ? 0.25 : 0.3} />
+    {K && kolos && <ThreeCanvas key="auftakt" width={1080} height={1920} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 42, near: 0.3, far: 9000 }}><Auftakt14 t={f / 60} /></ThreeCanvas>}
+    {da && !kolos && <ThreeCanvas key="film" width={1080} height={1920} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 30, near: 0.05, far: 260 }}><color attach="background" args={["#cfe8fb"]} /><Kam {...k} /><Umgebung k={aussen ? 0.25 : 0.3} />
       {aussen ? <><Himmel14 /><Sonne14 c={S.c} R={S.R} /></> : <Licht14 c={[0, 1.2, 0]} R={2.6} />}
       <Ort14 key={S.ort} n={S.ort} weg={S.weg} bewege={S.ort === "kappe14" ? { kuppel: { p: [0, -4, 0] } } : S.bewege?.(t, u)} />
       {j && <R6 look={{ ...BEN(), face: j.face ?? "happy" }} t={t} position={j.p} rotY={j.rotY ?? 0} scale={j.s ?? 1} pose={{ talk: spricht(f)?.85:0, ...j.pose, ...gang((x)=>S.junge!(x, x*60/(sh.e-sh.s)), t),
