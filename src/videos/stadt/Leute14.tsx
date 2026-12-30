@@ -12,12 +12,13 @@ import { Umgebung } from "./Pbr11";
 import { FX14, Held14, ladeHeld, Licht14 } from "./Held14";
 import { Himmel14, ladeGlb, ladeOrt, Glb14, Ort14, Sonne14 } from "./Ort14";
 import { KappenStadt } from "./StadtE14";
+import { ladeMenschen, Mensch14, MENSCHEN, SCHRITT } from "./Mensch14";
 import HM from "./leute14_hoehe.json";
 
 type V3 = [number, number, number]; type XZ = [number, number];
 const klemm = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const AUTO = "stadt/m12/auto.glb";
-export const ladeLeute14 = () => Promise.all([ladeModelle(), ladeGlb(AUTO)]);
+export const ladeLeute14 = () => Promise.all([ladeModelle(), ladeGlb(AUTO), ladeMenschen()]);
 
 /** wysokość powierzchni czapki (układ aufKappe): siatka zmierzona promieniem na prawdziwym modelu monte_kopf.glb */
 const H = HM.H as (number | null)[][];
@@ -59,26 +60,19 @@ const look = (wer: number, hd: boolean, face: R6Look["face"]): R6Look => ({ ...C
 /** chód z drogi (jak gang() w StadtE14): kierunek, rozmach i faza kroku z prawdziwej prędkości */
 const gehen = (at: (t: number) => XZ, s: number, t: number) => {
   const v = (x: number) => { const a = at(x - .02), b = at(x + .02); return [(b[0] - a[0]) / .04, (b[1] - a[1]) / .04]; };
-  const tempo = (x: number) => Math.hypot(...(v(x) as XZ)) / s, schritt = (q: number) => .75 + 1.35 * klemm(q / 1.5);
+  const tempo = (x: number) => Math.hypot(...(v(x) as XZ)) / s, schritt = (q: number) => Math.max(SCHRITT, q / 2.6);
   let z = 0; const dt = 1 / 60; for (let x = 0; x < t; x += dt) { const q = tempo(x); z += q / schritt(q) * Math.min(dt, t - x); }
   const [vx, vz] = v(t), q = tempo(t);
   return { richtung: Math.atan2(vx, vz), walk: klemm(q / 1.2), strecke: z, tempo: q };
 };
 const Paket: React.FC<{ farbe: string }> = ({ farbe }) => <group position={[0, .6, .33]}><mesh castShadow><boxGeometry args={[.42, .3, .3]} /><meshStandardMaterial color={farbe} roughness={.8} /></mesh><mesh><boxGeometry args={[.07, .305, .305]} /><meshStandardMaterial color="#e9dcc0" roughness={.6} /></mesh></group>;
 
+const OHNE_PAKET = MENSCHEN.filter((w) => w !== "frau");
 const Person: React.FC<{ m: Mensch; t: number; y: number; p: XZ; g: ReturnType<typeof gehen>; hd: boolean; panik?: number; steh?: number }> = ({ m, t, y, p, g, hd, panik = 0, steh }) => {
-  const T = t + m.phi, k = 1 - panik, rot = g.tempo > .15 ? g.richtung : (steh ?? m.dreh ?? 0);
-  let pose: R6Pose = { walk: g.walk, strecke: g.strecke + m.phi / tau }, zeit = T, face: R6Look["face"] = (["happy", "smile", "grin"] as const)[m.wer % 3];
-  if (m.art === "wink") pose = { ...pose, wave: k, kopf: [-.08, .2 * Math.sin(1.7 * T)] };
-  if (m.art === "gucken") pose = { ...pose, lean: .34 + .07 * Math.sin(1.3 * T), kopf: [.38, .35 * Math.sin(.8 * T)] };
-  if (m.art === "waesche") { const a = .5 + .5 * Math.sin(3.1 * T); pose = { ...pose, armsUp: .62 + .3 * a, lean: .05 * a, kopf: [-.15, .15 * Math.sin(1.1 * T)] }; }
-  if (m.art === "kind") pose = { ...pose, armsUp: m.wer === 5 ? .28 : 0, lean: .14, point: m.wer === 5 ? .7 : 0 };
-  if (m.art === "paket" && !panik) { pose = { ...pose, six7: 1 }; zeit = 0; }
-  if (m.art === "lauf") pose = { ...pose, kopf: [0, .25 * Math.sin(1.4 * T)] };
-  if (panik > 0) { pose = { ...pose, armsUp: Math.max(pose.armsUp ?? 0, panik * (.92 + .08 * Math.sin(11 * T))), wave: (pose.wave ?? 0) * k, lean: .14 * panik, kopf: [-.1 * panik, .45 * panik * Math.sin(6 * T)] }; if (panik > .4) face = "shock"; }
+  const rot = g.tempo > .15 ? g.richtung : (steh ?? m.dreh ?? 0), wer = m.art === "paket" ? "frau" : OHNE_PAKET[m.wer % OHNE_PAKET.length];
+  const geste = panik > .4 ? "panik" as const : m.art === "wink" || m.art === "waesche" ? "winken" as const : m.art === "paket" ? "tragen" as const : m.art === "gucken" ? "jubel" as const : "keine" as const;
   return <group position={[p[0], y, p[1]]} rotation={[0, rot, 0]} scale={m.s}>
-    <R6 look={look(m.wer, hd, face)} pose={pose} t={zeit} />
-    {m.art === "paket" && panik < .4 && <Paket farbe={m.wer % 2 ? "#b9854e" : "#d9534f"} />}
+    <Mensch14 wer={wer} t={t + m.phi} strecke={g.strecke + m.phi / tau} lauf={g.walk} geste={geste} klein={!hd} />
   </group>;
 };
 
