@@ -38,13 +38,13 @@ const benMitte = (t: number, heb: number): V3 => [benX(t), 1.8 + hoeheKappe(benX
 /** klucze w układzie figurki: punkt patrzenia, odległość (logarytm), obrót, wysokość kąta, fov; między nimi krzywa Hermite'a bez przestrzeleń */
 type K = { t: number; l: V3; d: number; a: number; e: number; fov: number };
 const KEYS = (): K[] => [
-  { t: 0, l: benMitte(0, 0.029), d: 0.126, a: 0.3, e: 0.09, fov: 42 },
-  { t: 0.22, l: benMitte(0.22, 0.022), d: 0.142, a: 0.25, e: 0.16, fov: 43 },
+  { t: 0, l: benMitte(0, 0.029), d: 0.113, a: 0.3, e: 0.09, fov: 42 },
+  { t: 0.22, l: benMitte(0.22, 0.022), d: 0.132, a: 0.25, e: 0.16, fov: 43 },
   { t: 0.72, l: [0, 1.535, 0.51], d: 0.56, a: 0.1, e: -0.03, fov: 46 },
   { t: 1.18, l: [0, 1.51, 0.46], d: 0.72, a: 0.02, e: -0.12, fov: 46 },
   { t: 1.8, l: [0, 1.22, 0.14], d: 1.6, a: -0.03, e: -0.33, fov: 52 },
-  { t: 2.55, l: [0, 0.95, 0], d: 2.62, a: -0.07, e: -0.27, fov: 52 },
-  { t: AUFTAKT_DAUER, l: [0, 0.95, 0], d: 2.7, a: -0.11, e: -0.265, fov: 52 },
+  { t: 2.55, l: [0, 0.95, 0], d: 2.38, a: -0.07, e: -0.27, fov: 52 },
+  { t: AUFTAKT_DAUER, l: [0, 0.95, 0], d: 2.45, a: -0.11, e: -0.265, fov: 52 },
 ];
 const spline = (T: number[], Y: number[], t: number) => {
   const n = T.length, s = (i: number) => (Y[i + 1] - Y[i]) / (T[i + 1] - T[i]);
@@ -91,9 +91,9 @@ let PUFF: THREE.Texture | null = null;
 const puff = () => { if (PUFF) return PUFF; const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d")!, g = x.createRadialGradient(64, 64, 4, 64, 64, 63); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.55, "rgba(255,255,255,.75)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); PUFF = new THREE.CanvasTexture(c); PUFF.colorSpace = THREE.SRGBColorSpace; return PUFF; };
 const Puff: React.FC<{ p: V3; s: number; o: number; c: string; h?: number }> = ({ p, s, o, c, h = 1 }) => <sprite position={p} scale={[s, s * h, 1]}><spriteMaterial map={puff()} color={c} opacity={o} transparent depthWrite={false} /></sprite>;
 /** [x, y, z, rozmiar, krycie] w metrach: pas chmur na wysokości piersi, środek (twarz i tułów) zostaje czysty */
-const WOLKEN: [number, number, number, number, number][] = [[-72, 108, 12, 46, 0.96], [78, 90, -6, 52, 0.96], [-46, 80, 44, 26, 0.5], [50, 68, 40, 24, 0.45], [-130, 125, -90, 90, 0.95], [145, 106, -120, 105, 0.95], [-270, 190, -450, 150, 0.9], [250, 240, -520, 170, 0.85], [-90, 70, -160, 80, 0.85], [100, 162, -300, 110, 0.8], [-420, 120, -700, 220, 0.8], [430, 140, -760, 240, 0.8]];
+const WOLKEN: [number, number, number, number, number][] = [[-72, 108, 12, 46, 0.96], [78, 90, -6, 52, 0.96], [-130, 125, -90, 90, 0.95], [145, 106, -120, 105, 0.95], [-270, 190, -450, 150, 0.9], [250, 240, -520, 170, 0.85], [-90, 70, -160, 80, 0.85], [100, 162, -300, 110, 0.8], [-420, 120, -700, 220, 0.8], [430, 140, -760, 240, 0.8]];
 const Wolken: React.FC<{ t: number }> = ({ t }) => <>{WOLKEN.map(([x, y, z, s, o], w) => <group key={w} position={[x + t * (w % 2 ? -1.6 : 1.9), y, z]}>
-  {[...Array(14)].map((_, i) => { const a = zz(w * 31 + i) - 0.5, b = zz(w * 17 + i + 5), g = s * (0.45 + 0.5 * zz(w + i * 7)) * (1 - Math.abs(a)); return <Puff key={i} p={[a * s * 1.7, b * g * 0.35, (zz(i + w) - 0.5) * s * 0.3]} s={g} h={o < 0.6 ? 0.36 : 0.72} o={o * 0.85} c={b < 0.35 ? "#dbe9fb" : "#ffffff"} />; })}</group>)}</>;
+  {[...Array(14)].map((_, i) => { const a = zz(w * 31 + i) - 0.5, b = zz(w * 17 + i + 5), g = s * (0.45 + 0.5 * zz(w + i * 7)) * (1 - Math.abs(a)); return <Puff key={i} p={[a * s * 1.7, b * g * 0.35, (zz(i + w) - 0.5) * s * 0.3]} s={g} h={0.72} o={o * 0.85} c={b < 0.35 ? "#dbe9fb" : "#ffffff"} />; })}</group>)}</>;
 const Himmel: React.FC = () => { const tex = useMemo(() => { const c = document.createElement("canvas"); c.width = 4; c.height = 512; const x = c.getContext("2d")!, g = x.createLinearGradient(0, 0, 0, 512); ([[0, "#0a4cb8"], [0.3, "#1f78e0"], [0.43, "#72bbf5"], [0.5, "#cde9fc"], [1, "#cde9fc"]] as const).forEach(([k, f]) => g.addColorStop(k, f)); x.fillStyle = g; x.fillRect(0, 0, 4, 512); const q = new THREE.CanvasTexture(c); q.colorSpace = THREE.SRGBColorSpace; return q; }, []);
   return <mesh renderOrder={-1}><sphereGeometry args={[6000, 48, 32]} /><meshBasicMaterial map={tex} side={THREE.BackSide} fog={false} depthWrite={false} toneMapped={false} /></mesh>; };
 
