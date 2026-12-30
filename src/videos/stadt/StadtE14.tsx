@@ -26,7 +26,8 @@ const fahrt = (a: K14, b: K14, k: number): K14 => ({ p: mix(a.p, b.p, k), l: mix
 
 /** miasto na czapce: domki z Blendera na daszku i na denku; przód zostaje wolny, bo tam jest znak */
 const HAEUSER = ["baecker", "barber", "blumen", "nagel", "spaeti", "wohn1"].map((n) => `stadt/w12/haus_${n}.glb`);
-const auf = (x: number, z: number): V3 => [x, hoeheKappe(x, z) - .0015, z];
+/** punkt na materiale; poza krawędzią czapki przesuwa się do środka, aż ma grunt pod sobą */
+const auf = (x: number, z: number): V3 => { for (let k = 0; k < 24; k++) { const f = 1 - .02 * k, X = x * f, Z = -.02 + (z + .02) * f; try { return [X, hoeheKappe(X, Z) - .0015, Z]; } catch { /* dalej do środka */ } } throw new Error(`KappenStadt: brak gruntu przy ${x}, ${z}`); };
 export const KappenStadt: React.FC<{ dateien: string[] }> = ({ dateien }) => { const I = heldInfo(), n = dateien.length;
   return <>{(I.schirm as V3[]).filter((q) => Math.abs(q[0]) > 0.05).map((q, i) => <Glb14 key={"s" + i} url={dateien[i % n]} p={auf(q[0] * 0.92, q[2] - 0.035)} r={[0, q[0] * 1.6, 0]} s={0.0092 + 0.0012 * (i % 3)} />)}
     {[...Array(11)].map((_, i) => { const a = 0.95 + (i / 10) * (2 * Math.PI - 1.9), R = 0.215; return <Glb14 key={"k" + i} url={dateien[(i * 3 + 1) % n]} p={auf(R * Math.sin(a), -0.02 + R * Math.cos(a))} r={[0, a, 0]} s={0.0125 + 0.0015 * ((i * 7) % 3)} />; })}
@@ -157,10 +158,10 @@ const SZENEN: Record<string, Szene> = {
   modell:{ort:"buero14",k:push([.42,1.94,3.38],[0,.85,1.08],31,.16,-.48),bewege:t=>({modell:{r:[0,.48*t,0]}}),extra:t=><><ambientLight intensity={.32}/><Held14 pose="tisch" t={t+1.07} blick={[0,-.2]}/></>},
   tropical:canShop(11,2.7), raspberry:canShop(0,-1.7), blau:canShop(22,1.6),
   geil:{ort:"buehne14",k:push([.05,1.32,3.67],[0,1.29,0],32,.12),extra:voice("sorten","sorten",{pose:"offen",mimik:"lacht",blick:[0,.02]})},
-  tore:garage(0,push([0,1.7,14],[0,2.6,0],41,.15),true),
+  tore:garage(0,push([0,1.3,10.2],[0,2.45,0],41,.15),true),
   garage:garage(1.1,push([0,1.45,7.3],[0,1.85,0],40,.16,-.26),true),
-  lack:garage(2.55,push([-2.7,.67,5.3],[-1.86,.8,-1],42,.12,1.12)),
-  wow1:garage(3.93,push([2.41,.63,5.0],[1.86,.7,-1],42,.1,-.52)),
+  lack:garage(2.55,push([-2.6,.5,4.3],[-1.86,1.15,-1],42,.12,1.0)),
+  wow1:garage(3.93,push([2.35,.48,4.2],[1.86,1.12,-1],42,.1,-.5)),
   wow2:garage(4.45,push([-.17,2.41,7.1],[-1.86,3.2,-1],40,.12,-1.28)),
   wow3:garage(5.41,push([0,1.35,4.24],[0,1.33,0],30,.23),true),
   meer:{ort:"daszek14",k:push([.22,1.45,5.45],[.08,1.32,0],32,.06,-.21),extra:pool},
