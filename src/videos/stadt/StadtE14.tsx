@@ -165,7 +165,7 @@ const SZENEN: Record<string, Szene> = {
       <boxGeometry args={[.067,.11,.015]}/><meshBasicMaterial color={["#ff4e46","#fbde43","#30c4f4"][i%3]}/></mesh>)}</>},
   villa:{ort:"villa14",weg:["camper","bett","decke","luefter"],k:push([-.5,1.7,.6],[0,2.75,-6],62,.16,.6),bewege:t=>PARTY_ORT(t),extra:(t)=><Party14 t={t}/>},
   camper:{ort:"villa14",k:push([0,1.6,3.4],[0,2.3,-3],58,-.12),bewege:t=>PARTY_ORT(t+1.55),extra:(t,K,f)=><><Party14 t={t+1.55}/>{schlaf(t,K,f)}</>},
-  decke:{ort:"villa14",k:(_,u)=>fahrt({p:[.12,1.62,4.3],l:[0,1.75,-1],fov:46},{p:[0,1.4,2.75],l:[0,1.36,-.2],fov:40},weich(u*1.15)),bewege:t=>({...PARTY_ORT(t+2.1),decke:{p:[0,.1*weich((t-1.65)/.4),0]}}),extra:(t,K,f)=><><Party14 t={t+2.1}/>{schlaf(t,K,f)}</>},
+  decke:{ort:"villa14",k:(_,u)=>fahrt({p:[.12,1.62,4.3],l:[0,1.75,-1],fov:46},{p:[0,1.4,2.75],l:[0,1.36,-.2],fov:40},.55*weich(u*1.15)+.45*u),bewege:t=>({...PARTY_ORT(t+2.1),decke:{p:[0,.1*weich((t-1.65)/.4),0]}}),extra:(t,K,f)=><><Party14 t={t+2.1}/>{schlaf(t,K,f)}</>},
 };
 // Przyspieszenie kamery przed cięciem, hamowanie po nim. Zostaw czytelny środek ujęcia.
 const impulse = (id:string) => ["live_nah","mehr","modell","garage","geil","geht","du","flug","nase","hoch","nein","ziel","dritter"].includes(id);
