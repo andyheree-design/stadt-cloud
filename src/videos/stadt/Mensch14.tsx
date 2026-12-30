@@ -84,9 +84,9 @@ export const Mensch14: React.FC<{ wer: string; t: number; strecke: number; lauf:
     let rx = a * (los ? 1.1 : 0.62) * Math.cos(TAU * (u + przes - 0.03)) + stoi * 0.04 * Math.sin(czas * 2.2 + e), ry = 0, rz = e * (0.07 + a * 0.05 + oddech * 2);
     let lx = -0.18 - a * (0.2 + 0.45 * Math.max(0, -Math.cos(TAU * (u + przes - 0.14)))), lz = 0;
     if (tr) { rx = -0.3 + a * 0.05 * Math.sin(2 * TAU * (u - 0.15)); lx = -1.25 + a * 0.08 * Math.sin(2 * TAU * (u - 0.22)); rz = e * 0.03; }
-    if (los) { rx = -0.35 + 0.55 * Math.sin(czas * 13 + e * 1.6); rz = e * (2.3 + 0.35 * Math.sin(czas * 11 + e)); lz = e * 0.5 * Math.sin(czas * 13 - 1); lx = -0.35; }
-    if (jub) { const g = Math.sin(Math.PI * v); rz = e * (1.5 + 1.15 * ease(q / 0.35) * (1 - ease((q - 0.8) / 0.2)) + 0.15 * g); rx = -0.2; lx = -0.2; lz = e * 0.3 * Math.sin(czas * 17); }
-    if (ge === "winken" && k === "r") { rz = e * (2.25 + 0.08 * Math.sin(czas * 9)); rx = -0.15; lx = -0.1; lz = e * (0.35 + 0.5 * Math.sin(czas * 9 - 0.7)); ry = 0; }
+    if (los) { rx = -0.35 + 0.55 * Math.sin(czas * 13 + e * 1.6); rz = e * (2.05 + 0.35 * Math.sin(czas * 11 + e)); lz = e * (0.35 + 0.45 * Math.sin(czas * 13 - 1)); lx = -0.35; }
+    if (jub) { const g = Math.sin(Math.PI * v); rz = e * (1.2 + 0.95 * ease(q / 0.35) * (1 - ease((q - 0.8) / 0.2)) + 0.1 * g); rx = -0.2; lx = -0.15; lz = e * (0.45 + 0.25 * Math.sin(czas * 17)); }
+    if (ge === "winken" && k === "r") { rz = e * (1.85 + 0.08 * Math.sin(czas * 9)); rx = -0.15; lx = -0.1; lz = e * (0.75 + 0.45 * Math.sin(czas * 9 - 0.7)); ry = 0; }
     set("arm_" + k, rx, ry, rz); set("unterarm_" + k, lx, 0, lz);
   }
   const pk = m.n.paczki;
