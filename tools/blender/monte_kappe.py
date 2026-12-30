@@ -5,7 +5,7 @@ for i in range(NK):
     a = 2 * PI * i / NK; d = Vector((math.sin(a), -math.cos(a), 0)); y0 = -.09 * math.cos(a) + SY; h = [BT.ray_cast(Vector((0, SY, zf(y0) + dz)) + d * .4, -d)[0] for dz in (0, .008, .016)]; r = max((q - Vector((0, SY, q.z))).length for q in h if q is not None); ring.append(r * 1.035 + .0052)
 ring = np.array(ring)
 for _ in range(6): ring = (np.roll(ring, 1) + 2 * ring + np.roll(ring, -1)) / 4
-HK = ztop + .046; PK, FK, KK = [], [], []; nz = 22; PR = [(0, 1.0), (.012, 1.012)] + [(t, (1 - t ** 2.9) ** (1 / 2.9) * (1.022 - .03 * t)) for t in 1 - np.linspace(.94, 0, nz) ** 1.6]
+HK = ztop + .062; PK, FK, KK = [], [], []; nz = 22; PR = [(0, 1.0), (.012, 1.012)] + [(t, (1 - t ** 2.9) ** (1 / 2.9) * (1.022 - .03 * t)) for t in 1 - np.linspace(.94, 0, nz) ** 1.6]
 for t, q in PR:
     for i in range(NK):
         a = 2 * PI * i / NK; r = ring[i] * q * (1 + .075 * max(0, math.cos(a)) ** 2 * math.sin(PI * min(t, .9))); x, y = r * math.sin(a), SY - r * math.cos(a); zb = zf(-.09 * math.cos(a) + SY); naht = min(abs(((a / PI * 3 + .0) % 1) - k) for k in (0, 1)); PK.append((x, y, zb + (HK - zb) * t)); KK.append(lin("#1d1e24") * (.45 if naht < .02 else 2.6 if .03 < naht < .05 else 1.0) * (.75 if t < .02 else 1))
