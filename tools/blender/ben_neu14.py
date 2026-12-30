@@ -75,7 +75,7 @@ def rekawy():
 
 def tulow():
     bryla("koerper", TULOW, RED, melanz, nu=72)
-    R("koerper", obwod(.366, .006), .017, CZARNY, k=10)
+    R("koerper", obwod(.366, .004), .012, CZARNY, k=10)
     for y in (.392, .408): R("koerper", obwod(y, .0025), .0042, BIEL, k=6)
     R("koerper", pierscien(.754, .078, .071, -.006, N=64), .022, RED, k=12); R("koerper", pierscien(.770, .074, .068, -.006, N=64), .006, CIEMNA, k=6)
     f0 = len(NODES["koerper"]["f"]); E("koerper", (0, .692, -.108), (.122, .085, .062), CIEMNA, "stoff", 36, 24); tkanina("koerper", f0, melanz)
@@ -128,18 +128,19 @@ def dol():
         T(b, [(e * .088, .385, 0), (e * .089, .30, .002), (e * .090, .225, 0)], [.070, .065, .060], DZINS, splot, 22)
         f0 = len(NODES[g]["f"]); E(g, (e * .090, .225, 0), (.060,) * 3, DZINS, "stoff", 20, 14); tkanina(g, f0, splot)
         T(g, [(e * .090, .225, 0), (e * .091, .15, -.002), (e * .092, .085, 0)], [.060, .056, .056], DZINS, splot, 22)
-        R(g, pierscien(.100, .057, .057, 0), .012, "#8fb0d8", k=8); R(g, pierscien(.116, .056, .056, 0, N=64), .0032, "#e3b25a", k=4)
+        ob_ = lambda y, r, x0: [(e * x0 + p[0], p[1], p[2]) for p in pierscien(y, r, r, 0)]
+        R(g, ob_(.100, .057, .092), .012, "#8fb0d8", k=8); R(g, ob_(.116, .056, .092), .0032, "#e3b25a", k=4)
         for x0 in (-.047, .047): szew(b, [(e * .088 + x0, .37, .052), (e * .090 + x0 * .9, .25, .044)], "#e3a84a", .012, .0017)
         for nn, y, zz in ((b, .272, .0655), (g, .185, .0575)) if e > 0 else ((b, .300, .066),):  # dziury
-            E(nn, (e * .089, y, zz - .007), (.033, .022, .010), "#f0c9a8", "skora", 20, 12)
-            for i in range(9):
-                yy = y - .017 + .0042 * i; R(nn, [(e * .089 - .033 + .004 * hsh(i, 1), yy, zz - .001), (e * .089, yy + .003 * (hsh(i, 2) - .5), zz + .005), (e * .089 + .033 - .004 * hsh(i, 3), yy + .002, zz - .001)], .0016, "#e9eef6", "stoff", 4)
+            E(nn, (e * .089, y, zz - .007), (.030, .018, .010), "#f0c9a8", "skora", 20, 12)
+            for i in range(6):
+                yy = y - .014 + .0056 * i; R(nn, [(e * .089 - .033 + .004 * hsh(i, 1), yy, zz - .001), (e * .089, yy + .003 * (hsh(i, 2) - .5), zz + .005), (e * .089 + .033 - .004 * hsh(i, 3), yy + .002, zz - .001)], .0011, "#cfd9ea", "stoff", 4)
         R(g, [(e * .092, .095, 0), (e * .092, .062, .004)], .046, BIEL, k=16)
         E(n, (e * .093, .056, .032), (.072, .050, .112), RED, "glanz", 36, 24, e=.82)
         E(n, (e * .093, .019, .035), (.079, .019, .123), BIEL, "stoff", 36, 12, e=.7)
         R(n, [(e * .093 + math.sin(2 * PI * i / 40) * .079 * .97, .019, .035 + math.cos(2 * PI * i / 40) * .123 * .97) for i in range(41)], .0038, RED, "glanz", 6)
         E(n, (e * .093, .045, .112), (.055, .030, .040), BIEL, "glanz", 24, 16)
-        R(n, pierscien(.098, .046, .048, .004), .011, BIEL, "stoff", 10)
+        R(n, [(e * .092 + p[0], p[1], p[2]) for p in pierscien(.098, .046, .048, .004)], .011, BIEL, "stoff", 10)
         E(n, (e * .093, .088, .046), (.034, .020, .042), BIEL, "stoff", 20, 12)
         for i in range(3):
             z = .030 + .024 * i; y = .108 - .006 * i
@@ -165,7 +166,6 @@ def glowa_ben():
         R(n, [(e * .234, .962, -.004), (e * .243, .944, .008), (e * .241, .920, .010), (e * .230, .905, .012)], [.005, .006, .0055, .004], "#dd957c", "skora", 8)
         x = e * .080; z = G(x, .946, -.017).z; a = .046
         E(n, (x, .946, z), (a, a * 1.22, a * .62), "#fdfbf6", "oko", 28, 20)
-        R(n, [G(x - .046, .906, .002), G(x, .884, .004), G(x + .046, .906, .002)], [.0022, .0042, .0022], "#d99a7c", "skora", 6)
         for i in range(16):
             px, py = e * (.075 + .085 * hsh(i, e + 2)), .874 + .034 * hsh(i, e + 5); E(n, tuple(G(px, py, .0006)), (.0036, .0036, .0018), "#b06a42", "skora", 6, 4)
     for i in range(7): E(n, tuple(G(-.034 + .0115 * i, .905 + .006 * hsh(i, 4), .001)), (.0024, .0024, .0012), "#b06a42", "skora", 6, 4)
@@ -190,15 +190,15 @@ def oczy():
                         if not dol_:
                             top = 1.27 * a * q + .002; bot = -1.22 * a * q if zamk else 1.0 * a * q - .002
                         else:
-                            top = -1.27 * a * q - .002; bot = -a * (.20 + .28 * u * u) * q - (1 - q) * a * .4 if zamk else -1.20 * a * q
+                            top = -1.27 * a * q - .002; bot = -a * (.50 + .22 * u * u) * q - (1 - q) * a * .4 if zamk else -1.20 * a * q
                         Y = top + (bot - top) * j / Nv
-                        if zamk: Z = a * 1.03 * math.sqrt(max(0, 1 - (X / (1.22 * a)) ** 2 - (Y / (1.5 * a)) ** 2)) + .004
+                        if zamk: Z = a * (.90 if dol_ else 1.03) * math.sqrt(max(0, 1 - (X / (1.22 * a)) ** 2 - (Y / (1.5 * a)) ** 2)) + .004
                         else: Z = a * .62 * math.sqrt(max(0, 1 - (X / a) ** 2 - (Y / (1.22 * a)) ** 2)) + (.0035 if not dol_ else -.003)
                         p = V((x + X, y + Y, z + Z)); v.append(p)
                         if j == Nv: edge.append(p + V((0, 0, .0012)))
                 F = [[j * (Nu + 1) + i, (j + 1) * (Nu + 1) + i, (j + 1) * (Nu + 1) + i + 1, j * (Nu + 1) + i + 1] for j in range(Nv) for i in range(Nu)]
                 add(nn, v, F, [lin(misch_hex(SK, "#d98a70", .12))] * len(v), "skora")
-                R(nn, edge[1:-1], .0028 if dol_ else .0052, "#c98268" if dol_ else "#2a1810", "stoff" if not dol_ else "skora", 6)
+                R(nn, edge[1:-1], .0012 if dol_ else .0052, misch_hex(SK, "#c07a62", .5) if dol_ else "#2a1810", "stoff" if not dol_ else "skora", 6)
             return buduj
         for nazwa, d_ in (("powieka_", False), ("dolna_", True)):
             node(nazwa + s, (x, y, z), "kopf"); morf(nazwa + s, powieka(d_, False), powieka(d_, True))
@@ -239,21 +239,21 @@ def usta():
 def wlosy_ben():
     plyw = lambda d: (.55, -.05, -1) if d.y > .55 else (d.x * .25, -1, -.3)
     wlosy("kopf", HC, HR, linia_wlosow, plyw, 6000, .062, .0046, WL, .055)
-    wlosy("kopf", HC, (HR[0] * 1.025, HR[1] * 1.035, HR[2] * 1.03), lambda d: linia_wlosow(d) and d.y > -.25 and (d.z < .2 or d.y > .72), plyw, 2400, .085, .0048, JAS, .075, seed=5)
+    wlosy("kopf", HC, (HR[0] * 1.025, HR[1] * 1.035, HR[2] * 1.03), lambda d: linia_wlosow(d) and d.y > -.25 and (d.z < .2 or d.y > .72) and (abs(d.x) < .82 or d.y > .5), plyw, 2400, .085, .0048, JAS, .075, seed=5)
     # grzywka zaczesana do góry: kosmyki po krzywej od linii czoła w górę i do tyłu
     E("grzywka", (.012, 1.130, .045), (.118, .050, .085), WL, "fell", 32, 20)
     rnd = random.Random(11)
     def bez(a, b, c, d, t): return a * (1 - t) ** 3 + b * 3 * t * (1 - t) ** 2 + c * 3 * t * t * (1 - t) + d * t ** 3
     for i in range(1700):
-        u = rnd.uniform(-1, 1); g = rnd.random() ** 1.3; X = u * (.160 - .03 * g); Y = 1.078 + .060 * g - .022 * u * u + rnd.uniform(-.007, .007)
+        u = rnd.uniform(-1, 1); g = rnd.random() ** 1.3; X = u * (.160 - .03 * g); Y = 1.076 + .062 * g - .022 * u * u + .008 * math.sin(u * 7.5) + rnd.uniform(-.012, .012)
         p0 = G(X, Y, -.006); k = (1 - .55 * u * u) * (1 - .45 * g) * rnd.uniform(.82, 1.12); los = lambda q: V((rnd.uniform(-q, q), rnd.uniform(-q, q), rnd.uniform(-q, q)))
-        p1 = p0 + V((.010 + .008 * u, .080 * k, .050 * k)) + los(.008)
+        p1 = p0 + V((-.004 + .008 * u, .088 * k, .042 * k)) + los(.012)
         p2 = p0 + V((.050 * k + .010 * u, .140 * k, .000)) + los(.012)
         p3 = p0 + V((.085 * k + .008 * u, .098 * k, -.085)) + los(.016)
         kosmyk("grzywka", [bez(p0, p1, p2, p3, t / 7) for t in range(8)], .0046, lin(JAS if rnd.random() < .28 else WL), rnd.uniform(.82, 1.2))
-    for i in range(160):  # drobne włoski na linii czoła i baczki
-        u = rnd.uniform(-1, 1); p0 = G(u * .17, 1.078 - .024 * u * u + rnd.uniform(-.01, .004), .001)
-        kosmyk("kopf", [p0, p0 + V((.012, .012, .006)), p0 + V((.028, .020, -.002))], .0022, lin(JAS), rnd.uniform(.9, 1.2))
+    for i in range(260):  # drobne włoski rozmywają linię czoła
+        u = rnd.uniform(-1, 1); p0 = G(u * .17, 1.074 - .024 * u * u + .008 * math.sin(u * 7.5) + rnd.uniform(-.012, .012), .0005); q = rnd.uniform(-.008, .012)
+        kosmyk("kopf", [p0, p0 + V((q * .5, .012, .004)), p0 + V((q + .006, .024, .000))], .0016, lin(JAS), rnd.uniform(.9, 1.2))
 
 def ben():
     szkielet_ben(); tulow(); rekawy(); dol(); glowa_ben(); oczy(); usta(); wlosy_ben()
@@ -289,7 +289,7 @@ def eksport(wys):
 def main_ben():
     bpy.ops.wm.read_factory_settings(use_empty=True); os.makedirs("wynik", exist_ok=True)
     wys = [material(n, r) for n, r in MATS]; sc = bpy.context.scene
-    NODES.clear(); SUKNO.clear(); ben(); meszek(15000, .010)
+    NODES.clear(); SUKNO.clear(); ben(); meszek(15000, .0072)
     root, obj = eksport(wys)
     def ustaw(o_lista, usta_="usmiech", zam=0.0, smiech=0.0):
         for o in o_lista:
