@@ -114,14 +114,14 @@ const S = 1.4;
 type Strasse = Mensch & { flucht: (t: number) => XZ };
 const mensch = (art: Art, x: number, z: number, rx: number, rz: number, w: number, wer: number, s = S): Strasse => ({
   art, s, wer, phi: wer * 1.37 + z * .21, dreh: x < 0 ? 1.1 : -1.1, at: w ? oval(x, z, rx, rz, w, wer * 2.1) : steht(x, z),
-  flucht: oval(x, z + .2, .22, Math.min(1.3, rz + .7), (wer % 2 ? -1 : 1) * (2.3 + .17 * (wer % 5)), wer * 1.9),
+  flucht: oval(x, z, Math.abs(x) < 2.1 ? .03 : .15, .55, (wer % 2 ? -1 : 1) * (2.3 + .17 * (wer % 5)), wer * 1.9),
 });
-/** pas x ∈ [−2, 2] wolny; po prawej za z = −6,5 stoi ciężarówka, więc daleko idą tylko po lewej */
+/** środek pasa wolny; od |x| = 2,5 stoją zaparkowane auta (po prawej za z = −6,5 ciężarówka), więc tam ludzie idą przy |x| ≈ 1,97 */
 export const STRASSE_LEUTE: Strasse[] = [
-  mensch("wink", -2.25, 1.5, 0, .5, 0, 0), mensch("paket", 2.3, .9, .12, 1.1, 1.25, 6), mensch("lauf", -2.45, -.6, .2, 1.2, -1.2, 1), mensch("wink", 2.75, -1, 0, .4, 0, 4),
-  mensch("lauf", 2.3, -2.6, .15, 1.3, -2.4, 3), mensch("kind", 2.85, -3.8, .35, .8, 2.7, 2, 1.0), mensch("lauf", -2.3, -3.9, .12, 1.8, 2.1, 9),
-  mensch("paket", -2.25, -6.6, .1, 1.4, -.95, 10), mensch("lauf", 2.4, -5.1, .2, .9, 1.4, 7), mensch("wink", -2.4, -8.7, 0, .8, 0, 8),
-  mensch("lauf", -2.3, -10.4, .15, 1.5, 1.7, 11), mensch("kind", 2.2, -5.9, .12, .3, -2.6, 5, 1.05),
+  mensch("wink", -2.6, .6, 0, .5, 0, 0), mensch("paket", 2.4, -.1, .1, .8, 1.25, 6), mensch("lauf", -2.2, -1.2, .12, .8, -1.5, 1), mensch("wink", 3.1, -1.5, 0, .4, 0, 4),
+  mensch("lauf", 2.3, -3, .12, .9, -2.2, 3), mensch("kind", 3.3, -3.6, .25, .6, 2.7, 2, 1.0), mensch("lauf", -1.96, -4.2, .03, 1.2, 1.9, 9),
+  mensch("paket", -1.98, -7, .03, 1.1, -.95, 10), mensch("lauf", 2.6, -5.3, .2, .7, 1.6, 7), mensch("wink", -2, -9.2, 0, .5, 0, 8),
+  mensch("lauf", -1.96, -11.1, .03, .9, 1.7, 11), mensch("kind", 3.2, 1.5, .2, .5, -2.6, 5, 1.05),
 ];
 export const LeuteStrasse: React.FC<{ t: number; panik?: number }> = ({ t, panik = 0 }) => { const k = klemm(panik);
   return <group>{STRASSE_LEUTE.map((m, i) => { const at = k > 0 ? (x: number): XZ => { const a = m.at(x), b = m.flucht(x); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; } : m.at;
@@ -134,7 +134,7 @@ const Kam: React.FC<{ p: V3; l: V3; fov: number; near: number }> = ({ p, l, fov,
 export const Leute14Probe: React.FC = () => {
   const f = useCurrentFrame(), kappe = f < 120, t = (kappe ? f : f - 120) / 60, [da, setDa] = useState(-1), [h] = useState(() => delayRender("leute", { timeoutInMilliseconds: 240000 }));
   useEffect(() => { Promise.all([ladeHeld(), ladeLeute14(), ladeOrt("buehne14"), ladeOrt("strasse14"), ...HAEUSER.map(ladeGlb)]).then(() => setDa(f)); }, [f]); useEffect(() => { if (da === f) continueRender(h); }, [da, f, h]);
-  const k: { p: V3; l: V3; fov: number } = f < 60 ? { p: [.35, 2.45, 2.05], l: [0, 1.66, .28], fov: 30 } : f < 120 ? { p: [-.22, 1.98, 1.42], l: [0, 1.62, .42], fov: 30 } : f < 180 ? { p: [.4, 2.6, 7.4], l: [0, .9, -3], fov: 50 } : { p: [.3, 1.9, 6], l: [0, .9, -2], fov: 52 };
+  const k: { p: V3; l: V3; fov: number } = f < 48 ? { p: [.35, 2.45, 2.05], l: [0, 1.66, .28], fov: 30 } : f < 84 ? { p: [-.2, 1.87, 1.12], l: [-.06, 1.585, .53], fov: 26 } : f < 120 ? { p: [.85, 1.8, 1], l: [.05, 1.62, .4], fov: 30 } : f < 180 ? { p: [.4, 3.4, 8.6], l: [0, .6, -3], fov: 50 } : { p: [-.3, 2.8, 7.6], l: [0, .6, -2.5], fov: 54 };
   const d = Math.hypot(k.p[0] - k.l[0], k.p[1] - k.l[1], k.p[2] - k.l[2]);
   return <AbsoluteFill style={{ background: "#bcd6e6" }}>{da === f && <ThreeCanvas width={1080} height={1920} shadows gl={{ antialias: false }} camera={{ fov: 30, near: .1, far: 260 }}><color attach="background" args={["#cfe8fb"]} /><Kam {...k} near={kappe ? .12 * d : .1} /><Umgebung k={kappe ? .3 : .25} />
     {kappe ? <><Licht14 c={[0, 1.5, .2]} R={1} /><Ort14 n="buehne14" /><Held14 pose="ruhe" t={t} aufKappe={<><KappenStadt dateien={HAEUSER} /><LeuteKappe t={t} /></>} /></>
