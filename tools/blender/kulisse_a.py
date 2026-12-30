@@ -704,42 +704,43 @@ def truemmer(g, n, weit=2.6):  # drobne odłamki: beton, cegły, listwy, szkło,
             else: box(g.choice(("putz:#ffb347", "putz:#f4a9b4", "putz:#e8ded0", "beton")), s * 2.2, s * 1.6, .05)
 
 # ───────── kappe14: miasteczko na czapce Montego (kamera z≈+6, y≈1.4, kadr 9:16) ─────────
-def kante_x(z): return 6.2 - 1.7 * min(1, max(0, (-z - 7) / 17))  # brzeg daszka: za nim przepaść
+def kante_x(z): return 6.2 - 2.7 * min(1, max(0, (-z - 9) / 14))  # brzeg daszka: za nim przepaść
 def boden_y(x): return -.035 * max(0, -x - 5.5) ** 2  # lewa strona opada jak czapka
-KU = dict(cx=-1.5, cz=-70, rx=18.0, ry=40.0, rz=12.0)
+KU = dict(cx=-.8, cz=-70, rx=19.5, ry=35.0, rz=13.0)
 def kup(t, w, d=0): c = max(0, cos(t)) ** .8; return np.array([KU["cx"] + (KU["rx"] + d) * c * sin(w), (KU["ry"] + d) * sin(t), KU["cz"] + (KU["rz"] + d) * c * cos(w)])
 def kappentex():
     n = 1024; y, x = np.mgrid[0:n, 0:n] / n; N = rausch(n, 1.0, 41)
     rip = (.5 + .5 * np.sin((x + y) * 2 * PI * 8)) ** 1.5; fad = .5 + .5 * np.sin((x - y) * 2 * PI * 96)  # skośny splot: 8 żeber na kafel
-    tex("koper", misch("#0c0d11", "#3b3e48", np.clip(rip * .78 + fad * .12 + N * .2 - .08, 0, 1)), 1.6, .82, hoehe=(rip * 3 + fad * .4, 2.0), qual=72)
+    tex("koper", misch("#07080b", "#545965", np.clip(rip * .82 + fad * .16 + N * .14 - .1, 0, 1)), 2.4, .82, hoehe=(rip * 3 + fad * .4, 2.0), qual=72)
     W, H = 2 * KU["rx"], KU["ry"]; X = (x - .5) * W; Y = (1 - y) * H; rip = .5 + .5 * np.sin((X + Y) * 2 * PI / 1.1)
     A = misch("#0d0e12", "#262830", np.clip(rip * .7 + N * .35 - .05, 0, 1))
-    mw = 19.0; mh = mw * MK.height / MK.width; px = lambda m: int(m / W * n); py = lambda m: int(m / H * n)
-    L = Image.new("L", (n, n), 0); L.paste(MK.resize((px(mw), py(mh)), Image.LANCZOS), (px((0 - KU["cx"]) + W / 2 - mw / 2), py(H - 22.5 - mh / 2)))
+    mw = 17.5; mh = mw * MK.height / MK.width; px = lambda m: int(m / W * n); py = lambda m: int(m / H * n)
+    L = Image.new("L", (n, n), 0); L.paste(MK.resize((px(mw), py(mh)), Image.LANCZOS), (px((0 - KU["cx"]) + W / 2 - mw / 2), py(H - 21.5 - mh / 2)))
     M = np.asarray(L, float) / 255; st = .86 + .14 * np.sin((X * 1.0 + Y * .55) * 2 * PI / .34)  # ściegi haftu
     schatten = np.roll(np.roll(M, 9, 0), 6, 1); A *= (1 - .7 * np.clip(schatten - M, 0, 1))[..., None]
     A = A * (1 - M[..., None]) + rgb("#f7f6f0") * (M * st)[..., None]
     tex("krone", A, 1, .85, leucht=.06, hoehe=(M * 5 + rip * .6 * (1 - M), 1.6), qual=88)
-def naht(P, lang=.26, luecke=.14, b=.075, m="stoff:#b9bcc4", y=.02, ab=.16):  # gruby podwójny ścieg wzdłuż łamanej (x, z) po materiale
-    P = np.asarray(P, float); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
-    for s in np.arange(lang / 2, L[-1], lang + luecke):
-        a = np.array([np.interp(s - .05, L, P[:, 0]), np.interp(s - .05, L, P[:, 1])]); e = np.array([np.interp(s + .05, L, P[:, 0]), np.interp(s + .05, L, P[:, 1])]); t = (e - a) / np.linalg.norm(e - a); c = (a + e) / 2
-        for k in (-1, 1): p = c + np.array([-t[1], t[0]]) * ab * k; box(m, lang, .03, b, (p[0], boden_y(p[0]) + y, p[1]), (0, -math.atan2(t[1], t[0]), 0), ohne="u")
-    rohr("stoff:#1a1b21", [(p[0], boden_y(p[0]) - .05, p[1]) for p in P], .085, 6)
+def naht(P, lang=.2, luecke=.11, m="stoff:#d9d4c4", ab=.15):  # szew po materiale: wypukła bruzda i dwa rzędy grubych, skośnych nici
+    P = np.asarray(P, float); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; at = lambda s: np.array([np.interp(s, L, P[:, 0]), np.interp(s, L, P[:, 1])])
+    for s in np.arange(lang / 2, L[-1] - lang, lang + luecke):
+        t = at(s + .05) - at(max(0, s - .05)); t /= np.linalg.norm(t); n = np.array([-t[1], t[0]])
+        for k in (-1, 1):
+            Q = [at(s) + n * (ab * k - .035), at(s + lang * .33) + n * ab * k, at(s + lang * .66) + n * ab * k, at(s + lang) + n * (ab * k + .035)]
+            rohr(m, [(p[0], boden_y(p[0]) + y, p[1]) for p, y in zip(Q, (.0, .05, .05, .0))], [.02, .036, .036, .02], 6)
+    rohr("stoff:#24262f", [(p[0], boden_y(p[0]) - .045, p[1]) for p in P], .09, 7)
 def kappe14():
     anfang("emblem marke goen get digga diggi kiosk goenplakat baecker meer"); kappentex()
     # boden: czarny materiał czapki do brzegu po prawej
     Z = np.linspace(12, -68, 81)
-    gitter("koper", [[(x, boden_y(x), z) for x in np.r_[np.linspace(-26, -5.5, 15), np.linspace(-5, kante_x(z) - .15, 12)]] for z in Z], wu=1, wv=1, uv=(0, 0, 32 / 1.6, 80 / 1.6))
-    xs = np.linspace(-14, 6.3, 60)
-    for z0, k in ((.9, .09), (-4.6, .07), (-12.5, .055), (-23, .04), (-37, .025)):
-        naht([(x, z0 - k * (x + 1.0) ** 2) for x in xs if x < kante_x(z0 - k * (x + 1.0) ** 2) - .7])
-    naht([(-1.9 - .05 * max(0, -z - 4) ** 1.25, z) for z in np.linspace(9, -40, 80)], b=.065, ab=.11)
+    gitter("koper", [[(x, boden_y(x), z) for x in np.r_[np.linspace(-26, -5.5, 15), np.linspace(-5, kante_x(z) - .15, 12)]] for z in Z], wu=1, wv=1, uv=(0, 0, 32 / 2.4, 80 / 2.4))
+    xs = np.linspace(-14, 6.3, 160)
+    for z0, k, x0 in ((1.6, .16, 3.0), (-3.2, .13, -3.5), (-11, .10, 4.0), (-21, .07, -4.0), (-36, .03, 0)):
+        naht([(x, z0 - k * (x - x0) ** 2) for x in xs if x < kante_x(z0 - k * (x - x0) ** 2) - .7 and z0 - k * (x - x0) ** 2 > -50])
     # wydeptana jasna uliczka
     g = random.Random(3); Z = np.linspace(11, -52, 160); mx = lambda z: .28 * sin(z * .23) - .05
-    ra = [.62 + .09 * sin(z * 1.9) + .07 * g.random() for z in Z]; rb = [.62 + .09 * sin(z * 1.4 + 2) + .07 * g.random() for z in Z]
+    ra = [.46 + .08 * sin(z * 1.9) + .07 * g.random() for z in Z]; rb = [.46 + .08 * sin(z * 1.4 + 2) + .07 * g.random() for z in Z]
     gitter("weg", [[(mx(z) - a, .006, z), (mx(z) - a * .4, .012, z), (mx(z) + b * .4, .012, z), (mx(z) + b, .006, z)] for z, a, b in zip(Z, ra, rb)], glatt=False, uv=(0, 0, 1, 24))
-    for i in range(170): z = g.uniform(-30, 8); e = g.choice((-1, 1)); kugel("stein:#cdb489", g.uniform(.015, .045), (mx(z) + e * g.uniform(.55, .9), .005, z), (1.3, .5, 1), n=6, k=4)
+    for i in range(170): z = g.uniform(-30, 8); e = g.choice((-1, 1)); kugel("stein:#cdb489", g.uniform(.015, .045), (mx(z) + e * g.uniform(.42, .7), .005, z), (1.3, .5, 1), n=6, k=4)
     fertig("boden")
     # krempe: gruby zaokrąglony brzeg z obszyciem
     Z = np.linspace(12, -60, 145); K = [kante_x(z) for z in Z]
@@ -761,25 +762,34 @@ def kappe14():
     rohr("stoff:#22242b", [kup(.035, w, .25) for w in np.linspace(-PI, PI, 120)], .75, 8)
     for dt in (.012, .06): [rohr("stoff:#c4c7ce", [kup(dt, w, 1.0 if dt < .03 else .45), kup(dt, w + .016, 1.0 if dt < .03 else .45)], .11, 5) for w in np.arange(-1.6, 1.6, .03)]
     kugel("stoff:#2a2c34", 2.0, (KU["cx"], KU["ry"] + .3, KU["cz"]), (1, .62, 1), n=28, k=14); rohr("stoff:#c4c7ce", [(KU["cx"] + 2.05 * sin(a), KU["ry"] + .15, KU["cz"] + 2.05 * cos(a)) for a in np.linspace(0, 2 * PI, 40)], .14, 6)
+    for a in (-.55, .55):
+        o = kup(1.08, a, .25); rohr("stoff:#c4c7ce", [o + np.array([cos(v) * .8, sin(v) * .7, 0]) for v in np.linspace(0, 2 * PI, 24)], .2, 6)
+    # daszek: łuk wystający z kopuły w stronę kamery, po bokach opada
+    Wd = np.linspace(-1.45, 1.45, 73)
+    def da(u, w, dy=0): p = kup(0, w); return np.array([p[0] * (1 + .03 * u), 10.0 - 6.5 * abs(w / 1.45) ** 2.2 - 2.4 * u + dy, p[2] - .6 + 11.0 * u * max(0, cos(w * 1.05)) ** .6])
+    for dy, m in ((0, "koper"), (-1.1, "stoff:#3a3d47")): gitter(m, [[da(u, w, dy) for w in Wd] for u in np.linspace(0, 1, 9)], wu=14, wv=4)
+    gitter("stoff:#15161c", [[da(1, w, dy) + np.array([0, 0, z]) for w in Wd] for dy, z in ((0, 0), (-.3, .5), (-.8, .5), (-1.1, 0))])
+    rohr("stoff:#d9d4c4", [da(1, w, .05) + np.array([0, 0, .2]) for w in Wd], .22, 8)
+    for u, dy in ((.86, .2), (.72, .2), (.86, -1.28), (.66, -1.28), (.46, -1.28)): [rohr("stoff:#d9d4c4", [da(u, w, dy), da(u, w + .024, dy)], .13, 5) for w in np.arange(-1.38, 1.36, .042)]
     fertig("kuppel")
     # domy: osobne węzły, obrót w środku podstawy, lekko pochylone na zewnątrz
     def laden_(w, st, wand, sch, **kw): return lambda: bei((0, 0, 2.6), lambda: geschaeft(w, st, wand, sch, d=5.2, **kw))
     def giebel_(w, h, art, seed): return lambda: giebelhaus(0, 0, w, 5.0, h, art, seed)
     HAUS = [  # x, z, k, obraz (przód +z)
-        (-4.3, -5.6, .62, laden_(7.0, 1, "putz:#ffb347", "baecker", dachsch="goen")),
-        (-4.3, -11.0, .68, giebel_(6.4, 6.4, "fach", 2)),
-        (-4.5, -17.0, .66, laden_(7.2, 1, "putz:#f4a9b4", "get", mark=("stoff:#17181d", "stoff:#e2b24c"))),
-        (-4.6, -23.6, .70, giebel_(6.6, 7.0, "stein", 4)),
-        (-5.2, -31.0, .75, laden_(8.0, 2, "putz:#9fd0e8", "meer")),
-        (4.3, -7.0, .60, giebel_(6.0, 5.6, "fach", 5)),
-        (4.2, -12.4, .60, laden_(7.0, 1, "putz:#ffe2a8", "diggi", dachsch="get")),
-        (4.0, -18.0, .55, giebel_(5.6, 5.2, "stein", 7))]
+        (-4.4, -6.6, .60, laden_(7.0, 1, "putz:#ffb347", "baecker")),
+        (-4.2, -11.6, .66, giebel_(6.4, 6.4, "fach", 2)),
+        (-4.2, -17.0, .64, laden_(7.2, 1, "putz:#f4a9b4", "goen", dachsch="goen")),
+        (-4.5, -23.6, .70, giebel_(6.6, 7.0, "stein", 4)),
+        (-5.0, -31.0, .75, laden_(8.0, 2, "putz:#9fd0e8", "meer")),
+        (4.4, -9.6, .56, laden_(7.0, 1, "putz:#ffe2a8", "diggi", dachsch="get")),
+        (4.5, -3.6, .56, giebel_(6.0, 5.6, "fach", 5)),
+        (2.0, -37.0, .62, giebel_(5.6, 5.2, "stein", 7))]
     for i, (x, z, k, f) in enumerate(HAUS):
         e = -1 if x < 0 else 1; knoten(f"haus{i:02d}", f, (x, boden_y(x) - .05, z), (-.075, -e * (PI / 2 - .5), 0), k)
     BA = vorlage("baum", lambda: baum(5.0, 3)); LA = vorlage("laterne", laterne)
-    for i, (x, z, k) in enumerate(((-3.0, -8.4, .62), (3.0, -15.4, .6), (-3.0, -20.4, .7), (-3.4, -27.5, .8), (3.3, -22.5, .65), (-9.5, -36, 1.1))): setze(f"baum{i:02d}", BA, (x, boden_y(x), z), i * 1.7, k)
-    for i, (x, z) in enumerate(((-1.95, -3.6), (2.0, -8.6), (-2.1, -13.8), (2.1, -19.5), (-2.3, -26), (2.4, -28))): setze(f"laterne{i:02d}", LA, (x, 0, z), 0, .72)
-    for i, (x, z, f, r) in enumerate(((1.95, -10.6, "#d8202e", -.25), (-2.05, -16.2, "#ffc21e", .15), (1.9, -23.5, "#d5dae0", PI + .1))): knoten(f"auto{i:02d}", lambda: auto(f), (x, 0, z), r, .62)
+    for i, (x, z, k) in enumerate(((-3.0, -8.4, .62), (3.1, -14.2, .42), (-3.0, -20.4, .7), (-3.4, -27.5, .8), (-5.5, -38, 1.0), (-9.5, -36, 1.1))): setze(f"baum{i:02d}", BA, (x, boden_y(x), z), i * 1.7, k)
+    for i, (x, z) in enumerate(((-1.95, -3.6), (2.0, -8.6), (-2.1, -13.8), (2.6, -20.5), (-2.3, -26), (2.2, -31))): setze(f"laterne{i:02d}", LA, (x, 0, z), 0, .72)
+    for i, (x, z, f, r) in enumerate(((1.95, -10.6, "#d8202e", -.25), (-2.05, -16.2, "#ffc21e", .15), (1.5, -27.5, "#d5dae0", PI + .1))): knoten(f"auto{i:02d}", lambda: auto(f), (x, 0, z), r, .62)
     raus("kappe14")
 
 # ───────── zapis i klatka próbna ─────────
