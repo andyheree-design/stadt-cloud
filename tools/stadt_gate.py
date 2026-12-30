@@ -38,6 +38,19 @@ def slychac(p, s, e, rx, ile, modele):
             if len(rx.findall(t)) >= ile: return t
     return None
 
+def geplanter_stoss(p, i, dur):
+    """E15: duża zmiana na 1 klatce to nie awaria tylko, gdy WSZYSTKO naraz: wstrząs zapisany w timeline.json ("stoss") do 12 klatek wcześniej, klatka zgadza się z sąsiednią po przesunięciu (wstrząs 0,39–0,43, prawdziwe awarie ≥ 0,66) i obraz nie jest powielony"""
+    import glob, numpy as np
+    T = [t for t in (json.load(open(q, encoding="utf-8")) for q in glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "stadt", "*", "timeline.json"))) if t.get("stoss") and abs(t["frames"] / t["fps"] - dur) < 0.05]
+    if not T or not any(0 <= i - k <= 12 for k in T[0]["stoss"]): return False
+    W, H, m = 108, 192, 14
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{(i - 1) / 60 - .004:.4f}", "-i", p, "-frames:v", "3", "-vf", f"scale={W}:{H}:flags=area", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"], capture_output=True).stdout
+    F = np.frombuffer(r, np.uint8).reshape(-1, H, W, 3).astype(np.int16)
+    if len(F) < 3: return False
+    x = F[1]; q = x[m:-m, m:-m]
+    if min(np.abs(x[k:] - x[:-k]).mean() / (x.std() + 1e-3) for k in (38, 48, 64, 96)) < 0.3: return False
+    return min(float((np.abs(q - y[m + a:H - m + a, m + b:W - m + b]).max(2) > 45).mean()) for y in (F[0], F[2]) for a in range(-m, m + 1) for b in range(-m, m + 1)) < 0.5
+
 def odcinek_chant(p, dur):
     # Film z chmury nazywa się zawsze oddanie.mp4, więc odcinek rozpoznajemy po DŹWIĘKU: ta sama długość i ta sama obwiednia co mix.wav.
     # Brak pewnego dopasowania = zwykła bramka Huss (nigdy łagodniej).
@@ -160,6 +173,8 @@ def check(p):
             ar = subprocess.run([sys.executable, "-X", "utf8", os.path.join(os.path.dirname(os.path.abspath(__file__)), "ausreisser.py"), p], capture_output=True, text=True, encoding="utf-8")
             if "klatek" not in ar.stdout: errs.append("B-116: ausreisser.py nie zadziałał: " + ar.stderr.strip()[-200:])
             kap = [int(i) for i, w in re.findall(r"\((\d+), (\d+)\)", ar.stdout) if int(w) > 1000 and int(i) > 0]
+            ruck = [i for i in kap if geplanter_stoss(p, i, dur)]; kap = [i for i in kap if i not in ruck]
+            if ruck: info.append(f"zaplanowany wstrząs kamery: {ruck}")
             if kap: errs.append(f"B-116 zepsute klatki: {kap}")
             if sum(ys) / len(ys) < 40:
                 errs.append(f"obraz za ciemny: średni YAVG {sum(ys)/len(ys):.0f} < 40")
