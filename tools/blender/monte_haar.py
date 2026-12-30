@@ -1,6 +1,6 @@
 # oczy, brwi, kolor skóry głowy i dłoni (exec na końcu monte_haut.py). 30.12, pomiar z klatek: skóra #dbb098, tęczówka oliwkowobrązowa #4f4234–#5e5040 (ciepłe światło)
 import bmesh
-ZIEL, ALT = lin("#c79d79"), lin("#d99f78"); LW = np.array((.2126, .7152, .0722))
+ZIEL, ALT = lin("#cda48c"), lin("#d99f78"); LW = np.array((.2126, .7152, .0722))
 def farben(o): a = o.data.color_attributes["Col"]; c = np.empty(len(o.data.vertices) * 4, np.float32); a.data.foreach_get("color", c); return c.reshape(-1, 4)
 def farben_setzen(o, c): o.data.color_attributes["Col"].data.foreach_set("color", np.clip(c, 0, 1).astype(np.float32).ravel()); o.data.update()
 def orte(o): p = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get("co", p); return p.reshape(-1, 3) / 25 + NULL

@@ -106,10 +106,12 @@ def schrift(text, a, b, hoch, winkel, kursiv=False):
     return z
 tusz(rauch, "#8c8a88", .50, 16); tusz(rauch, "#6f7274", .26, 5)
 tusz(rauchlinien, "#566064", .62, 1.6)
-def breit(d):   # szerszy, gotycki układ liter wokół środka (własny rysunek)
-    herz(d); schwung(d, ((6, 17), (18, 14), (16, 34), (30, 30)), 3.4, .9); schwung(d, ((30, 14), (35, 22), (33, 32), (41, 36)), 3.2, .4); schwung(d, ((8, 35), (20, 40), (30, 34), (44, 42)), 2.8, .3); schwung(d, ((14, 8), (15, 18), (14, 26), (16, 38)), 2.6, 1.2)
-tusz(breit, "#85807d", .42, 16); tusz(breit, "#434c51", .68, 1.8)
-m_ = Image.new("L", (TW, TH), 0); lichter(ImageDraw.Draw(m_)); a_ = np.asarray(m_.filter(ImageFilter.GaussianBlur(2)), np.float32)[..., None] / 255 * .55; bild_ = bild_ * (1 - a_) + np.array((.86, .84, .82), np.float32) * a_
+def gotik(d):   # duże gotyckie litery jego hasła (LVL) na środku szyi, z wąsami; wcześniejszy ornament czytał się jak motyl (30.12)
+    F_ = ImageFont.truetype(os.path.join(os.environ["SCHRIFT"], "UnifrakturCook-Bold.ttf"), int(52 * MMZ)); t_ = "LVL"; x0, y0, x1, y1 = F_.getbbox(t_); w = Image.new("L", (x1 - x0 + 40, y1 - y0 + 40), 0)
+    ImageDraw.Draw(w).text((20 - x0, 20 - y0), t_, fill=255, font=F_, stroke_width=int(.7 * MMZ), stroke_fill=255); w = w.resize((int(74 * MMX), int(43 * MMZ)), Image.LANCZOS); x_, y_ = NP(0, 24); d._image.paste(w, (int(x_ - w.width / 2), int(y_ - w.height / 2)), w)
+    schwung(d, ((36, 8), (44, -2), (56, 6), (64, -4)), 3.2, .4); schwung(d, ((37, 38), (48, 46), (58, 34), (70, 40)), 3.0, .4); schwung(d, ((39, 24), (50, 18), (60, 26), (74, 16)), 2.6, .4)
+tusz(gotik, "#6d6a69", .50, 18); tusz(gotik, "#23292d", .86, 1.5)
+m_ = Image.new("L", (TW, TH), 0); lichter(ImageDraw.Draw(m_)); a_ = np.asarray(m_.filter(ImageFilter.GaussianBlur(2)), np.float32)[..., None] / 255 * .0; bild_ = bild_ * (1 - a_) + np.array((.86, .84, .82), np.float32) * a_
 tusz(lorbeer, "#727577", .45, 9); tusz(lorbeer, "#3d474c", .74, 1.1); tusz(lambda d: lorbeer(d, True), "#c9c2bb", .45, .8)
 for t_, a, b, h, w, k_ in (("XI · IV · XCV", -48, 42, 6.0, -36, False), ("II · IX · MMV", 48, 42, 6.0, 36, False), ("MMXIV", 0, 60.5, 5.2, 0, False), ("für immer", -74, 30, 7.0, -48, True), ("Heimat", 76, 30, 7.0, 48, True)): tusz(schrift(t_, a, b, h, w, k_), "#2f383d", .82, .8)
 def fleck(x, z, rx, rz, farbe, k):  # rumieniec: policzki, nos, uszy, broda
