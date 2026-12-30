@@ -66,7 +66,7 @@ export const Winners:React.FC<{t:number}>=({t})=><>
 </>;
 // Kurze Motivwechsel über einem Schnitt, Bild und Untertitel bleiben getrennt.
 const gates: Record<string,[string,string,number]>={
- live:["#fffbef","#dbedf9",1],tropical:["#ffcc42","#f68a0c",-1],
+ live:["#a9cbe3","#7fb0d2",1],tropical:["#ffcc42","#f68a0c",-1],
  meer:["#43daee","#097ac7",1],altstadt:["#f4c236","#1a2942",-1],
  alles:["#fc3548","#ffd32f",1],camper:["#bd2033","#fff0d4",-1],
  fall:["#111628","#f6f5ea",1]};
@@ -78,7 +78,7 @@ export const Cut14:React.FC<{delta:number;id:string}>=({delta,id})=>{
        background:"linear-gradient(90deg,"+g[0]+" 0% 19%,"+g[1]+" 19% 23%,"+g[0]+" 23% 68%,"+g[1]+" 68% 69%,"+g[0]+" 69%)",borderInline:"38px solid "+g[1],transform:"rotate(-13deg)",boxSizing:"border-box"}}>
      {id==="altstadt"&&<div style={{position:"absolute",left:"25%",width:"50%",top:"41%",textAlign:"center",font:"900 114px Arial",color:g[1],paddingBlock:18,border:"14px solid",borderRadius:32}}>Buxtehude</div>}
      {id==="camper"&&<div style={{height:"100%",background:"repeating-linear-gradient(90deg,transparent 0px 115px,#ffd889 116px 122px),repeating-linear-gradient(0deg,transparent 0px 115px,#ffdb8d 117px 123px)"}}/>}
-     {id==="live"&&Array.from({length:20},(_,i)=><div key={i} style={{position:"absolute",background:"#fff",width:280+i%4*70,height:280+i%4*70,borderRadius:"50%",top:i*5+"%",left:i%2?"-8%":"84%"}}/>)}
+     {id==="live"&&Array.from({length:20},(_,i)=><div key={i} style={{position:"absolute",background:"#d3e6f2",width:280+i%4*70,height:280+i%4*70,borderRadius:"50%",top:i*5+"%",left:i%2?"-8%":"84%"}}/>)}
    </div>
  </AbsoluteFill>;
 };
