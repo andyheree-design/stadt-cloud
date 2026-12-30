@@ -10,6 +10,7 @@ def api(*a, **k):   # chwilowy brak sieci nie zabija czekania na chmurę (29.12:
             time.sleep(10)
 BI = "--bilder" in sys.argv; sys.argv = [x for x in sys.argv if x != "--bilder"]   # --bilder: 4 kadry równolegle na 4 maszynach (render końcowy ok. 4× szybciej)
 Z, A = sys.argv[1], sys.argv[2:]; A = [f"{A[0]} {i}" for i in range(4)] if BI else A; assert (ROOT / f"tools/job/{Z}.sh").exists() and 0 < len(A) <= 4, __doc__
+assert Z in __import__("re").search(r'case "\$T" in ([^)]*)\)', (ROOT / ".github/workflows/job.yml").read_text(encoding="utf-8")).group(1).split("|"), f"dopisz {Z} do listy w .github/workflows/job.yml"
 g = lambda *a: subprocess.run(["git", *a], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip(); assert g("branch", "--show-current") == "main"
 from schloss import schloss
 with schloss():
