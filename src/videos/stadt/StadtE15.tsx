@@ -10,7 +10,7 @@ import { R6, CAST } from "./R6";
 import { Fx } from "./Fx";
 import { CaptionVorbild, gruppen } from "./Caption";
 import { placeCam } from "./kadrAuto";
-import { Act15, Hof15, Klasse12, SHOT15, Spec15 } from "./e15Shots";
+import { Act15, Hof15, Klasse12, memJetzt, SHOT15, Show15, Spec15 } from "./e15Shots";
 import { Y0 } from "./Welt10";
 import { Himmel11, Licht11, Strasse11 } from "./Welt11";
 import { ladePbr, Umgebung } from "./Pbr11";
@@ -61,7 +61,12 @@ function lens(S:Spec15) {
   fixedLens.set(S,field);
   return field;
 }
-const Kam: React.FC<{ S: Spec15; u: number; f: number }> = ({ S, u, f }) => { const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera, gl = useThree((s) => s.gl); gl.toneMappingExposure = S.L === 0 ? 1.25 : 1.05; cam.near = 0.08; cam.far = 900; const q=S.cam.fn?.(u)??S.cam; placeCam(cam,{p:q.p,l:q.l,fov:lens(S)},u,S.acts??[]); const T = S.stoss !== undefined ? (f - S.stoss) / 60 : -1; if (T >= 0) { const k = 0.09 * Math.exp(-T * 8); cam.position.x += Math.sin(f * 1.9) * k; cam.position.y += Math.cos(f * 2.3) * k; cam.updateMatrixWorld(); } return null; };
+const Kam: React.FC<{ S: Spec15; u: number; f: number }> = ({ S, u, f }) => { const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera, gl = useThree((s) => s.gl); gl.toneMappingExposure = S.L === 0 ? 1.25 : 1.05; cam.near = 0.08; cam.far = 900; const q=S.cam.fn?.(u)??S.cam; placeCam(cam,{p:q.p,l:q.l,fov:lens(S)},u,S.acts??[]); const T = S.stoss !== undefined ? (f - S.stoss) / 60 : -1; /* memy: co 2 takty inny kąt, na każdy takt pchnięcie; okrzyki: szybki najazd */
+  const M = memJetzt(f); if (M && S.ort !== undefined) { const L = new THREE.Vector3(...q.l), P = cam.position, r = P.clone().sub(L); let yaw = 0, nah = 0, rol = 0;
+    if (M.b >= 0) { const n = Math.floor(M.b), v = Math.floor(n / 2) % 4, puls = Math.exp(-(M.b - n) * 4.5); yaw = [0, 0.2, -0.2, 0.08][v]; nah = [0, 0.07, 0.07, 0.12][v] + 0.045 * puls; rol = [0, 0.035, -0.035, 0][v]; }
+    else if (!["wein", "knurr", "gong"].includes(M.name)) nah = 0.13 * (1 - Math.exp(-M.T * 11));
+    r.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw).multiplyScalar(1 - nah); cam.position.copy(L.add(r)); cam.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), yaw); cam.rotateZ(rol); cam.updateMatrixWorld(); }
+  if (T >= 0) { const k = 0.09 * Math.exp(-T * 8); cam.position.x += Math.sin(f * 1.9) * k; cam.position.y += Math.cos(f * 2.3) * k; cam.updateMatrixWorld(); } return null; };
 const Spieler: React.FC<{ a: Act15; k: number; f: number; s: number; e: number }> = ({ a, k, f, s, e }) => { const base = CAST[a.c]; if (!base) throw new Error("brak postaci " + a.c); const T = (f - s) / 60, sek = (e - s) / 60, t = f / 60, q = aktor9(a, Math.min(1, T / sek), sek, t, k), g = a.spiel ? spiele(a.spiel, Math.max(0, T - (a.ab ?? 0)), k) : null;
   return <><group position={[q.p[0], q.p[1] + (g?.dy ?? 0), q.p[2] + (g?.dz ?? 0)]} rotation={[0, q.rotY, q.roll + (g?.roll ?? 0)]} scale={q.scale.map((x: number, i: number) => x * (g?.scale[i] ?? 1)) as any}><R6 look={{ ...base, ...a.look, ...(g ? { face: g.face } : {}), ...(a.face ? { face: a.face } : {}) }} t={q.uhr} pose={g ? mischPose(q.pose, g.pose) : { ...q.pose, blink: (t + k * 1.37) % 2.7 < 0.11 }}>{a.hold}</R6></group>
     {a.tag && <Tag12 p={[q.p[0], q.p[1] + 1.46 + (g?.dy ?? 0), q.p[2] + 0.05]} name={a.tag[0]} nr={a.tag[1]} t={t} s={0.62} />}<Staub9 p={q.fuss} k={q.staub} s={0.45} n={16} farbe="#e6cfae" /></>; };
@@ -76,7 +81,7 @@ export const StadtE15: React.FC<{stumm?:boolean}> = ({stumm=false}) => {
         {L===0 && S.ort==="hof" && <pointLight position={[1.3,5.2,-1]} intensity={40} distance={10} color="#ffe1c1"/>}
         <Licht11 c={[l[0], 0.6, Math.max(-2.5, l[2])]} R={innen ? 5 : S.R ?? 9} L={L} innen={innen} />{!innen && <Himmel11 L={L} t={t} />}{L === 0 && !innen && <pointLight position={[0.6, 2.6, 4.2]} color="#ffe2b0" intensity={14} distance={9} />}
         {S.ort === "strasse" ? <><Strasse11 L={L} t={t} neu /><Stadt12 t={t} himmel={L === 1} /></> : S.ort === "hof" ? <Hof15 t={t} L={L} /> : S.ort === "klasse" ? <Klasse12 t={t} tafel={S.tafel} /> : S.ort === "wiese" ? <><mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} receiveShadow><circleGeometry args={[80, 64]} /><meshStandardMaterial color="#62bf50" roughness={0.95} /></mesh><Modell12 n="truemmer" p={[0, -0.16, -3.4]} s={[2.2, 0.8, 1.4]} /><Panorama12 t={t} kran={false} /><Wolken12 t={t} /></> : null}
-        <React.Fragment key={sh.id}>{S.props?.((f - sh.s) / 60, t, f)}</React.Fragment>
+        <Show15 f={f} c={[l[0], l[1], l[2]]} R={innen ? 5 : S.R ?? 7} /><React.Fragment key={sh.id}>{S.props?.((f - sh.s) / 60, t, f)}</React.Fragment>
       </group>
       <group key={sh.id}>{(S.acts ?? []).map((a, k) => a.bisFrame!==undefined && f>=a.bisFrame?null:<Spieler key={k} a={a} k={k} f={f} s={sh.s} e={sh.e} />)}</group>
       <Fx focus={foc} bokeh={foc ? S.bokeh ?? 0 : 0} aoRadius={0.8} ao={1.5} bright={-0.02} contrast={0.1} sat={0.22} vignette={0} grain={0} ca={0} bloom={0.4} bloomThr={0.88} />

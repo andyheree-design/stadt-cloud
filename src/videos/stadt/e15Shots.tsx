@@ -39,7 +39,12 @@ const Blitz: React.FC<{ T: number; p: V3; s?: number }> = ({ T, p, s = 1 }) => <
 type Ort = { id: string; ab: number; S: Spec15 }; const O: Ort[] = []; const U = (id: string, ab: number, S: Spec15) => O.push({ id, ab: Math.round(ab), S }), T0 = (f: number, ab: number) => (f - ab) / 60;
 
 // 0,0 s: „Patrick!”: olbrzym tańczy 67 nad ulicą, przed nim cała rodzina memów, Ben w środku nie wierzy
-U("hook", 0, { ort: "strasse", R: 13, capY: 0.6, cam: C([.18,1.0,6.42],[0,.99,6.18],[0,2.45,0],[0,2.45,0],62), acts: [A("ben", 0, 3.0, 0, { spiel: "schreck" })], props: (_, t, f) => <><Riese p={[0, 0, -10.6]} s={8} f={f} t={t} /><Mem15 n="patrick" p={[-.92, 0, 1.85]} yaw={0.25} s={1.05} t={t} ruhe /><Mem15 n="kartoffel" p={[.9, 0, 1.9]} yaw={-0.25} s={1.05} t={t} {...tz("kartoffel", 1, f)} /><Mem15 n="baum" p={[1.5, 0, -.3]} yaw={-0.2} s={1.5} t={t} {...tz("baum", 2, f)} /></> });
+/** autobus wylatuje spod stopy olbrzyma, kręci się i leci obok kamery */
+const FlugBus: React.FC<{ T: number }> = ({ T }) => <group position={[1.9 + T * 1.5, 1.1 + 5.2 * T - 4.2 * T * T, -5.2 + 5.5 * T]} rotation={[T * 2.4, 0.5 + T * 1.6, 0.5 + T * 2.8]}><Modell12 n="bus" s={0.8} /></group>;
+const flucht = leute(26, -2.7, 2.7, -4.6, -0.6, "run");
+const Flucht: React.FC<{ T: number; t: number }> = ({ T, t }) => <group position={[0, 0, T * 2.3]}><Crowd guys={flucht} t={t} faces={["shock", "cry"]} /></group>;
+U("hook", 0, { ort: "strasse", R: 13, stoss: 1, cam: C([.1,1.02,5.75],[-.05,.98,5.0],[.02,1.62,0],[.02,1.72,0],60), acts: [A("ben", .5, 2.0, -0.15, { spiel: "schreck", face: "shock", mv: [.12, 1.0] })], props: (T, t, f) => <><Riese p={[0, 0, -8.6 + T * 1.6]} s={6.2} f={f} t={t} /><FlugBus T={T} /><Flucht T={T} t={t} /><Mem15 n="patrick" p={[-.52, 0, 2.35]} yaw={0.12} s={1.12} t={t} ruhe /><Blitz T={T + .06} p={[1.6, 0.5, -4.5]} s={2.6} /></> });
+U("jagd", 41, { ort: "strasse", R: 13, stoss: 56, cam: C([-.5,.62,5.6],[.35,.7,5.15],[0,1.75,0],[0,1.95,0],62), acts: [A("ben", 0, 1.5, 0, { spiel: "schreck", face: "shock", mv: [0, 1.0] })], props: (T, t, f) => <><Riese p={[0, 0, -7.0 + T * 1.7]} s={6.2} f={f} t={t} /><Mem15 n="kartoffel" p={[-1.02, 0, .15 + T]} yaw={0.2} s={1.15} t={t} {...tz("kartoffel", 1, f)} tanz={1} b={T * 2.6} /><Mem15 n="baum" p={[1.08, 0, .05 + T]} yaw={-0.2} s={1.45} t={t} {...tz("baum", 2, f)} tanz={1} b={T * 2.6 + .5} /><group position={[0, 0, -1.6]}><Flucht T={T} t={t} /></group><Blitz T={T - .25} p={[-1.6, .5, -4]} s={2.6} /></> });
 // „wirst du mit zehn ein Meme”: kolega przy torcie zmienia się w kartofla
 const switchAt=w("regel",7)+4;
 const Torte:React.FC<{T:number;t:number}>=({T,t})=>
@@ -66,7 +71,8 @@ U("torte", w("regel", 4), { ort: "hof", cam: C([.12,1.13,5.09],[-.08,1.06,4.84],
     <Blitz T={T} p={[0,1,1.3]}/></>;}
 });
 // „das Letzte, was du vor Mitternacht hörst”: noc, zegar, coś dudni za rogiem
-U("nacht", v("letzte").s, { ort: "strasse", L: 0, cam: C([.14,1.16,4.67],[0,1.1,4.46],[0,.96,1.55],[0,.96,1.55],47), acts: [A("kumpel8", 0, 1.6, 0, { spiel: "angst" })], props: (_, t, f) => <><Uhr15 p={[0, 1.83, 1.1]} s={0.70} text="23:59" /><Riese p={[0, 0, -12.8]} s={8} f={f} t={t} /></> });
+const nachtAb = w("letzte", 8);
+U("nacht", v("letzte").s, { ort: "strasse", L: 0, stoss: nachtAb, cam: C([.3,1.2,5.0],[-.05,1.06,4.05],[0,1.06,1.5],[0,.98,1.5],47), acts: [A("kumpel8", 0, 1.6, 0, { spiel: "angst", bisFrame: nachtAb })], props: (_, t, f) => { const T = T0(f, nachtAb); return <><Uhr15 p={[0, 1.83, 1.1]} s={0.70} text={T < 0 ? "23:59" : "00:00"} /><Riese p={[0, 0, -9.5]} s={6.5} f={f} t={t} />{T < 0 ? <Noten12 p={[0, 1.15, 1.7]} t={t} beat={t * 1.8} n={12} w={1.5} /> : <Mem15 n="tungtung" p={[0, 0, 1.6]} s={.86 + .14 * Math.sin(T * 24) * Math.exp(-T * 6)} t={t} tanz={1} b={T * TAKT.tungtung} />}<Blitz T={T} p={[0, .9, 1.8]} /></>; } });
 // Papa
 U("papa", v("papa").s, { ort: "zimmer", cam: C([-.2,1.12,4.3],[.02,1.04,4.15],[.02,.8,.7],[.02,.8,.7],47), acts: [A("mama12", -0.62, 0.6, 0.7, { face: "shock", spiel: "schreck", ab: 0.9 })], props: (_, t, f) => <><Zimmer15 /><Sofa15 p={[0.35, 0, -0.45]} /><Mem15 n="kartoffel" p={[0.3, 0, 0.75]} s={1.12} t={t} {...tz("kartoffel", 1, f)} /><Noten12 p={[0.3, 1.2, 0.5]} t={t} beat={T0(f, ME[1].s) * 1.6} n={10} w={1.8} /></> });
 U("abend", w("papa", 9), { ort: "klasse", tafel: "ELTERNABEND", cam: C([.16,1.12,4.55],[-.1,1.03,4.4],[.09,.83,1],[.09,.83,1],47), acts: [A("lehrer11", -1.0, 0.75, 0.6, { face: "shock" }), A("mama12", 0.92, 0.5, -0.6, { spiel: "genervt" }), A("oma8", -0.62, 0.1, 0.4, { face: "happy", spiel: "freude" })], props: (_, t, f) => <><Mem15 n="kartoffel" p={[0.12, 0, 1.1]} s={1.15} t={t} {...tz("kartoffel", 1, f)} /><Noten12 p={[0, 1.3, 0.8]} t={t} beat={T0(f, ME[1].s) * 1.6} n={12} w={2.2} /></> });
@@ -76,7 +82,7 @@ U("draussen", w("opa", 5), { ort: "strasse", L: 0, stoss: m(2) + 8, cam: C([-.22
 // Mathelehrer
 U("mathe", v("mathe").s, { ort: "hof", R: 14, capY: .6, cam: C([.22,.79,6.4],[-.22,.95,6],[0,2.7,-1],[0,2.7,-1],58), acts: [A("ben", -0.55, 2.6, 0.3, { spiel: "angst" }), A("kumpel8", 0.6, 2.5, -0.3, { spiel: "angst" })], props: (_, t, f) => <Riese p={[0, 0, -5.4]} s={4.9} f={f} t={t} tanz={false} /> });
 U("sixseven", w("mathe", 7), { ort: "hof", R: 14, cam: C([-.45,1.6,6],[.17,1.57,5.84],[0,2.93,-2.55],[0,2.93,-2.55],56), props: (_, t, f) => <><Schild p={[0, 1.56, 0.03]} w={1.85} h={0.6} text={f < w("mathe", 10) ? "1 + 1 = ?" : "1 + 1 = 67"} bg="#1f6a48" fg="#f8fff4" /><Riese p={[0, 0, -4.6]} s={4.2} f={f} t={t} /></> });
-U("tanz67", m(3), { ort: "hof", R: 14, stoss: m(3) + 33, cam: C([.38,.96,6.72],[-.33,1.07,6.45],[0,3.18,-2],[0,3.18,-2],57), acts: [A("ben", 0, 3.6, 0, { spiel: "genervt" }), EW(7, -1.2, 2.6, 0.2, { spiel: "sieg" }), EW(8, 1.2, 2.6, -0.2, { spiel: "sieg", ab: 0.1 })], props: (_, t, f) => <><Crowd guys={leute(26, -4.2, 4.2, -0.6, 1.8, "cheer")} t={t} faces={["happy", "grin"]} /><Riese p={[0, 0, -5.6]} s={5} f={f} t={t} /></> });
+U("tanz67", m(3), { ort: "hof", R: 14, stoss: m(3) + 33, cam: C([.38,.96,6.72],[-.33,1.07,6.45],[0,3.18,-2],[0,3.18,-2],57), acts: [A("ben", 0, 3.6, 0, { spiel: "genervt" }), EW(7, -1.2, 2.6, 0.2, { spiel: "sieg" }), EW(8, 1.2, 2.6, -0.2, { spiel: "sieg", ab: 0.1 })], props: (_, t, f) => <><Crowd guys={leute(26, -4.2, 4.2, -0.6, 1.8, "dance")} t={t} faces={["happy", "grin"]} />{["6", "7"].map((z, i) => { const an = Math.floor(T0(f, m(3)) * TAKT.tungtung) % 2 === i; return <Schild key={z} p={[i ? 2.05 : -2.05, an ? 3.75 : 3.35, -1.6]} w={an ? 1.25 : .9} h={an ? 1.25 : .9} text={z} bg={an ? "#ffd23a" : "#1f6a48"} fg={an ? "#17131a" : "#f8fff4"} />; })}<Riese p={[0, 0, -5.6]} s={5} f={f} t={t} /></> });
 // Patrick
 U("bruder", v("bruder").s, { ort: "zimmer", cam: C([.06,1.2,4.25],[.0,1.16,4.08],[-.02,.92,.2],[-.02,.92,.2],45), acts: [A("ben", -.4, .85, .87, { pose: { wave: 0.9 } })], props: (_, t) => <><Zimmer15 /><Sofa15 p={[0.35, 0, -0.35]} /><Mem15 n="patrick" p={[0.35, 0.42, -0.1]} s={1.07} yaw={0.37} t={t} sitz={1} ruhe kopf={[0, 0.5]} /></> });
 U("woche", w("bruder", 8), { ort: "zimmer", cam: C([.06,1.2,4.25],[.0,1.16,4.08],[-.02,.92,.2],[-.02,.92,.2],45), acts: [A("mama12", -0.42, 0.85, 1.0, { spiel: "flehen" })], props: (_, t, f) => <><Zimmer15 /><Sofa15 p={[0.35, 0, -0.35]} /><Mem15 n="patrick" p={[0.35, 0.42, -0.1]} s={1.07} yaw={0.37} t={t} sitz={1} ruhe kopf={[0, 0.5]} /><Schild p={[-.3, 1.66, -.46]} w={.81} h={0.36} text={`WOCHE ${1 + Math.min(2, Math.floor(T0(f, w("bruder", 8)) / 0.5))}`} bg="#ffd23a" fg="#17131a" /></> });
@@ -120,14 +126,22 @@ U("ptanz", ME[16].s, { ort: "strasse", R: 13, stoss: ME[16].s + 2, cam: C([.23,1
 U("du", v("du").s, { ort: "strasse", cam: C([.13,1.13,5.45],[-.04,1.12,5.3],[0,.92,1.35],[0,.92,1.35],46), acts: [A("ben", -0.36, 1.9, 0.1, { face: "smug", pose: { point: 1 } })], props: (_, t) => <><Mem15 n="patrick" p={[.46, 0, 1.6]} s={1.05} yaw={-0.15} t={t} ruhe /><Schild p={[0, 1.65, .68]} w={1.47} h={.38} text="FREI – DU?" bg="#ffd23a" fg="#17131a" /></> });
 U("ende", v("ende").s, { ort: "strasse", stoss: ME[17].s, cam: C([.07,1.12,4.03],[-.06,1.07,3.84],[0,.79,1.06],[0,.79,1.06],45), props: (_, t) => <Mem15 n="patrick" p={[0, 0, 1.1]} s={1.05} t={t} ruhe /> });
 // Second angles preserve the same global dance beat.
-const angle15 = (from:string,id:string,frame:number,cam:CamF) => {
+const angle15 = (from:string,id:string,frame:number,cam:CamF,acts?:Act15[]) => {
   const shot=O.find(o=>o.id===from)!;
-  U(id,frame,{...shot.S,cam,stoss:frame});
+  U(id,frame,{...shot.S,cam,stoss:frame,...(acts?{acts}:{})});
 };
-angle15("abend","papaSolo",m(1),C([-.3,.96,4.27],[.32,.91,4.13],[.09,.80,1],[.09,.80,1],47));
+angle15("abend","papaSolo",m(1),C([-.3,.96,4.27],[.32,.91,4.13],[.09,.80,1],[.09,.80,1],47),[A("lehrer11",-1.0,.75,.5,{spiel:"sieg",face:"grin"}),A("mama12",.92,.5,-.5,{spiel:"sieg",ab:.12}),A("oma8",-.62,.1,.4,{spiel:"sieg",ab:.06})]);
 angle15("tanz67","haende67",m(3)+Math.round(4*60/TAKT.tungtung),C([1.05,2.4,6.1],[-.7,2.52,5.77],[0,3.83,-4.7],[0,3.83,-4.7],53));
 angle15("ptanz","patrickSolo",m(16)+Math.round(4*60/TAKT.patrick),C([-.19,1.04,5.62],[.22,1.01,5.36],[0,.87,2.11],[0,.87,2.11],48));
 O.sort((x,y)=>x.ab-y.ab);
 export const SHOT15 = O.map((o, i) => ({ id: o.id, s: o.ab, e: O[i + 1]?.ab ?? TL.frames, S: o.S }));
 SHOT15.forEach((s, i) => { const d = (s.e - s.s) / 60; if (d < 0.35 || d > 3.7) throw new Error(`ujęcie ${s.id}: ${d.toFixed(2)} s (0,35–3,7)`); });
 export { Klasse12 };
+const TANZ15: Record<string, Mem> = { papafrita: "kartoffel", tanni: "baum", sixseven_tanz: "tungtung", patrick_tanz: "patrick" };
+/** mem w tej klatce: b = numer taktu (tylko piosenki), T = sekundy od początku */
+export const memJetzt = (f: number) => { const q = ME.find((x) => f >= x.s && f < x.e); if (!q) return null; const d = TANZ15[q.name], T = (f - q.s) / 60; return { name: q.name, T, b: d ? T * TAKT[d] : -1 }; };
+const BUNT = ["#ff3d7f", "#ffd23a", "#2bd4ff", "#7dff4a", "#b45cff"];
+/** kolorowe światła w takcie i konfetti wokół punktu patrzenia */
+export const Show15: React.FC<{ f: number; c: V3; R: number }> = ({ f, c, R }) => { const q = memJetzt(f); if (!q || q.b < 0) return null; const n = Math.floor(q.b), z = Math.exp(-(q.b - n) * 3.2), B = Math.min(2.6, R / 5);
+  return <>{[-1, 1].map((x, i) => <pointLight key={x} position={[c[0] + x * 1.7 * B, 2.3 * B, c[2] + 1.3 * B]} color={BUNT[(n + i * 2) % 5]} intensity={(5 + 13 * z) * B} distance={8 * B} />)}
+    {[...Array(54)].map((_, i) => { const y = 2.9 - ((q.T * (0.75 + rnd(i, 1) * 0.5) + rnd(i, 90) * 2.9) % 2.9), a = q.T * (3 + rnd(i, 7) * 5) + i; return <mesh key={i} position={[c[0] + (rnd(i, 31) - 0.5) * 3.6 * B + 0.09 * Math.sin(a), y * B, c[2] - 0.9 + rnd(i, 63) * 1.7]} rotation={[a, a * 0.7, i]}><boxGeometry args={[0.055 * B, 0.09 * B, 0.006]} /><meshStandardMaterial color={BUNT[i % 5]} roughness={0.5} /></mesh>; })}</>; };
