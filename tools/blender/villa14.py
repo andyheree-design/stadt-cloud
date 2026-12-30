@@ -84,19 +84,19 @@ def lampe(i, p, f):
             zyl(.088, .012, f, (0, -.097, 0), m="leucht:6", n=24); torus(.104, .009, f, (0, -.088, 0), (PI / 2, 0, 0), m="leucht:4", n=30, k=6)
 
 def villa():
-    R = random.Random(52); W = "#eef0f6"
+    R = random.Random(52); W = "#eef0f6"; WG = GLUT("#4a5478", .55)
     # parter: płyta, podłoga, ściany
     box(6.7, .10, 3.7, "#d8d4cc", (0, .046, -6.95), m="stein", rad=.02)
     boden(6.2, 3.4, "#c48a52", GLUT("#8a5428", .35), (0, .1, -6.9), .5)
     for i in range(22): box(.006, .003, 3.4, "#7a4a24", (-3.0 + i * .285, .1015, -6.9), m="holz", rad=0)
     aufkleber("salon", 6.3, 2.9, (0, 1.55, -8.62), st=1.05, nu=12)
     for e in (-1, 1):
-        box(.20, 3.0, 3.55, W, (e * 3.22, 1.5, -6.9), m="putz", rad=.03)
+        box(.20, 3.0, 3.55, W, (e * 3.22, 1.5, -6.9), m=WG, rad=.03)
         wand(3.3, 2.85, "#e8a866", (e * 3.11, 1.52, -6.9), (0, -e * PI / 2, 0), GLUT("#b9743c", .55), .4)
     wand(6.2, 3.4, "#f6dcb4", (0, 2.99, -6.9), (PI / 2, 0, 0), GLUT("#c8945c", .5), .5)
     for z in (-5.7, -6.9, -8.1): box(5.6, .02, .05, "#fff0cc", (0, 2.97, z), m="leucht:3.5", rad=.006)
     # piętro: płyta tarasu z drewnianym czołem
-    box(6.8, .22, 3.9, W, (0, 3.08, -6.6), m="putz", rad=.045)
+    box(6.8, .22, 3.9, W, (0, 3.08, -6.6), m=WG, rad=.045); box(6.82, .016, .02, "#cfe0ff", (0, 3.195, -4.65), m="leucht:2.2", rad=.004)
     box(6.86, .07, .06, "#a8662f", (0, 3.03, -4.64), m="lackholz", rad=.015); box(6.6, .018, .02, "#ffd08a", (0, 2.955, -4.68), m="leucht:4", rad=.004)
     boden(6.2, 3.1, "#b97e48", GLUT("#6e421f", .3), (0, 3.2, -6.55), .5)
     for i in range(14): box(6.2, .003, .006, "#70421f", (0, 3.2015, -5.05 - i * .22), m="holz", rad=0)
@@ -107,18 +107,18 @@ def villa():
     for y in (3.23, 5.46): box(4.58, .07, .08, "#20232e", (.55, y, -8.11), m="metall", rad=.012)
     for i in range(10): box(.09, 2.45, .07, ("#a8662f", "#93552a")[i % 2], (-2.98 + i * .128, 4.44, -8.12), m="lackholz", rad=.015)
     for e in (-1, 1):
-        box(.20, 2.55, 2.9, W, (e * 3.22, 4.45, -6.95), m="putz", rad=.035)
+        box(.20, 2.55, 2.9, W, (e * 3.22, 4.45, -6.95), m=WG, rad=.035)
         box(.022, 2.3, .022, "#ffd08a", (e * 3.11, 4.4, -5.52), m="leucht:3.5", rad=.005)
     # dach i druga biała bryła
-    box(6.9, .32, 3.5, W, (0, 5.86, -6.85), m="putz", rad=.05)
+    box(6.9, .32, 3.5, W, (0, 5.86, -6.85), m=WG, rad=.05); box(6.92, .018, .02, "#cfe0ff", (0, 6.01, -5.09), m="leucht:2.4", rad=.004)
     wand(6.3, 3.2, "#c8864a", (0, 5.695, -6.85), (PI / 2, 0, 0), GLUT("#8c5426", .45), .5)
     for i in range(22): box(.03, .02, 3.2, "#7a4520", (-3.0 + i * .286, 5.685, -6.85), m="lackholz", rad=.006)
     box(6.9, .025, .02, "#fff0cc", (0, 5.70, -5.09), m="leucht:4", rad=.004)
-    box(2.9, 1.0, 2.2, W, (-1.5, 6.5, -7.6), m="putz", rad=.05)
+    box(2.9, 1.0, 2.2, W, (-1.5, 6.5, -7.6), m=WG, rad=.05)
     for i in range(3): box(.66, .52, .03, "#ffd998", (-2.3 + i * .78, 6.52, -6.49), m="leucht:1.3", rad=.012); rahmen(-2.3 + i * .78, 6.52, .70, .56, -6.47, .04, "#20232e", "metall")
     for e in (-1, 1):  # skrzydła boczne
         h = 4.3 if e < 0 else 5.0
-        box(2.4, h, 2.8, "#dfe3ee", (e * 4.55, h / 2, -7.6), m="putz", rad=.06); box(2.5, .14, 2.9, "#2a2e3c", (e * 4.55, h + .05, -7.6), m="metall", rad=.03)
+        box(2.4, h, 2.8, "#dfe3ee", (e * 4.55, h / 2, -7.6), m=WG, rad=.06); box(2.5, .14, 2.9, "#2a2e3c", (e * 4.55, h + .05, -7.6), m="metall", rad=.03)
         for y in (1.5, 3.55):
             box(1.3, 1.2, .03, "#ffcf88", (e * 4.45, y, -6.19), m="leucht:1.1", rad=.01); rahmen(e * 4.45, y, 1.34, 1.24, -6.17, .06, "#20232e", "metall"); box(.04, 1.2, .03, "#20232e", (e * 4.45, y, -6.165), m="metall", rad=.008)
         for i in range(7): box(.07, h - .2, .06, "#93552a", (e * 3.50 + e * i * .10, (h - .2) / 2, -6.17), m="lackholz", rad=.012)
@@ -141,14 +141,24 @@ def villa():
         box(1.0, .30, .46, "#c92a35", (e * 2.1, .30, -8.26), m="leder", rad=.09, seg=4); box(1.0, .44, .16, "#dd3540", (e * 2.1, .62, -8.44), m="leder", rad=.07, seg=4)
         lautsprecher(e * 2.82, .1, -7.95, "#38c8ff" if e < 0 else "#ff4fa0"); lautsprecher(e * 2.82, 3.2, -7.9, "#ff4fa0" if e < 0 else "#38c8ff")
     topf(-1.45, -8.3, 1.0, .1, "#e8e2d6"); topf(1.5, -8.35, 1.1, .1, "#2a2d38", 1)
+    box(1.3, .62, .34, "#171a24", (-2.0, 3.51, -7.93), m="lack", rad=.04); box(1.2, .025, .02, "#38c8ff", (-2.0, 3.70, -7.75), m="leucht:4", rad=.005); box(1.34, .04, .38, "#c9ced8", (-2.0, 3.84, -7.93), m="metall", rad=.012)
+    for e in (-1, 1): zyl(.16, .025, "#0c0d12", (-2.0 + e * .36, 3.875, -7.93), m="gummi", n=32); zyl(.05, .03, ("#ff3b6e", "#3bd0ff")[e > 0], (-2.0 + e * .36, 3.882, -7.93), m="leucht:2", n=20)
+    kopfhoerer((-2.0, 3.90, -7.9), .9, (-PI / 2, 0, .4))
+    box(.9, .05, .34, "#8a5530", (2.25, 3.82, -7.93), m="lackholz", rad=.015); box(.82, .60, .28, "#20232e", (2.25, 3.50, -7.95), m="lack", rad=.03)
+    for i in range(3): flasche((1.98 + i * .13, 3.845, -7.96), 1.1, ("#c01f2a", "#1f4fb8", "#15a060")[i])
+    for i in range(3): dose(i + 2, (2.40 + i * .11, 3.845, -7.88), .18, i, 18)
     # lampy, kula, girlandy
     for i, (x, f) in enumerate(((-2.1, "#ff3b6e"), (0, "#3bd0ff"), (2.1, "#b45cff"))): lampe(i, (x, 2.68, -5.6), f)
     for i, (x, f) in enumerate(((-2.25, "#3bff9a"), (-1.05, "#ff3b6e"), (1.6, "#3bd0ff"))): lampe(3 + i, (x, 5.40, -5.55), f)
-    KY, KZ, KQ = 5.0, -5.9, .34
+    KY, KZ, KQ = 4.98, -5.9, .38
     with knoten("kugel", (0, KY, KZ)):
-        flaeche(lambda u, v: (lambda a, b: (KQ * cos(b) * sin(a), KY + KQ * sin(b), KZ + KQ * cos(b) * cos(a)))(2 * PI * u, -PI / 2 + PI * v), 26, 16, lambda u, v: ("#ffffff", "#9fb4d8", "#dfe8ff", "#7f8fb8")[int(u * 26 * 7 + v * 16 * 3) % 4], "chrom", None, 1)
-        for i in range(46):
-            a, b = i * 2.39996, math.asin(-.9 + 1.8 * ((i * .618) % 1)); ball(.022, ("#ffffff", "#ff8ad0", "#8ae8ff", "#fff0a0")[i % 4], (KQ * 1.0 * cos(b) * sin(a), KY + KQ * sin(b), KZ + KQ * cos(b) * cos(a)), m="leucht:4", sub=1)
+        ball(KQ * .97, "#8d9cc4", (0, KY, KZ), m="metall", sub=3)
+        for j in range(1, 14):
+            b = -PI / 2 + PI * j / 14; n = max(6, int(30 * cos(b)))
+            for i in range(n):
+                a = 2 * PI * (i + .5 * (j % 2)) / n; k = (i * 7 + j * 3) % 9
+                f, m = (("#ffffff", "leucht:2.6"), ("#ff7ac8", "leucht:2.2"), ("#7ae0ff", "leucht:2.2"))[k] if k < 3 else (("#dfe8ff", "leucht:0.7") if k < 6 else ("#e8eeff", "chrom"))
+                with mit((KQ * cos(b) * sin(a), KY + KQ * sin(b), KZ + KQ * cos(b) * cos(a)), (-b, a, 0)): box(.062, .062, .012, f, m=m, rad=.004, seg=1)
         zyl(.05, .05, "#c9ced8", (0, KY + KQ + .01, KZ), m="chrom", n=12)
     rohr([(0, KY + KQ, KZ), (0, 5.7, KZ)], .008, "#c9ced8", m="chrom", k=6)
     with knoten("girlande", (0, 5.66, -5.05)):
@@ -181,14 +191,14 @@ def camper():
         for e in (-1, 1): box(.30, .028, .02, "#dfe6ee", (e * 1.11, .98, ZV + .012), m="chrom", rad=.006); box(.07, .14, .04, "#ff6a2a", (e * 1.12, .72, ZV + .018), m="leucht:1.4", rad=.02)
         # wnętrze: boazeria
         ia = lambda u: ring(1.20, .87, 6, CY, u)
-        flaeche(lambda u, v: (*ia(1 - u), ZV - .02 + (ZH + .04 - ZV + .02) * v), 120, 4, "#c98d50", "holz", (6.5, 1.3), 60)
-        flaeche(lambda u, v: (ia(u)[0] * v, CY + (ia(u)[1] - CY) * v, ZH + .03), 120, 6, "#d9a262", "holz", (2.5, 1.8))
+        flaeche(lambda u, v: (*ia(1 - u), ZV - .02 + (ZH + .04 - ZV + .02) * v), 120, 4, "#c98d50", GLUT("#4a2a10", .55), (6.5, 1.3), 60)
+        flaeche(lambda u, v: (ia(u)[0] * v, CY + (ia(u)[1] - CY) * v, ZH + .03), 120, 6, "#d9a262", GLUT("#6b3d18", .6), (2.5, 1.8))
         for i in range(13): x = -1.08 + i * .18; box(.008, 1.55 - .25 * abs(x), .008, "#8a5a2e", (x, 1.35, ZH + .034), m="holz", rad=0)
         box(2.20, .06, 1.30, "#8a5a32", (0, .42, -.02), m="lackholz", rad=.015)
         # nadwozie od dołu, koło, błotnik, nóżki, dyszel, stopień
         box(2.30, .09, 1.20, "#23252e", (0, .36, -.03), m="metall", rad=.025)
         for z in (.60, -.60):
-            torus(.205, .075, "#15161b", (.72, .28, z), m="gummi", n=40, k=14); zyl(.14, .09, "#e9edf2", (.72, .28, z), (PI / 2, 0, 0), m="chrom", n=30); zyl(.05, .12, rot, (.72, .28, z), (PI / 2, 0, 0), m="lack", n=16)
+            torus(.205, .075, "#15161b", (.72, .28, z), m="gummi", n=40, k=14); zyl(.14, .09, "#e9edf2", (.72, .28, z), (PI / 2, 0, 0), m="chrom", n=30); zyl(.075, .11, "#dfe6ee", (.72, .28, z), (PI / 2, 0, 0), m="chrom", n=24); zyl(.03, .13, rot, (.72, .28, z), (PI / 2, 0, 0), m="lack", n=14)
         rohr([(.72 - .34 * cos(PI * i / 16), .28 + .34 * sin(PI * i / 16), ZV + .03) for i in range(17)], .045, rot, m="lack", k=10)
         for x in (-1.0, 1.08): zyl(.025, .34, "#9aa1b0", (x, .17, .5), m="metall", n=12); box(.14, .025, .14, "#5a5f6e", (x, .012, .5), m="metall", rad=.008)
         rohr([(1.2, .36, .3), (1.85, .30, 0), (1.2, .36, -.3)], .028, "#2a2d38", m="metall", k=8); zyl(.02, .30, "#9aa1b0", (1.78, .15, 0), m="metall", n=10)
@@ -207,7 +217,7 @@ def camper():
             box(.46, .035, .24, "#e2b274", (e * .82, 1.37, ZH + .15), m="lackholz", rad=.01)
             [box(.03, .12, .18, "#8a5a32", (e * .82 + g * .17, 1.30, ZH + .12), m="lackholz", rad=.008) for g in (-1, 1)]
         with mit((-.82, 1.388, ZH + .17)):
-            zyl(.075, .05, "#1f7f74", (0, .025, 0), m="lack", n=24); zyl(.048, .13, "#ffd58a", (0, .115, 0), m="leucht:2.2", n=20)
+            zyl(.075, .05, "#1f7f74", (0, .025, 0), m="lack", n=24); zyl(.048, .13, "#ffd58a", (0, .115, 0), m="leucht:7", n=20)
             for a in range(4): rohr([(.058 * cos(a * PI / 2 + .7), .05, .058 * sin(a * PI / 2 + .7)), (.058 * cos(a * PI / 2 + .7), .18, .058 * sin(a * PI / 2 + .7))], .006, "#1f7f74", m="lack", k=6)
             zyl(.07, .03, "#1f7f74", (0, .195, 0), m="lack", n=24); torus(.045, .006, "#c9ced8", (0, .22, 0), m="chrom", n=24, k=6)
         puszka(2, -.99, 1.388, ZH + .15, .4); puszka(4, -.66, 1.388, ZH + .13, 1.9)
@@ -257,8 +267,8 @@ B.puppe = puppe
 
 OHNE = ("camper", "bett", "decke", "luefter") + tuple(f"puppe{i:02d}" for i in range(20))
 B.SZENEN["villa14"] = villa14
-B.KAM["villa14"] = dict(k=[((0, 1.5, 6.0), (0, 2.1, 0), 52, {}), ((0, 1.5, 3.9), (0, 1.3, 0), 38, {}), ((0, 2.3, .6), (0, 2.75, -7), 70, {"weg": OHNE}),
-    ((.1, 17, 5.5), (0, 0, -3.6), 52, {}), ((9.5, 4.2, 4.0), (0, 2.2, -3.2), 50, {})], key=(-3.0, 4.2, 4.0, 70, "#a9bcff"), fill=30, rim=0, welt=("#27346a", .8))
+B.KAM["villa14"] = dict(k=[((0, 1.5, 6.0), (0, 2.1, 0), 52, {}), ((0, 1.5, 4.1), (0, 1.32, 0), 50, {}), ((0, 2.3, .6), (0, 2.75, -7), 70, {"weg": OHNE}),
+    ((.1, 17, 5.5), (0, 0, -3.6), 52, {}), ((9.5, 4.2, 4.0), (0, 2.2, -3.2), 50, {})], key=(-2.6, 3.4, 4.2, 110, "#c4ccff"), fill=45, rim=0, welt=("#27346a", .8))
 if __name__ == "__main__":
     ARG = " ".join(sys.argv[sys.argv.index("--") + 1:]).split() if "--" in sys.argv else []
     try:
