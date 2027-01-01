@@ -1,0 +1,66 @@
+name: tapfeet
+# Render tap-feet: push render.json na gałąź tap-feet. Wynik: Release tapfeet-<run_id>, WIDEO BEZ DŹWIĘKU.
+on:
+  push:
+    branches: [tap-feet]
+    paths: [render.json]
+permissions: { contents: write }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { songs: "${{ steps.p.outputs.songs }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "songs=$(jq -c .songs render.json)" >> "$GITHUB_OUTPUT"
+  teil:
+    needs: plan
+    runs-on: windows-latest   # czcionki Segoe UI Black i Segoe UI Emoji
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        song: ${{ fromJson(needs.plan.outputs.songs) }}
+        i: [0, 1, 2, 3]
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: |
+          ls -la /c/Windows/Fonts/seguibl.ttf /c/Windows/Fonts/seguiemj.ttf
+          npm ci --no-audit --no-fund
+          command -v ffmpeg || choco install ffmpeg -y --no-progress | tail -2
+      - run: node cloud.js ${{ matrix.song }} ${{ matrix.i }} 4
+      - uses: actions/upload-artifact@v4
+        with: { name: "teil_${{ matrix.song }}_${{ matrix.i }}", path: teile, retention-days: 1, compression-level: 0 }
+  film:
+    needs: [plan, teil]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        song: ${{ fromJson(needs.plan.outputs.songs) }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "teil_${{ matrix.song }}_*", path: teile, merge-multiple: true }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          S=${{ matrix.song }}; mkdir aus; ls teile/${S}_*.mp4 | sort | sed "s/.*/file '&'/" > l.txt; cat l.txt
+          ffmpeg -v error -y -f concat -safe 0 -i l.txt -c copy -movflags +faststart aus/${S}_voll.mp4
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 aus/${S}_voll.mp4)
+          HQ=$(python3 -c "print(int(29.2*8388.608/$D-200))"); YT=$(python3 -c "print(int(9.1*8388.608/$D-165))")
+          C="-pix_fmt yuv420p -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709"
+          for p in 1 2; do ffmpeg -v error -y -i aus/${S}_voll.mp4 -c:v libx264 -preset slow -b:v ${HQ}k -maxrate 9000k -bufsize 14000k -pass $p $C $([ $p = 1 ] && echo "-f null /dev/null" || echo "-movflags +faststart aus/${S}_hq.mp4"); done &
+          ffmpeg -v error -y -i aus/${S}_voll.mp4 -c:v libx265 -preset medium -b:v ${YT}k -maxrate 3500k -bufsize 5000k -x265-params log-level=error -tag:v hvc1 $C -movflags +faststart aus/${S}_10mb.mp4 &
+          wait
+          { for f in aus/*.mp4; do echo "$f $(stat -c%s $f) $(ffprobe -v error -select_streams v -show_entries stream=nb_frames:format=duration -of csv=p=0 $f | tr '\n' ' ')"; done
+            for v in hq 10mb; do echo "$v SSIM $(ffmpeg -hide_banner -ss 20 -t 6 -i aus/${S}_$v.mp4 -ss 20 -t 6 -i aus/${S}_voll.mp4 -lavfi ssim -f null - 2>&1 | grep -oE 'All:[0-9.]+')"; done
+            ffmpeg -hide_banner -i aus/${S}_voll.mp4 -vf "scale=180:-1,blackdetect=d=0.05,freezedetect=n=-60dB:d=0.3" -f null - 2>&1 | grep -E "black_start|freeze_start" || echo "bez czarnych klatek i zaciec"; } | tee aus/${S}_kontrola.txt
+          ffmpeg -v error -y -i aus/${S}_voll.mp4 -vf "fps=1/3,scale=150:-1,tile=11x2" -frames:v 1 aus/${S}_arkusz.jpg
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          T=tapfeet-${{ github.run_id }}
+          gh release create $T -R ${{ github.repository }} --target ${{ github.sha }} --prerelease -t $T -n "wideo bez dźwięku" || true
+          gh release upload $T aus/* -R ${{ github.repository }} --clobber
