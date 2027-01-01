@@ -1,6 +1,6 @@
 // Świat piosenki „Y&Y (sag nochmal)” (Akim4t4): przeciwieństwa, toksyczna miłość. Postacie fikcyjne, bez podobizn artysty.
 const A=require('./art.js');require('./oud.js');const {CAST,PROPS,rr,poly,circ,line,lt,dk,box}=A;const {THEMES}=require('./engine.js');
-const K='#0b0c12',R='#c8102e',G='#f2b632',BT=60/121;let PH=0;module.exports={phase:p=>{PH=p}};
+const K='#0b0c12',R='#c8102e',G='#f2b632',_0=0;let BT=60/121,PH=0;module.exports={phase:(p,b)=>{PH=p;if(b)BT=b}};
 const beat=t=>Math.pow(1-((((t||0)-PH)/BT+99)%1),3),sin=Math.sin,PI=Math.PI;
 function herz(g,x,y,s,c,st,lw=1.4,rot=0){g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);g.beginPath();g.moveTo(0,10);g.bezierCurveTo(-16,-1,-12,-13,-5.5,-13);g.bezierCurveTo(-2,-13,0,-10,0,-7.5);g.bezierCurveTo(0,-10,2,-13,5.5,-13);g.bezierCurveTo(12,-13,16,-1,0,10);g.closePath();if(c){g.fillStyle=c;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=lw/s;g.lineJoin='round';g.stroke()}g.restore()}
 function rose(g,x,y,r,c=R){circ(g,x,y,r,c,K,.8);circ(g,x-r*.2,y-r*.15,r*.68,lt(c,.18));circ(g,x+r*.1,y+r*.05,r*.42,dk(c,.2));circ(g,x,y,r*.18,lt(c,.35))}
@@ -124,3 +124,4 @@ Object.assign(THEMES,{
  planet:{bg:'#0b0722',g1:'#1f1250',g2:'#33207a',arch:'#8dffea',part:'#d9c8ff',deco:(g,i)=>{if(i%3===0)erde(g,0,0,17);else if(i%3===1)herz(g,0,0,1.6,'#ff2f55',K,1.3);else{circ(g,0,0,12,'#9a5be0',K,1.2);circ(g,0,0,21,null,'#ffd27a',3,6)}},road:(g,t,w,{sAt,HZ})=>poligon(g,t,w,sAt,HZ,'rgba(141,255,234,.6)',.335,.25),over:(g,t,w,{rnd})=>{sterne(0,1080)(g,t,rnd);g.__t=t;erde(g,940,140,62);circ(g,140,140,40,'#9a5be0');g.save();g.translate(140,140);g.rotate(-.3);g.scale(1,.28);g.beginPath();g.arc(0,0,68,-.2,PI+.2);g.strokeStyle='#ffd27a';g.lineWidth=12;g.stroke();g.restore()}},
  amor:{bg:'#2a0a24',g1:'#6b1f4c',g2:'#96335f',arch:'#ff8fa5',part:'#ffd9e0',deco:dH,road:(g,t,w,{sAt,HZ})=>poligon(g,t,w,sAt,HZ,'rgba(255,217,224,.7)',.335,.25),over:fall(herzchen,18,110)},
 });
+Object.assign(module.exports,{fig,herz,glow,beat});
