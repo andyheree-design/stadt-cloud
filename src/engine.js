@@ -152,7 +152,7 @@ class Engine{
     let n=0,lt0=-9;for(const h of S.notes){if(h.t>t)break;n++;lt0=h.t}const pu=1+.16*Math.max(0,1-(t-lt0)/.12);
     g.save();g.translate(860,372);g.scale(pu,pu);g.textAlign='right';g.font='35px Heavy';g.fillText(n+'x',0,0);g.restore();
     g.fillStyle='rgba(110,118,140,.35)';g.fillRect(220,394,640,6);g.fillStyle='#fff';g.fillRect(220,394,640*Math.min(1,t/S.dur),6);
-    if(S.combo&&S.combo[n]){const d=t-lt0;if(d<.75){const z=d<.1?.5+.7*d/.1:d<.18?1.2-.2*(d-.1)/.08:1,a=Math.min(1,(.75-d)/.2);g.save();g.globalAlpha=a;g.translate(540,560);g.rotate(-.05);g.scale(z,z);g.textAlign='center';g.lineJoin='round';g.font='92px Heavy';g.strokeStyle='#150c33';g.lineWidth=20;g.strokeText(S.combo[n],0,0);g.fillStyle='#ffd21f';g.fillText(S.combo[n],0,0);g.restore()}}
+    if(S.combo&&S.combo[n]){const d=t-lt0;if(d<.75){const z=d<.1?.5+.7*d/.1:d<.18?1.2-.2*(d-.1)/.08:1,a=Math.min(1,(.75-d)/.2);g.save();g.globalAlpha=a;g.translate(540,560);g.rotate(-.05);g.scale(z,z);g.textAlign='center';g.lineJoin='round';g.font='92px Heavy';{const m=g.measureText(S.combo[n]).width;if(m>800)g.font=92*800/m+'px Heavy'}g.strokeStyle='#150c33';g.lineWidth=20;g.strokeText(S.combo[n],0,0);g.fillStyle='#ffd21f';g.fillText(S.combo[n],0,0);g.restore()}}
     for(const c of S.calls||[]){const d=t-c.t;if(d<0||d>c.d)continue;const z=d<.16?.6+.5*d/.16:d<.26?1.1-.1*(d-.16)/.1:1,a=Math.min(1,d/.08,(c.d-d)/.2);g.save();g.globalAlpha=a;g.translate(540,712);g.scale(z,z);g.textAlign='center';g.font='84px Heavy';{const m=g.measureText(c.x).width;if(m>900)g.font=84*900/m+'px Heavy'}g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=16;g.shadowOffsetY=5;g.fillText(c.x,0,0);g.restore()}
   }
   frame(t){const g=this.g,S=this.s,i=this.worldAt(t);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
