@@ -54,10 +54,9 @@ jobs:
           HQ=$(python3 -c "print(int(29.2*8388.608/$D-200))"); YT=$(python3 -c "print(int(9.1*8388.608/$D-165))")
           C="-pix_fmt yuv420p -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709"
           for p in 1 2; do ffmpeg -v error -y -i aus/${S}_voll.mp4 -c:v libx264 -preset slow -b:v ${HQ}k -maxrate 9000k -bufsize 14000k -pass $p $C $([ $p = 1 ] && echo "-f null /dev/null" || echo "-movflags +faststart aus/${S}_hq.mp4"); done &
-          bash av1.sh aus/${S}_voll.mp4 aus/${S}_10mb.mp4 &
           wait
           { for f in aus/*.mp4; do echo "$f $(stat -c%s $f) $(ffprobe -v error -select_streams v -show_entries stream=nb_frames:format=duration -of csv=p=0 $f | tr '\n' ' ')"; done
-            for v in hq 10mb; do echo "$v SSIM $(ffmpeg -hide_banner -ss 20 -t 6 -i aus/${S}_$v.mp4 -ss 20 -t 6 -i aus/${S}_voll.mp4 -lavfi ssim -f null - 2>&1 | grep -oE 'All:[0-9.]+')"; done
+            for v in hq; do echo "$v SSIM $(ffmpeg -hide_banner -ss 20 -t 6 -i aus/${S}_$v.mp4 -ss 20 -t 6 -i aus/${S}_voll.mp4 -lavfi ssim -f null - 2>&1 | grep -oE 'All:[0-9.]+')"; done
             ffmpeg -hide_banner -i aus/${S}_voll.mp4 -vf "scale=180:-1,blackdetect=d=0.05,freezedetect=n=-60dB:d=0.3" -f null - 2>&1 | grep -E "black_start|freeze_start" || echo "bez czarnych klatek i zaciec"; } | tee aus/${S}_kontrola.txt
           ffmpeg -v error -y -i aus/${S}_voll.mp4 -vf "fps=1/3,scale=150:-1,tile=11x2" -frames:v 1 aus/${S}_arkusz.jpg
       - env: { GH_TOKEN: "${{ github.token }}" }
@@ -65,3 +64,9 @@ jobs:
           T=tapfeet-${{ github.run_id }}
           gh release create $T -R ${{ github.repository }} --target ${{ github.sha }} --prerelease -t $T -n "wideo bez dźwięku" || true
           gh release upload $T aus/* -R ${{ github.repository }} --clobber
+      # najlepszy plik jest już w Release; lekki AV1 (do 10 MB) dochodzi później
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          S=${{ matrix.song }}; bash av1.sh aus/${S}_voll.mp4 aus/${S}_10mb.mp4
+          echo "10mb SSIM $(ffmpeg -hide_banner -ss 20 -t 6 -i aus/${S}_10mb.mp4 -ss 20 -t 6 -i aus/${S}_voll.mp4 -lavfi ssim -f null - 2>&1 | grep -oE 'All:[0-9.]+')" | tee aus/${S}_10mb.txt
+          gh release upload tapfeet-${{ github.run_id }} aus/${S}_10mb.mp4 aus/${S}_10mb.txt -R ${{ github.repository }} --clobber
