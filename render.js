@@ -1,7 +1,7 @@
 // node render.js still <song> <out.png> t1,t2,...  |  node render.js film <song> <audio> <out.mp4> [workers]
 const {spawn}=require('child_process'),fs=require('fs'),path=require('path');
-const {createCanvas}=require('@napi-rs/canvas');const {Engine}=require('./src/engine.js');
-const [,,mode,song,...a]=process.argv,S=require('./songs/'+song),FPS=60;require('./src/pruef.js')(S,song);
+const {createCanvas}=require('@napi-rs/canvas');
+const [,,mode,song,...a]=process.argv,S=require('./songs/'+song),FPS=60,{Engine}=require(S.v2?'./src/engine2.js':'./src/engine.js');require('./src/pruef.js')(S,song);
 const run=(c,x)=>new Promise((ok,no)=>spawn(c,x,{stdio:['ignore','inherit','inherit']}).on('exit',k=>k?no(new Error(c+' '+k)):ok()));
 (async()=>{
  if(mode==='still'){const E=new Engine(S),ts=a[1].split(',').map(Number),sc=+(a[2]||.36),n=Math.min(6,ts.length),r=Math.ceil(ts.length/n),w=Math.round(1080*sc),h=Math.round(1920*sc),o=createCanvas(w*n,h*r),g=o.getContext('2d');const t0=Date.now();ts.forEach((t,i)=>g.drawImage(E.frame(t),(i%n)*w,Math.floor(i/n)*h,w,h));console.log('ms/klatkę',(Date.now()-t0)/ts.length);fs.writeFileSync(a[0],o.toBuffer('image/png'))}

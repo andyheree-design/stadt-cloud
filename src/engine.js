@@ -150,7 +150,7 @@ class Engine{
     const T=S.title;if(!this.tf){g.font='100px Heavy';const m=g.measureText(T).width;this.tf=Math.min(66,640/m*100);this.tm=m*this.tf/100}
     const x=(W-this.tm-(S.emoji?100:0))/2;g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=12;g.shadowOffsetY=3;g.font=`${this.tf}px Heavy`;g.fillText(T,x,300);if(S.emoji){g.font='68px Emoji';g.fillText(S.emoji,x+this.tm+26,302)}g.restore();
     let n=0,lt0=-9;for(const h of S.notes){if(h.t>t)break;n++;lt0=h.t}const pu=1+.16*Math.max(0,1-(t-lt0)/.12);
-    g.save();g.translate(860,372);g.scale(pu,pu);g.textAlign='right';g.font='35px Heavy';g.fillText(n+'x',0,0);g.restore();
+    g.save();g.translate(860,372);g.scale(pu,pu);g.textAlign='right';g.font='35px Heavy';if(!S.v2)g.fillText(n+'x',0,0);g.restore();
     g.fillStyle='rgba(110,118,140,.35)';g.fillRect(220,394,640,6);g.fillStyle='#fff';g.fillRect(220,394,640*Math.min(1,t/S.dur),6);
     if(S.combo&&S.combo[n]){const d=t-lt0;if(d<.75){const z=d<.1?.5+.7*d/.1:d<.18?1.2-.2*(d-.1)/.08:1,a=Math.min(1,(.75-d)/.2);g.save();g.globalAlpha=a;g.translate(540,560);g.rotate(-.05);g.scale(z,z);g.textAlign='center';g.lineJoin='round';g.font='92px Heavy';{const m=g.measureText(S.combo[n]).width;if(m>800)g.font=92*800/m+'px Heavy'}g.strokeStyle='#150c33';g.lineWidth=20;g.strokeText(S.combo[n],0,0);g.fillStyle='#ffd21f';g.fillText(S.combo[n],0,0);g.restore()}}
     if(S.lyrics)for(const L of S.lyrics){if(t<L.t||t>=L.e)continue;if(S.combo&&S.combo[n]&&t-lt0<.75)break; // tekst jak w karaoke: śpiewana sylaba świeci
