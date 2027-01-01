@@ -1,0 +1,22 @@
+name: tapfeet-av1
+# Dokodowanie gotowego filmu: push av1.json {"run":"<id>","song":"de06"} -> <song>_av1.mp4 w tym samym Release
+on:
+  push:
+    branches: [tap-feet]
+    paths: [av1.json]
+permissions: { contents: write }
+jobs:
+  av1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          R=$(jq -r .run av1.json); S=$(jq -r .song av1.json)
+          gh release download tapfeet-$R -p ${S}_voll.mp4
+          bash av1.sh ${S}_voll.mp4 ${S}_av1.mp4
+          { echo "${S}_av1 $(stat -c%s ${S}_av1.mp4) $(ffprobe -v error -count_packets -select_streams v -show_entries stream=nb_read_packets:format=duration -of csv=p=0 ${S}_av1.mp4 | tr '\n' ' ')"
+            for a in 2 20 50; do echo "SSIM $a s $(ffmpeg -hide_banner -ss $a -t 5 -i ${S}_av1.mp4 -ss $a -t 5 -i ${S}_voll.mp4 -lavfi ssim -f null - 2>&1 | grep -oE 'All:[0-9.]+')"; done; } | tee ${S}_av1.txt
+          gh release upload tapfeet-$R ${S}_av1.mp4 ${S}_av1.txt --clobber
