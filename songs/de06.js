@@ -1,5 +1,5 @@
 // DE 06: „Gut genug” – KitschKrieg, Blumengarten & Shirin David, RÓWNO 1:02 (62,00 s, piosenka 14,81–76,81 s), silnik v2. Pierwsze 28 s = rytm de05.
-require('../src/kanu.js');require('../src/titel.js');const O=require('../src/liebe.js'),M=require('../ref/gg.json');
+require('../src/kanu.js');require('../src/titel.js');require('../src/hintergrund.js');const O=require('../src/liebe.js'),M=require('../ref/gg.json');
 const S0=14.81,Q=global.__kurz,DUR=Q?59.5:62,BT=60/122,BAR=BT*4,f=x=>+x.toFixed(3),K=k=>f(M.one+k*BAR-S0);O.phase(((M.one-S0)%BT+BT)%BT,BT);
 const VOTE=K(Q?36:37),notes=[];let s=1;const nx=()=>(s^=1)?'R':'L';
 // kroki = prawdziwe uderzenia (krok siatki = szesnastka), takt po takcie
