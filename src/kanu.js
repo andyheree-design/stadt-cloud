@@ -1,7 +1,8 @@
 // Świat „Gut genug” (KitschKrieg, Blumengarten & Shirin David): „du bist gut genug” kontra amerykańskie „Doobie Scoot Canoe”. Postacie fikcyjne, bez podobizn artystów.
 const A=require('./art.js');const L=require('./liebe.js');const {fig,herz,glow,beat}=L;const {CAST,PROPS,rr,poly,circ,line,lt,dk,box}=A;const {THEMES}=require('./engine.js');
 const K='#0b0c12',G='#f2b632',R='#e5243b',B='#2f6fe0',PI=Math.PI,sin=Math.sin,cos=Math.cos,T=g=>g.__t||0;
-const txt=(g,s,x,y,px,c,st,max)=>{g.font=px+'px Heavy';if(max){const m=g.measureText(s).width;if(m>max)g.font=px*max/m+'px Heavy'}g.textAlign='center';if(st){g.strokeStyle=st;g.lineWidth=px*.24;g.lineJoin='round';g.strokeText(s,x,y)}g.fillStyle=c;g.fillText(s,x,y)};
+let EN=0;const D={'FALSCH!':'WRONG!','GENUG!!!':'GENUG!!!','NA GUT...':'FINE...','DU BIST TOLL!':'U R AMAZING!','GUT':'GUT','1+':'A+','DEUTSCH':'GERMAN','FÜR':'FOR','KANU':'CANOE','ich bin':'ich bin','PARTY':'PARTY'};
+const txt=(g,s,x,y,px,c,st,max)=>{if(EN&&D[s])s=D[s];g.font=px+'px Heavy';if(max){const m=g.measureText(s).width;if(m>max)g.font=px*max/m+'px Heavy'}g.textAlign='center';if(st){g.strokeStyle=st;g.lineWidth=px*.24;g.lineJoin='round';g.strokeText(s,x,y)}g.fillStyle=c;g.fillText(s,x,y)};
 const ell=(g,x,y,a,b,r,f,s,lw)=>{g.beginPath();g.ellipse(x,y,a,b,r,0,7);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=lw||1.6;g.stroke()}};
 const star=(g,x,y,r,c,st)=>{const P=[];for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,q=i%2?r*.45:r;P.push([x+cos(a)*q,y+sin(a)*q])}poly(g,P,c,st,1.3)};
 // dymek nad głową, pulsuje w rytmie
@@ -70,4 +71,4 @@ Object.assign(THEMES,{
  kanuparty:{bg:'#2a0b52',g1:'#4a1290',g2:'#5f1ab0',arch:'#ffcf3a',part:'#ffd36a',deco:(g,i)=>circ(g,0,0,14+8*beat(T(g)),['#ff3db5','#ffcf3a','#4de3ff'][i%3],K,1.4),road:fluss('#6a1fd0','#26085e','rgba(255,160,240,.6)'),over:(g,t)=>{const b=beat(t);for(let i=0;i<6;i++){const a=.5*sin(t*1.9+i*1.1)+(i-2.5)*.22,x=540+(i-2.5)*190;poly(g,[[x,0],[x+8,0],[x+1100*sin(a)+46,1000],[x+1100*sin(a)-46,1000]],['rgba(255,61,181,','rgba(255,207,58,','rgba(77,227,255,'][i%3]+(.1+.15*b)+')')}}},
  kosmos:{bg:'#070518',g1:'#1f1250',g2:'#33207a',arch:'#8dffea',part:'#d9c8ff',deco:(g,i)=>i%2?mini(PROPS.q_kanu,.34,10)(g,i):star(g,0,0,20,'#ffe23a',K),road:fluss('#2c1a78','#0b0630','rgba(141,255,234,.5)'),over:(g,t,w,{rnd})=>{for(let i=0;i<50;i++)circ(g,rnd(i+200)*1080,rnd(i+300)*620,1.2+1.8*rnd(i),`rgba(235,240,255,${.25+.55*Math.abs(sin(t*1.4+i))})`);g.__t=t;g.save();g.translate(930,235);g.scale(1.4,1.4);PROPS.y_erde(g);g.restore();circ(g,140,150,48,'#9a5be0');circ(g,125,138,10,'#7c43c0');circ(g,158,166,14,'#7c43c0')}},
 });
-module.exports={F};
+module.exports={F,lang:l=>{EN=l==='en'?1:0}};
